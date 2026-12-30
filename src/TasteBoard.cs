@@ -9,64 +9,67 @@ using Sims3.UI.CAS;
 
 namespace EmotionsTS3
 {
-    // La page des attirances : sept cases en haut (quatre attirances, deux repulsions, l'orientation), et dessous la grille d'icones de la case choisie.
+    // La page des attirances. En haut, trois sections titrees : ce qui plait, ce qui refroidit, l'orientation.
+    // Dessous, de quoi changer la case choisie : des categories ecrites en toutes lettres, puis les icones et leur nom.
     // La meme sert dans l'onglet du CAS et dans la fenetre en jeu. Tailles des images : tools/make_taste_icons.py.
     public class TasteBoard
     {
-        public const float Width = 268f, Height = 280f;
-        private const float kCell = 44f, kIcon = 32f, kBadge = 16f, kStepX = 52f, kStepY = 48f, kCaptionX = 4f + 2 * kStepX; // le nom du choix, a droite des repulsions
-        private const int kCells = 10, kOrientation = TasteRules.Slots;
+        public const float Width = 268f, Height = 322f;
+        private const float kCell = 44f, kIcon = 32f, kBadge = 16f, kStepX = 52f, kNameX = 67f, kNameY = 60f, kRight = 160f;
+        private const float kGrid = 202f;
+        private const int kCells = 8, kOrientation = TasteRules.Slots, kLong = 4; // a partir de la cinquieme categorie, boutons plus larges
 
-        private class Cell { public Text Slot, Icon, Badge; public int Value; }
+        private class Cell { public Text Slot, Icon, Badge, Name; public int Value; }
         private delegate void Clicked();
 
         private readonly WindowBase mParent;
         private readonly float mX, mY;
-        private readonly string mTitle;
         private readonly List<Text> mAll = new List<Text>();
         private readonly Cell[] mTop = new Cell[kOrientation + 1], mCells = new Cell[kCells];
-        private readonly Text[] mGroups = new Text[TasteRules.Groups.Length], mGroupIcons = new Text[TasteRules.Groups.Length];
-        private Text mCaption, mHeadOne, mLineOne, mHeadTwo, mLineTwo;
+        private readonly Text[] mGroups = new Text[TasteRules.Groups.Length], mGroupNames = new Text[TasteRules.Groups.Length];
+        private Text mHeadOne, mLineOne, mHeadTwo, mLineTwo;
         private SimDescription mSim;
         private int mSlot, mGroup;
         private string mShown = "";
 
         // Tout est cree cache : Show l'affiche.
-        public TasteBoard(WindowBase parent, float x, float y, string title)
+        public TasteBoard(WindowBase parent, float x, float y)
         {
-            mParent = parent; mX = x; mY = y; mTitle = title;
-            Label(null, mTitle, 9f, true);
+            mParent = parent; mX = x; mY = y;
+            Heading("PickLikes", 0f, 9f);
             Picture("emotionsts3_line", 0f, 20f, Width, 3f);
             Text dice = Picture("emotionsts3_dice", Width - 22f, -4f, 22f, 22f);
             Listen(dice, Shuffle);
             dice.TooltipText = EmotionText.Get("PickRandom");
+            Heading("PickOff", 0f, 82f);
+            Picture("emotionsts3_line_off", 0f, 93f, 144f, 3f);
+            Heading("HeadOrientation", kRight, 82f);
+            Picture("emotionsts3_line_orient", kRight, 93f, Width - kRight, 3f);
             for (int i = 0; i <= kOrientation; i++)
             {
                 int slot = i;
-                mTop[i] = NewCell(delegate { mSlot = slot; if (slot < kOrientation) ShowGroupOf(slot); });
-                // Quatre attirances ; dessous, les deux repulsions ; l'orientation un peu a part, a droite.
-                if (i == kOrientation) Move(mTop[i], 4f + 4 * kStepX, 28f);
-                else if (i < TasteRules.Likes) Move(mTop[i], 4f + i * kStepX, 28f);
-                else Move(mTop[i], 4f + (i - TasteRules.Likes) * kStepX, 28f + kStepY);
-                if (i < kOrientation) EmotionHud.SetBackground(mTop[i].Badge, i >= TasteRules.Likes ? "emotionsts3_badge_off" : "emotionsts3_badge_like");
+                mTop[i] = NewCell(delegate { mSlot = slot; if (slot < kOrientation) ShowGroupOf(slot); }, false);
+                if (i < TasteRules.Likes) Move(mTop[i], 4f + i * kStepX, 26f);
+                else Move(mTop[i], i == kOrientation ? kRight + 4f : 4f + (i - TasteRules.Likes) * kStepX, 99f);
             }
-            mCaption = Label(null, "", 98f, false, kCaptionX);
             for (int i = 0; i < mGroups.Length; i++)
             {
                 int group = i;
-                mGroups[i] = Picture("emotionsts3_group", 4f + i * kStepX, 126f, kCell, 28f);
-                mGroupIcons[i] = Picture("emotionsts3_group_" + i, 4f + i * kStepX + 11f, 129f, 22f, 22f);
-                mGroups[i].TooltipText = EmotionText.Get("Group" + i);
+                bool wide = i >= kLong;
+                float w = wide ? 86f : 64f, left = wide ? (i - kLong) * 91f : i * 68f, top = wide ? 174f : 151f;
+                mGroups[i] = Picture(Pill(i, false), left, top, w, 20f);
                 Listen(mGroups[i], delegate { mGroup = group; });
+                mGroupNames[i] = NewLabel(false);
+                Center(mGroupNames[i], EmotionText.Get("Group" + i), left + w / 2f, top + 10f, w);
             }
-            mHeadOne = Label(null, "", 165f, true);
-            mLineOne = Picture("emotionsts3_line", 0f, 176f, Width, 3f);
-            mHeadTwo = Label(null, EmotionText.Get("PickLove"), 218f, true);
-            mLineTwo = Picture("emotionsts3_line", 0f, 229f, Width, 3f);
+            mHeadOne = Heading("PickAttracted", 0f, 160f);
+            mLineOne = Picture("emotionsts3_line", 0f, 171f, Width, 3f);
+            mHeadTwo = Heading("PickLove", 0f, 246f);
+            mLineTwo = Picture("emotionsts3_line", 0f, 257f, Width, 3f);
             for (int i = 0; i < kCells; i++)
             {
                 int cell = i;
-                mCells[i] = NewCell(delegate { Pick(cell); });
+                mCells[i] = NewCell(delegate { Pick(cell); }, true);
             }
             Hide();
         }
@@ -95,36 +98,51 @@ namespace EmotionsTS3
             return EmotionHud.Box((float)Math.Round(mX + x), (float)Math.Round(mY + y), width, height);
         }
 
-        // Texte centre en hauteur sur middle : la marge interne du modele n'y change rien.
-        private Text Label(Text t, string caption, float middle, bool heading) { return Label(t, caption, middle, heading, 0f); }
+        private Text NewLabel(bool heading) { return Style(New(), heading); }
 
-        private Text Label(Text t, string caption, float middle, bool heading, float x)
+        public static Text Style(Text t, bool heading)
         {
-            if (t == null)
-            {
-                t = New();
-                EmotionHud.SetBackground(t, "emotionsts3_empty");
-                t.TextBorder = new Rect(0f, 0f, 0f, 0f);
-                t.TextColor = new Color(heading ? 0xFF444FAAu : 0xFF1C2C55u); // couleurs des titres et des textes du panneau
-            }
+            EmotionHud.SetBackground(t, "emotionsts3_empty");
+            t.TextBorder = new Rect(0f, 0f, 0f, 0f);
+            t.TextColor = new Color(heading ? 0xFF444FAAu : 0xFF1C2C55u); // couleurs des titres et des textes du panneau
+            return t;
+        }
+
+        // Taille du texte sur une ligne, ou sur plusieurs s'il depasse la largeur.
+        public static Rect Fit(Text t, string caption, float width)
+        {
             t.WordWrap = Text.TextWrapModes.kTWOn;
             t.Caption = caption;
-            t.Area = EmotionHud.Box(0f, 0f, Width - x, 10f);
+            t.Area = EmotionHud.Box(0f, 0f, width, 10f);
             t.AutoSize(false);
-            if (t.Area.Width > Width - x) t.Area = EmotionHud.Box(0f, 0f, Width - x, 10f);
+            if (t.Area.Width > width) t.Area = EmotionHud.Box(0f, 0f, width, 10f);
             t.AutoSize(true);
-            Rect box = t.Area;
+            return t.Area;
+        }
+
+        // Place selon son milieu : la marge interne du modele n'y change rien.
+        private Text Heading(string key, float x, float middle)
+        {
+            Text t = NewLabel(true);
+            Rect box = Fit(t, EmotionText.Get(key), Width - x);
             t.Area = Place(x, middle - box.Height / 2f, box.Width + 1f, box.Height);
             return t;
         }
 
-        private Cell NewCell(Clicked action)
+        private void Center(Text t, string caption, float middleX, float middleY, float width)
+        {
+            Rect box = Fit(t, caption, width);
+            t.Area = Place(middleX - box.Width / 2f, middleY - box.Height / 2f, box.Width + 1f, box.Height);
+        }
+
+        private Cell NewCell(Clicked action, bool named)
         {
             Cell c = new Cell();
             c.Slot = Picture("emotionsts3_slot", 0f, 0f, kCell, kCell);
             c.Icon = Picture("emotionsts3_empty", 0f, 0f, kIcon, kIcon);
             c.Badge = Picture("emotionsts3_empty", 0f, 0f, kBadge, kBadge);
-            Listen(c.Slot, action); // l'icone et le coeur, poses dessus, laissent passer la souris
+            if (named) c.Name = NewLabel(false);
+            Listen(c.Slot, action); // ce qui est pose dessus laisse passer la souris
             return c;
         }
 
@@ -152,8 +170,8 @@ namespace EmotionsTS3
             };
         }
 
-        private static void See(Text t, bool visible) { if (t.Visible != visible) t.Visible = visible; }
-        private static void See(Cell c, bool visible) { See(c.Slot, visible); See(c.Icon, visible); See(c.Badge, visible); }
+        private static void See(Text t, bool visible) { if (t != null && t.Visible != visible) t.Visible = visible; }
+        private static void See(Cell c, bool visible) { See(c.Slot, visible); See(c.Icon, visible); See(c.Badge, visible); See(c.Name, visible); }
 
         public void Hide()
         {
@@ -165,6 +183,8 @@ namespace EmotionsTS3
         // ----- Contenu -----
 
         public static string TasteIcon(int taste) { return "emotionsts3_taste_" + (taste < 0 ? "none" : taste.ToString()); }
+        private static string ShortName(int taste) { return EmotionText.Get(taste < 0 ? "ShortNone" : "Short" + taste); }
+        private static string Pill(int group, bool on) { return "emotionsts3_pill_" + (group >= kLong ? "86" : "64") + (on ? "_on" : ""); }
 
         public void Show(SimDescription d)
         {
@@ -177,45 +197,37 @@ namespace EmotionsTS3
             mSim = d;
             mShown = key;
 
-            for (int i = 0; i < kOrientation; i++) Fill(mTop[i], TasteIcon(now[i]), mSlot == i, SlotText(i, Tastes.Name(now[i])));
-            string orientation = EmotionText.Get("OrientationNow", Orientation.Describe(s));
-            Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, orientation);
-            See(mTop[kOrientation].Badge, false);
-            Label(mCaption, mSlot == kOrientation ? orientation : SlotText(mSlot, Tastes.Name(now[mSlot])), 98f, false, kCaptionX);
+            for (int i = 0; i < kOrientation; i++) Fill(mTop[i], TasteIcon(now[i]), mSlot == i, EmotionText.Get(i >= TasteRules.Likes ? "CasOff" : "CasLike", Tastes.Name(now[i])));
+            Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, EmotionText.Get("OrientationNow", Orientation.Describe(s)));
+            foreach (Cell c in mTop) See(c.Badge, false); // les titres suffisent
 
             bool tastes = mSlot != kOrientation, styles = !tastes && attracted != (int)Attracted.Nobody;
             for (int i = 0; i < mGroups.Length; i++)
             {
                 See(mGroups[i], tastes);
-                See(mGroupIcons[i], tastes);
-                if (tastes) EmotionHud.SetBackground(mGroups[i], i == mGroup ? "emotionsts3_group_on" : "emotionsts3_group");
+                See(mGroupNames[i], tastes);
+                if (!tastes) continue;
+                EmotionHud.SetBackground(mGroups[i], Pill(i, i == mGroup));
+                mGroupNames[i].TextColor = new Color(i == mGroup ? 0xFFFFFFFFu : 0xFF1C2C55u);
             }
+            See(mHeadOne, !tastes);
+            See(mLineOne, !tastes);
             See(mHeadTwo, styles);
             See(mLineTwo, styles);
-            Label(mHeadOne, EmotionText.Get(tastes ? "Group" + mGroup : "PickAttracted"), tastes ? 165f : 140f, true);
-            mLineOne.Area = Place(0f, tastes ? 176f : 151f, Width, 3f);
 
             int used = 0;
             if (tastes)
             {
-                Put(used++, -1, 0, 183f, TasteIcon(-1), now[mSlot] < 0, EmotionText.Get("TasteNone"), null);
-                foreach (int taste in TasteRules.Groups[mGroup])
-                {
-                    int at = Array.IndexOf(now, taste);
-                    string badge = at < 0 ? null : at < TasteRules.Likes ? "emotionsts3_badge_like" : "emotionsts3_badge_off";
-                    Put(used, taste, used, 183f, TasteIcon(taste), taste == now[mSlot], Tastes.Name(taste), badge);
-                    used++;
-                }
+                PutTaste(used++, -1, now);
+                foreach (int taste in TasteRules.Groups[mGroup]) PutTaste(used++, taste, now);
             }
             else
             {
-                for (int i = 0; i < 5; i++) Put(used++, i, i, 158f, "emotionsts3_orient_" + i, i == attracted, EmotionText.Get("Attracted" + i) + "\n" + EmotionText.Get("AttractedTip" + i), null);
-                for (int i = 0; styles && i < 3; i++) Put(used++, 10 + i, i, 236f, "emotionsts3_love_" + i, i == love, EmotionText.Get("Love" + i) + "\n" + EmotionText.Get("LoveTip" + i), null);
+                for (int i = 0; i < 5; i++) Put(used++, i, 26f + i * 54f, 177f, 54f, "emotionsts3_orient_" + i, i == attracted, EmotionText.Get("ShortAttracted" + i), EmotionText.Get("Attracted" + i) + "\n" + EmotionText.Get("AttractedTip" + i), null);
+                for (int i = 0; styles && i < 3; i++) Put(used++, 10 + i, 44f + i * 90f, 263f, 90f, "emotionsts3_love_" + i, i == love, EmotionText.Get("Love" + i), EmotionText.Get("LoveTip" + i), null);
             }
             for (; used < kCells; used++) See(mCells[used], false);
         }
-
-        private static string SlotText(int slot, string name) { return EmotionText.Get(slot >= TasteRules.Likes ? "CasOff" : "CasLike", name); }
 
         private static void Fill(Cell c, string png, bool on, string tip)
         {
@@ -224,11 +236,19 @@ namespace EmotionsTS3
             c.Slot.TooltipText = tip;
         }
 
-        private void Put(int cell, int value, int place, float top, string png, bool on, string tip, string badge)
+        private void PutTaste(int cell, int taste, int[] now)
+        {
+            int at = taste < 0 ? -1 : Array.IndexOf(now, taste);
+            string badge = at < 0 ? null : at < TasteRules.Likes ? "emotionsts3_badge_like" : "emotionsts3_badge_off";
+            Put(cell, taste, 33f + cell % 4 * kNameX, kGrid + cell / 4 * kNameY, kNameX, TasteIcon(taste), taste == now[mSlot], ShortName(taste), Tastes.Name(taste), badge);
+        }
+
+        private void Put(int cell, int value, float middle, float top, float width, string png, bool on, string name, string tip, string badge)
         {
             Cell c = mCells[cell];
             c.Value = value;
-            Move(c, 4f + place % 5 * kStepX, top + place / 5 * kStepY);
+            Move(c, middle - kCell / 2f, top);
+            Center(c.Name, name, middle, top + kCell + 7f, width);
             Fill(c, png, on, tip);
             See(c, true);
             See(c.Badge, badge != null);
@@ -284,7 +304,7 @@ namespace EmotionsTS3
     // La meme page dans une fenetre, en jeu (plaque de l'emotion) ou depuis le menu "..." du CAS.
     public static class TastePanel
     {
-        private const float kWidth = 316f, kHeight = 350f;
+        private const float kWidth = 316f, kHeight = 414f;
 
         private static Layout sLayout;
         private static Text sRoot;
@@ -311,7 +331,10 @@ namespace EmotionsTS3
                 sRoot.MouseDown += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; };
                 Rect screen = UIManager.GetMainWindow().Area;
                 sRoot.Area = EmotionHud.Box((float)Math.Round((screen.Width - kWidth) / 2f), (float)Math.Round((screen.Height - kHeight) / 2f), kWidth, kHeight);
-                sBoard = new TasteBoard(sRoot, 18f, 26f, EmotionText.Get("PickTitle", d.FirstName));
+                Text title = TasteBoard.Style(EmotionHud.Create(sRoot), false);
+                Rect box = TasteBoard.Fit(title, EmotionText.Get("PickTitle", d.FirstName), kWidth - 70f);
+                title.Area = EmotionHud.Box((float)Math.Round((kWidth - box.Width) / 2f), (float)Math.Round(18f - box.Height / 2f), box.Width + 1f, box.Height);
+                sBoard = new TasteBoard(sRoot, 24f, 42f);
                 sBoard.Show(d);
 
                 Text close = EmotionHud.Create(sRoot);
@@ -323,11 +346,9 @@ namespace EmotionsTS3
                 close.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; Close(); };
                 if (d.CreatedSim != null)
                 {
-                    Text look = EmotionHud.Create(sRoot);
-                    EmotionHud.SetBackground(look, "emotionsts3_empty");
-                    look.TextColor = new Color(0xFF1C2C55);
-                    look.Caption = EmotionText.Get("CasLook", Tastes.LookText(d.CreatedSim));
-                    look.Area = EmotionHud.Box(12f, 312f, kWidth - 24f, 30f);
+                    Text look = TasteBoard.Style(EmotionHud.Create(sRoot), false);
+                    Rect size = TasteBoard.Fit(look, EmotionText.Get("CasLook", Tastes.LookText(d.CreatedSim)), kWidth - 24f);
+                    look.Area = EmotionHud.Box((float)Math.Round((kWidth - size.Width) / 2f), (float)Math.Round(388f - size.Height / 2f), size.Width + 1f, size.Height);
                 }
                 sSim = d;
                 sRoot.MoveToFront();
@@ -514,7 +535,7 @@ namespace EmotionsTS3
             sPanel.mWindowFavoriteFood.Visible = sPanel.mWindowFavoriteMusic.Visible = sPanel.mWindowFavoriteColor.Visible = false;
             Rect all = Place(voices, sPanel), color = Place(sPanel.mButtonFavoriteColor, sPanel), slider = Place(sPanel.mPitchSlider, sPanel);
             float top = color.TopLeft.y - 38f; // le titre "Preferences" ; au-dessus, le titre du panneau reste
-            if (sBoard == null) sBoard = new TasteBoard(voices, slider.TopLeft.x - 48f - all.TopLeft.x, top + 6f - all.TopLeft.y, EmotionText.Get("CasButton"));
+            if (sBoard == null) sBoard = new TasteBoard(voices, slider.TopLeft.x - 48f - all.TopLeft.x, top + 6f - all.TopLeft.y);
             else sBoard.Hide();
             sOpen = true;
             PutAway(voices, top, 4);

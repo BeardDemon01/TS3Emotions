@@ -23,14 +23,16 @@ namespace EmotionsTS3
         private static readonly int[] sInside = new int[] { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 30, 31, 34 };
         private static readonly int[] sTurnOffs = new int[] { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 30, 33, 34, 36, 37 };
 
-        // Categories de la page de choix : cheveux, yeux, allure, caractere, talents et vie.
+        // Categories de la page de choix : cheveux, yeux, corps, style, caractere, talents, mode de vie. Sept criteres au plus.
         public static readonly int[][] Groups = new int[][]
         {
             new int[] { 13, 14, 15, 16, 17, 18 },
             new int[] { 19, 20, 21, 22, 23 },
-            new int[] { 0, 1, 2, Beard, Glasses, Jewels, Makeup, Dressy, 35 },
-            new int[] { 3, 6, 7, 10, 11, 12, 31, 36, 37 },
-            new int[] { 4, 5, 8, 9, 29, 30, 32, 33, 34 }
+            new int[] { 0, 1, 2, Beard },
+            new int[] { Glasses, Jewels, Makeup, Dressy },
+            new int[] { 3, 7, 10, 11, 12, 6, 37 },
+            new int[] { 4, 5, 8, 9, 29 },
+            new int[] { 30, 31, 36, 34, 33, 32, 35 }
         };
 
         public static int GroupOf(int taste)

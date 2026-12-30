@@ -60,6 +60,19 @@ Click another Sim. The "Memories..." menu only appears if your Sim has a memory 
 - The other Sim may react badly: friendship raises the odds, and a grudge lowers those of an apology.
 - The same memory can be brought up at most once a day and three times in all. Good memories, every three days with no other limit.
 
+## Interactions about attraction
+Click another Sim. The "Attraction..." menu only appears between young adults and older, and only when there is something to say (`kTasteTalks`).
+
+| Interaction | When | Effect |
+|---|---|---|
+| Ask what they like | Relationship of at least 10, not family | Their tastes become known and show when you hover over them |
+| Admit a weakness ("green eyes"...) | The other Sim has something yours likes | The other Sim gains confidence |
+| Confess an attraction | Strong attraction, not yet a couple | Shared: love on both sides. Otherwise: slight embarrassment, no relationship loss |
+| Talk about their orientation | You chose an orientation, and relationship of at least 20 or same household | Always well received; your Sim is relieved and confident |
+
+- The two interactions in the middle respect both Sims' orientation.
+- The game's ordinary flirting counts too: it works better coming from someone with a turn-on, and worse from someone with the turn-off.
+
 ## Activities that affect emotions
 An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion.
 

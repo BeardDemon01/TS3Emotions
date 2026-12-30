@@ -77,6 +77,12 @@
     <kMoves value="True" />
     <!-- Interactions propres aux souvenirs partages : au plus N dans le menu (0 = aucune) -->
     <kMemoryTalks value="3" />
+    <!-- Interactions "Attirances..." entre adultes -->
+    <kTasteTalks value="True" />
+    <!-- Bouton des attirances dans le CAS, a cote des favoris. Decalage en pixels : X positif = droite, Y positif = bas -->
+    <kCasButton value="True" />
+    <kCasButtonOffsetX value="0" />
+    <kCasButtonOffsetY value="0" />
     <!-- Actions en solo, possibles seulement sous certaines emotions -->
     <kEmotionActions value="True" />
     <!-- Sport, musique, jardinage, calins... agissent sur l'emotion -->

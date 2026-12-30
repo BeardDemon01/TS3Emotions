@@ -139,6 +139,18 @@ namespace EmotionsTS3
         public ulong TalkTarget;
         public int TalkKind, TalkMode;
         public float TalkHour, TalkUntil;
+        // Attirances. Les gouts sont ecrits avec 1 de plus : 0 = rien.
+        public bool TastesSet;          // choisis par le joueur ; sinon tires au sort
+        public bool TastesRead;         // choix faits ici, ou deja repris de l'ancien numero du Sim
+        public int LikeOne, LikeTwo, TurnOff;
+        public int Attracted, LoveStyle;
+        public int OldMale, OldFemale;  // preference du jeu avant le choix du joueur
+        public List<ulong> KnownTastes = new List<ulong>();      // Sims dont il connait les gouts
+        public List<ulong> KnownOrientation = new List<ulong>(); // Sims qui lui en ont parle
+        public string TasteSocial;      // conversation en attente
+        public ulong TasteTarget;
+        public int TasteTalk;
+        public float TasteUntil;
         // Compteurs du caractere
         public int Betrayals, Bursts, Holds, WishesDone, StrongWorks, GreatNights, Sessions;
         public float LastEvolution;
@@ -155,6 +167,8 @@ namespace EmotionsTS3
             if (Rumors == null) Rumors = new List<RumorEntry>();
             if (Feelings == null) Feelings = new List<Feeling>();
             if (Moments == null) Moments = new List<MemoryEntry>();
+            if (KnownTastes == null) KnownTastes = new List<ulong>();
+            if (KnownOrientation == null) KnownOrientation = new List<ulong>();
             if (Life == null) Life = new List<LifeEntry>();
             if (Cause == null) Cause = "";
             return this;

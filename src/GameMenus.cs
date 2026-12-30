@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Sims3.Gameplay;
+using Sims3.Gameplay.CAS;
 using Sims3.SimIFace;
 using Sims3.UI;
+using Sims3.UI.CAS;
 using Sims3.UI.GameEntry;
 using Sims3.UI.Hud;
+using Function = Sims3.UI.Function;
 
 namespace EmotionsTS3
 {
@@ -17,6 +20,8 @@ namespace EmotionsTS3
         private static ObjectGuid sTask = ObjectGuid.InvalidObjectGuid;
         private static Puck sPuck;
         private static SceneMgrWindow sScene;
+        private static CASPuck sCas;
+        private static List<Function> sActions = new List<Function>(); // une par ligne ajoutee
 
         public static void Start()
         {
@@ -35,6 +40,8 @@ namespace EmotionsTS3
             }
             sScene = null;
             sPuck = null;
+            sCas = null;
+            CasTastes.Reset();
         }
 
         public override void Simulate()
@@ -57,6 +64,13 @@ namespace EmotionsTS3
                 if (button != null) button.Click += new UIEventHandler<UIButtonClickEventArgs>(OnOptions);
                 if (puck == null || button != null) sPuck = puck;
             }
+            CASPuck cas = CASPuck.Instance;
+            if ((object)cas != (object)sCas)
+            {
+                if (cas != null && cas.mOptionsButton != null) cas.mOptionsButton.Click += new UIEventHandler<UIButtonClickEventArgs>(OnOptions);
+                if (cas == null || cas.mOptionsButton != null) sCas = cas;
+            }
+            CasTastes.Refresh();
             if (sScene == null)
             {
                 sScene = UIManager.GetSceneWindow();
@@ -77,14 +91,32 @@ namespace EmotionsTS3
             {
                 Sims3.UI.OneShotFunctionWithParams task = PuckCommon.mOptionsTask as Sims3.UI.OneShotFunctionWithParams;
                 PuckCommon.OptionsMenuInfo info = task == null ? null : task.mParam as PuckCommon.OptionsMenuInfo;
-                if (info == null || !GameStates.IsLiveState) return;
+                SimDescription edited = CasTastes.Current();
+                if (info == null || edited == null && (CASPuck.Instance != null || !GameStates.IsLiveState)) return;
                 List<string> lines = new List<string>();
-                if (!Store.sDisabled && Main.kMemoryBook && MemoryBook.GameAllows) lines.Add(EmotionText.Get(Store.sNoBook ? "MenuBookOn" : "MenuBookOff"));
-                lines.Add(EmotionText.Get(Store.sDisabled ? "MenuEnable" : "MenuUninstall")); // toujours la derniere
+                List<Function> actions = new List<Function>();
+                if (edited != null)
+                {
+                    lines.Add(EmotionText.Get("MenuTastes", edited.FirstName));
+                    actions.Add(delegate { TasteWindow.Open(CasTastes.Current()); });
+                }
+                else AddLive(lines, actions);
                 if (!AddLines(info.mOptionIds, ref info.mOptionStrings, lines)) return;
+                sActions = actions;
                 task.mFunction = new Sims3.UI.FunctionWithParam(ShowOptions);
             }
             catch (Exception ex) { Main.Error(ex); }
+        }
+
+        private static void AddLive(List<string> lines, List<Function> actions)
+        {
+            if (!Store.sDisabled && Main.kMemoryBook && MemoryBook.GameAllows)
+            {
+                lines.Add(EmotionText.Get(Store.sNoBook ? "MenuBookOn" : "MenuBookOff"));
+                actions.Add(new Function(EmotionMenu.ToggleBook));
+            }
+            lines.Add(EmotionText.Get(Store.sDisabled ? "MenuEnable" : "MenuUninstall"));
+            actions.Add(new Function(EmotionMenu.Toggle));
         }
 
         // Juste sous "Options". Faux si nos lignes y sont deja.
@@ -118,8 +150,8 @@ namespace EmotionsTS3
             if (choice < 0 || info.mOptionIds[choice] != PuckCommon.OptionsMenuItems.Invalid) return;
             try
             {
-                if (choice == info.mOptionIds.LastIndexOf(PuckCommon.OptionsMenuItems.Invalid)) EmotionMenu.Toggle();
-                else EmotionMenu.ToggleBook();
+                int line = choice - info.mOptionIds.IndexOf(PuckCommon.OptionsMenuItems.Invalid);
+                if (line >= 0 && line < sActions.Count) sActions[line]();
             }
             catch (Exception ex) { Main.Error(ex); }
         }

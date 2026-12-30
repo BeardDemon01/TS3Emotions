@@ -55,7 +55,7 @@ Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la
 - `strings/fr.txt` et `strings/en.txt` : textes. L'anglais sert pour toutes les autres langues ; pour en ajouter une, voir `tools/make_package.py`.
 
 ## Pour les moddeurs
-Un autre mod peut classer ses propres moodlets, sans code et sans toucher à celui-ci : voir [docs/MODDEURS.md](docs/MODDEURS.md). `kMapReport` affiche au chargement ce qui a été lu.
+Un autre mod peut classer ses propres moodlets, sans code et sans toucher à celui-ci : voir [docs/MODDEURS.md](docs/MODDEURS.md). Pour aller plus loin : [docs/DEVELOPPEURS.md](docs/DEVELOPPEURS.md). `kMapReport` affiche au chargement ce qui a été lu.
 
 ## Compiler
 `./build.sh <dossier des DLL du jeu>` (Mono et Python 3). DLL nécessaires : mscorlib, System, ScriptCore, SimIFace, UI, Sims3GameplaySystems, Sims3GameplayObjects, avec membres rendus publics comme le fait NRaas. Elles appartiennent à EA et ne sont pas fournies.

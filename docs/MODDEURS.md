@@ -2,7 +2,7 @@
 
 EmotionsTS3 transforme les moodlets en émotions. Sans indication, un moodlet inconnu est classé d'après l'humeur : positif = Joyeux, négatif = Triste, En colère, Tendu ou Mal à l'aise. Avec un petit fichier XML, ton mod choisit lui-même l'émotion et sa force. Il n'y a rien à compiler, et ton mod ne dépend pas d'EmotionsTS3 : sans lui, le jeu ignore ce fichier.
 
-Pour l'instant, on classe des moodlets dans les 21 émotions existantes. On ne peut pas encore en ajouter de nouvelles.
+Pour l'instant, on classe des moodlets dans les 21 émotions existantes. On ne peut pas encore en ajouter de nouvelles : [DEVELOPPEURS.md](DEVELOPPEURS.md) explique pourquoi, et comment lire l'émotion d'un Sim depuis un mod de script.
 
 ## En bref
 1. Copie [`exemple/Exemple_Moodlets.xml`](exemple/Exemple_Moodlets.xml) et renomme la copie avec un nom unique, par exemple `MonPseudo_MonMod.xml`.

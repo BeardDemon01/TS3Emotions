@@ -21,7 +21,7 @@ namespace EmotionsTS3
         // Socials du jeu a essayer dans l'ordre ; null = pas d'interaction pour cette emotion.
         public static string[] Socials(Emotion e)
         {
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Angry: return new string[] { "Yell At", "Argue" };
                 case Emotion.Jealous: return new string[] { "Argue", "Chat" };
@@ -43,14 +43,14 @@ namespace EmotionsTS3
             return null;
         }
 
-        private static bool Romantic(Emotion e) { return e == Emotion.Flirty || (int)e >= EmotionResolver.FirstAdult; }
+        private static bool Romantic(Emotion e) { return Emotions.Base(e) == Emotion.Flirty || Emotions.IsAdult(e); }
 
         public static bool Allowed(Sim actor, Sim target)
         {
             if (!Main.kMoves || Store.sDisabled || actor == target || !EmotionEngine.CanFeel(actor) || !EmotionEngine.CanFeel(target)) return false;
             SimState s = Store.Find(actor.SimDescription.SimDescriptionId);
             if (s == null || s.Level < 2 || target.IsSleeping || Socials((Emotion)s.Emotion) == null) return false;
-            Emotion e = (Emotion)s.Emotion;
+            Emotion e = Emotions.Base((Emotion)s.Emotion);
             if (e == Emotion.Jealous) return actor.SimDescription.Partner == target.SimDescription;
             if (Romantic(e)) return Intimacy.Compatible(actor, target);
             return e != Emotion.Angry || actor.SimDescription.TeenOrAbove && target.SimDescription.TeenOrAbove;
@@ -90,14 +90,15 @@ namespace EmotionsTS3
             Relationship rel = Relationship.Get(actor, target, true);
             float now = EmotionEngine.Now();
             string result = "MoveOk";
-            if (e == Emotion.Jealous) { Intimacy.Confront(actor, s, target); return; }
+            Emotion like = Emotions.Base(e);
+            if (like == Emotion.Jealous) { Intimacy.Confront(actor, s, target); return; }
             if (Romantic(e))
             {
                 if (!Intimacy.Compatible(actor, target)) return;
                 float back = Intimacy.Attraction(target, actor);
-                if (back >= 50f || e == Emotion.Fulfilled)
+                if (back >= 50f || like == Emotion.Fulfilled)
                 {
-                    Feelings.Add(o, e == Emotion.InLove || e == Emotion.Fulfilled ? Emotion.InLove : Emotion.Desire, 2.5f + (back - 50f) / 25f, 4f, EmotionText.Get("DesireLabel", actor.FirstName));
+                    Feelings.Add(o, like == Emotion.InLove || like == Emotion.Fulfilled ? Emotion.InLove : Emotion.Desire, 2.5f + (back - 50f) / 25f, 4f, EmotionText.Get("DesireLabel", actor.FirstName));
                     if (rel != null) rel.LTR.UpdateLiking(6f);
                     result = "MoveHot";
                 }
@@ -107,7 +108,7 @@ namespace EmotionsTS3
                     result = "MoveCold";
                 }
             }
-            else switch (e)
+            else switch (like)
             {
                 case Emotion.Angry:
                     Drama.AddPressure(s, -25f);
@@ -143,7 +144,7 @@ namespace EmotionsTS3
             public override string GetInteractionName(Sim a, Sim target, InteractionObjectPair iop)
             {
                 SimState s = a == null || a.SimDescription == null ? null : Store.Find(a.SimDescription.SimDescriptionId);
-                return EmotionText.Get("Move" + (s == null ? 1 : s.Emotion));
+                return EmotionText.Get("Move" + (s == null ? 1 : (int)Emotions.Base((Emotion)s.Emotion)));
             }
             public override bool Test(Sim a, Sim target, bool isAutonomous, ref GreyedOutTooltipCallback tip) { return !isAutonomous && Moves.Allowed(a, target); }
         }
@@ -269,7 +270,7 @@ namespace EmotionsTS3
         public static Sim.WalkStyle For(Emotion e, int level)
         {
             if (level < 2) return Sim.WalkStyle.AutoSelect;
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Sad:
                 case Emotion.Embarrassed: return Has(BuffNames.WalkOfShame) ? Sim.WalkStyle.WalkOfShameWalk : Sim.WalkStyle.AutoSelect;
@@ -311,7 +312,7 @@ namespace EmotionsTS3
     {
         public static void Check(Sim sim, SimState state, float now)
         {
-            Emotion e = (Emotion)state.Emotion;
+            Emotion e = Emotions.Base((Emotion)state.Emotion);
             bool risky = Main.kEmotionalDeaths && state.Level == 3 && sim.IsSelectable && Intimacy.Adult(sim)
                 && (e == Emotion.Angry || e == Emotion.Embarrassed || e == Emotion.Playful);
             if (!risky) { state.ExtremeSince = 0f; state.ExtremeWarned = false; return; }
@@ -320,7 +321,7 @@ namespace EmotionsTS3
             if (hours >= 3f && !state.ExtremeWarned)
             {
                 state.ExtremeWarned = true;
-                Main.Notify(sim, EmotionText.Get("ExtremeWarning", sim.FirstName), EmotionStyle.Icon(e, 3));
+                Main.Notify(sim, EmotionText.Get("ExtremeWarning", sim.FirstName), EmotionStyle.Icon((Emotion)state.Emotion, 3));
             }
             if (hours < 6f || sim.SimDescription.IsPregnant || !sim.CanBeKilled() || !RandomUtil.RandomChance(sim.SimDescription.Elder ? 8f : 4f)) return;
             state.ExtremeSince = 0f;

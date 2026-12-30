@@ -196,7 +196,7 @@ namespace EmotionsTS3
         public static void Radiate(Sim sim, SimState state)
         {
             if (state.Level < 2 || !Applies(sim.LotCurrent)) return;
-            switch ((Emotion)state.Emotion)
+            switch (Emotions.Base((Emotion)state.Emotion))
             {
                 case Emotion.Happy:
                 case Emotion.Playful:

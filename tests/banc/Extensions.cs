@@ -3,7 +3,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Re
 using Sims3.SimIFace; using Sims3.Gameplay.Utilities; using EmotionsTS3;
 class FakeResources : RealProxy {
   public static readonly Dictionary<ResourceKey, string> Files = new Dictionary<ResourceKey, string>();
-  static List<ResourceKey> sKeys; static int sAt;
+  static List<ResourceKey> sKeys; static int sAt; public static string Locale = "fr-fr";
   public FakeResources(Type t) : base(t) { }
   public override IMessage Invoke(IMessage m) {
     var c = (IMethodCallMessage)m; var mi = (MethodInfo)c.MethodBase; object r = null; string xml;
@@ -11,6 +11,7 @@ class FakeResources : RealProxy {
     else if (mi.Name == "KeySearchMoveNext") r = ++sAt < sKeys.Count;
     else if (mi.Name == "KeySearchGetCurrent") r = sKeys[sAt];
     else if (mi.Name == "ReadXml") r = Files.TryGetValue((ResourceKey)c.Args[0], out xml) ? new System.Xml.XmlTextReader(new StringReader(xml)) : null;
+    else if (mi.Name == "GetLocale") r = Locale;
     else if (mi.Name == "GetType") r = typeof(object);
     else if (mi.ReturnType != typeof(void) && mi.ReturnType.IsValueType) r = Activator.CreateInstance(mi.ReturnType);
     return new ReturnMessage(r, null, 0, c.LogicalCallContext, c);
@@ -45,10 +46,23 @@ static class ExtensionBench {
     r = Load(Map("<Entry><Moodlet>Amused</Moodlet><Weight/></Entry>")); Ok(r.Entries.Count == 271 && r.Problems.Count == 1, "balise <Weight/> : refusee par le jeu, et signalee");
     r = Load(Map("<Entry><!-- a --><Moodlet>0x1234567890ABCDEF</Moodlet><!-- b --><Emotion>Sad</Emotion></Entry>")); Ok(r.Entries.ContainsKey(Custom) && r.Problems.Count == 0, "commentaires dans une <Entry>");
     r = Load("<EmotionsTS3_Map><Entry><Moodlet>0x1234567890ABCDEF</Moodlet><Emotion>Sad</Emotion></Entry></EmotionsTS3_Map>"); Ok(!r.Entries.ContainsKey(Custom), "sans modele vide, le jeu avale la premiere ligne : a garder dans le guide");
-    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%4" : k;
+    const string Row = "<CustomEmotion><Key>{0}</Key><Like>{1}</Like><Color>{2}</Color><Name>{3}</Name><Name_fr>{4}</Name_fr><Effect></Effect><Art></Art><SkillsUp>{5}</SkillsUp><SkillsDown></SkillsDown><Icon></Icon></CustomEmotion>";
+    string none = string.Format(Row, "", "", "", "", "", ""), good = string.Format(Row, "Banc_Nostalgique", "Sad", "C08A5B", "Nostalgic|Very|Lost", "Nostalgique|Tres|Perdu|Nostalgique|Tres|Perdue", "Writing, Painting");
+    const string Use = "<Entry><Moodlet>Amused</Moodlet><Emotion>Banc_Nostalgique</Emotion></Entry>";
+    r = Load(Map(Use).Replace("<EmotionsTS3_Map>", "<EmotionsTS3_Map>" + none + good)); Emotion added; bool there = Emotions.TryFind("banc_nostalgique", out added); var c = Emotions.Find(added);
+    Ok(there && r.Problems.Count == 0 && c.Like == Emotion.Sad && c.Color == 0xFFC08A5B && c.Names[0] == (FakeResources.Locale == "fr-fr" ? "Nostalgique" : "Nostalgic") && c.Names[5] == "Perdue" && c.Effect == null && c.SkillsUp.Length == 2 && c.SkillsDown.Length == 0, "emotion ajoutee : lue, en francais");
+    FakeResources.Locale = "de-de"; Emotions.Clear(); Load(Map(Use).Replace("<EmotionsTS3_Map>", "<EmotionsTS3_Map>" + none + good)); Ok(Emotions.Find(added).Names[0] == "Nostalgic", "langue absente : texte par defaut");
+    foreach (var pair in r.Entries) if (pair.Value.Emotion == added) there = false; Ok(!there && r.ExtensionEntries == 1, "moodlet du jeu classe dans l'emotion ajoutee");
+    Emotions.Clear(); FakeResources.Files[new ResourceKey(9, EmotionMap.kXmlType, EmotionMap.kExtensionGroup)] = "<m>" + none + good + "</m>";
+    r = Load(Map(Use)); Ok(r.Problems.Count == 0 && r.Extensions == 2 && r.ExtensionEntries == 1, "un mod peut utiliser l'emotion d'un autre, quel que soit l'ordre : " + string.Join(" ; ", r.Problems.ToArray()));
+    FakeResources.Files.Remove(new ResourceKey(9, EmotionMap.kXmlType, EmotionMap.kExtensionGroup)); Emotions.Clear();
+    r = Load(Map(Use)); Ok(r.Problems.Count == 1 && r.Entries.Count == 271, "emotion inconnue : ligne refusee et signalee");
+    r = Load("<m>" + none + string.Format(Row, "Banc_Faux", "Triste", "zz", "a|b", "", "Peindre") + "</m>"); Ok(Emotions.CustomCount == 0 && r.Problems.Count == 3, "description fausse : refusee et expliquee : " + string.Join(" ; ", r.Problems.ToArray()));
+    r = Load(null);
+    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%4" : k;
     typeof(EmotionMap).GetMethod("Report", A).Invoke(null, new object[] { r });
     var waiting = (List<string>)typeof(EmotionsTS3.Main).GetField("sWaiting", A).GetValue(null);
-    Ok(waiting.Count == 1 && waiting[0] == "271|1|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
+    Ok(waiting.Count == 1 && waiting[0] == "271|0|0|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
     return fail;
   }
 }

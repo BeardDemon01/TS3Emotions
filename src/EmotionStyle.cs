@@ -12,12 +12,18 @@ namespace EmotionsTS3
             0xFFE0366B, 0xFFFF8FA3, 0xFF6FAE4E, 0xFFB5568F, 0xFFFFB37A
         };
 
-        public static Color ColorOf(Emotion e) { return new Color(sColors[(int)e]); }
+        private static uint Raw(Emotion e)
+        {
+            CustomEmotion c = Emotions.Find(e);
+            return c != null && c.HasColor ? c.Color : sColors[(int)Emotions.Base(e)];
+        }
+
+        public static Color ColorOf(Emotion e) { return new Color(Raw(e)); }
 
         // Version claire, pour que le texte sombre reste lisible.
         public static Color Pastel(Emotion e)
         {
-            uint c = sColors[(int)e];
+            uint c = Raw(e);
             uint r = (((c >> 16) & 0xFF) + 0xFF) / 2, g = (((c >> 8) & 0xFF) + 0xFF) / 2, b = ((c & 0xFF) + 0xFF) / 2;
             return new Color(0xFF000000 | (r << 16) | (g << 8) | b);
         }
@@ -26,14 +32,22 @@ namespace EmotionsTS3
         public static Color Dark(Emotion e)
         {
             if (e == Emotion.Fine) return new Color(0xFF1C2C6E);
-            uint c = sColors[(int)e];
+            uint c = Raw(e);
             return new Color(0xFF000000 | (((c >> 16) & 0xFF) * 6 / 10 << 16) | (((c >> 8) & 0xFF) * 6 / 10 << 8) | ((c & 0xFF) * 6 / 10));
         }
 
         public static string Icon(Emotion e, int level)
         {
             if (level < 1) level = 1;
-            return "emotionsts3_" + (int)e + "_" + level;
+            CustomEmotion c = Emotions.Find(e);
+            return (c != null && c.Icon != null ? c.Icon : "emotionsts3_" + (int)Emotions.Base(e)) + "_" + level;
+        }
+
+        // Image de la plaque du panneau.
+        public static string Plate(Emotion e, int level)
+        {
+            CustomEmotion c = Emotions.Find(e);
+            return (c != null && c.Icon != null ? c.Icon + "_plate" : "emotionsts3_plate_" + (int)Emotions.Base(e)) + "_" + level;
         }
 
         public static ResourceKey IconKey(Emotion e, int level) { return ResourceKey.CreatePNGKey(Icon(e, level), 0); }

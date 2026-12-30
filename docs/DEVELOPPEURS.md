@@ -4,7 +4,7 @@
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. Les exemples C# ci-dessous compilent avec les DLL du jeu, mais n'ont pas encore été essayés en jeu.
+**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. Les émotions ajoutées passent le banc d'essai, mais n'ont pas encore été essayées en jeu. Les exemples C# compilent avec les DLL du jeu.
 
 ## Ce qu'un autre mod peut faire
 
@@ -15,9 +15,11 @@ Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.
 | Faire ignorer un moodlet | Oui | Même fichier, émotion `Fine` |
 | Provoquer une émotion chez un Sim | Oui | Ajouter au Sim un moodlet classé |
 | Savoir quelle émotion un Sim ressent | Oui | Chercher le moodlet d'émotion, voir plus bas |
-| Connaître le niveau, la cause ou les souvenirs | Pas de façon stable | Classes internes, elles peuvent changer |
-| **Ajouter une nouvelle émotion** | **Non** | Il faut modifier EmotionsTS3, voir plus bas |
-| Changer le nom, l'icône, la couleur ou les effets d'une émotion | Non | Il faut modifier EmotionsTS3 |
+| Connaître le niveau d'une émotion | Oui | `EmotionApi`, voir plus bas |
+| Connaître la cause ou les souvenirs | Pas de façon stable | Classes internes, elles peuvent changer |
+| **Ajouter une nouvelle émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-émotion) |
+| Donner à une nouvelle émotion un comportement inédit | Non | Elle suit son modèle ; il faut modifier EmotionsTS3 |
+| Changer une des 21 émotions du mod | Non | Il faut modifier EmotionsTS3 |
 
 ## Comment une émotion est calculée
 1. `EmotionMap` transforme chaque moodlet du Sim en `Contribution` : une émotion, un poids, et « petit confort » ou non.
@@ -59,8 +61,22 @@ public static int EmotionOf(Sim sim)
 
 Ces numéros sont écrits dans les sauvegardes : ils ne changeront pas. Les émotions 16 à 20 sont réservées aux jeunes adultes et plus.
 
+- Une émotion ajoutée par un mod utilise le moodlet de son modèle : cette méthode renvoie donc le numéro du modèle.
 - N'ajoute et ne retire jamais ces moodlets toi-même : le prochain calcul les remplacerait. Pour provoquer une émotion, passe par un moodlet classé.
 - N'utilise pas d'identifiant de cette plage pour tes moodlets.
+
+### Avec les émotions ajoutées et le niveau
+`EmotionApi` connaît toutes les émotions. `NameOf(sim)` renvoie leur nom, comme `Sad` ou `MonPseudo_Nostalgic`, et `LevelOf(sim)` le niveau de 0 à 3. On l'appelle par réflexion, sans référencer EmotionsTS3 :
+
+```csharp
+// using System; using System.Reflection;
+public static string EmotionNameOf(Sim sim)
+{
+    Type api = Type.GetType("EmotionsTS3.EmotionApi, EmotionsTS3");
+    if (api == null) return "Fine"; // EmotionsTS3 absent
+    return (string)api.GetMethod("NameOf").Invoke(null, new object[] { sim });
+}
+```
 
 ## Provoquer une émotion
 Classe ton moodlet dans le fichier XML, puis donne-le au Sim comme d'habitude :
@@ -75,18 +91,24 @@ L'émotion suit au prochain calcul. Elle n'est pas garantie : un autre moodlet p
 Tu peux compter sur ces éléments :
 - le format du fichier XML, son type `0x0333406C` et son groupe `0x454D4F54` ;
 - les noms anglais des émotions et leurs numéros ;
-- les identifiants des moodlets d'émotion.
+- les identifiants des moodlets d'émotion ;
+- `EmotionApi.NameOf` et `EmotionApi.LevelOf` ;
+- le numéro d'une émotion ajoutée, tiré de sa `Key` et de son `Like`.
 
 Tout le reste est interne, même les classes marquées `public` (`Store`, `SimState`, `EmotionEngine`...).
 
-## Pourquoi on ne peut pas encore ajouter d'émotion
-Les 21 émotions, `Fine` comprise, sont une énumération fixe, et leur numéro sert partout : sauvegardes, identifiants, textes et images. Il manque trois choses pour qu'un autre mod en ajoute une :
-1. **Une identité stable.** Deux mods prendraient sinon le même numéro 21. Il faudrait un identifiant unique, sauvegardé à la place du numéro.
-2. **Une description fournie par le mod** : nom et effet par langue, couleur, icônes, âge minimum, compétences et comportement.
-3. **Un repli.** Si le mod est retiré, la sauvegarde contient une émotion inconnue : il faut une émotion de remplacement parmi les 21.
+## Comment marche une émotion ajoutée
+Son numéro contient trois choses : un bit qui dit « ajoutée par un mod », 25 bits tirés de sa `Key`, et 5 bits pour son modèle. Conséquences :
+1. **Le format des sauvegardes ne change pas.** Le numéro va dans les mêmes champs que les 21 autres, et les parties existantes restent lisibles.
+2. **Le numéro est le même partout**, quel que soit l'ordre des mods. Si deux émotions tombaient sur le même, la seconde serait refusée et signalée par `kMapReport`.
+3. **Le modèle survit au retrait du mod**, puisqu'il est dans le numéro.
+
+Dans le code, `Emotions.Base(e)` donne le modèle. Utilise-le dans chaque `switch` ou tableau indexé par émotion, et `Emotions.IsAdult(e)` pour l'âge.
+
+Une version d'EmotionsTS3 plus ancienne ne connaît pas ces numéros : ne rouvre pas avec elle une sauvegarde qui contient une émotion ajoutée.
 
 ## Ajouter une émotion dans le code du mod
-En attendant, une nouvelle émotion passe par une modification d'EmotionsTS3. Son numéro doit être le suivant, 21, à la fin de l'énumération.
+Pour une émotion au comportement inédit, il faut modifier EmotionsTS3. Son numéro doit être le suivant, 21, à la fin de l'énumération.
 
 Obligatoire, sinon le mod plante ou affiche des clés brutes :
 
@@ -99,7 +121,7 @@ Obligatoire, sinon le mod plante ou affiche des clés brutes :
 | `tools/make_plates.py` | `range(21)` devient `range(22)` |
 | `tests/banc/Bench.cs` | Les vérifications qui comptent 20 moodlets ou 21 émotions |
 
-Attention : le mod considère tout numéro à partir de `FirstAdult` (16) comme réservé aux adultes, dans `Insight.cs` et `Moves.cs`. Pour une émotion tout public, il faut d'abord remplacer ces deux comparaisons. Pour une émotion d'adulte, il faut l'ajouter à `EmotionResolver.Public`, qui protège les plus jeunes.
+Attention : `Emotions.IsAdult` considère tout numéro à partir de `FirstAdult` (16) comme réservé aux adultes. Pour une émotion tout public, il faut d'abord changer cette méthode. Pour une émotion d'adulte, il faut l'ajouter à `EmotionResolver.Public`, qui protège les plus jeunes.
 
 Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 

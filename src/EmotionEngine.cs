@@ -157,7 +157,7 @@ namespace EmotionsTS3
             if (t == null) return 1f;
             float f = 1f;
             if (t.HasElement(TraitNames.OverEmotional)) f *= 1.3f;
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Angry:
                     if (t.HasElement(TraitNames.HotHeaded)) f *= 1.6f;
@@ -212,7 +212,7 @@ namespace EmotionsTS3
             for (int i = 1; i < EmotionResolver.Count; i++)
             {
                 BuffNames other = EmotionBuff.GuidOf((Emotion)i);
-                if ((i != state.Emotion || state.Level == 0) && bm.HasElement(other)) bm.RemoveElement(other);
+                if ((i != (int)Emotions.Base((Emotion)state.Emotion) || state.Level == 0) && bm.HasElement(other)) bm.RemoveElement(other);
             }
             if (state.Level == 0) return;
 
@@ -269,7 +269,14 @@ namespace EmotionsTS3
             SkillManager sm = sim.SkillManager;
             if (sm == null || state.Level == 0) return;
             float a = Main.kSkillBonusPerLevel * state.Level;
-            switch ((Emotion)state.Emotion)
+            CustomEmotion custom = Emotions.Find((Emotion)state.Emotion);
+            if (custom != null && custom.SkillsUp != null)
+            {
+                foreach (ulong skill in custom.SkillsUp) Bonus(state, sm, a, (SkillNames)skill);
+                foreach (ulong skill in custom.SkillsDown) Bonus(state, sm, -a, (SkillNames)skill);
+                return;
+            }
+            switch (Emotions.Base((Emotion)state.Emotion))
             {
                 case Emotion.Focused:
                     Bonus(state, sm, a, SkillNames.Logic, SkillNames.Handiness, SkillNames.Gardening, SkillNames.Fishing); break;

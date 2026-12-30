@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status:** loading a table supplied by another mod has been tried in game. The C# examples below compile against the game's DLLs, but have not been tried in game yet.
+**Status:** loading a table supplied by another mod has been tried in game. Added emotions pass the test bench, but have not been tried in game yet. The C# examples compile against the game's DLLs.
 
 ## What another mod can do
 
@@ -15,9 +15,11 @@ If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md)
 | Have a moodlet ignored | Yes | Same file, emotion `Fine` |
 | Trigger an emotion in a Sim | Yes | Give the Sim a sorted moodlet |
 | Know which emotion a Sim feels | Yes | Look for the emotion moodlet, see below |
-| Know the level, cause or memories | Not in a stable way | Internal classes, they may change |
-| **Add a new emotion** | **No** | EmotionsTS3 itself must be changed, see below |
-| Change an emotion's name, icon, colour or effects | No | EmotionsTS3 itself must be changed |
+| Know an emotion's level | Yes | `EmotionApi`, see below |
+| Know the cause or memories | Not in a stable way | Internal classes, they may change |
+| **Add a new emotion** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-emotion) |
+| Give a new emotion a brand new behaviour | No | It follows its model; EmotionsTS3 itself must be changed |
+| Change one of the mod's 21 emotions | No | EmotionsTS3 itself must be changed |
 
 ## How an emotion is worked out
 1. `EmotionMap` turns each of the Sim's moodlets into a `Contribution`: an emotion, a weight, and whether it is a small comfort.
@@ -59,8 +61,22 @@ public static int EmotionOf(Sim sim)
 
 These numbers are written in save files, so they will not change. Emotions 16 to 20 are reserved for young adults and older.
 
+- An emotion added by a mod uses its model's moodlet, so this method returns the model's number.
 - Never add or remove these moodlets yourself: the next update would replace them. To trigger an emotion, use a sorted moodlet.
 - Do not use an identifier from this range for your own moodlets.
+
+### With added emotions and the level
+`EmotionApi` knows every emotion. `NameOf(sim)` returns its name, such as `Sad` or `MyName_Nostalgic`, and `LevelOf(sim)` the level from 0 to 3. Call it through reflection, without referencing EmotionsTS3:
+
+```csharp
+// using System; using System.Reflection;
+public static string EmotionNameOf(Sim sim)
+{
+    Type api = Type.GetType("EmotionsTS3.EmotionApi, EmotionsTS3");
+    if (api == null) return "Fine"; // EmotionsTS3 not installed
+    return (string)api.GetMethod("NameOf").Invoke(null, new object[] { sim });
+}
+```
 
 ## Triggering an emotion
 Sort your moodlet in the XML file, then give it to the Sim as usual:
@@ -75,18 +91,24 @@ The emotion follows at the next update. It is not guaranteed: a stronger moodlet
 You can rely on:
 - the XML file format, its type `0x0333406C` and its group `0x454D4F54`;
 - the emotions' English names and numbers;
-- the emotion moodlets' identifiers.
+- the emotion moodlets' identifiers;
+- `EmotionApi.NameOf` and `EmotionApi.LevelOf`;
+- an added emotion's number, derived from its `Key` and `Like`.
 
 Everything else is internal, even classes marked `public` (`Store`, `SimState`, `EmotionEngine`...).
 
-## Why you cannot add an emotion yet
-The 21 emotions, `Fine` included, are a fixed enumeration, and their number is used everywhere: save files, identifiers, texts and images. Three things are missing before another mod can add one:
-1. **A stable identity.** Otherwise two mods would both take number 21. A unique identifier would have to be saved instead of the number.
-2. **A description supplied by the mod**: name and effect per language, colour, icons, minimum age, skills and behaviour.
-3. **A fallback.** If the mod is removed, the save contains an unknown emotion: one of the 21 has to replace it.
+## How an added emotion works
+Its number holds three things: one bit meaning "added by a mod", 25 bits derived from its `Key`, and 5 bits for its model. As a result:
+1. **The save format does not change.** The number goes in the same fields as the other 21, and existing saves stay readable.
+2. **The number is the same everywhere**, whatever the order of the mods. If two emotions landed on the same one, the second would be refused and reported by `kMapReport`.
+3. **The model survives the mod's removal**, since it is in the number.
+
+In the code, `Emotions.Base(e)` gives the model. Use it in every `switch` or array indexed by emotion, and `Emotions.IsAdult(e)` for age.
+
+An older version of EmotionsTS3 does not know these numbers: do not reopen with it a save that contains an added emotion.
 
 ## Adding an emotion in the mod's own code
-Until then, a new emotion means changing EmotionsTS3. Its number must be the next one, 21, at the end of the enumeration.
+An emotion with a brand new behaviour means changing EmotionsTS3. Its number must be the next one, 21, at the end of the enumeration.
 
 Required, otherwise the mod crashes or shows raw keys:
 
@@ -99,7 +121,7 @@ Required, otherwise the mod crashes or shows raw keys:
 | `tools/make_plates.py` | `range(21)` becomes `range(22)` |
 | `tests/banc/Bench.cs` | The checks that count 20 moodlets or 21 emotions |
 
-Careful: the mod treats every number from `FirstAdult` (16) up as adults only, in `Insight.cs` and `Moves.cs`. For an all-ages emotion, replace those two comparisons first. For an adult emotion, add it to `EmotionResolver.Public`, which protects younger Sims.
+Careful: `Emotions.IsAdult` treats every number from `FirstAdult` (16) up as adults only. For an all-ages emotion, change that method first. For an adult emotion, add it to `EmotionResolver.Public`, which protects younger Sims.
 
 Optional, without which the emotion exists but has no particular effect:
 

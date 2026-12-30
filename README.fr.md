@@ -52,7 +52,7 @@ Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. E
 - Cinq émotions : Désir, Amour, Jalousie, Manque, Comblé.
 - Attirances et répulsion (`kAttraction`) : jusqu'à deux choses qui plaisent et une qui refroidit, parmi 38 critères. Couleur des cheveux et des yeux, silhouette, barbe, lunettes, bijoux, tenue, caractère, talents, réussite... Tirées au sort pour chaque Sim, ou choisies par toi. Un Sim ne reçoit jamais au hasard un physique qui le refroidit.
 - Orientation : hommes, femmes, les deux, personne, ou laisser le jeu décider ; et désir et amour, asexualité ou aromantisme. Elle passe avant les goûts, et ton choix l'emporte toujours. Une avance hors de l'orientation d'un Sim ne provoque aucune réaction hostile du mod.
-- Où choisir : dans le CAS, section « Attirances » du panneau Personnalité, sous la voix (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`) : clique sur une case pour la changer. Aussi par le bouton « ... » du CAS ; en jeu, plaque de l'émotion > « Attirances et orientation ».
+- Où choisir : dans le CAS, quatrième onglet du panneau Personnalité, l'aimant (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`) : clique sur une case en haut, puis sur une icône de la grille, rangée par catégorie. Aussi par le bouton « ... » du CAS ; en jeu, plaque de l'émotion > « Attirances et orientation ».
 - Conversations « Attirances... » (`kTasteTalks`) : demander ce qui attire, avouer un faible, avouer son attirance, parler de son orientation.
 - Désir accumulé (`kLibido`) : il monte avec les jours, et la nuit peut être torride, agréable ou décevante.
 - Jalousie (`kJealousy`) : un doute, puis une question, puis une crise, fondée ou non.

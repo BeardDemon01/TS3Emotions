@@ -41,6 +41,9 @@ static class TasteTests {
       if (n != e && n != Emotion.Happy && n != Emotion.Fine) kind = false; // jamais une emotion negative
     }
     Ok(kind && TasteRules.Suit(Emotion.Desire, false, true) == Emotion.Flirty && TasteRules.Suit(Emotion.InLove, true, false) == Emotion.Happy && TasteRules.Suit(Emotion.Craving, false, true) == Emotion.Fine, "une orientation ne donne jamais d'emotion negative");
+    int placed = 0, most = 0; bool once = true; for (int i = 0; i < TasteRules.Count; i++) { int n = 0; foreach (int[] g in TasteRules.Groups) foreach (int x in g) if (x == i) n++; if (n != 1 || TasteRules.GroupOf(i) < 0) once = false; placed += n; }
+    foreach (int[] g in TasteRules.Groups) most = Math.Max(most, g.Length);
+    Ok(once && placed == TasteRules.Count && most <= 14 && TasteRules.GroupOf(-1) == -1, "categories : chaque critere une seule fois, et la grille suffit");
     Ok(TasteRules.AskChance(-100) == 25 && TasteRules.AskChance(100) == 95 && TasteRules.Shares(60) && !TasteRules.Shares(30), "reponses");
     return fail;
   }

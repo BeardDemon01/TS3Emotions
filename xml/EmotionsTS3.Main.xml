@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base>
+  <Current_Tuning>
+    <kInstantiator value="True" />
+    <!-- Poids de chaque moodlet supplementaire sur la meme emotion (1 = Sims 4) -->
+    <kStacking value="0.6" />
+    <!-- Avance necessaire pour changer d'emotion (1 = Sims 4) -->
+    <kSwitchMargin value="1.25" />
+    <!-- Heures de jeu pour qu'une emotion perde la moitie de sa force -->
+    <kHalfLifeHours value="1.5" />
+    <!-- Bonus ou malus d'apprentissage par niveau (0.1 = 10 %) -->
+    <kSkillBonusPerLevel value="0.1" />
+    <!-- Chance (en %) par niveau, toutes les 30 minutes, qu'un Sim inoccupe agisse selon son emotion -->
+    <kNudgeChancePerLevel value="15" />
+    <kNudgeActiveHousehold value="True" />
+    <kNotifications value="True" />
+    <kNotificationPortraits value="False" />
+    <!-- Plaque du panneau. Lift : True = remonte le portrait, le soleil et la lune pour lui faire de la place -->
+    <kShowBanner value="True" />
+    <kLiftPortrait value="True" />
+    <kPlateWidth value="96" />
+    <kPlateHeight value="30" />
+    <!-- Decalage en pixels : X positif = droite, Y positif = bas -->
+    <kBannerOffsetX value="0" />
+    <kBannerOffsetY value="0" />
+    <!-- Au survol de la jauge : l'emotion, le bien-etre et les besoins qui manquent -->
+    <kMoodTooltip value="True" />
+    <!-- La jauge d'humeur prend la couleur de l'emotion -->
+    <kTintMoodBar value="True" />
+    <!-- Les emotions fortes se transmettent dans une piece -->
+    <kContagion value="True" />
+    <!-- Question posee au joueur quand une emotion difficile atteint le niveau 3 -->
+    <kChoices value="True" />
+    <kChoiceCooldownHours value="24" />
+    <!-- Jours entre deux anniversaires d'un souvenir fort (28 = quatre saisons de 7 jours) -->
+    <kDaysPerYear value="28" />
+    <!-- Les temoins racontent, et l'histoire se deforme -->
+    <kRumors value="True" />
+    <!-- L'emotion des Sims hors de la famille se devine : plus on est proche, plus on voit juste -->
+    <kHiddenEmotions value="True" />
+    <!-- Au survol d'un Sim : "Marc semble en colere" -->
+    <kHoverHints value="True" />
+    <!-- Chaque maison garde une ambiance -->
+    <kHomeMood value="True" />
+    <!-- Sims du reste de la ville recalcules toutes les 10 minutes de jeu (0 = aucun) -->
+    <kTownSimsPerTick value="4" />
+    <kMaxMemories value="20" />
+    <!-- Attirance entre adultes, selon les gouts de chacun -->
+    <kAttraction value="True" />
+    <!-- Manque et desir qui montent avec les jours (adultes) -->
+    <kLibido value="True" />
+    <!-- Doute progressif quand le partenaire flirte ailleurs (adultes) -->
+    <kJealousy value="True" />
+    <!-- L'emotion du matin change la journee de travail ou d'ecole -->
+    <kWork value="True" />
+    <!-- Envies du moment, et points de bonheur a la cle -->
+    <kWishes value="True" />
+    <kWishReward value="250" />
+    <!-- Chance (en %) de faire un reve marquant -->
+    <kDreamChance value="40" />
+    <!-- Oeuvres teintees par l'emotion de leur auteur -->
+    <kAuras value="True" />
+    <!-- Portraits et toiles qui rappellent quelqu'un -->
+    <kKeepsakes value="True" />
+    <!-- La famille en veut a qui trahit l'un des siens -->
+    <kGrudges value="True" />
+    <!-- Proposer de changer un trait apres des evenements repetes -->
+    <kEvolution value="True" />
+    <!-- Les Sims non diriges reagissent selon leur caractere -->
+    <kNpcReactions value="True" />
+    <!-- Interactions propres a chaque emotion forte -->
+    <kMoves value="True" />
+    <!-- Seance de therapie a l'hopital -->
+    <kTherapy value="True" />
+    <kTherapyCost value="150" />
+    <!-- Demarches selon l'emotion -->
+    <kWalkStyles value="True" />
+    <!-- True : une emotion poussee a bout pendant des heures peut tuer -->
+    <kEmotionalDeaths value="False" />
+  </Current_Tuning>
+</base>

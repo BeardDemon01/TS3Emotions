@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using Sims3.SimIFace;
+
+namespace EmotionsTS3
+{
+    // Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes.
+    public enum MemoryKind { Dispute = 0, Betrayal, FirstKiss, Marriage, Death, Birth, FamilyGrudge, FirstNight }
+
+    [Persistable]
+    public class MemoryEntry
+    {
+        public int Kind;
+        public ulong OtherId;
+        public string OtherName;
+        public int Emotion;
+        public float Strength;
+        public float Hour;
+        public ulong LotId;             // 0 = chez soi ou dans la rue : pas de lieu marquant
+        public int LastAnniversary;
+        public float LastApology = -1000f;
+
+        public MemoryEntry() { }
+
+        public float Current(float now) { return EmotionResolver.MemoryStrength(Strength, (now - Hour) / 24f); }
+    }
+
+    // Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes.
+    public enum RumorKind { Dispute = 0, Betrayal, Burst }
+
+    [Persistable]
+    public class RumorEntry
+    {
+        public int Kind;
+        public ulong CulpritId;
+        public string CulpritName;
+        public ulong VictimId;
+        public string VictimName;
+        public float Strength;
+        public float Hour;      // heure des faits : identifie l'histoire
+        public int Hops;        // 0 = temoin direct
+        public bool Applied;    // la relation a deja ete touchee
+
+        public RumorEntry() { }
+        public RumorEntry Copy() { RumorEntry r = (RumorEntry)MemberwiseClone(); r.Applied = false; return r; }
+    }
+
+    // Un sentiment passager : reve, nuit, envie comblee, journee de travail, regret...
+    [Persistable]
+    public class Feeling
+    {
+        public string Label;
+        public int Emotion;
+        public float Weight;
+        public float Until;
+        public Feeling() { }
+    }
+
+    // Une ligne de la frise de vie.
+    [Persistable]
+    public class LifeEntry
+    {
+        public string Key;
+        public string Arg;
+        public float Hour;
+        public LifeEntry() { }
+    }
+
+    // Une oeuvre qui garde l'emotion de son auteur.
+    [Persistable]
+    public class AuraEntry
+    {
+        public ObjectGuid Id;
+        public int Emotion;
+        public int Level;
+        public string Author;
+        public string Type;     // classe de l'objet, et auteur : verifient que l'identifiant designe toujours la meme oeuvre
+        public ulong AuthorId;
+        public AuraEntry() { }
+    }
+
+    [Persistable]
+    public class SimState
+    {
+        public int Emotion;
+        public int Level;
+        public int Secondary;
+        public float Score;
+        public string Cause = "";
+        public float LastUpdate = -1f;
+        public float LastNudge = -1000f;
+        public float LastChoice = -1000f;
+        public float LastRelief = -1000f;
+        public float Pressure;          // emotions refoulees, de 0 a 100
+        public float BurstUntil;
+        public int DampEmotion;         // emotion apaisee par un choix du joueur
+        public float DampFactor = 1f;
+        public float DampUntil;
+        public List<MemoryEntry> Memories = new List<MemoryEntry>();
+        public Dictionary<ulong, float> Exposure = new Dictionary<ulong, float>();
+        public Dictionary<ulong, float> ExposureHour = new Dictionary<ulong, float>();
+        // Bonus de competence deja appliques, pour pouvoir les retirer exactement.
+        public Dictionary<ulong, float> Skills = new Dictionary<ulong, float>();
+
+        public bool Asleep;             // emotion suspendue
+        public int MissingDays;         // jours de suite ou le jeu ne trouve plus ce Sim
+        public List<RumorEntry> Rumors = new List<RumorEntry>();
+
+        // Nouveautes de la 0.6. Zero ou null = rien : c'est ce que donne une ancienne sauvegarde.
+        public List<Feeling> Feelings = new List<Feeling>();
+        public List<LifeEntry> Life = new List<LifeEntry>();
+        public float SleepStart;
+        public int WorkEmotion, WorkLevel;
+        public int Wish;                // WishKind, 0 = aucune
+        public float WishUntil, LastWish;
+        public int Walk;                // demarche demandee au jeu
+        public float ExtremeSince;      // debut d'une emotion poussee a bout
+        public bool ExtremeWarned;
+        public float Libido;            // 0 a 100, adultes seulement
+        public float LastNight;
+        public ulong LastNightWith;
+        public float LastAffair;        // derniere infidelite
+        public float Doubt;             // jalousie, 0 a 100
+        public ulong DoubtId, RivalId;
+        public string RivalName;
+        public float LastDoubtTalk;
+        public ulong MoveTarget;        // interaction d'emotion en attente
+        public string MoveSocial;
+        public int MoveEmotion;
+        public float MoveUntil;
+        // Compteurs du caractere
+        public int Betrayals, Bursts, Holds, WishesDone, StrongWorks, GreatNights, Sessions;
+        public float LastEvolution;
+
+        public SimState() { }
+
+        // Une sauvegarde d'une version precedente ne contient pas les listes ajoutees depuis.
+        public SimState Repair()
+        {
+            if (Memories == null) Memories = new List<MemoryEntry>();
+            if (Exposure == null) Exposure = new Dictionary<ulong, float>();
+            if (ExposureHour == null) ExposureHour = new Dictionary<ulong, float>();
+            if (Skills == null) Skills = new Dictionary<ulong, float>();
+            if (Rumors == null) Rumors = new List<RumorEntry>();
+            if (Feelings == null) Feelings = new List<Feeling>();
+            if (Life == null) Life = new List<LifeEntry>();
+            if (Cause == null) Cause = "";
+            return this;
+        }
+    }
+
+    public static class Store
+    {
+        [PersistableStatic]
+        private static Dictionary<ulong, SimState> sStates;
+
+        [PersistableStatic]
+        public static bool sDisabled;
+
+        [PersistableStatic]
+        private static Dictionary<ulong, float> sLotMoods;
+
+        // Heure du dernier entretien quotidien : survit aux sauvegardes, sinon les parties courtes n'en ont jamais.
+        [PersistableStatic]
+        public static float sLastDaily;
+
+        [PersistableStatic]
+        private static List<AuraEntry> sAuras;
+
+        public static List<AuraEntry> Auras
+        {
+            get { if (sAuras == null) sAuras = new List<AuraEntry>(); return sAuras; }
+        }
+
+        public static float LotMood(ulong lot)
+        {
+            float v;
+            return sLotMoods != null && sLotMoods.TryGetValue(lot, out v) ? v : 0f;
+        }
+
+        public static void SetLotMood(ulong lot, float value)
+        {
+            if (sLotMoods == null) sLotMoods = new Dictionary<ulong, float>();
+            if (Math.Abs(value) < 0.05f) sLotMoods.Remove(lot); else sLotMoods[lot] = value;
+        }
+
+        // Une maison oublie peu a peu, en bien comme en mal.
+        public static void FadeLotMoods()
+        {
+            if (sLotMoods == null) return;
+            foreach (ulong lot in new List<ulong>(sLotMoods.Keys))
+            {
+                float v = sLotMoods[lot] * 0.93f;
+                SetLotMood(lot, Math.Abs(v) < 0.5f ? 0f : v);
+            }
+        }
+
+        public static void Remove(ulong id) { if (sStates != null) sStates.Remove(id); }
+
+        public static SimState Get(ulong id)
+        {
+            if (sStates == null) sStates = new Dictionary<ulong, SimState>();
+            SimState state;
+            if (!sStates.TryGetValue(id, out state))
+            {
+                state = new SimState();
+                sStates.Add(id, state);
+            }
+            return state.Repair();
+        }
+
+        public static SimState Find(ulong id)
+        {
+            SimState state;
+            return sStates != null && sStates.TryGetValue(id, out state) && state != null ? state.Repair() : null;
+        }
+
+        public static List<ulong> Ids()
+        {
+            return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
+        }
+
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; }
+    }
+}

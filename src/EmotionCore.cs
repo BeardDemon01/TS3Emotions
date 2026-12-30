@@ -1,0 +1,398 @@
+// Calcul des emotions. AUCUNE dependance au jeu : ce fichier se teste hors des Sims 3.
+using System;
+using System.Collections.Generic;
+
+namespace EmotionsTS3
+{
+    // Ne pas changer l'ordre : ces valeurs sont ecrites dans les sauvegardes.
+    public enum Emotion
+    {
+        Fine = 0, Happy, Confident, Energized, Flirty, Focused, Inspired, Playful,
+        Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable,
+        // Reservees aux adultes (jeune adulte et plus) : voir Intimacy.Adult.
+        Desire = 16, InLove, Jealous, Craving, Fulfilled
+    }
+
+    public class Contribution
+    {
+        public string Label;
+        public Emotion Emotion;
+        public float Weight;
+        public bool Comfort;   // petit confort (decor, repas...) : plafonne
+
+        public Contribution() { }
+        public Contribution(string label, Emotion emotion, float weight, bool comfort)
+        {
+            Label = label; Emotion = emotion; Weight = weight; Comfort = comfort;
+        }
+    }
+
+    public class ResolverSettings
+    {
+        public float Stacking = 0.6f;        // chaque moodlet de plus sur la meme emotion compte moins
+        public float ComfortCap = 2f;        // le confort seul ne depasse jamais le niveau 1
+        public float SwitchMargin = 1.25f;   // une nouvelle emotion doit etre 25 % plus forte
+        public float HalfLifeHours = 1.5f;   // une emotion s'attenue au lieu de disparaitre d'un coup
+        public float SpecificOverHappy = 0.6f;
+        public float SecondaryRatio = 0.6f;  // seuil des emotions melangees
+        public float Level1 = 1f;
+        public float Level2 = 3f;
+        public float Level3 = 6f;
+    }
+
+    public class EmotionResult
+    {
+        public Emotion Primary = Emotion.Fine;
+        public int Level;
+        public float Score;
+        public Emotion Secondary = Emotion.Fine;
+        public string Cause = "";
+        public bool Lingering;   // la cause a disparu, l'emotion retombe
+    }
+
+    public static class EmotionResolver
+    {
+        public const int Count = 21;
+        public const int FirstAdult = 16;
+
+        public static int LevelOf(float score, ResolverSettings s)
+        {
+            if (score >= s.Level3) return 3;
+            if (score >= s.Level2) return 2;
+            return score >= s.Level1 ? 1 : 0;
+        }
+
+        private static int ByWeight(Contribution a, Contribution b)
+        {
+            return b.Weight.CompareTo(a.Weight);
+        }
+
+        public static float[] Scores(List<Contribution> input, ResolverSettings s, string[] causes)
+        {
+            List<Contribution> list = new List<Contribution>(input);
+            list.Sort(ByWeight);
+
+            float[] scores = new float[Count];
+            float[] comfort = new float[Count];
+            float[] factor = new float[Count];
+            for (int i = 0; i < Count; i++) factor[i] = 1f;
+
+            foreach (Contribution c in list)
+            {
+                int e = (int)c.Emotion;
+                if (e <= 0 || e >= Count || c.Weight <= 0f) continue;
+                if (causes[e] == null) causes[e] = c.Label;
+                if (c.Comfort) comfort[e] += c.Weight * factor[e];
+                else scores[e] += c.Weight * factor[e];
+                factor[e] *= s.Stacking;
+            }
+            for (int i = 0; i < Count; i++) scores[i] += Math.Min(comfort[i], s.ComfortCap);
+            return scores;
+        }
+
+        public static EmotionResult Resolve(List<Contribution> input, Emotion previous,
+            float previousScore, float hoursSinceUpdate, ResolverSettings s)
+        {
+            string[] causes = new string[Count];
+            float[] scores = Scores(input, s, causes);
+            EmotionResult r = new EmotionResult();
+
+            // Inertie : l'emotion en cours garde un reste qui decroit.
+            int prev = (int)previous;
+            if (prev > 0 && prev < Count)
+            {
+                float hours = Math.Max(0f, hoursSinceUpdate);
+                float rest = previousScore * (float)Math.Pow(0.5, hours / s.HalfLifeHours);
+                if (rest > scores[prev])
+                {
+                    scores[prev] = rest;
+                    r.Lingering = true;
+                }
+            }
+
+            int best = 0;
+            for (int i = 2; i < Count; i++)
+            {
+                if (scores[i] >= s.Level1 && scores[i] > scores[best]) best = i;
+            }
+
+            // La joie generale ne doit pas ecraser une emotion precise.
+            float happy = scores[(int)Emotion.Happy];
+            if (happy >= s.Level1 && (best == 0 || scores[best] < happy * s.SpecificOverHappy))
+            {
+                best = (int)Emotion.Happy;
+            }
+
+            if (prev > 0 && prev < Count && best != prev && scores[prev] >= s.Level1
+                && scores[best] < scores[prev] * s.SwitchMargin)
+            {
+                best = prev;
+            }
+
+            if (best != prev) r.Lingering = false;
+            r.Primary = (Emotion)best;
+            r.Score = scores[best];
+            r.Level = best == 0 ? 0 : LevelOf(r.Score, s);
+            r.Cause = causes[best] == null ? "" : causes[best];
+
+            int second = 0;
+            for (int i = 1; i < Count; i++)
+            {
+                if (i == best || scores[i] < s.Level1) continue;
+                if (scores[i] >= r.Score * s.SecondaryRatio && (second == 0 || scores[i] > scores[second])) second = i;
+            }
+            if (best != 0) r.Secondary = (Emotion)second;
+            return r;
+        }
+
+        // Ce que ressent quelqu'un au contact de cette emotion. Fine = ne se transmet pas.
+        public static Emotion Caught(Emotion source)
+        {
+            switch (source)
+            {
+                case Emotion.Angry:
+                case Emotion.Jealous: return Emotion.Tense;
+                case Emotion.InLove:
+                case Emotion.Fulfilled: return Emotion.Happy;
+                case Emotion.Happy:
+                case Emotion.Playful:
+                case Emotion.Energized:
+                case Emotion.Sad:
+                case Emotion.Tense:
+                case Emotion.Scared: return source;
+            }
+            return Emotion.Fine;
+        }
+
+        // liking : de -100 a 100. On partage la joie de ses amis, et la tristesse des seuls proches.
+        public static float ContagionWeight(Emotion source, int level, float liking)
+        {
+            if (level < 2) return 0f;
+            float w = level >= 3 ? 1.5f : 0.9f;
+            float friend = Math.Max(0f, liking) / 100f;
+            if (source == Emotion.Angry || source == Emotion.Jealous || source == Emotion.Tense || source == Emotion.Scared) return w;
+            if (source == Emotion.Sad) return w * friend * 1.3f;
+            return liking < 0f ? w * 0.2f : w * (0.6f + 0.6f * friend);
+        }
+
+        // ----- Deviner l'emotion d'un autre -----
+
+        // Chance de voir juste, de 0.15 (inconnu) a 1 (meilleur ami).
+        public static float GuessAccuracy(bool known, float liking, bool observant, bool open, bool secretive, float pressure)
+        {
+            float a = 0.15f;
+            if (known) a = 0.3f + 0.7f * Math.Max(0f, liking) / 100f;
+            if (observant) a += 0.2f;
+            if (open) a += 0.15f;
+            if (secretive) a -= 0.15f;
+            a -= 0.25f * Math.Max(0f, Math.Min(100f, pressure)) / 100f; // il fait bonne figure
+            return Math.Max(0.1f, Math.Min(1f, a));
+        }
+
+        // Ce avec quoi on confond le plus souvent chaque emotion.
+        private static readonly Emotion[][] sConfused = new Emotion[][]
+        {
+            new Emotion[] { Emotion.Bored, Emotion.Focused, Emotion.Happy },
+            new Emotion[] { Emotion.Playful, Emotion.Confident, Emotion.Fine },
+            new Emotion[] { Emotion.Happy, Emotion.Flirty, Emotion.Energized },
+            new Emotion[] { Emotion.Playful, Emotion.Tense, Emotion.Happy },
+            new Emotion[] { Emotion.Playful, Emotion.Happy, Emotion.Embarrassed },
+            new Emotion[] { Emotion.Bored, Emotion.Tense, Emotion.Fine },
+            new Emotion[] { Emotion.Focused, Emotion.Happy, Emotion.Energized },
+            new Emotion[] { Emotion.Happy, Emotion.Energized, Emotion.Flirty },
+            new Emotion[] { Emotion.Tense, Emotion.Sad, Emotion.Uncomfortable },
+            new Emotion[] { Emotion.Sad, Emotion.Fine, Emotion.Focused },
+            new Emotion[] { Emotion.Bored, Emotion.Uncomfortable, Emotion.Sad },
+            new Emotion[] { Emotion.Tense, Emotion.Flirty, Emotion.Scared },
+            new Emotion[] { Emotion.Bored, Emotion.Tense, Emotion.Uncomfortable },
+            new Emotion[] { Emotion.Tense, Emotion.Embarrassed, Emotion.Uncomfortable },
+            new Emotion[] { Emotion.Angry, Emotion.Uncomfortable, Emotion.Focused },
+            new Emotion[] { Emotion.Tense, Emotion.Sad, Emotion.Bored },
+            new Emotion[] { Emotion.Flirty, Emotion.Playful, Emotion.Embarrassed },
+            new Emotion[] { Emotion.Happy, Emotion.Flirty, Emotion.Inspired },
+            new Emotion[] { Emotion.Angry, Emotion.Tense, Emotion.Sad },
+            new Emotion[] { Emotion.Bored, Emotion.Tense, Emotion.Sad },
+            new Emotion[] { Emotion.Happy, Emotion.Confident, Emotion.Playful }
+        };
+
+        // Meme Sim, meme emotion, meme demi-journee : meme impression. Recliquer ne sert a rien.
+        public static Emotion Guess(Emotion actual, float accuracy, ulong viewer, ulong target, int period)
+        {
+            if (accuracy >= 0.95f) return actual;
+            ulong h = 14695981039346656037UL;
+            unchecked
+            {
+                foreach (ulong v in new ulong[] { viewer, target, (ulong)(int)actual, (ulong)(uint)period })
+                {
+                    h = (h ^ v) * 1099511628211UL;
+                    h ^= h >> 29;
+                }
+                h *= 0xBF58476D1CE4E5B9UL;
+                h ^= h >> 32;
+            }
+            if ((h % 10000UL) / 10000f < accuracy) return actual;
+            Emotion[] wrong = sConfused[(int)actual];
+            return wrong[(int)((h / 10000UL) % (ulong)wrong.Length)];
+        }
+
+        // ----- Desir, attirance et jalousie (adultes) -----
+
+        // La version "tout public" d'une emotion d'adulte. Fine = rien.
+        public static Emotion Public(Emotion e)
+        {
+            switch (e)
+            {
+                case Emotion.Desire:
+                case Emotion.InLove: return Emotion.Flirty;
+                case Emotion.Jealous: return Emotion.Angry;
+                case Emotion.Craving: return Emotion.Fine;
+                case Emotion.Fulfilled: return Emotion.Happy;
+            }
+            return e;
+        }
+
+        // Nombre stable tire de deux identifiants : les gouts d'un Sim ne changent jamais.
+        public static uint Mix(ulong a, ulong b)
+        {
+            unchecked
+            {
+                ulong h = (a ^ 0x9E3779B97F4A7C15UL) * 0xBF58476D1CE4E5B9UL;
+                h = (h ^ (h >> 27) ^ b) * 0x94D049BB133111EBUL;
+                return (uint)((h ^ (h >> 31)) >> 16);
+            }
+        }
+
+        // 0 a 100. chemistry : 0 a 1, propre a chaque couple et a chaque sens.
+        public static float Attraction(float chemistry, bool gameSpark, int likes, int dislikes, float liking, bool romantic)
+        {
+            float a = 20f + 30f * chemistry + 20f * likes - 25f * dislikes + 0.15f * liking;
+            if (gameSpark) a += 15f;
+            if (romantic) a += 10f;
+            return Math.Max(0f, Math.Min(100f, a));
+        }
+
+        public static float DesireWeight(float attraction) { return attraction < 60f ? 0f : 0.8f + (attraction - 60f) / 22f; }
+
+        public static float LibidoWeight(float libido) { return libido < 65f ? 0f : 1f + (libido - 65f) / 14f; }
+
+        // Une nuit : 0 ratee, 1 agreable, 2 torride. roll entre 0 et 1.
+        public static int NightQuality(float attraction, float liking, bool mood, float roll)
+        {
+            float q = 0.35f * attraction / 100f + 0.25f * Math.Max(0f, liking) / 100f + (mood ? 0.15f : 0f) + 0.35f * roll;
+            return q >= 0.72f ? 2 : q >= 0.35f ? 1 : 0;
+        }
+
+        public static float JealousWeight(float doubt) { return doubt < 40f ? 0f : 1f + (doubt - 40f) / 11f; }
+
+        // ----- Travail -----
+
+        // Points de performance gagnes ou perdus par niveau d'emotion.
+        public static float WorkFactor(Emotion e)
+        {
+            switch (e)
+            {
+                case Emotion.Focused:
+                case Emotion.Confident:
+                case Emotion.Inspired: return 3f;
+                case Emotion.Energized:
+                case Emotion.Happy:
+                case Emotion.Fulfilled: return 2f;
+                case Emotion.Playful:
+                case Emotion.InLove: return 1f;
+                case Emotion.Embarrassed: return -1f;
+                case Emotion.Sad:
+                case Emotion.Tense:
+                case Emotion.Scared:
+                case Emotion.Uncomfortable:
+                case Emotion.Jealous:
+                case Emotion.Craving:
+                case Emotion.Desire: return -2f;
+                case Emotion.Angry:
+                case Emotion.Bored:
+                case Emotion.Dazed: return -3f;
+            }
+            return 0f;
+        }
+
+        // ----- Creations -----
+
+        // Prime sur la valeur d'une oeuvre, par niveau. Le chagrin et la passion font vendre, l'ennui non.
+        public static float ArtBonus(Emotion e)
+        {
+            switch (e)
+            {
+                case Emotion.Inspired: return 0.25f;
+                case Emotion.Sad:
+                case Emotion.Desire:
+                case Emotion.InLove:
+                case Emotion.Angry: return 0.15f;
+                case Emotion.Bored:
+                case Emotion.Dazed:
+                case Emotion.Uncomfortable: return -0.05f;
+            }
+            return 0.08f;
+        }
+
+        // Ce qu'une oeuvre inspire a ceux qui la regardent.
+        public static Emotion Aura(Emotion e)
+        {
+            switch (e)
+            {
+                case Emotion.Jealous: return Emotion.Tense;
+                case Emotion.Craving: return Emotion.Sad;
+                case Emotion.Fulfilled: return Emotion.Happy;
+            }
+            return e;
+        }
+
+        // ----- Rumeurs -----
+
+        // On croit moins facilement du mal d'un ami.
+        public static float RumorDamage(float strength, float liking)
+        {
+            float d = strength * 1.5f;
+            return liking >= 60f ? d * 0.4f : d;
+        }
+
+        // roll entre 0 et 1. Une histoire s'use en passant de bouche a oreille, sauf quand on aime en rajouter.
+        public static float Retold(float strength, float roll, bool mean)
+        {
+            float s = strength * (0.65f + 0.3f * roll);
+            return Math.Min(10f, mean ? s * 1.3f : s);
+        }
+
+        // ----- Ambiance du foyer : -2 glaciale, -1 lourde, 0 neutre, 1 chaleureuse, 2 rayonnante -----
+
+        public static int HomeLevel(float mood)
+        {
+            if (mood <= -60f) return -2;
+            if (mood <= -25f) return -1;
+            if (mood >= 60f) return 2;
+            return mood >= 25f ? 1 : 0;
+        }
+
+        public static float HomeWeight(float mood)
+        {
+            float m = Math.Abs(mood);
+            return m < 25f ? 0f : Math.Min(1.8f, 0.6f + (m - 25f) / 60f);
+        }
+
+        // Numero de l'anniversaire du jour, ou 0.
+        public static int AnniversaryOf(float eventHour, float now, int daysPerYear)
+        {
+            int days = (int)((now - eventHour) / 24f);
+            return daysPerYear > 0 && days > 0 && days % daysPerYear == 0 ? days / daysPerYear : 0;
+        }
+
+        // Un moodlet revu trop souvent finit par lasser.
+        public static float Habituation(float exposure) { return 1f / (1f + 0.25f * Math.Max(0f, exposure)); }
+
+        // Souvenirs : les plus forts gardent toujours 30 % de leur force.
+        public static float MemoryStrength(float initial, float days)
+        {
+            if (days < 0f) days = 0f;
+            if (initial >= 8f) return initial * (0.3f + 0.7f * (float)Math.Exp(-days / 21f));
+            return initial * (float)Math.Exp(-days / 7f);
+        }
+    }
+}

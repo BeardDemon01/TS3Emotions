@@ -1,0 +1,438 @@
+using System;
+using System.Collections.Generic;
+using Sims3.Gameplay;
+using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.ActorSystems;
+using Sims3.Gameplay.CAS;
+using Sims3.Gameplay.Core;
+using Sims3.Gameplay.EventSystem;
+using Sims3.Gameplay.Socializing;
+using Sims3.Gameplay.Utilities;
+using Sims3.SimIFace;
+using Sims3.UI;
+
+namespace EmotionsTS3
+{
+    public static class Main
+    {
+        // Valeurs modifiables dans la ressource XML EmotionsTS3.Main
+        [Tunable] internal static bool kInstantiator = false;
+        [Tunable] public static float kStacking = 0.6f;
+        [Tunable] public static float kSwitchMargin = 1.25f;
+        [Tunable] public static float kHalfLifeHours = 1.5f;
+        [Tunable] public static float kSkillBonusPerLevel = 0.1f;
+        [Tunable] public static float kNudgeChancePerLevel = 15f;
+        [Tunable] public static bool kNudgeActiveHousehold = true;
+        [Tunable] public static bool kNotifications = true;
+        [Tunable] public static bool kNotificationPortraits = false;
+        [Tunable] public static int kMaxMemories = 20;
+        [Tunable] public static bool kContagion = true;
+        [Tunable] public static bool kChoices = true;
+        [Tunable] public static float kChoiceCooldownHours = 24f;
+        [Tunable] public static int kDaysPerYear = 28;
+        [Tunable] public static bool kRumors = true;
+        [Tunable] public static bool kHiddenEmotions = true;
+        [Tunable] public static bool kHoverHints = true;
+        [Tunable] public static bool kHomeMood = true;
+        [Tunable] public static int kTownSimsPerTick = 4;
+        [Tunable] public static bool kAttraction = true;
+        [Tunable] public static bool kLibido = true;
+        [Tunable] public static bool kJealousy = true;
+        [Tunable] public static bool kWork = true;
+        [Tunable] public static bool kWishes = true;
+        [Tunable] public static float kWishReward = 250f;
+        [Tunable] public static float kDreamChance = 40f;
+        [Tunable] public static bool kAuras = true;
+        [Tunable] public static bool kKeepsakes = true;
+        [Tunable] public static bool kGrudges = true;
+        [Tunable] public static bool kEvolution = true;
+        [Tunable] public static bool kNpcReactions = true;
+        [Tunable] public static bool kMoves = true;
+        [Tunable] public static bool kTherapy = true;
+        [Tunable] public static int kTherapyCost = 150;
+        [Tunable] public static bool kWalkStyles = true;
+        [Tunable] public static bool kEmotionalDeaths = false;
+        [Tunable] public static bool kShowBanner = true;
+        [Tunable] public static bool kMoodTooltip = true;
+        [Tunable] public static bool kTintMoodBar = true;
+        [Tunable] public static bool kLiftPortrait = true;
+        [Tunable] public static float kPlateWidth = 96f;
+        [Tunable] public static float kPlateHeight = 30f;
+        [Tunable] public static float kBannerOffsetX = 0f;
+        [Tunable] public static float kBannerOffsetY = 0f;
+
+        private static AlarmHandle sTick = AlarmHandle.kInvalidHandle;
+        private static int sTicks;                  // tours complets
+        private static int sMinute;                 // 0 a 9 : position dans le tour
+        private static int sNext;                   // prochain Sim a calculer
+        private static int sRelevantCount;          // les premiers de la liste : foyer et Sims presents
+        private static readonly List<Sim> sRound = new List<Sim>();
+        private static int sTownIndex;
+        private static bool sErrorShown;
+
+        static Main()
+        {
+            LoadSaveManager.ObjectGroupsPreLoad += new ObjectGroupsPreLoadHandler(OnPreLoad);
+            World.sOnWorldLoadFinishedEventHandler += new EventHandler(OnWorldLoaded);
+            World.sOnWorldQuitEventHandler += new EventHandler(OnWorldQuit);
+        }
+
+        private static void OnPreLoad()
+        {
+            try { EmotionBuff.Register(); }
+            catch (Exception ex) { Error(ex); }
+        }
+
+        private static void OnWorldLoaded(object sender, EventArgs e)
+        {
+            try
+            {
+                sTicks = 0;
+                sMinute = 0;
+                sNext = 0;
+                sTownIndex = 0;
+                sRound.Clear();
+                Intimacy.Reset();
+                Keepsakes.Reset();
+                Rumors.Reset();
+                EmotionText.Reset();
+                EmotionBuff.Register();
+                int count = EmotionMap.Load();
+                foreach (Sim sim in LotManager.Actors) EmotionMenu.AddTo(sim);
+                EventTracker.AddListener(EventTypeId.kSimInstantiated, new ProcessEventDelegate(OnSimInstantiated));
+                EventTracker.AddListener(EventTypeId.kGotBuff, new ProcessEventDelegate(OnGotBuff));
+                EventTracker.AddListener(EventTypeId.kRecievedMeanSocial, new ProcessEventDelegate(OnMeanSocial));
+                EventTracker.AddListener(EventTypeId.kCaughtSimCheatingOnMe, new ProcessEventDelegate(OnBetrayed));
+                EventTracker.AddListener(EventTypeId.kHadFirstKiss, new ProcessEventDelegate(OnFirstKiss));
+                EventTracker.AddListener(EventTypeId.kSocialInteraction, new ProcessEventDelegate(OnSocial));
+                EventTracker.AddListener(EventTypeId.kWorkedOut, new ProcessEventDelegate(OnRelief));
+                EventTracker.AddListener(EventTypeId.kMeditated, new ProcessEventDelegate(OnRelief));
+                EventTracker.AddListener(EventTypeId.kFinishedPainting, new ProcessEventDelegate(OnCreated));
+                EventTracker.AddListener(EventTypeId.kSculptureMade, new ProcessEventDelegate(OnCreated));
+                EventTracker.AddListener(EventTypeId.kSoldObject, new ProcessEventDelegate(OnParted));
+                EventTracker.AddListener(EventTypeId.kScrappedPainting, new ProcessEventDelegate(OnParted));
+                EventTracker.AddListener(EventTypeId.kWentToWork, new ProcessEventDelegate(OnWentToWork));
+                EventTracker.AddListener(EventTypeId.kFinishedWork, new ProcessEventDelegate(OnFinishedWork));
+                EventTracker.AddListener(EventTypeId.kWooHooed, new ProcessEventDelegate(OnWoohoo));
+                EventTracker.AddListener(EventTypeId.kEventCareerPromotion, new ProcessEventDelegate(OnPromotion));
+                EventTracker.AddListener(EventTypeId.kCareerFired, new ProcessEventDelegate(OnFired));
+                EventTracker.AddListener(EventTypeId.kGraduated, new ProcessEventDelegate(OnGraduated));
+                EventTracker.AddListener(EventTypeId.kSimAgeTransition, new ProcessEventDelegate(OnAge));
+                EventTracker.AddListener(EventTypeId.kWorkedOnNovel, new ProcessEventDelegate(OnRelief));
+                EventTracker.AddListener(EventTypeId.kHadBaby, new ProcessEventDelegate(OnHadBaby));
+                EventTracker.AddListener(EventTypeId.kMarriage, new ProcessEventDelegate(OnMarriage));
+                sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
+                    1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
+                EmotionHud.Start();
+                TherapyAction.AddToWorld();
+                if (count == 0) Notify(null, EmotionText.Get("MapMissing"));
+            }
+            catch (Exception ex) { Error(ex); }
+        }
+
+        private static void OnWorldQuit(object sender, EventArgs e)
+        {
+            try
+            {
+                EmotionHud.Close();
+                if (AlarmManager.Global != null)
+                {
+                    AlarmManager.Global.RemoveAlarm(sTick);
+                }
+            }
+            catch (Exception ex) { Error(ex); }
+            sTick = AlarmHandle.kInvalidHandle;
+            sRound.Clear(); // ne pas retenir en memoire les Sims et objets de l'ancien monde
+            Intimacy.Reset();
+            Keepsakes.Reset();
+            if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
+            Store.Clear();
+            Store.sDisabled = false;
+        }
+
+        // Foyer actif + Sims presents sur le meme terrain : jamais toute la ville.
+        private static List<Sim> Relevant()
+        {
+            List<Sim> list = new List<Sim>();
+            Household home = Household.ActiveHousehold;
+            if (home != null)
+            {
+                foreach (Sim sim in home.Sims) if (!list.Contains(sim)) list.Add(sim);
+            }
+            Sim active = Sim.ActiveActor;
+            if (active != null && active.LotCurrent != null && !active.LotCurrent.IsWorldLot)
+            {
+                foreach (Sim sim in active.LotCurrent.GetSims()) if (!list.Contains(sim)) list.Add(sim);
+            }
+            return list;
+        }
+
+        // Le reste de la ville, quelques Sims a la fois et a tour de role.
+        private static void AddTown(List<Sim> list)
+        {
+            List<Sim> town = new List<Sim>(LotManager.Actors);
+            int wanted = Math.Min(kTownSimsPerTick, town.Count);
+            for (int tried = 0; tried < town.Count && wanted > 0; tried++)
+            {
+                Sim sim = town[sTownIndex++ % town.Count];
+                if (list.Contains(sim) || !EmotionEngine.CanFeel(sim)) continue;
+                list.Add(sim);
+                wanted--;
+            }
+            if (sTownIndex > 1000000) sTownIndex = 0;
+        }
+
+        // Un tour dure dix minutes de jeu. Le travail est reparti minute par minute, sans a-coup.
+        private static void OnTick()
+        {
+            if (Store.sDisabled) return;
+            try { if (sMinute == 0) BeginRound(); }
+            catch (Exception ex) { Error(ex); }
+
+            sMinute = (sMinute + 1) % 10;
+            // A la derniere minute, tout ce qui reste.
+            int last = sMinute == 0 ? sRound.Count : Math.Min(sRound.Count, sNext + (sRound.Count + 9) / 10);
+            for (; sNext < last; sNext++)
+            {
+                Sim sim = sRound[sNext];
+                try
+                {
+                    EmotionEngine.Update(sim);
+                    // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
+                    if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
+                }
+                catch (Exception ex) { Error(ex); }
+            }
+        }
+
+        private static void BeginRound()
+        {
+            sTicks++;
+            sNext = 0;
+            sRound.Clear();
+            Keepsakes.Reset();
+            Daily();
+            sRound.AddRange(Relevant());
+            sRelevantCount = sRound.Count;
+            AddTown(sRound);
+            Auras.Locate();
+        }
+
+        // Une fois par jour de jeu, meme si la partie est rechargee entre-temps.
+        private static void Daily()
+        {
+            float now = EmotionEngine.Now();
+            if (Store.sLastDaily <= 0f || now < Store.sLastDaily) { Store.sLastDaily = Math.Max(0.01f, now); return; }
+            if (now - Store.sLastDaily < 24f) return;
+            Store.sLastDaily = now;
+            EmotionEngine.DailyDecay();
+        }
+
+        private static ListenerAction OnSimInstantiated(Event e)
+        {
+            try { EmotionMenu.AddTo(e.TargetObject as Sim); }
+            catch (Exception ex) { Error(ex); }
+            return ListenerAction.Keep;
+        }
+
+        private static ListenerAction OnGotBuff(Event e)
+        {
+            try
+            {
+                HasGuidEvent<BuffNames> got = e as HasGuidEvent<BuffNames>;
+                Sim sim = e.Actor as Sim;
+                if (Store.sDisabled || got == null || !EmotionEngine.CanFeel(sim)) return ListenerAction.Keep;
+                if (EmotionBuff.IsOurs((ulong)got.Guid)) return ListenerAction.Keep;
+                if (sim.IsSelectable || Store.Find(sim.SimDescription.SimDescriptionId) != null)
+                {
+                    EmotionEngine.NoteExposure(sim, (ulong)got.Guid);
+                }
+            }
+            catch (Exception ex) { Error(ex); }
+            return ListenerAction.Keep;
+        }
+
+        private static ListenerAction OnRelief(Event e)
+        {
+            try
+            {
+                Sim sim = e.Actor as Sim;
+                if (!Store.sDisabled && EmotionEngine.CanFeel(sim))
+                {
+                    Drama.Relieve(sim, 15f);
+                    SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
+                    if (state != null && e.Id == EventTypeId.kWorkedOut) Wishes.Done(sim, state, WishKind.Move);
+                    if (state != null && e.Id == EventTypeId.kWorkedOnNovel) Wishes.Done(sim, state, WishKind.Create);
+                }
+            }
+            catch (Exception ex) { Error(ex); }
+            return ListenerAction.Keep;
+        }
+
+        private delegate void SimAction(Sim sim, Event e);
+
+        // Meme garde-fou pour tous les evenements simples.
+        private static ListenerAction With(Event e, SimAction action)
+        {
+            try
+            {
+                Sim sim = e.Actor as Sim;
+                SimDescriptionEvent d = e as SimDescriptionEvent;
+                if (sim == null && d != null && d.SimDescription != null) sim = d.SimDescription.CreatedSim;
+                if (!Store.sDisabled && EmotionEngine.CanFeel(sim)) action(sim, e);
+            }
+            catch (Exception ex) { Error(ex); }
+            return ListenerAction.Keep;
+        }
+
+        private static ListenerAction OnCreated(Event e)
+        {
+            return With(e, delegate(Sim s, Event x) { Drama.Relieve(s, 15f); Auras.OnFinished(s, x.TargetObject as Sims3.Gameplay.Abstracts.GameObject); });
+        }
+
+        private static ListenerAction OnParted(Event e)
+        {
+            return With(e, delegate(Sim s, Event x) { Keepsakes.OnGone(s, x.TargetObject as Sims3.Gameplay.Objects.HobbiesSkills.ImageObject); });
+        }
+
+        private static ListenerAction OnWentToWork(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Start(s); }); }
+        private static ListenerAction OnFinishedWork(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Finish(s); }); }
+        private static ListenerAction OnWoohoo(Event e) { return With(e, delegate(Sim s, Event x) { Intimacy.OnWoohoo(s, x.TargetObject as Sim); }); }
+        private static ListenerAction OnPromotion(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifePromotion", s.Occupation == null ? "" : s.Occupation.CareerName); }); }
+        private static ListenerAction OnFired(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeFired", ""); }); }
+        private static ListenerAction OnGraduated(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeGraduate", ""); }); }
+        private static ListenerAction OnAge(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeAge", ""); }); }
+
+        private static ListenerAction OnSocial(Event e)
+        {
+            try
+            {
+                SocialEvent social = e as SocialEvent;
+                Sim sim = e.Actor as Sim;
+                if (Store.sDisabled || social == null || !social.WasAccepted || !EmotionEngine.CanFeel(sim)) return ListenerAction.Keep;
+                SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
+                Sim other = e.TargetObject as Sim;
+                if (state == null || other == null || other.SimDescription == null) return ListenerAction.Keep;
+
+                if (social.WasRecipient && social.SocialName == "Apologize")
+                {
+                    if (Memories.Forgive(state, other.SimDescription.SimDescriptionId, EmotionEngine.Now())
+                        && (sim.IsSelectable || other.IsSelectable))
+                    {
+                        Notify(sim, EmotionText.Get("Forgiven", sim.FirstName, other.FirstName), EmotionStyle.Icon(Emotion.Happy, 1));
+                    }
+                }
+                else if (!social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
+                {
+                    Rumors.Tell(sim, other);
+                }
+                Relationship rel = Relationship.Get(sim, other, false);
+                float liking = rel == null ? 0f : rel.LTR.Liking;
+                if (state.Pressure > 0f && liking >= 60f) Drama.Relieve(sim, 10f); // parler a un vrai ami soulage
+                Wishes.FromSocial(sim, state, social.SocialName, liking);
+                if (!social.WasRecipient)
+                {
+                    Moves.OnSocial(sim, state, other, social.SocialName);
+                    if (Intimacy.IsAmorous(social.SocialName)) Intimacy.NoticeFlirt(sim, other);
+                }
+            }
+            catch (Exception ex) { Error(ex); }
+            return ListenerAction.Keep;
+        }
+
+        // Envoye une fois pour chaque parent.
+        private static ListenerAction OnHadBaby(Event e)
+        {
+            try
+            {
+                if (!Store.sDisabled)
+                {
+                    Memories.Add(e.Actor as Sim, MemoryKind.Birth, 0, "");
+                    HomeMood.Change(e.Actor as Sim, 12f);
+                }
+            }
+            catch (Exception ex) { Error(ex); }
+            return ListenerAction.Keep;
+        }
+
+        private static ListenerAction Remember(Event e, MemoryKind kind)
+        {
+            try
+            {
+                Sim other = e.TargetObject as Sim;
+                Sim sim = e.Actor as Sim;
+                if (Store.sDisabled || sim == null || other == null || other == sim || other.SimDescription == null) return ListenerAction.Keep;
+                Memories.Add(sim, kind, other.SimDescription.SimDescriptionId, other.FirstName);
+                switch (kind)
+                {
+                    case MemoryKind.Dispute:
+                        HomeMood.Change(sim, -4f);
+                        if (RandomUtil.RandomChance(35f)) Rumors.Witnessed(other, sim, RumorKind.Dispute, 3f); // une pique n'en fait pas toujours une histoire
+                        break;
+                    case MemoryKind.Betrayal:
+                        // Prise sur le fait : inutile que la jalousie "decouvre" la meme histoire plus tard.
+                        SimState cheat = Store.Find(other.SimDescription.SimDescriptionId);
+                        if (cheat != null && sim.SimDescription.Partner == other.SimDescription) cheat.LastAffair = 0f;
+                        HomeMood.Change(sim, -25f);
+                        Rumors.Witnessed(other, sim, RumorKind.Betrayal, 9f);
+                        Memories.SpreadGrudge(sim, other);
+                        break;
+                    case MemoryKind.Marriage:
+                        HomeMood.Change(sim, 12f);
+                        break;
+                }
+            }
+            catch (Exception ex) { Error(ex); }
+            return ListenerAction.Keep;
+        }
+
+        private static ListenerAction OnMeanSocial(Event e) { return Remember(e, MemoryKind.Dispute); }
+        private static ListenerAction OnBetrayed(Event e) { return Remember(e, MemoryKind.Betrayal); }
+        private static ListenerAction OnFirstKiss(Event e) { return Remember(e, MemoryKind.FirstKiss); }
+        private static ListenerAction OnMarriage(Event e) { return Remember(e, MemoryKind.Marriage); }
+
+        // A lancer avant de retirer le mod, puis sauvegarder.
+        public static void Uninstall()
+        {
+            Store.sDisabled = true;
+            foreach (ulong id in Store.Ids())
+            {
+                SimDescription desc = SimDescription.Find(id);
+                if (desc == null) continue;
+                EmotionEngine.RemoveSkills(desc, Store.Find(id));
+                if (desc.CreatedSim != null) Walks.Clear(desc.CreatedSim, Store.Find(id));
+            }
+            foreach (Sim sim in LotManager.Actors)
+            {
+                if (sim == null || sim.BuffManager == null) continue;
+                for (int i = 1; i < EmotionResolver.Count; i++)
+                {
+                    BuffNames guid = EmotionBuff.GuidOf((Emotion)i);
+                    if (sim.BuffManager.HasElement(guid)) sim.BuffManager.RemoveElement(guid);
+                }
+            }
+            Store.Clear();
+        }
+
+        public static void Notify(Sim sim, string text) { Notify(sim, text, null); }
+
+        public static void Notify(Sim sim, string text, string icon)
+        {
+            if (!kNotifications && sim != null) return;
+            StyledNotification.Format format = new StyledNotification.Format(text,
+                sim == null || !kNotificationPortraits ? ObjectGuid.InvalidObjectGuid : sim.ObjectId,
+                ObjectGuid.InvalidObjectGuid, StyledNotification.NotificationStyle.kSystemMessage);
+            if (icon == null) StyledNotification.Show(format); else StyledNotification.Show(format, icon);
+        }
+
+        // Une seule alerte par session, pour ne pas noyer le joueur.
+        public static void Error(Exception ex)
+        {
+            Log.Error(ex);
+            if (sErrorShown) return;
+            sErrorShown = true;
+            try { Notify(null, EmotionText.Get("Error", ex.ToString())); }
+            catch (Exception) { sErrorShown = false; }
+        }
+    }
+}

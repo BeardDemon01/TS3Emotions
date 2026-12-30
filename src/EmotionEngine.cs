@@ -1,0 +1,310 @@
+using System;
+using System.Collections.Generic;
+using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.ActorSystems;
+using Sims3.Gameplay.Skills;
+using Sims3.Gameplay.Utilities;
+using Sims3.SimIFace;
+using Sims3.UI;
+
+namespace EmotionsTS3
+{
+    public static class EmotionEngine
+    {
+        private static ResolverSettings Settings()
+        {
+            ResolverSettings s = new ResolverSettings();
+            s.Stacking = Main.kStacking;
+            s.SwitchMargin = Main.kSwitchMargin;
+            s.HalfLifeHours = Main.kHalfLifeHours;
+            return s;
+        }
+
+        public static float Now() { return SimClock.ElapsedTime(TimeUnit.Hours); }
+
+        public static bool CanFeel(Sim sim)
+        {
+            return sim != null && !sim.HasBeenDestroyed && sim.SimDescription != null && sim.BuffManager != null
+                && sim.SimDescription.IsHuman && sim.SimDescription.ChildOrAbove && !sim.SimDescription.IsEP11Bot;
+        }
+
+        public static void Update(Sim sim)
+        {
+            if (!CanFeel(sim)) return;
+            Drama.BeginRoom(sim);
+            try { Compute(sim); }
+            finally { Drama.EndRoom(); }
+        }
+
+        private static void Compute(Sim sim)
+        {
+            float now = Now();
+            SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
+
+            // On ne ressent rien en dormant. L'emotion et son heure sont gardees : au reveil, la nuit l'aura attenuee.
+            if (sim.IsSleeping)
+            {
+                if (state.Asleep && state.Level == 0) return;
+                if (!state.Asleep) state.SleepStart = now;
+                state.Asleep = true;
+                state.Level = 0;
+                state.Secondary = 0;
+                Show(sim, state, false);
+                RemoveSkills(sim.SimDescription, state);
+                Walks.Clear(sim, state);
+                return;
+            }
+            if (state.Asleep) Dreams.OnWake(sim, state, now);
+            state.Asleep = false;
+            float hours = state.LastUpdate < 0f ? 0f : now - state.LastUpdate;
+
+            List<Contribution> list = new List<Contribution>();
+            foreach (BuffInstance buff in sim.BuffManager.Buffs)
+            {
+                if (buff == null || EmotionBuff.IsOurs(buff.BuffGuid)) continue;
+                Contribution c = EmotionMap.Classify(sim, buff);
+                if (c == null) continue;
+                float exposure;
+                if (state.Exposure.TryGetValue(buff.BuffGuid, out exposure)) c.Weight *= EmotionResolver.Habituation(exposure);
+                list.Add(c);
+            }
+            Memories.NoteMourning(sim);
+            Memories.AddContributions(sim, state, now, list);
+            Drama.AddContagion(sim, list);
+            Rumors.AddContributions(sim, state, list);
+            HomeMood.AddContribution(sim, list);
+            Auras.AddContributions(sim, list);
+            Keepsakes.AddContributions(sim, state, now, list);
+            Intimacy.AddContributions(sim, state, now, hours, list);
+            Feelings.AddContributions(state, now, list);
+            if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(list);
+            foreach (Contribution c in list)
+            {
+                c.Weight *= TraitFactor(sim, c.Emotion);
+                if (now < state.DampUntil && (int)c.Emotion == state.DampEmotion) c.Weight *= state.DampFactor;
+            }
+            if (now < state.BurstUntil) list.Add(new Contribution(EmotionText.Get("BurstLabel"), Emotion.Angry, 7f, false));
+
+            EmotionResult r = EmotionResolver.Resolve(list, (Emotion)state.Emotion, state.Score, hours, Settings());
+
+            if (state.Cause == null || state.Cause.StartsWith("Gameplay/")) state.Cause = ""; // sauvegardes d'avant la 0.4
+            int oldEmotion = state.Emotion, oldLevel = state.Level;
+            state.LastUpdate = now;
+            state.Score = r.Score;
+            state.Emotion = (int)r.Primary;
+            state.Level = r.Level;
+            state.Secondary = (int)r.Secondary;
+            if (r.Cause.Length > 0) state.Cause = r.Cause;
+            else if (oldEmotion != state.Emotion) state.Cause = "";
+
+            bool changed = oldEmotion != state.Emotion || oldLevel != state.Level;
+            Show(sim, state, r.Lingering);
+            HomeMood.Radiate(sim, state);
+            Drama.CheckBurst(sim, state);
+            Walks.Apply(sim, state);
+            Extremes.Check(sim, state, now);
+            Intimacy.CheckDoubt(sim, state, now);
+            if (changed)
+            {
+                Drama.Offer(sim, state);
+                Wishes.Offer(sim, state, now);
+                ApplySkills(sim, state);
+                if (state.Level == 3 && sim.IsSelectable) Main.Notify(sim, EmotionText.Get("Now", sim.FirstName, EmotionText.Name(r.Primary, 3, sim.IsFemale)) + "\n" + state.Cause, EmotionStyle.Icon(r.Primary, 3));
+            }
+        }
+
+        // L'accoutumance retombe d'environ un quart par jour.
+        public static void DailyDecay()
+        {
+            float now = Now();
+            Store.FadeLotMoods();
+            Auras.Forget();
+            bool home = !GameUtils.IsOnVacation(); // en voyage, les gens de la ville sont introuvables mais existent toujours
+            foreach (ulong id in Store.Ids())
+            {
+                SimState state = Store.Find(id);
+                if (state == null) { Store.Remove(id); continue; }
+                // N'oublier un Sim qu'apres deux semaines d'absence : il peut n'etre introuvable qu'un moment.
+                if (Sims3.Gameplay.CAS.SimDescription.Find(id) != null) state.MissingDays = 0;
+                else if (home && ++state.MissingDays >= 14) { Store.Remove(id); continue; }
+                Rumors.Forget(state);
+                state.Doubt = state.Doubt < 5f ? 0f : state.Doubt * 0.85f;
+                Character.CheckEvolution(id, state, now);
+                foreach (ulong key in new List<ulong>(state.Exposure.Keys))
+                {
+                    float v = state.Exposure[key] * 0.75f;
+                    if (v < 0.2f) { state.Exposure.Remove(key); state.ExposureHour.Remove(key); } else state.Exposure[key] = v;
+                }
+                Drama.AddPressure(state, -5f);
+                Memories.Prune(state, now);
+            }
+        }
+
+        public static void NoteExposure(Sim sim, ulong guid)
+        {
+            SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
+            float now = Now(), last, v;
+            // Le jeu renvoie l'evenement a chaque renouvellement (decor, musique...) : ne compter qu'une fois par 6 h.
+            if (state.ExposureHour.TryGetValue(guid, out last) && now - last < 6f) return;
+            state.ExposureHour[guid] = now;
+            state.Exposure.TryGetValue(guid, out v);
+            state.Exposure[guid] = Math.Min(8f, v + 1f);
+        }
+
+        private static float TraitFactor(Sim sim, Emotion e)
+        {
+            TraitManager t = sim.TraitManager;
+            if (t == null) return 1f;
+            float f = 1f;
+            if (t.HasElement(TraitNames.OverEmotional)) f *= 1.3f;
+            switch (e)
+            {
+                case Emotion.Angry:
+                    if (t.HasElement(TraitNames.HotHeaded)) f *= 1.6f;
+                    if (t.HasElement(TraitNames.Good)) f *= 0.8f;
+                    break;
+                case Emotion.Tense:
+                    if (t.HasElement(TraitNames.Neurotic)) f *= 1.6f;
+                    if (t.HasElement(TraitNames.Carefree)) f *= 0.6f;
+                    break;
+                case Emotion.Scared:
+                    if (t.HasElement(TraitNames.Coward)) f *= 1.6f;
+                    if (t.HasElement(TraitNames.Brave)) f *= 0.4f;
+                    break;
+                case Emotion.Embarrassed:
+                    if (t.HasElement(TraitNames.Shy)) f *= 1.5f;
+                    break;
+                case Emotion.Flirty:
+                    if (t.HasElement(TraitNames.Flirty) || t.HasElement(TraitNames.HopelessRomantic)) f *= 1.4f;
+                    break;
+                case Emotion.Desire:
+                case Emotion.Craving:
+                    if (t.HasElement(TraitNames.Unflirty)) f *= 0.4f;
+                    if (t.HasElement(TraitNames.Flirty)) f *= 1.3f;
+                    break;
+                case Emotion.InLove:
+                    if (t.HasElement(TraitNames.HopelessRomantic)) f *= 1.4f;
+                    if (t.HasElement(TraitNames.CommitmentIssues)) f *= 0.7f;
+                    break;
+                case Emotion.Jealous:
+                    if (t.HasElement(TraitNames.HotHeaded) || t.HasElement(TraitNames.Neurotic)) f *= 1.3f;
+                    break;
+                case Emotion.Playful:
+                    if (t.HasElement(TraitNames.GoodSenseOfHumor) || t.HasElement(TraitNames.Childish)) f *= 1.4f;
+                    break;
+                case Emotion.Inspired:
+                    if (t.HasElement(TraitNames.Artistic)) f *= 1.4f;
+                    break;
+                case Emotion.Focused:
+                    if (t.HasElement(TraitNames.Genius)) f *= 1.4f;
+                    break;
+                case Emotion.Energized:
+                    if (t.HasElement(TraitNames.Athletic)) f *= 1.4f;
+                    if (t.HasElement(TraitNames.CouchPotato)) f *= 0.7f;
+                    break;
+            }
+            return f;
+        }
+
+        private static void Show(Sim sim, SimState state, bool lingering)
+        {
+            BuffManager bm = sim.BuffManager;
+            for (int i = 1; i < EmotionResolver.Count; i++)
+            {
+                BuffNames other = EmotionBuff.GuidOf((Emotion)i);
+                if ((i != state.Emotion || state.Level == 0) && bm.HasElement(other)) bm.RemoveElement(other);
+            }
+            if (state.Level == 0) return;
+
+            Emotion e = (Emotion)state.Emotion;
+            BuffNames guid = EmotionBuff.GuidOf(e);
+            if (!bm.HasElement(guid))
+            {
+                bm.AddElement(guid, Origin.None);
+            }
+            EmotionBuffInstance shown = bm.GetElement(guid) as EmotionBuffInstance;
+            if (shown == null) return;
+            shown.SetKeys(); // moodlets sauvegardes par une version precedente
+
+            string title = EmotionText.Name(e, state.Level, sim.IsFemale);
+            string detail = EmotionText.Effect(e);
+            if (state.Cause.Length > 0) detail += "\n\n" + EmotionText.Get("MainCause", state.Cause);
+            if (lingering) detail += "\n" + EmotionText.Get("Fading");
+            if (state.Secondary != 0) detail += "\n" + EmotionText.Get("Mixed", EmotionText.Name((Emotion)state.Secondary, 1, sim.IsFemale));
+            if (state.Pressure >= 20f) detail += "\n" + EmotionText.Get("Pressure", ((int)state.Pressure).ToString());
+            if (state.Wish != 0) detail += "\n" + EmotionText.Get("WishNow", Wishes.Name(state.Wish));
+            string icon = EmotionStyle.Icon(e, state.Level);
+            if (shown.mTitle == title && shown.mDetail == detail && shown.mThumbString == icon) return;
+            shown.mTitle = title;
+            shown.mDetail = detail;
+            shown.mThumbString = icon;
+            shown.mThumbKey = EmotionStyle.IconKey(e, state.Level);
+            bm.OnBuffsChanged();
+        }
+
+        // ----- Competences -----
+
+        private static void Bonus(SimState state, SkillManager sm, float amount, params SkillNames[] skills)
+        {
+            foreach (SkillNames skill in skills)
+            {
+                sm.AddToSkillGainModifier(skill, amount);
+                state.Skills[(ulong)skill] = amount;
+            }
+        }
+
+        public static void RemoveSkills(Sims3.Gameplay.CAS.SimDescription desc, SimState state)
+        {
+            if (desc == null || desc.SkillManager == null) return;
+            foreach (KeyValuePair<ulong, float> pair in state.Skills)
+            {
+                desc.SkillManager.SubtractFromSkillGainModifier((SkillNames)pair.Key, pair.Value);
+            }
+            state.Skills.Clear();
+        }
+
+        private static void ApplySkills(Sim sim, SimState state)
+        {
+            RemoveSkills(sim.SimDescription, state);
+            SkillManager sm = sim.SkillManager;
+            if (sm == null || state.Level == 0) return;
+            float a = Main.kSkillBonusPerLevel * state.Level;
+            switch ((Emotion)state.Emotion)
+            {
+                case Emotion.Focused:
+                    Bonus(state, sm, a, SkillNames.Logic, SkillNames.Handiness, SkillNames.Gardening, SkillNames.Fishing); break;
+                case Emotion.Inspired:
+                    Bonus(state, sm, a, SkillNames.Painting, SkillNames.Writing, SkillNames.Guitar, SkillNames.Cooking); break;
+                case Emotion.Energized:
+                    Bonus(state, sm, a, SkillNames.Athletic, SkillNames.MartialArts); break;
+                case Emotion.Confident:
+                case Emotion.Playful:
+                case Emotion.Flirty:
+                    Bonus(state, sm, a, SkillNames.Charisma); break;
+                case Emotion.Fulfilled:
+                    Bonus(state, sm, a, SkillNames.Charisma, SkillNames.Athletic); break;
+                case Emotion.InLove:
+                    Bonus(state, sm, a, SkillNames.Writing, SkillNames.Guitar, SkillNames.Cooking); break;
+                case Emotion.Desire:
+                    Bonus(state, sm, a, SkillNames.Charisma);
+                    Bonus(state, sm, -a, SkillNames.Logic, SkillNames.Handiness); break;
+                case Emotion.Craving:
+                case Emotion.Jealous:
+                    Bonus(state, sm, -a, SkillNames.Logic, SkillNames.Handiness); break;
+                case Emotion.Angry:
+                    Bonus(state, sm, a, SkillNames.Athletic);
+                    Bonus(state, sm, -a, SkillNames.Logic, SkillNames.Charisma); break;
+                case Emotion.Sad:
+                    Bonus(state, sm, a * 0.5f, SkillNames.Writing, SkillNames.Painting);
+                    Bonus(state, sm, -a, SkillNames.Charisma); break;
+                case Emotion.Embarrassed:
+                    Bonus(state, sm, -a, SkillNames.Charisma); break;
+                case Emotion.Tense:
+                case Emotion.Dazed:
+                case Emotion.Uncomfortable:
+                case Emotion.Scared:
+                    Bonus(state, sm, -a, SkillNames.Logic, SkillNames.Handiness, SkillNames.Painting, SkillNames.Writing); break;
+            }
+        }
+    }
+}

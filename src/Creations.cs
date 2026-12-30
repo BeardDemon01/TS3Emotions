@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using Sims3.Gameplay.Abstracts;
+using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.Objects.HobbiesSkills;
+using Sims3.SimIFace;
+
+namespace EmotionsTS3
+{
+    // Une oeuvre faite sous le coup d'une emotion forte la garde, et la transmet a ceux qui la voient.
+    public static class Auras
+    {
+        private const int kMax = 200;
+
+        private struct Placed { public ulong Lot; public int Room; public AuraEntry Entry; }
+        private static readonly List<Placed> sPlaced = new List<Placed>();
+
+        private static GameObject Find(AuraEntry a)
+        {
+            IScriptProxy proxy = Simulator.GetProxy(a.Id);
+            GameObject o = proxy == null ? null : proxy.Target as GameObject;
+            if (o == null || o.HasBeenDestroyed) return null;
+            // L'identifiant peut avoir ete repris par un tout autre objet.
+            ImageObject image = o as ImageObject;
+            if (a.Type == null) return image; // note avant la 0.6.3 : seuls les tableaux sont reconnaissables
+            if (o.GetType().Name != a.Type) return null;
+            return image != null && image.PainterSimId != 0 && image.PainterSimId != a.AuthorId ? null : o;
+        }
+
+        public static void OnFinished(Sim sim, GameObject work)
+        {
+            if (!Main.kAuras || work == null || !EmotionEngine.CanFeel(sim)) return;
+            SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
+            Wishes.Done(sim, state, WishKind.Create);
+            if (state.Level < 2) return;
+            Emotion e = (Emotion)state.Emotion;
+            state.StrongWorks++;
+
+            ImageObject image = work as ImageObject;
+            if (image != null)
+            {
+                if (!image.mIsNamed) image.SetPaintingName(EmotionText.Get("Art", EmotionText.Get("Art" + (int)e), sim.FirstName));
+                image.mOriginalValue = Math.Max(1, (int)(image.mOriginalValue * (1f + EmotionResolver.ArtBonus(e) * state.Level)));
+            }
+            AuraEntry a = new AuraEntry();
+            a.Id = work.ObjectId;
+            a.Emotion = (int)e;
+            a.Level = state.Level;
+            a.Author = sim.FirstName;
+            a.AuthorId = sim.SimDescription.SimDescriptionId;
+            a.Type = work.GetType().Name;
+            Store.Auras.Add(a);
+            if (Store.Auras.Count > kMax) Store.Auras.RemoveAt(0);
+            Timeline.Add(sim, "LifeWork", EmotionText.Get("Art" + (int)e));
+            if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("ArtDone", sim.FirstName, EmotionText.Get("Art" + (int)e)), EmotionStyle.Icon(e, state.Level));
+        }
+
+        // Une fois par calcul general : ou sont les oeuvres en ce moment ?
+        public static void Locate()
+        {
+            sPlaced.Clear();
+            if (!Main.kAuras || Store.Auras.Count == 0 || GameUtils.IsOnVacation()) return; // en voyage, les identifiants designent autre chose
+            foreach (AuraEntry a in Store.Auras)
+            {
+                GameObject o = Find(a);
+                if (o == null || o.InInventory || o.LotCurrent == null || o.LotCurrent.IsWorldLot) continue;
+                Placed p = new Placed();
+                p.Lot = o.LotCurrent.LotId; p.Room = o.RoomId; p.Entry = a;
+                sPlaced.Add(p);
+            }
+        }
+
+        public static void Forget()
+        {
+            if (GameUtils.IsOnVacation()) return;
+            for (int i = Store.Auras.Count - 1; i >= 0; i--) if (Find(Store.Auras[i]) == null) Store.Auras.RemoveAt(i);
+        }
+
+        public static void AddContributions(Sim sim, List<Contribution> list)
+        {
+            if (sPlaced.Count == 0 || sim.LotCurrent == null) return;
+            AuraEntry best = null;
+            foreach (Placed p in sPlaced)
+            {
+                if (p.Lot == sim.LotCurrent.LotId && p.Room == sim.RoomId && (best == null || p.Entry.Level > best.Level)) best = p.Entry;
+            }
+            if (best != null) list.Add(new Contribution(EmotionText.Get("AuraLabel", best.Author), EmotionResolver.Aura((Emotion)best.Emotion), 0.7f + 0.4f * best.Level, true));
+        }
+    }
+
+    // Tableaux qui rappellent quelqu'un : son portrait, ou une toile de sa main.
+    public static class Keepsakes
+    {
+        // Tableaux de chaque terrain, cherches une seule fois par tour.
+        private static readonly Dictionary<ulong, ImageObject[]> sImages = new Dictionary<ulong, ImageObject[]>();
+
+        public static void Reset() { sImages.Clear(); }
+
+        private static ImageObject[] On(Sims3.Gameplay.Core.Lot lot)
+        {
+            ImageObject[] found;
+            if (!sImages.TryGetValue(lot.LotId, out found))
+            {
+                found = lot.GetObjects<ImageObject>();
+                sImages[lot.LotId] = found;
+            }
+            return found;
+        }
+
+        private static MemoryEntry Match(SimState state, ulong self, ImageObject image, float now)
+        {
+            ulong subject = image.mPortraitSubject == null ? 0 : image.mPortraitSubject.SimDescriptionId;
+            ulong painter = image.PainterSimId;
+            MemoryEntry best = null;
+            foreach (MemoryEntry m in state.Memories)
+            {
+                if (m.OtherId == 0 || m.OtherId == self || (m.OtherId != subject && m.OtherId != painter)) continue;
+                if (best == null || m.Current(now) > best.Current(now)) best = m;
+            }
+            return best;
+        }
+
+        public static void AddContributions(Sim sim, SimState state, float now, List<Contribution> list)
+        {
+            if (!Main.kKeepsakes || state.Memories.Count == 0 || sim.LotCurrent == null || sim.LotCurrent.IsWorldLot) return;
+            MemoryEntry best = null;
+            foreach (ImageObject image in On(sim.LotCurrent))
+            {
+                if (image == null || image.HasBeenDestroyed || image.RoomId != sim.RoomId) continue;
+                MemoryEntry m = Match(state, sim.SimDescription.SimDescriptionId, image, now);
+                if (m != null && (best == null || m.Current(now) > best.Current(now))) best = m;
+            }
+            if (best == null) return;
+            list.Add(new Contribution(EmotionText.Get("KeepsakeLabel", best.OtherName), (Emotion)best.Emotion, Math.Min(1.8f, best.Current(now) * 0.25f), false));
+        }
+
+        // S'en debarrasser : une liberation, ou un regret.
+        public static void OnGone(Sim sim, ImageObject image)
+        {
+            if (!Main.kKeepsakes || image == null || !EmotionEngine.CanFeel(sim)) return;
+            SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
+            float now = EmotionEngine.Now();
+            MemoryEntry m = Match(state, sim.SimDescription.SimDescriptionId, image, now);
+            if (m == null) return;
+            if (Memories.IsBad(m.Kind))
+            {
+                m.Strength *= 0.6f;
+                Drama.AddPressure(state, -20f);
+                Feelings.Add(state, Emotion.Confident, 3f, 8f, EmotionText.Get("ReleaseLabel", m.OtherName));
+                if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("Release", sim.FirstName, m.OtherName), EmotionStyle.Icon(Emotion.Confident, 2));
+            }
+            else
+            {
+                Feelings.Add(state, Emotion.Sad, 3f, 12f, EmotionText.Get("RegretLabel", m.OtherName));
+                if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("Regret", sim.FirstName, m.OtherName), EmotionStyle.Icon(Emotion.Sad, 2));
+            }
+        }
+    }
+}

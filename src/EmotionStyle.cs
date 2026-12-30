@@ -1,0 +1,41 @@
+using Sims3.SimIFace;
+
+namespace EmotionsTS3
+{
+    // Couleurs et icones. Les memes couleurs sont dans tools/make_icons.py.
+    public static class EmotionStyle
+    {
+        private static readonly uint[] sColors = new uint[]
+        {
+            0xFFFFFFFF, 0xFF8BD450, 0xFF6FA8F5, 0xFFF5923E, 0xFFF578B4, 0xFF9A86EA, 0xFF4FCFC4, 0xFFF9CF45,
+            0xFFEB5545, 0xFFA3AAB3, 0xFFBE9BD8, 0xFFF2AE8C, 0xFF5B86CF, 0xFF7C6BA6, 0xFFD98A4A, 0xFFB3B45C,
+            0xFFE0366B, 0xFFFF8FA3, 0xFF6FAE4E, 0xFFB5568F, 0xFFFFB37A
+        };
+
+        public static Color ColorOf(Emotion e) { return new Color(sColors[(int)e]); }
+
+        // Version claire, pour que le texte sombre reste lisible.
+        public static Color Pastel(Emotion e)
+        {
+            uint c = sColors[(int)e];
+            uint r = (((c >> 16) & 0xFF) + 0xFF) / 2, g = (((c >> 8) & 0xFF) + 0xFF) / 2, b = ((c & 0xFF) + 0xFF) / 2;
+            return new Color(0xFF000000 | (r << 16) | (g << 8) | b);
+        }
+
+        // Version foncee, lisible sur le bleu clair des infobulles.
+        public static Color Dark(Emotion e)
+        {
+            if (e == Emotion.Fine) return new Color(0xFF1C2C6E);
+            uint c = sColors[(int)e];
+            return new Color(0xFF000000 | (((c >> 16) & 0xFF) * 6 / 10 << 16) | (((c >> 8) & 0xFF) * 6 / 10 << 8) | ((c & 0xFF) * 6 / 10));
+        }
+
+        public static string Icon(Emotion e, int level)
+        {
+            if (level < 1) level = 1;
+            return "emotionsts3_" + (int)e + "_" + level;
+        }
+
+        public static ResourceKey IconKey(Emotion e, int level) { return ResourceKey.CreatePNGKey(Icon(e, level), 0); }
+    }
+}

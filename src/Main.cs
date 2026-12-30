@@ -100,6 +100,7 @@ namespace EmotionsTS3
                 Keepsakes.Reset();
                 SoloActs.Reset();
                 ActionEffects.Reset();
+                Later.Reset();
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
@@ -107,10 +108,10 @@ namespace EmotionsTS3
                 foreach (Sim sim in LotManager.Actors) EmotionMenu.AddTo(sim);
                 EventTracker.AddListener(EventTypeId.kSimInstantiated, new ProcessEventDelegate(OnSimInstantiated));
                 EventTracker.AddListener(EventTypeId.kGotBuff, new ProcessEventDelegate(OnGotBuff));
-                EventTracker.AddListener(EventTypeId.kRecievedMeanSocial, new ProcessEventDelegate(OnMeanSocial));
-                EventTracker.AddListener(EventTypeId.kCaughtSimCheatingOnMe, new ProcessEventDelegate(OnBetrayed));
-                EventTracker.AddListener(EventTypeId.kHadFirstKiss, new ProcessEventDelegate(OnFirstKiss));
-                EventTracker.AddListener(EventTypeId.kSocialInteraction, new ProcessEventDelegate(OnSocial));
+                Later.Listen(EventTypeId.kRecievedMeanSocial, new ProcessEventDelegate(OnMeanSocial));
+                Later.Listen(EventTypeId.kCaughtSimCheatingOnMe, new ProcessEventDelegate(OnBetrayed));
+                Later.Listen(EventTypeId.kHadFirstKiss, new ProcessEventDelegate(OnFirstKiss));
+                Later.Listen(EventTypeId.kSocialInteraction, new ProcessEventDelegate(OnSocial));
                 EventTracker.AddListener(EventTypeId.kWorkedOut, new ProcessEventDelegate(OnRelief));
                 EventTracker.AddListener(EventTypeId.kMeditated, new ProcessEventDelegate(OnRelief));
                 EventTracker.AddListener(EventTypeId.kFinishedPainting, new ProcessEventDelegate(OnCreated));
@@ -119,14 +120,14 @@ namespace EmotionsTS3
                 EventTracker.AddListener(EventTypeId.kScrappedPainting, new ProcessEventDelegate(OnParted));
                 EventTracker.AddListener(EventTypeId.kWentToWork, new ProcessEventDelegate(OnWentToWork));
                 EventTracker.AddListener(EventTypeId.kFinishedWork, new ProcessEventDelegate(OnFinishedWork));
-                EventTracker.AddListener(EventTypeId.kWooHooed, new ProcessEventDelegate(OnWoohoo));
+                Later.Listen(EventTypeId.kWooHooed, new ProcessEventDelegate(OnWoohoo));
                 EventTracker.AddListener(EventTypeId.kEventCareerPromotion, new ProcessEventDelegate(OnPromotion));
                 EventTracker.AddListener(EventTypeId.kCareerFired, new ProcessEventDelegate(OnFired));
                 EventTracker.AddListener(EventTypeId.kGraduated, new ProcessEventDelegate(OnGraduated));
                 EventTracker.AddListener(EventTypeId.kSimAgeTransition, new ProcessEventDelegate(OnAge));
                 EventTracker.AddListener(EventTypeId.kWorkedOnNovel, new ProcessEventDelegate(OnRelief));
                 EventTracker.AddListener(EventTypeId.kHadBaby, new ProcessEventDelegate(OnHadBaby));
-                EventTracker.AddListener(EventTypeId.kMarriage, new ProcessEventDelegate(OnMarriage));
+                Later.Listen(EventTypeId.kMarriage, new ProcessEventDelegate(OnMarriage));
                 ActionEffects.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
@@ -155,6 +156,7 @@ namespace EmotionsTS3
             Keepsakes.Reset();
             SoloActs.Reset();
             ActionEffects.Reset();
+            Later.Reset();
             if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
             Store.Clear();
             Store.sDisabled = false;
@@ -196,6 +198,7 @@ namespace EmotionsTS3
         private static void OnTick()
         {
             if (Store.sDisabled) return;
+            Later.Run();
             try { if (sMinute == 0) BeginRound(); }
             catch (Exception ex) { Error(ex); }
 

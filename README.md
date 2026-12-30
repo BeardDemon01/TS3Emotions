@@ -1,4 +1,4 @@
-# EmotionsTS3 0.6.3 (prototype)
+# EmotionsTS3 0.7.0 (prototype)
 
 Émotions, souvenirs et autonomie pour Les Sims 3, patch 1.67. Script mod pur : aucune méthode du jeu n'est remplacée.
 
@@ -63,6 +63,10 @@ Un autre mod peut classer ses propres moodlets et ajouter des émotions, sans co
 Tests des classements : `mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe`
 
 Tests du calcul : `mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe`
+
+Textes français et anglais : `python3 tools/check_strings.py`
+
+GitHub lance ces deux contrôles à chaque pull request.
 
 Banc d'essai : `tests/banc` exécute le mod avec le vrai code de moodlets du jeu (`Pub.cs` prépare une copie locale des DLL).
 

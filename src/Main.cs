@@ -70,6 +70,7 @@ namespace EmotionsTS3
         private static readonly List<Sim> sRound = new List<Sim>();
         private static int sTownIndex;
         private static bool sErrorShown;
+        private static readonly List<string> sWaiting = new List<string>(); // notifications d'avant l'ouverture de la partie
 
         static Main()
         {
@@ -144,6 +145,7 @@ namespace EmotionsTS3
             catch (Exception ex) { Error(ex); }
             sTick = AlarmHandle.kInvalidHandle;
             sRound.Clear(); // ne pas retenir en memoire les Sims et objets de l'ancien monde
+            sWaiting.Clear();
             Intimacy.Reset();
             Keepsakes.Reset();
             if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
@@ -420,10 +422,36 @@ namespace EmotionsTS3
         public static void Notify(Sim sim, string text, string icon)
         {
             if (!kNotifications && sim != null) return;
+            // Pendant le chargement, le jeu jette les notifications sans rien dire : garder celles du mod pour plus tard.
+            if (sim == null && NotificationManager.Instance == null)
+            {
+                sWaiting.Add(text);
+                if (sWaiting.Count == 1) Simulator.AddObject(new NoticeTask());
+                return;
+            }
             StyledNotification.Format format = new StyledNotification.Format(text,
                 sim == null || !kNotificationPortraits ? ObjectGuid.InvalidObjectGuid : sim.ObjectId,
                 ObjectGuid.InvalidObjectGuid, StyledNotification.NotificationStyle.kSystemMessage);
             if (icon == null) StyledNotification.Show(format); else StyledNotification.Show(format, icon);
+        }
+
+        // Affiche les notifications gardees, une fois la partie vraiment ouverte.
+        public class NoticeTask : Task
+        {
+            public NoticeTask() { }
+
+            public override void Simulate()
+            {
+                while (NotificationManager.Instance == null || !GameStates.IsLiveState) Simulator.Sleep(30);
+                try
+                {
+                    List<string> texts = new List<string>(sWaiting);
+                    sWaiting.Clear();
+                    foreach (string text in texts) Notify(null, text);
+                }
+                catch (Exception ex) { Log.Error(ex); }
+                Simulator.DestroyObject(ObjectId);
+            }
         }
 
         // Une seule alerte par session, pour ne pas noyer le joueur.

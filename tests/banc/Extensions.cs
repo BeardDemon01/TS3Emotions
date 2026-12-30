@@ -45,6 +45,10 @@ static class ExtensionBench {
     r = Load(Map("<Entry><Moodlet>Amused</Moodlet><Weight/></Entry>")); Ok(r.Entries.Count == 271 && r.Problems.Count == 1, "balise <Weight/> : refusee par le jeu, et signalee");
     r = Load(Map("<Entry><!-- a --><Moodlet>0x1234567890ABCDEF</Moodlet><!-- b --><Emotion>Sad</Emotion></Entry>")); Ok(r.Entries.ContainsKey(Custom) && r.Problems.Count == 0, "commentaires dans une <Entry>");
     r = Load("<EmotionsTS3_Map><Entry><Moodlet>0x1234567890ABCDEF</Moodlet><Emotion>Sad</Emotion></Entry></EmotionsTS3_Map>"); Ok(!r.Entries.ContainsKey(Custom), "sans modele vide, le jeu avale la premiere ligne : a garder dans le guide");
+    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%4" : k;
+    typeof(EmotionMap).GetMethod("Report", A).Invoke(null, new object[] { r });
+    var waiting = (List<string>)typeof(EmotionsTS3.Main).GetField("sWaiting", A).GetValue(null);
+    Ok(waiting.Count == 1 && waiting[0] == "271|1|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
     return fail;
   }
 }

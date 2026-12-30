@@ -13,7 +13,7 @@ Copie `EmotionsTS3.package` dans `Documents/Electronic Arts/Les Sims 3/Mods/Pack
 3. Sauvegarde, relance : le souvenir doit être toujours là.
 
 ## Journal
-En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/Electronic Arts/Les Sims 3`. Seules les vraies erreurs sont notées, en anglais, une fois chacune par session (cinq fichiers au plus). Un plantage du jeu lui-même produit un fichier `xcpt*.txt` au même endroit.
+En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/Electronic Arts/Les Sims 3`. Seules les vraies erreurs sont notées, en anglais, une fois chacune par session (cinq fichiers au plus). Seule exception : `kMapReport`, éteint par défaut, y écrit aussi son rapport. Un plantage du jeu lui-même produit un fichier `xcpt*.txt` au même endroit.
 
 ## Désinstaller
 Clique sur un Sim > « Émotions... » > « Préparer la désinstallation », sauvegarde, quitte, puis retire le package.

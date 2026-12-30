@@ -51,7 +51,7 @@ Avec un seul moodlet, une force de 1 donne le niveau 1, 3 le niveau 2 et 6 le ni
 Le classement d'un autre mod passe avant celui d'EmotionsTS3. Entre deux autres mods, celui dont la ressource a la plus grande instance gagne, et le rapport ci-dessous le signale.
 
 ## Vérifier en jeu
-Dans `EmotionsTS3.package`, ouvre la ressource `EmotionsTS3.Main` avec S3PE et mets `kMapReport` à `True`. Au chargement d'une partie, une notification donne le nombre de classements lus et les lignes refusées. Remets `False` ensuite.
+Dans `EmotionsTS3.package`, ouvre la ressource `EmotionsTS3.Main` avec S3PE et mets `kMapReport` à `True`. Au chargement d'une partie, une notification donne le nombre de classements lus et les lignes refusées. Le même rapport, avec toutes les lignes refusées, est écrit dans un fichier `ScriptError_*.xml` du dossier `Documents/Electronic Arts/Les Sims 3`. Remets `False` ensuite.
 
 - « Classements d'autres mods : 0 » : la ressource n'a pas le bon type ou le bon groupe.
 - `unknown moodlet` : le nom n'existe pas dans le jeu, ou l'identifiant est mal écrit.

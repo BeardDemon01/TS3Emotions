@@ -88,14 +88,20 @@ namespace EmotionsTS3
             return true;
         }
 
-        // Pour les moddeurs (kMapReport) : ce qui a ete lu, et les cinq premiers problemes.
+        // Pour les moddeurs (kMapReport) : une notification avec les cinq premiers problemes, et un fichier avec tous.
         private static void Report(EmotionTable table)
         {
-            string problems = "";
-            for (int i = 0; i < table.Problems.Count && i < 5; i++) problems += "\n" + table.Problems[i];
-            if (table.Problems.Count > 5) problems += "\n(+" + (table.Problems.Count - 5) + ")";
+            string all = "", first = "";
+            for (int i = 0; i < table.Problems.Count; i++)
+            {
+                all += "\n" + table.Problems[i];
+                if (i == 4 || i == table.Problems.Count - 1 && i < 4) first = all;
+            }
+            if (table.Problems.Count > 5) first += "\n(+" + (table.Problems.Count - 5) + ")";
+            Log.Write("Not an error: moodlet table report, asked by kMapReport.", table.Entries.Count + " moodlets, "
+                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them." + all);
             Main.Notify(null, EmotionText.Get("MapReport", table.Entries.Count.ToString(), table.Extensions.ToString(),
-                table.ExtensionEntries.ToString(), problems));
+                table.ExtensionEntries.ToString(), first));
         }
 
         // Renvoie null si le moodlet n'a pas de portee emotionnelle.

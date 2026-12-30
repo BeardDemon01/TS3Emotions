@@ -51,7 +51,7 @@ With a single moodlet, a strength of 1 gives level 1, 3 gives level 2 and 6 give
 A table from another mod overrides the EmotionsTS3 one. Between two other mods, the one whose resource has the highest instance wins, and the report below mentions it.
 
 ## Checking in game
-In `EmotionsTS3.package`, open the `EmotionsTS3.Main` resource with S3PE and set `kMapReport` to `True`. When a save loads, a notification gives the number of tables read and the rejected entries. Set it back to `False` afterwards.
+In `EmotionsTS3.package`, open the `EmotionsTS3.Main` resource with S3PE and set `kMapReport` to `True`. When a save loads, a notification gives the number of tables read and the rejected entries. The same report, with every rejected entry, is written to a `ScriptError_*.xml` file in the `Documents/Electronic Arts/The Sims 3` folder. Set it back to `False` afterwards.
 
 - "Tables from other mods: 0": the resource has the wrong type or group.
 - `unknown moodlet`: the name does not exist in the game, or the identifier is badly written.

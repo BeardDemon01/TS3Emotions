@@ -52,6 +52,7 @@ namespace EmotionsTS3
         [Tunable] public static int kTherapyCost = 150;
         [Tunable] public static bool kWalkStyles = true;
         [Tunable] public static bool kEmotionalDeaths = false;
+        [Tunable] public static bool kMapReport = false;
         [Tunable] public static bool kShowBanner = true;
         [Tunable] public static bool kMoodTooltip = true;
         [Tunable] public static bool kTintMoodBar = true;

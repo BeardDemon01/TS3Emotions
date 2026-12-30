@@ -54,8 +54,13 @@ Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la
 - `tools/make_map.py` : classement des moodlets. Un moodlet d'un autre mod peut être ajouté par son identifiant `0x...`.
 - `strings/fr.txt` et `strings/en.txt` : textes. L'anglais sert pour toutes les autres langues ; pour en ajouter une, voir `tools/make_package.py`.
 
+## Pour les moddeurs
+Un autre mod peut classer ses propres moodlets, sans code et sans toucher à celui-ci : voir [docs/MODDEURS.md](docs/MODDEURS.md). `kMapReport` affiche au chargement ce qui a été lu.
+
 ## Compiler
 `./build.sh <dossier des DLL du jeu>` (Mono et Python 3). DLL nécessaires : mscorlib, System, ScriptCore, SimIFace, UI, Sims3GameplaySystems, Sims3GameplayObjects, avec membres rendus publics comme le fait NRaas. Elles appartiennent à EA et ne sont pas fournies.
+
+Tests des classements : `mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe`
 
 Tests du calcul : `mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe`
 

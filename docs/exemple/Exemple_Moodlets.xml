@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- Copie ce fichier et renomme-le avec un nom unique : MonPseudo_MonMod.xml. Voir docs/MODDEURS.md. -->
+<EmotionsTS3_Map>
+  <!-- Modele vide : a garder en premier, tel quel -->
+  <Entry>
+    <Moodlet></Moodlet>
+    <Emotion></Emotion>
+    <Weight></Weight>
+    <Comfort></Comfort>
+  </Entry>
+  <!-- Un moodlet de ton mod, par son identifiant -->
+  <Entry>
+    <Moodlet>0x1234567890ABCDEF</Moodlet>
+    <Emotion>Inspired</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <!-- Un moodlet du jeu, par son nom : remplace le classement d'origine -->
+  <Entry>
+    <Moodlet>Amused</Moodlet>
+    <Emotion>Playful</Emotion>
+    <Weight>1</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+</EmotionsTS3_Map>

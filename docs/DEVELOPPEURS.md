@@ -4,7 +4,7 @@
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. Les émotions ajoutées passent le banc d'essai, mais n'ont pas encore été essayées en jeu. Les exemples C# compilent avec les DLL du jeu.
+**État :** le chargement d'un classement fourni par un autre mod et une émotion ajoutée ont été essayés en jeu. Les exemples C# compilent avec les DLL du jeu.
 
 ## Ce qu'un autre mod peut faire
 

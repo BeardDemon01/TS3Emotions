@@ -106,7 +106,7 @@ namespace EmotionsTS3
             {
                 if (args.MouseKey != MouseKeys.kMouseLeft) return;
                 args.Handled = true;
-                JournalPage.Open();
+                EmotionMenu.OpenJournal();
             }
             catch (Exception ex) { Main.Error(ex); }
         }

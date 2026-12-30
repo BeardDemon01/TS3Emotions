@@ -11,7 +11,7 @@ using Sims3.UI;
 namespace EmotionsTS3
 {
     // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
-    // Le journal et la desinstallation sont dans les menus du jeu : voir GameMenus.cs.
+    // L'etat du Sim s'ouvre d'un clic sur la plaque ; la desinstallation est dans le menu du jeu (GameMenus.cs).
     public static class EmotionMenu
     {
         public static void AddTo(Sim sim)
@@ -24,7 +24,22 @@ namespace EmotionsTS3
         // Le nom du menu : celui de l'emotion du Sim.
         public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
 
-        // Emotion du moment, souvenirs, rumeurs et frise de vie.
+        // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
+        public static void OpenJournal()
+        {
+            Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
+            {
+                try
+                {
+                    Sim sim = Sim.ActiveActor;
+                    if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.CanFeel(sim)) return;
+                    SimpleMessageDialog.Show(EmotionText.Get("Title"), Journal(sim));
+                }
+                catch (Exception ex) { Main.Error(ex); }
+            }));
+        }
+
+        // Emotion du moment, rumeurs et frise de vie.
         public static string Journal(Sim sim)
         {
             EmotionEngine.Update(sim);
@@ -38,7 +53,8 @@ namespace EmotionsTS3
             if (s.Wish != 0) text += "\n" + EmotionText.Get("WishNow", Wishes.Name(s.Wish));
             text += Intimacy.Journal(sim, s);
             if (HomeMood.Applies(sim.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(sim.LotCurrent.LotId))));
-            return text + "\n\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)
+            // Les souvenirs sont dans le livre du jeu ; ici seulement si ce livre est coupe.
+            return text + "\n" + (MemoryBook.Active ? "" : "\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s))
                 + (s.Rumors.Count == 0 ? "" : "\n" + EmotionText.Get("Rumors") + "\n" + Rumors.Journal(s))
                 + "\n" + EmotionText.Get("LifeOf", sim.FirstName) + "\n" + Timeline.Text(s);
         }

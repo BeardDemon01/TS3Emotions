@@ -31,6 +31,8 @@ namespace EmotionsTS3
 
         private static readonly List<Page> sWaiting = new List<Page>();
 
+        public static bool Active { get { return Main.kMemoryBook && LifeEventManager.sIsLifeEventManagerEnabled; } }
+
         public static void Reset() { sWaiting.Clear(); }
 
         private static LifeEventManager BookOf(SimDescription d) { return d == null ? null : d.LifeEventManager as LifeEventManager; }
@@ -68,7 +70,7 @@ namespace EmotionsTS3
         public static Page Queue(Sim sim, MemoryEntry m)
         {
             // Si le joueur a coupe les souvenirs dans les options du jeu, ne rien ecrire.
-            if (!Main.kMemoryBook || !LifeEventManager.sIsLifeEventManagerEnabled || BookOf(sim.SimDescription) == null) return null;
+            if (!Active || BookOf(sim.SimDescription) == null) return null;
             MemoryKind kind = (MemoryKind)m.Kind;
             Page page = new Page();
             page.Owner = sim.SimDescription;

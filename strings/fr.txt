@@ -380,7 +380,7 @@ Pie17=Amour
 Pie18=Jalousie
 Pie19=Manque
 Pie20=Plénitude
-PlateTip=Clique pour ouvrir le journal
+PlateTip=Clique pour voir son état et sa frise de vie
 # --- Livre de souvenirs du jeu ---
 BookFeeling=Émotion ressentie : %1
 BookText0=%1 et %2 ont eu des mots. Certains restent en tête longtemps.

@@ -380,7 +380,7 @@ Pie17=Love
 Pie18=Jealousy
 Pie19=Craving
 Pie20=Bliss
-PlateTip=Click to open the journal
+PlateTip=Click to see their state and life timeline
 # --- The game's memory book ---
 BookFeeling=Emotion felt: %1
 BookText0=%1 and %2 had words. Some of them stay with you for a long time.

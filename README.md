@@ -65,7 +65,9 @@ Un autre mod peut classer ses propres moodlets et ajouter des émotions, sans co
 ## Compiler
 `./build.sh` (Mono et Python 3) produit `build/EmotionsTS3.package`. Au premier lancement, il télécharge dans `build/dll` les DLL du jeu depuis le dépôt public de [NRaas](https://github.com/Chain-Reaction/NRaas), où leurs membres privés ont été rendus publics, et vérifie leur empreinte. Pour utiliser les tiennes : `./build.sh <dossier>`. Celles extraites directement du jeu ne suffisent pas. Elles appartiennent à EA : ne les ajoute pas au dépôt.
 
-GitHub compile aussi le package à chaque pull request et à chaque mise à jour de `main` : il se télécharge dans l'onglet Actions, en bas de la page de l'exécution « Package ». Quand une release est publiée, il y est joint automatiquement.
+GitHub compile aussi le package à chaque pull request et à chaque mise à jour de `main` : il se télécharge dans l'onglet Actions, en bas de la page de l'exécution « Package ».
+
+Publier une version : changer le numéro dans `src/Log.cs`, `src/AssemblyInfo.cs` et ce fichier, écrire `notes/<version>.md` en anglais, puis fusionner dans `main`. GitHub lance les tests, crée le tag et la release, et y joint le package. Le texte d'une release se corrige dans `notes/`, pas sur GitHub, où il serait remplacé.
 
 Tests des classements : `mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe`
 

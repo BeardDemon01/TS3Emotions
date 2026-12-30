@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status:** loading a table supplied by another mod has been tried in game. Added emotions pass the test bench, but have not been tried in game yet. The C# examples compile against the game's DLLs.
+**Status:** loading a table supplied by another mod and an added emotion have both been tried in game. The C# examples compile against the game's DLLs.
 
 ## What another mod can do
 

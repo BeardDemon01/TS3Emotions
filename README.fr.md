@@ -23,8 +23,8 @@ Télécharge `EmotionsTS3.package` depuis les [releases](https://github.com/Bear
 Ne reviens pas à la version 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
 
 ## Vérifier
-1. Clique sur la plaque de l'émotion, sous le portrait : le journal du Sim s'ouvre.
-2. Fais insulter un Sim par un autre : un souvenir « Dispute » doit apparaître chez la victime.
+1. Clique sur la plaque de l'émotion, sous le portrait : une fenêtre s'ouvre avec son état.
+2. Fais insulter un Sim par un autre : une demi-heure de jeu plus tard, un souvenir « Dispute » doit apparaître dans le livre « Souvenirs » de la victime, si elle est du foyer.
 3. Sauvegarde, relance : le souvenir doit être toujours là.
 
 ## Journal
@@ -37,6 +37,7 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 - Transmission des émotions fortes dans une pièce (`kContagion`).
 - Choix à chaud au niveau 3 pour la colère, la tristesse, la tension et la gêne (`kChoices`, `kChoiceCooldownHours`).
 - Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
+- Livre « Souvenirs » du jeu : disputes, trahisons, deuils, rancunes et premières nuits du foyer y entrent avec une photo, un texte et l'émotion ressentie. Si le jeu a déjà créé le souvenir (mariage, naissance...), le mod y ajoute seulement l'émotion (`kMemoryBook`, `kMaxBookMemories`).
 - Excuses, lieux marquants et anniversaires des souvenirs (`kDaysPerYear`).
 
 ## Société
@@ -48,7 +49,7 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 ## Entre adultes
 Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. Enfants et ados gardent les émotions d'avant.
 - Cinq émotions : Désir, Amour, Jalousie, Manque, Comblé.
-- Attirance (`kAttraction`) : deux choses qui plaisent et une qui refroidit, propres à chaque Sim, visibles dans son journal.
+- Attirance (`kAttraction`) : deux choses qui plaisent et une qui refroidit, propres à chaque Sim, visibles d'un clic sur la plaque de l'émotion.
 - Désir accumulé (`kLibido`) : il monte avec les jours, et la nuit peut être torride, agréable ou décevante.
 - Jalousie (`kJealousy`) : un doute, puis une question, puis une crise, fondée ou non.
 
@@ -69,7 +70,8 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 
 ## Menus
 - Sur un Sim : seulement le menu de l'émotion du moment (« Tristesse... », « Colère... »). Rien à faire de cette émotion, pas de menu.
-- Journal d'aventure : une entrée « Émotions » avec l'émotion, les souvenirs et la frise de vie du Sim. Sans Destination Aventure, le journal existe quand même et ne contient qu'elle. Il s'ouvre par son onglet dans le panneau des opportunités, ou par un clic sur la plaque de l'émotion.
+- État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie.
+- Souvenirs : dans le livre « Souvenirs » du jeu.
 - Bouton « ... » du jeu : préparer la désinstallation, ou réactiver le mod.
 
 ## Interface

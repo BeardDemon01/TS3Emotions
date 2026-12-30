@@ -13,6 +13,8 @@ namespace EmotionsTS3
             { Emotion.Angry, Emotion.Angry, Emotion.Flirty, Emotion.Happy, Emotion.Sad, Emotion.Happy, Emotion.Angry, Emotion.InLove };
         private static readonly float[] sStrengths = new float[] { 3f, 10f, 6f, 9f, 10f, 8f, 5f, 7f };
 
+        public static Emotion EmotionOf(MemoryKind kind) { return sEmotions[(int)kind]; }
+
         public static bool IsBad(int kind)
         {
             return kind == (int)MemoryKind.Dispute || kind == (int)MemoryKind.Betrayal || kind == (int)MemoryKind.FamilyGrudge;
@@ -44,6 +46,7 @@ namespace EmotionsTS3
             if (kind == MemoryKind.Betrayal) state.Betrayals++;
             if (m.Strength >= 6f) Timeline.Add(sim, "Memory" + (int)kind, otherName);
             Prune(state, now);
+            if (sim.IsSelectable) MemoryBook.Add(sim, m);
             if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("NewMemory", sim.FirstName, EmotionText.Memory(kind, m.OtherName)), EmotionStyle.Icon((Emotion)m.Emotion, 2));
         }
 

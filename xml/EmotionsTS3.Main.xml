@@ -45,6 +45,9 @@
     <!-- Sims du reste de la ville recalcules toutes les 10 minutes de jeu (0 = aucun) -->
     <kTownSimsPerTick value="4" />
     <kMaxMemories value="20" />
+    <!-- Souvenirs du mod dans le livre "Souvenirs" du jeu, et leur nombre maximum par Sim -->
+    <kMemoryBook value="True" />
+    <kMaxBookMemories value="100" />
     <!-- Attirance entre adultes, selon les gouts de chacun -->
     <kAttraction value="True" />
     <!-- Manque et desir qui montent avec les jours (adultes) -->

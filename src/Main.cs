@@ -26,6 +26,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kNotifications = true;
         [Tunable] public static bool kNotificationPortraits = false;
         [Tunable] public static int kMaxMemories = 20;
+        [Tunable] public static bool kMemoryBook = true;
+        [Tunable] public static int kMaxBookMemories = 100;
         [Tunable] public static bool kContagion = true;
         [Tunable] public static bool kChoices = true;
         [Tunable] public static float kChoiceCooldownHours = 24f;
@@ -101,6 +103,7 @@ namespace EmotionsTS3
                 SoloActs.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
+                MemoryBook.Reset();
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
@@ -159,6 +162,7 @@ namespace EmotionsTS3
             SoloActs.Reset();
             ActionEffects.Reset();
             Later.Reset();
+            MemoryBook.Reset();
             if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
             Store.Clear();
             Store.sDisabled = false;
@@ -201,6 +205,7 @@ namespace EmotionsTS3
         {
             if (Store.sDisabled) return;
             Later.Run();
+            MemoryBook.Run();
             try { if (sMinute == 0) BeginRound(); }
             catch (Exception ex) { Error(ex); }
 
@@ -411,10 +416,12 @@ namespace EmotionsTS3
         public static void Uninstall()
         {
             Store.sDisabled = true;
+            MemoryBook.Reset();
             foreach (ulong id in Store.Ids())
             {
                 SimDescription desc = SimDescription.Find(id);
                 if (desc == null) continue;
+                MemoryBook.Erase(desc);
                 EmotionEngine.RemoveSkills(desc, Store.Find(id));
                 if (desc.CreatedSim != null) Walks.Clear(desc.CreatedSim, Store.Find(id));
             }

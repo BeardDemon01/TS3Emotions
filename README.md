@@ -23,8 +23,8 @@ Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon
 Do not go back to version 0.7.0 or older with a save that contains an emotion added by another mod.
 
 ## Checking that it works
-1. Click the emotion plate under the portrait: the Sim's journal opens.
-2. Have one Sim insult another: the victim should get an "Argument" memory.
+1. Click the emotion plate under the portrait: a window opens with their state.
+2. Have one Sim insult another: half a game hour later, an "Argument" memory should appear in the victim's memory book, if they are in your household.
 3. Save and restart: the memory should still be there.
 
 ## Error log
@@ -37,6 +37,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 - Strong emotions spread within a room (`kContagion`).
 - Heat-of-the-moment choices at level 3 for anger, sadness, tension and embarrassment (`kChoices`, `kChoiceCooldownHours`).
 - Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
+- The game's memory book: the household's arguments, betrayals, losses, grudges and first nights go into it with a photo, a text and the emotion felt. If the game already made the memory (wedding, birth...), the mod only adds the emotion to it (`kMemoryBook`, `kMaxBookMemories`).
 - Apologies, places that bring back memories, and memory anniversaries (`kDaysPerYear`).
 
 ## Society
@@ -48,7 +49,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 ## Between adults
 Only for young adults and older, in both directions, and never between blood relatives. Children and teens keep the all-ages emotions.
 - Five emotions: Desire, In Love, Jealous, Craving, Fulfilled.
-- Attraction (`kAttraction`): two turn-ons and one turn-off for each Sim, shown in their journal.
+- Attraction (`kAttraction`): two turn-ons and one turn-off for each Sim, shown when you click the emotion plate.
 - Built-up desire (`kLibido`): it rises as the days go by, and the night can be steamy, pleasant or disappointing.
 - Jealousy (`kJealousy`): a doubt, then a question, then a scene, justified or not.
 
@@ -69,7 +70,8 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 
 ## Menus
 - On a Sim: only the menu for the current emotion ("Sadness...", "Anger..."). If there is nothing to do with that emotion, there is no menu.
-- Adventure journal: an "Emotions" entry with the Sim's emotion, memories and life timeline. Without World Adventures, the journal still exists and contains only that entry. Open it from its tab in the opportunities panel, or by clicking the emotion plate.
+- The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline.
+- Memories: in the game's memory book.
 - The game's "..." button: prepare to uninstall, or turn the mod back on.
 
 ## Interface

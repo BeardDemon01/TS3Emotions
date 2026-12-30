@@ -75,7 +75,7 @@ Full example: [`exemple/Exemple_Emotion.xml`](exemple/Exemple_Emotion.xml). `too
 | `Key` | Its unique name, with your nickname and a `_`. **Do not change it once published**: save files depend on it. |
 | `Like` | Its model: one of the 20 emotions above (not `Fine`). Do not change it either. |
 | `Color` | Its colour, `RRGGBB`. Empty: the model's. |
-| `Name` | Levels 1, 2 and 3 separated by `|`. You can give six names: three masculine, then three feminine. |
+| `Name` | Levels 1, 2 and 3 separated by `|`. You can give six names: three masculine, then three feminine. The first one is also the name of the Sim's action menu. |
 | `Effect` | The tooltip text. Empty: the model's. |
 | `Art` | The subject of paintings made under this emotion. Empty: the model's. |
 | `SkillsUp`, `SkillsDown` | The skills learned faster or slower, separated by commas: `Writing, Painting`. Both empty: the model's. `None`: no skill. |

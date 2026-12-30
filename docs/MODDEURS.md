@@ -75,7 +75,7 @@ Exemple complet : [`exemple/Exemple_Emotion.xml`](exemple/Exemple_Emotion.xml). 
 | `Key` | Son nom unique, avec ton pseudo et un `_`. **Ne le change plus après publication** : les sauvegardes en dépendent. |
 | `Like` | Son modèle : une des 20 émotions ci-dessus (pas `Fine`). Ne le change plus non plus. |
 | `Color` | Sa couleur, `RRVVBB`. Vide : celle du modèle. |
-| `Name` | Les niveaux 1, 2 et 3 séparés par `|`. Tu peux donner six noms : trois au masculin, puis trois au féminin. |
+| `Name` | Les niveaux 1, 2 et 3 séparés par `|`. Tu peux donner six noms : trois au masculin, puis trois au féminin. Le premier sert aussi de nom au menu des actions du Sim. |
 | `Effect` | Le texte de l'infobulle. Vide : celui du modèle. |
 | `Art` | Le sujet des tableaux peints sous cette émotion. Vide : celui du modèle. |
 | `SkillsUp`, `SkillsDown` | Les compétences qui progressent plus vite ou moins vite, séparées par des virgules : `Writing, Painting`. Les deux vides : celles du modèle. `None` : aucune. |

@@ -159,26 +159,17 @@ namespace EmotionsTS3
             }
         }
 
-        // La regle de l'emotion ressentie, ou null. why explique pourquoi l'action, visible, n'est pas possible.
-        public static SoloRule Find(Sim sim, out string why)
-        {
-            why = null;
-            if (!Main.kEmotionActions || Store.sDisabled || !EmotionEngine.CanFeel(sim) || sim.IsSleeping) return null;
-            ulong id = sim.SimDescription.SimDescriptionId;
-            SimState state = Store.Find(id);
-            if (state == null || state.Level == 0) return null;
-            Emotion e = Kind(state);
-            SoloRule rule = ActionRules.Solo(e);
-            if (rule == null || EmotionResolver.Public(e) != e && !Intimacy.Adult(sim)) return null;
-            if (state.Level < rule.MinLevel) why = "SoloWeak";
-            else if (!sClock.Ready(id, (int)e, EmotionEngine.Now())) why = "SoloSoon";
-            return rule;
-        }
-
+        // L'action de l'emotion ressentie est-elle possible maintenant ? Sinon, le menu ne la montre pas.
         public static bool Allowed(Sim sim)
         {
-            string why;
-            return Find(sim, out why) != null && why == null;
+            if (!Main.kEmotionActions || Store.sDisabled || !EmotionEngine.CanFeel(sim) || sim.IsSleeping) return false;
+            ulong id = sim.SimDescription.SimDescriptionId;
+            SimState state = Store.Find(id);
+            if (state == null || state.Level == 0) return false;
+            Emotion e = Kind(state);
+            SoloRule rule = ActionRules.Solo(e);
+            if (rule == null || EmotionResolver.Public(e) != e && !Intimacy.Adult(sim)) return false;
+            return state.Level >= rule.MinLevel && sClock.Ready(id, (int)e, EmotionEngine.Now());
         }
 
         // De lui-meme : un Sim gene, effraye ou concentre qui ne va vers personne.
@@ -218,7 +209,7 @@ namespace EmotionsTS3
         }
     }
 
-    // Clic sur son propre Sim > Émotions... Le jeu le fait se lever avant.
+    // Clic sur son propre Sim > Tristesse... Le jeu le fait se lever avant.
     public class SoloAction : Interaction<Sim, Sim>
     {
         public static readonly InteractionDefinition Singleton = new Definition();
@@ -226,22 +217,30 @@ namespace EmotionsTS3
         [DoesntRequireTuning]
         private sealed class Definition : InteractionDefinition<Sim, Sim, SoloAction>
         {
-            public override string[] GetPath(bool isFemale) { return new string[] { EmotionText.Get("Menu") }; }
+            private readonly string mMenu = "", mName = "";
+
+            public Definition() { }
+            private Definition(string menu, string name) { mMenu = menu; mName = name; }
+
+            // Au clic : une entree au nom de l'emotion du moment, ou rien.
+            public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
+            {
+                if (a != target || !SoloActs.Allowed(a)) return;
+                SimState s = Store.Get(a.SimDescription.SimDescriptionId);
+                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, s), Name(s)), target, iop.Tuning));
+            }
+
+            private static string Name(SimState s) { return EmotionText.Get("Solo" + (int)SoloActs.Kind(s)); }
+
+            public override string[] GetPath(bool isFemale) { return new string[] { mMenu }; }
+            // Sans nom : le Sim agit de lui-meme.
             public override string GetInteractionName(Sim a, Sim target, InteractionObjectPair iop)
             {
+                if (mName.Length > 0) return mName;
                 SimState s = a == null || a.SimDescription == null ? null : Store.Find(a.SimDescription.SimDescriptionId);
-                Emotion e = s == null ? Emotion.Fine : SoloActs.Kind(s);
-                return EmotionText.Get(ActionRules.Solo(e) == null ? "Title" : "Solo" + (int)e);
+                return s == null || ActionRules.Solo(SoloActs.Kind(s)) == null ? EmotionText.Get("Title") : Name(s);
             }
-            public override bool Test(Sim a, Sim target, bool isAutonomous, ref GreyedOutTooltipCallback tip)
-            {
-                if (a != target) return false;
-                string why;
-                if (SoloActs.Find(a, out why) == null) return false;
-                if (why == null) return true;
-                tip = delegate { return EmotionText.Get(why); };
-                return false;
-            }
+            public override bool Test(Sim a, Sim target, bool isAutonomous, ref GreyedOutTooltipCallback tip) { return a == target && SoloActs.Allowed(a); }
         }
 
         public override bool Run()

@@ -5,9 +5,10 @@
 Deux façons d'agir sur les émotions, ajoutées dans la 0.8.0. Une émotion ajoutée par un autre mod suit la ligne de son modèle. Les ados et les enfants n'ont jamais les cinq émotions d'adultes (Désir, Amour, Jalousie, Manque, Comblé).
 
 ## Actions réservées à une émotion
-Clique sur ton propre Sim > « Émotions... ». L'action affichée est celle de l'émotion en cours.
+Clique sur ton propre Sim. Le menu porte le nom de l'émotion en cours, par exemple « Tristesse... ».
 
-- Elle est grisée si l'émotion est trop faible, ou si elle a servi il y a moins de 12 heures.
+- Le menu n'apparaît pas si l'émotion est trop faible, ou si l'action a servi il y a moins de 12 heures.
+- Sur un autre Sim, à partir du niveau 2, le même menu propose ce que l'émotion permet de faire avec lui (`kMoves`).
 - Un Sim qui n'a personne vers qui aller peut aussi la faire de lui-même.
 - Réglage : `kEmotionActions`.
 

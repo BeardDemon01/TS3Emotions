@@ -65,6 +65,12 @@ namespace EmotionsTS3
             return Get("Name" + (int)Emotions.Base(e) + "_" + level + (female ? "F" : "M"));
         }
 
+        // Nom du menu : "Tristesse". Une emotion ajoutee n'a que son propre nom : "Nostalgique".
+        public static string Menu(Emotion e, bool female)
+        {
+            return Emotions.Find(e) != null ? Name(e, 1, female) : Get("Pie" + (int)Emotions.Base(e));
+        }
+
         public static string Memory(MemoryKind kind, string other)
         {
             if (string.IsNullOrEmpty(other)) other = Get("SomeoneClose");

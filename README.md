@@ -23,7 +23,7 @@ Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon
 Do not go back to version 0.7.0 or older with a save that contains an emotion added by another mod.
 
 ## Checking that it works
-1. Click a Sim > "Emotions..." > "Emotion and Memories".
+1. Click the emotion plate under the portrait: the Sim's journal opens.
 2. Have one Sim insult another: the victim should get an "Argument" memory.
 3. Save and restart: the memory should still be there.
 
@@ -31,7 +31,7 @@ Do not go back to version 0.7.0 or older with a save that contains an emotion ad
 When something goes wrong, the mod writes a `ScriptError_*.xml` file in `Documents/Electronic Arts/The Sims 3`. Only real errors are logged, in English, once each per session (five files at most). The one exception is `kMapReport`, off by default, which also writes its report there. If the game itself crashes, it leaves an `xcpt*.txt` file in the same place.
 
 ## Uninstalling
-Click a Sim > "Emotions..." > "Prepare to Uninstall", save, quit, then remove the package.
+Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Prepare to Uninstall", save, quit, then remove the package.
 
 ## Drama
 - Strong emotions spread within a room (`kContagion`).
@@ -62,10 +62,15 @@ Only for young adults and older, in both directions, and never between blood rel
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
-- Actions reserved for an emotion (`kEmotionActions`): click your own Sim > "Emotions...". Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply.
+- Actions reserved for an emotion (`kEmotionActions`): click your own Sim. The menu is named after the current emotion, such as "Sadness...", and only appears when an action is possible. Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply.
 - Activities that affect emotions (`kActionEffects`): sport, music, baths, fishing, hugs, compliments... An activity first soothes what it can soothe; otherwise, it gives its own emotion.
 
 Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
+
+## Menus
+- On a Sim: only the menu for the current emotion ("Sadness...", "Anger..."). If there is nothing to do with that emotion, there is no menu.
+- Adventure journal: an "Emotions" entry with the Sim's emotion, memories and life timeline. Without World Adventures, the journal still exists and contains only that entry. Open it from its tab in the opportunities panel, or by clicking the emotion plate.
+- The game's "..." button: prepare to uninstall, or turn the mod back on.
 
 ## Interface
 A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.

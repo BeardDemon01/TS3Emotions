@@ -140,41 +140,28 @@ namespace EmotionsTS3
         [DoesntRequireTuning]
         private sealed class Definition : ImmediateInteractionDefinition<Sim, Sim, MoveAction>
         {
-            public override string[] GetPath(bool isFemale) { return new string[] { EmotionText.Get("Menu") }; }
-            public override string GetInteractionName(Sim a, Sim target, InteractionObjectPair iop)
+            private readonly string mMenu = "", mName = "";
+
+            public Definition() { }
+            private Definition(string menu, string name) { mMenu = menu; mName = name; }
+
+            // Au clic : une entree au nom de l'emotion du moment, ou rien.
+            public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
             {
-                SimState s = a == null || a.SimDescription == null ? null : Store.Find(a.SimDescription.SimDescriptionId);
-                return EmotionText.Get("Move" + (s == null ? 1 : (int)Emotions.Base((Emotion)s.Emotion)));
+                if (!Moves.Allowed(a, target)) return;
+                SimState s = Store.Get(a.SimDescription.SimDescriptionId);
+                string name = EmotionText.Get("Move" + (int)Emotions.Base((Emotion)s.Emotion));
+                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, s), name), target, iop.Tuning));
             }
+
+            public override string[] GetPath(bool isFemale) { return new string[] { mMenu }; }
+            public override string GetInteractionName(Sim a, Sim target, InteractionObjectPair iop) { return mName; }
             public override bool Test(Sim a, Sim target, bool isAutonomous, ref GreyedOutTooltipCallback tip) { return !isAutonomous && Moves.Allowed(a, target); }
         }
 
         public override bool Run()
         {
             try { Moves.Push(Actor, Target); }
-            catch (Exception ex) { Main.Error(ex); }
-            return true;
-        }
-    }
-
-    public class LifeAction : ImmediateInteraction<Sim, Sim>
-    {
-        public static readonly InteractionDefinition Singleton = new Definition();
-
-        [DoesntRequireTuning]
-        private sealed class Definition : ImmediateInteractionDefinition<Sim, Sim, LifeAction>
-        {
-            public override string[] GetPath(bool isFemale) { return new string[] { EmotionText.Get("Menu") }; }
-            public override string GetInteractionName(Sim a, Sim target, InteractionObjectPair iop) { return EmotionText.Get("MenuLife"); }
-            public override bool Test(Sim a, Sim target, bool isAutonomous, ref GreyedOutTooltipCallback tip)
-            {
-                return !isAutonomous && !Store.sDisabled && EmotionEngine.CanFeel(target) && Insight.Transparent(target);
-            }
-        }
-
-        public override bool Run()
-        {
-            try { SimpleMessageDialog.Show(EmotionText.Get("LifeOf", Target.FirstName), Timeline.Text(Store.Get(Target.SimDescription.SimDescriptionId))); }
             catch (Exception ex) { Main.Error(ex); }
             return true;
         }
@@ -248,7 +235,6 @@ namespace EmotionsTS3
 
         public sealed class Definition : InteractionDefinition<Sim, Hospital, TherapyAction>
         {
-            public override string[] GetPath(bool isFemale) { return new string[] { EmotionText.Get("Menu") }; }
             public override string GetInteractionName(Sim a, Hospital target, InteractionObjectPair iop) { return EmotionText.Get("MenuTherapy", Main.kTherapyCost.ToString()); }
             public override bool Test(Sim a, Hospital target, bool isAutonomous, ref GreyedOutTooltipCallback tip)
             {

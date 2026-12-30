@@ -23,7 +23,7 @@ Télécharge `EmotionsTS3.package` depuis les [releases](https://github.com/Bear
 Ne reviens pas à la version 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
 
 ## Vérifier
-1. Clique sur un Sim > « Émotions... » > « Émotion et souvenirs ».
+1. Clique sur la plaque de l'émotion, sous le portrait : le journal du Sim s'ouvre.
 2. Fais insulter un Sim par un autre : un souvenir « Dispute » doit apparaître chez la victime.
 3. Sauvegarde, relance : le souvenir doit être toujours là.
 
@@ -31,7 +31,7 @@ Ne reviens pas à la version 0.7.0 ou plus ancienne avec une sauvegarde qui cont
 En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/Electronic Arts/Les Sims 3`. Seules les vraies erreurs sont notées, en anglais, une fois chacune par session (cinq fichiers au plus). Seule exception : `kMapReport`, éteint par défaut, y écrit aussi son rapport. Un plantage du jeu lui-même produit un fichier `xcpt*.txt` au même endroit.
 
 ## Désinstaller
-Clique sur un Sim > « Émotions... » > « Préparer la désinstallation », sauvegarde, quitte, puis retire le package.
+Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « EmotionsTS3 : préparer la désinstallation », sauvegarde, quitte, puis retire le package.
 
 ## Drame
 - Transmission des émotions fortes dans une pièce (`kContagion`).
@@ -62,10 +62,15 @@ Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. E
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions
-- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim > « Émotions... ». Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément.
+- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim. Le menu porte le nom de l'émotion du moment, par exemple « Tristesse... », et n'apparaît que si une action est possible. Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément.
 - Activités qui agissent sur l'émotion (`kActionEffects`) : sport, musique, bain, pêche, câlins, compliments... Une activité apaise d'abord ce qu'elle sait apaiser ; sinon, elle donne sa propre émotion.
 
 Liste complète : [ACTIONS.md](docs/ACTIONS.md).
+
+## Menus
+- Sur un Sim : seulement le menu de l'émotion du moment (« Tristesse... », « Colère... »). Rien à faire de cette émotion, pas de menu.
+- Journal d'aventure : une entrée « Émotions » avec l'émotion, les souvenirs et la frise de vie du Sim. Sans Destination Aventure, le journal existe quand même et ne contient qu'elle. Il s'ouvre par son onglet dans le panneau des opportunités, ou par un clic sur la plaque de l'émotion.
+- Bouton « ... » du jeu : préparer la désinstallation, ou réactiver le mod.
 
 ## Interface
 Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau. Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.

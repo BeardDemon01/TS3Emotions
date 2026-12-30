@@ -1,90 +1,55 @@
 using System;
+using Sims3.Gameplay;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
+using Sims3.Gameplay.Core;
+using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.Interactions;
 using Sims3.SimIFace;
 using Sims3.UI;
 
 namespace EmotionsTS3
 {
-    // Clic sur un Sim > Émotions...
+    // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
+    // Le journal et la desinstallation sont dans les menus du jeu : voir GameMenus.cs.
     public static class EmotionMenu
     {
         public static void AddTo(Sim sim)
         {
             if (sim == null || sim.SimDescription == null || !sim.SimDescription.IsHuman) return;
-            sim.AddInteraction(JournalAction.Singleton, true);
-            sim.AddInteraction(LifeAction.Singleton, true);
             sim.AddInteraction(MoveAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
-            sim.AddInteraction(ToggleAction.Singleton, true);
-        }
-    }
-
-    public class JournalAction : ImmediateInteraction<Sim, Sim>
-    {
-        public static readonly InteractionDefinition Singleton = new Definition();
-
-        [DoesntRequireTuning]
-        private sealed class Definition : ImmediateInteractionDefinition<Sim, Sim, JournalAction>
-        {
-            public override string[] GetPath(bool isFemale) { return new string[] { EmotionText.Get("Menu") }; }
-            public override string GetInteractionName(Sim a, Sim target, InteractionObjectPair iop) { return EmotionText.Get("MenuJournal"); }
-            public override bool Test(Sim a, Sim target, bool isAutonomous, ref GreyedOutTooltipCallback tip)
-            {
-                return !isAutonomous && !Store.sDisabled && EmotionEngine.CanFeel(target) && Insight.Transparent(target);
-            }
         }
 
-        public override bool Run()
-        {
-            try
-            {
-                EmotionEngine.Update(Target);
-                SimState s = Store.Get(Target.SimDescription.SimDescriptionId);
-                string text = EmotionText.Get("Now", Target.FirstName, s.Asleep
-                    ? EmotionText.Get(Target.IsFemale ? "AsleepF" : "AsleepM")
-                    : EmotionText.Name(s.Level > 0 ? (Emotion)s.Emotion : Emotion.Fine, s.Level, Target.IsFemale));
-                if (s.Level > 0 && s.Cause.Length > 0) text += "\n" + EmotionText.Get("MainCause", s.Cause);
-                if (s.Secondary != 0) text += "\n" + EmotionText.Get("Mixed", EmotionText.Name((Emotion)s.Secondary, 1, Target.IsFemale));
-                if (s.Pressure >= 1f) text += "\n" + EmotionText.Get("Pressure", ((int)s.Pressure).ToString());
-                if (s.Wish != 0) text += "\n" + EmotionText.Get("WishNow", Wishes.Name(s.Wish));
-                text += Intimacy.Journal(Target, s);
-                if (HomeMood.Applies(Target.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(Target.LotCurrent.LotId))));
-                SimpleMessageDialog.Show(EmotionText.Get("Title"), text + "\n\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)
-                    + (s.Rumors.Count == 0 ? "" : "\n" + EmotionText.Get("Rumors") + "\n" + Rumors.Journal(s)));
-            }
-            catch (Exception ex) { Main.Error(ex); }
-            return true;
-        }
-    }
+        // Le nom du menu : celui de l'emotion du Sim.
+        public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
 
-    public class ToggleAction : ImmediateInteraction<Sim, Sim>
-    {
-        public static readonly InteractionDefinition Singleton = new Definition();
-
-        [DoesntRequireTuning]
-        private sealed class Definition : ImmediateInteractionDefinition<Sim, Sim, ToggleAction>
+        // Emotion du moment, souvenirs, rumeurs et frise de vie.
+        public static string Journal(Sim sim)
         {
-            public override string[] GetPath(bool isFemale) { return new string[] { EmotionText.Get("Menu") }; }
-            public override string GetInteractionName(Sim a, Sim target, InteractionObjectPair iop)
-            {
-                return EmotionText.Get(Store.sDisabled ? "MenuEnable" : "MenuUninstall");
-            }
-            public override bool Test(Sim a, Sim target, bool isAutonomous, ref GreyedOutTooltipCallback tip) { return !isAutonomous; }
+            EmotionEngine.Update(sim);
+            SimState s = Store.Get(sim.SimDescription.SimDescriptionId);
+            string text = EmotionText.Get("Now", sim.FirstName, s.Asleep
+                ? EmotionText.Get(sim.IsFemale ? "AsleepF" : "AsleepM")
+                : EmotionText.Name(s.Level > 0 ? (Emotion)s.Emotion : Emotion.Fine, s.Level, sim.IsFemale));
+            if (s.Level > 0 && s.Cause.Length > 0) text += "\n" + EmotionText.Get("MainCause", s.Cause);
+            if (s.Secondary != 0) text += "\n" + EmotionText.Get("Mixed", EmotionText.Name((Emotion)s.Secondary, 1, sim.IsFemale));
+            if (s.Pressure >= 1f) text += "\n" + EmotionText.Get("Pressure", ((int)s.Pressure).ToString());
+            if (s.Wish != 0) text += "\n" + EmotionText.Get("WishNow", Wishes.Name(s.Wish));
+            text += Intimacy.Journal(sim, s);
+            if (HomeMood.Applies(sim.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(sim.LotCurrent.LotId))));
+            return text + "\n\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)
+                + (s.Rumors.Count == 0 ? "" : "\n" + EmotionText.Get("Rumors") + "\n" + Rumors.Journal(s))
+                + "\n" + EmotionText.Get("LifeOf", sim.FirstName) + "\n" + Timeline.Text(s);
         }
 
-        public override bool Run()
+        // Prepare la desinstallation, ou remet le mod en marche.
+        public static void Toggle()
         {
-            try
-            {
-                if (Store.sDisabled) { Store.sDisabled = false; return true; }
-                if (!TwoButtonDialog.Show(EmotionText.Get("AskErase"), EmotionText.Get("Erase"), EmotionText.Get("Cancel"))) return true;
-                Main.Uninstall();
-                SimpleMessageDialog.Show(EmotionText.Get("Title"), EmotionText.Get("Erased"));
-            }
-            catch (Exception ex) { Main.Error(ex); }
-            return true;
+            if (Store.sDisabled) { Store.sDisabled = false; return; }
+            if (!TwoButtonDialog.Show(EmotionText.Get("AskErase"), EmotionText.Get("Erase"), EmotionText.Get("Cancel"))) return;
+            Main.Uninstall();
+            SimpleMessageDialog.Show(EmotionText.Get("Title"), EmotionText.Get("Erased"));
         }
     }
 }

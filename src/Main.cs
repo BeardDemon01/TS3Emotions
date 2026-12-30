@@ -132,6 +132,7 @@ namespace EmotionsTS3
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
                 EmotionHud.Start();
                 TherapyAction.AddToWorld();
+                GameMenus.Start();
                 if (count == 0) Notify(null, EmotionText.Get("MapMissing"));
             }
             catch (Exception ex) { Error(ex); }
@@ -141,6 +142,7 @@ namespace EmotionsTS3
         {
             try
             {
+                GameMenus.Close();
                 EmotionHud.Close();
                 if (AlarmManager.Global != null)
                 {

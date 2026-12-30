@@ -100,6 +100,17 @@ namespace EmotionsTS3
             return text;
         }
 
+        private static void OnPlateClick(WindowBase sender, UIMouseEventArgs args)
+        {
+            try
+            {
+                if (args.MouseKey != MouseKeys.kMouseLeft) return;
+                args.Handled = true;
+                JournalPage.Open();
+            }
+            catch (Exception ex) { Main.Error(ex); }
+        }
+
         private static bool SetBackground(Text window, string png)
         {
             UIImage image = UIManager.LoadUIImage(ResourceKey.CreatePNGKey(png, 0));
@@ -224,6 +235,12 @@ namespace EmotionsTS3
                 sPlate = Create(hud, out sPlateLayout);
                 sLabel = Create(hud, out sLabelLayout);
                 if (sLabel != null) SetBackground(sLabel, "emotionsts3_empty");
+                if (sPlate != null)
+                {
+                    sPlate.IgnoreMouse = false; // le texte, pose dessus, laisse passer la souris
+                    sPlate.TooltipText = EmotionText.Get("PlateTip");
+                    sPlate.MouseUp += new UIEventHandler<UIMouseEventArgs>(OnPlateClick);
+                }
             }
             if (sPlate == null || sLabel == null) return;
 

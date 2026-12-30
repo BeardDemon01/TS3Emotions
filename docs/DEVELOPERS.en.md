@@ -116,7 +116,7 @@ Required, otherwise the mod crashes or shows raw keys:
 |---|---|
 | `src/EmotionCore.cs` | Add it at the end of `Emotion`, change `Count` to 22, add a row to `sConfused` |
 | `src/EmotionStyle.cs` | Add its colour to `sColors` |
-| `strings/fr.txt`, `strings/en.txt` | `Name21`, `Effect21`, `Art21` |
+| `strings/fr.txt`, `strings/en.txt` | `Name21`, `Effect21`, `Art21`, `Pie21` |
 | `tools/make_icons.py` | Colour in `C`, drawing, and the two numbers that assume 20 emotions |
 | `tools/make_plates.py` | `range(21)` becomes `range(22)` |
 | `tests/banc/Bench.cs` | The checks that count 20 moodlets or 21 emotions |

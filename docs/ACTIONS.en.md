@@ -5,9 +5,10 @@
 Two ways to act on emotions, added in 0.8.0. Emotions added by other mods follow the row of the emotion they are modeled on. Teens and children never have the five adult emotions (Desire, In Love, Jealous, Craving, Fulfilled).
 
 ## Actions reserved for an emotion
-Click your own Sim > "Emotions...". The action shown is the one for the current emotion.
+Click your own Sim. The menu is named after the current emotion, such as "Sadness...".
 
-- It is greyed out if the emotion is too weak, or if it was used less than 12 hours ago.
+- The menu does not appear if the emotion is too weak, or if the action was used less than 12 hours ago.
+- On another Sim, from level 2, the same menu offers what the emotion lets you do with them (`kMoves`).
 - A Sim with nobody to turn to may also do it on their own.
 - Setting: `kEmotionActions`.
 

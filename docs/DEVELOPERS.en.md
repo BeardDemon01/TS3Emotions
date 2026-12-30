@@ -154,6 +154,7 @@ GitHub also builds the package for every pull request and every update of `main`
 | Moodlet table | `tools/make_map.py`, then run it again. Another mod's moodlet can be added by its `0x...` identifier |
 | Actions and activities | `src/ActionCore.cs`, then both [ACTIONS.en.md](ACTIONS.en.md) and [ACTIONS.md](ACTIONS.md) |
 | Icons and plates | `tools/make_icons.py`, then `tools/make_plates.py` (with Pillow) |
+| Attraction icons | `tools/make_taste_icons.py` (with Pillow and the Noto Color Emoji font, OFL license) |
 
 ### Testing
 Emotion calculation, tables, actions, attraction, then French and English texts:

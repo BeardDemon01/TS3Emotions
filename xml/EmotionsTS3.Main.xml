@@ -87,7 +87,7 @@
     <kMemoryTalks value="3" />
     <!-- Interactions "Attirances..." entre adultes -->
     <kTasteTalks value="True" />
-    <!-- Bouton des attirances dans le CAS, a cote des favoris. Decalage en pixels : X positif = droite, Y positif = bas -->
+    <!-- Section des attirances dans le CAS (panneau Personnalite, sous la voix). Decalage en pixels : X positif = droite, Y positif = bas -->
     <kCasButton value="True" />
     <kCasButtonOffsetX value="0" />
     <kCasButtonOffsetY value="0" />

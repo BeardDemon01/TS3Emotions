@@ -52,7 +52,7 @@ Only for young adults and older, in both directions, and never between blood rel
 - Five emotions: Desire, In Love, Jealous, Craving, Fulfilled.
 - Turn-ons and turn-off (`kAttraction`): up to two things a Sim likes and one that puts them off, from 38 criteria. Hair and eye color, build, beard, glasses, jewelry, outfit, personality, talents, success... Drawn at random for each Sim, or chosen by you. A Sim is never randomly put off by someone's looks.
 - Orientation: men, women, both, nobody, or let the game decide; and desire and love, asexual or aromantic. It comes before tastes, and your choice always wins. An advance outside a Sim's orientation never causes a hostile reaction from the mod.
-- Where to choose: in CAS, the "Attraction" button beside the favorites (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`) or the "..." button; in game, the emotion plate > "Attraction and Orientation".
+- Where to choose: in CAS, the "Attraction" section of the Personality panel, under the voice (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`): click a square to change it. Also through the CAS "..." button; in game, the emotion plate > "Attraction and Orientation".
 - "Attraction..." conversations (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.
 - Built-up desire (`kLibido`): it rises as the days go by, and the night can be steamy, pleasant or disappointing.
 - Jealousy (`kJealousy`): a doubt, then a question, then a scene, justified or not.

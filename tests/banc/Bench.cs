@@ -181,6 +181,25 @@ static class B {
       Later.Run(); Ok(seen==1&&Later.Count==1,"evenement social : traite apres coup, un nouveau attend le tour suivant");
       Later.Run(); Ok(seen==2&&Later.Count==0,"evenement social : traite une seule fois");
       Store.sDisabled=true; note(ev0); Store.sDisabled=false; Ok(Later.Count==0,"mod coupe : rien n'est note"); note(ev0); Later.Reset(); Later.Run(); Ok(seen==2,"changement de monde : la file est videe"); }
+    { // livre de souvenirs du jeu
+      var book=new LifeEventManager(desc); Set(desc,"mSim",null); /* pas de panneau a prevenir */ Set(desc,"LifeEventManager",book); LifeEventManager.sIsLifeEventManagerEnabled=true; MemoryBook.Reset();
+      Action<int> later=min=>{ var tk=typeof(Sims3.Gameplay.Utilities.SimClock).GetField("sSimTickCnt",A); tk.SetValue(null,(long)tk.GetValue(null)+Sims3.Gameplay.Utilities.SimClock.ConvertToTicks((float)min,Sims3.Gameplay.Utilities.TimeUnit.Minutes)); MemoryBook.Run(); };
+      Func<MemoryKind,MemoryEntry> mem=k=>new MemoryEntry{Kind=(int)k,OtherId=0,OtherName="Marc",Emotion=(int)Memories.EmotionOf(k),Strength=10f,Hour=EmotionEngine.Now()};
+      Func<List<Sims3.UI.Hud.ILifeEvent>> seen=()=>book.GetVisibleLifeEvents();
+      MemoryBook.Queue(sim,mem(MemoryKind.Dispute)); later(10); Ok(seen().Count==0,"livre : attend que le jeu ecrive les siens"); later(25);
+      Ok(seen().Count==1&&book.mCurrentNumberOfVisibleLifeEvents==1,"livre : le souvenir du mod y entre et compte dans la limite");
+      if(seen().Count==1){ var e=seen()[0]; Ok(e.GetLocalizedName(desc)=="Dispute avec Marc"&&e.GetLocalizedDescription(desc).Contains("Émotion ressentie")&&e.Nature==Sims3.UI.Hud.LifeEventNature.Negative&&e.HasSnapshot,"livre : titre, emotion, ton et image : "+e.GetLocalizedDescription(desc).Replace("\n"," / ")); }
+      var data=(LifeEventManager.LifeEventData)Raw(typeof(LifeEventManager.LifeEventData)); data.mId=77; LifeEventManager.sData=new Dictionary<Sims3.Gameplay.EventSystem.EventTypeId,List<LifeEventManager.LifeEventData>>{{Sims3.Gameplay.EventSystem.EventTypeId.kMarriage,new List<LifeEventManager.LifeEventData>{data}}};
+      var native=new LifeEventManager.LifeEvent("Mariage du jeu","Texte du jeu",ResourceKey.kInvalidResourceKey); native.mId=77; book.mLifeEvents[77]=new List<LifeEventManager.LifeEvent>{native}; book.OnLifeEventBecameVisible();
+      MemoryBook.Queue(sim,mem(MemoryKind.Marriage)); later(35); Ok(seen().Count==2&&native.mCustomDescription.StartsWith("Texte du jeu")&&native.mCustomDescription.Contains("Émotion ressentie"),"livre : pas de doublon, l'emotion s'ajoute au souvenir du jeu");
+      later(3000); MemoryBook.Queue(sim,mem(MemoryKind.Marriage)); later(35); Ok(seen().Count==3,"livre : un ancien souvenir du jeu ne compte pas comme doublon");
+      EmotionsTS3.Main.kMaxBookMemories=2; MemoryBook.Queue(sim,mem(MemoryKind.Death)); later(35); Ok(seen().Count==3&&!seen().Exists(e=>e.GetLocalizedName(desc)=="Dispute avec Marc"),"livre : plein, la plus vieille dispute laisse sa place");
+      MemoryBook.Queue(sim,mem(MemoryKind.Death)); later(35); Ok(seen().Count==3,"livre : plein sans dispute, rien n'est efface"); EmotionsTS3.Main.kMaxBookMemories=100;
+      book.mCurrentNumberOfVisibleLifeEvents=LifeEventManager.kMaximumNumberOfMemories-50; MemoryBook.Queue(sim,mem(MemoryKind.Death)); later(35); Ok(seen().Count==3,"livre : 50 places restent au jeu"); book.mCurrentNumberOfVisibleLifeEvents=3;
+      var perso=new LifeEventManager.LifeEvent("A moi","",ResourceKey.kInvalidResourceKey); book.AddCustomLifeEvent(perso); book.OnLifeEventBecameVisible();
+      MemoryBook.Erase(desc); Ok(seen().Count==2&&seen().Contains(perso)&&seen().Contains(native)&&book.mCurrentNumberOfVisibleLifeEvents==2,"desinstallation : les souvenirs du jeu et du joueur restent");
+      LifeEventManager.sIsLifeEventManagerEnabled=false; MemoryBook.Queue(sim,mem(MemoryKind.Dispute)); later(35); Ok(seen().Count==2,"livre : rien si les souvenirs sont coupes dans les options"); LifeEventManager.sData=null;
+      foreach(string lg in new[]{"fr","en"}){ Use(lg); for(int k=0;k<8;k++) EmotionText.Get("BookText"+k,"a","b"); EmotionText.Get("BookFeeling","a"); } Use("fr"); Set(desc,"mSim",sim); }
     foreach(var x in new List<BuffInstance>(bm.Buffs)) bm.RemoveElement(x.Guid);
     foreach(var k in Fake.Calls.Keys) if(k.Contains("Notif")) Console.WriteLine("  appel "+k);
   }

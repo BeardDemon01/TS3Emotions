@@ -381,3 +381,13 @@ Pie18=Jealousy
 Pie19=Craving
 Pie20=Bliss
 PlateTip=Click to open the journal
+# --- The game's memory book ---
+BookFeeling=Emotion felt: %1
+BookText0=%1 and %2 had words. Some of them stay with you for a long time.
+BookText1=%2 betrayed %1's trust. Nothing will be quite the same again.
+BookText2=The first kiss between %1 and %2. Time stood still for a moment.
+BookText3=%1 and %2 said yes to each other.
+BookText4=%1 lost %2. The absence fills every room.
+BookText5=%1's family is growing. A new life begins.
+BookText6=%2 hurt someone close to %1, who will not forget it.
+BookText7=%1 and %2 spent their first night together.

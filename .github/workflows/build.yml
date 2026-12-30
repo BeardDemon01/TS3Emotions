@@ -1,6 +1,6 @@
 name: Package
 # Pull request : compile le package. main : compile, puis publie ce qui manque dans les releases
-# (nouvelle version de src/Log.cs, ou release restée sans package). Aucun geste manuel.
+# (nouvelle version de src/Log.cs, package manquant, texte différent de notes/). Aucun geste manuel.
 on:
   pull_request:
   push:
@@ -70,9 +70,12 @@ jobs:
         run: |
           for dir in releases/*/; do
             tag=$(basename "$dir")
-            if [ ! -f "$dir/notes.md" ]; then gh release upload "$tag" "$dir/EmotionsTS3.package"
-            elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            if [ -f "$dir/new" ]; then
+              [ "$GITHUB_REF" = refs/heads/main ] || continue
               gh release create "$tag" "$dir/EmotionsTS3.package" --target "$GITHUB_SHA" --prerelease \
                 --title "EmotionsTS3 ${tag#v} (prototype)" --notes-file "$dir/notes.md"
+              continue
             fi
+            if [ -f "$dir/EmotionsTS3.package" ]; then gh release upload "$tag" "$dir/EmotionsTS3.package"; fi
+            if [ -f "$dir/notes.md" ]; then gh release edit "$tag" --notes-file "$dir/notes.md"; fi
           done

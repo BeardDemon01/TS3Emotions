@@ -169,6 +169,14 @@ static class B {
       map[(ulong)BuffNames.Betrayed]=before2; bm.RemoveElement(BuffNames.Betrayed); EmotionEngine.Update(sim);
       Ok(z.Emotion==(int)Emotion.Sad&&vis()!=null&&vis().Guid==sad&&vis().BuffName==EmotionText.Name(Emotion.Sad,z.Level,false)&&z.Skills.Count==3,"mod retire : la tristesse prend le relais ("+vis().BuffName+")");
       z.Feelings.Clear(); }
+    { // evenements sociaux : rien pendant l'interaction, tout a la minute suivante
+      int seen=0; Sims3.Gameplay.EventSystem.ProcessEventDelegate note=null, again=null;
+      note=Later.Wrap(ev=>{ seen++; if(seen==1) again(ev); return Sims3.Gameplay.EventSystem.ListenerAction.Keep; }); again=note; Later.Reset();
+      var ev0=new Sims3.Gameplay.EventSystem.Event(Sims3.Gameplay.EventSystem.EventTypeId.kSocialInteraction);
+      Ok(note(ev0)==Sims3.Gameplay.EventSystem.ListenerAction.Keep&&seen==0&&Later.Count==1,"evenement social : seulement note pendant l'interaction");
+      Later.Run(); Ok(seen==1&&Later.Count==1,"evenement social : traite apres coup, un nouveau attend le tour suivant");
+      Later.Run(); Ok(seen==2&&Later.Count==0,"evenement social : traite une seule fois");
+      Store.sDisabled=true; note(ev0); Store.sDisabled=false; Ok(Later.Count==0,"mod coupe : rien n'est note"); note(ev0); Later.Reset(); Later.Run(); Ok(seen==2,"changement de monde : la file est videe"); }
     foreach(var x in new List<BuffInstance>(bm.Buffs)) bm.RemoveElement(x.Guid);
     foreach(var k in Fake.Calls.Keys) if(k.Contains("Notif")) Console.WriteLine("  appel "+k);
   }

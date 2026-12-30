@@ -1,6 +1,6 @@
 # Extending EmotionsTS3: developer documentation
 
-*[Version française](DEVELOPPEURS.md)*
+*[Version française](DEVELOPPEURS.md) · [Back to the README](../README.md)*
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
@@ -24,7 +24,7 @@ If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md)
 ## How an emotion is worked out
 1. `EmotionMap` turns each of the Sim's moodlets into a `Contribution`: an emotion, a weight, and whether it is a small comfort.
 2. Habituation lowers the weight of moodlets received too often.
-3. The mod adds its own contributions: memories, contagion, rumours, home, works of art, desire.
+3. The mod adds its own contributions: memories, contagion, rumours, home, works of art, desire, [actions and activities](ACTIONS.en.md).
 4. For younger Sims, adult emotions become all-ages ones or disappear. Traits then change the weights.
 5. `EmotionResolver` adds everything up and picks one emotion, with a level from 1 to 3. The current emotion has an advantage, to avoid constant switching.
 6. `EmotionEngine` shows the emotion moodlet and applies the skill bonuses.
@@ -138,3 +138,40 @@ Optional, without which the emotion exists but has no particular effect:
 | Home mood | `HomeMood.Radiate` in `src/Society.cs` |
 
 A save made with this emotion must not be opened again with a version of the mod that does not know it.
+
+## Building, testing and releasing
+### Building
+`./build.sh` (Mono and Python 3) produces `build/EmotionsTS3.package`. The first time, it downloads the game's DLLs into `build/dll` from the public [NRaas](https://github.com/Chain-Reaction/NRaas) repository, where their private members were made public, and checks their hashes. To use your own: `./build.sh <folder>`. DLLs extracted straight from the game are not enough. They belong to EA: do not add them to the repository.
+
+GitHub also builds the package for every pull request and every update of `main`: download it from the Actions tab, at the bottom of the "Package" run's page.
+
+### Where to change what
+
+| What | Where |
+|---|---|
+| Default settings | `xml/EmotionsTS3.Main.xml` |
+| Texts | `strings/fr.txt` and `strings/en.txt`. English is used for every other language; to add one, see `tools/make_package.py` |
+| Moodlet table | `tools/make_map.py`, then run it again. Another mod's moodlet can be added by its `0x...` identifier |
+| Actions and activities | `src/ActionCore.cs`, then both [ACTIONS.en.md](ACTIONS.en.md) and [ACTIONS.md](ACTIONS.md) |
+| Icons and plates | `tools/make_icons.py`, then `tools/make_plates.py` (with Pillow) |
+
+### Testing
+Emotion calculation, tables, actions, then French and English texts:
+
+```bash
+mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
+mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe
+python3 tools/check_strings.py
+```
+
+GitHub runs these four checks on every pull request, and before every release.
+
+Test bench: `tests/banc` runs the mod with the game's real moodlet code (`Pub.cs` prepares a local copy of the DLLs). It is run by hand.
+
+### Releasing a version
+1. Change the number in `src/Log.cs` and `src/AssemblyInfo.cs`.
+2. Write `notes/<version>.md`, in English.
+3. Merge into `main`. GitHub runs the tests, creates the tag and the release, and attaches the package.
+
+Correct a release's text in `notes/`, not on GitHub, where it would be replaced.

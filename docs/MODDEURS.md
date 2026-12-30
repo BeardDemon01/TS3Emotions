@@ -1,6 +1,6 @@
 # Classer tes moodlets et ajouter des émotions
 
-*[English version](MODDERS.en.md)*
+*[English version](MODDERS.en.md) · [Retour au README](../README.fr.md)*
 
 EmotionsTS3 transforme les moodlets en émotions. Sans indication, un moodlet inconnu est classé d'après l'humeur : positif = Joyeux, négatif = Triste, En colère, Tendu ou Mal à l'aise. Avec un petit fichier XML, ton mod choisit lui-même l'émotion et sa force. Il n'y a rien à compiler, et ton mod ne dépend pas d'EmotionsTS3 : sans lui, le jeu ignore ce fichier.
 
@@ -83,7 +83,7 @@ Exemple complet : [`exemple/Exemple_Emotion.xml`](exemple/Exemple_Emotion.xml). 
 
 **Traductions.** `Name`, `Effect` et `Art` servent pour toutes les langues, donc écris-les plutôt en anglais. Ajoute `_fr`, `_de`, `_pt_br`... pour une langue précise : `<Name_fr>`.
 
-**Le modèle.** La nouvelle émotion a son nom, sa couleur, ses icônes et ses compétences. Pour tout le reste, elle se comporte comme son modèle : traits, contagion, travail, envies, interactions, démarche. Un modèle d'adulte (`Desire`, `InLove`, `Jealous`, `Craving`, `Fulfilled`) la réserve aux adultes.
+**Le modèle.** La nouvelle émotion a son nom, sa couleur, ses icônes et ses compétences. Pour tout le reste, elle se comporte comme son modèle : traits, contagion, travail, envies, interactions, [actions et activités](ACTIONS.md), démarche. Un modèle d'adulte (`Desire`, `InLove`, `Jealous`, `Craving`, `Fulfilled`) la réserve aux adultes.
 
 **Les images.** Sans images, l'outil les dessine à partir de celles du modèle, dans ta couleur (il faut [Pillow](https://pypi.org/project/pillow/)). Pour fournir les tiennes, pose à côté du XML `MonPseudo_Nostalgic_1.png` à `_3.png` (54 × 54) et `MonPseudo_Nostalgic_plate_1.png` à `_plate_3.png` (96 × 30). Tu peux n'en fournir qu'une partie.
 

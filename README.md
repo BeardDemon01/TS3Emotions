@@ -1,87 +1,84 @@
-# EmotionsTS3 0.8.0 (prototype)
+# EmotionsTS3 (prototype)
 
-Émotions, souvenirs et autonomie pour Les Sims 3, patch 1.67. Script mod pur : aucune méthode du jeu n'est remplacée.
+*[Version française](README.fr.md)*
 
-**Interface et sauvegarde pas encore vérifiées en jeu.** Utilise une nouvelle partie ou une copie de ta sauvegarde.
+Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: it does not replace any of the game's methods.
 
-## Installer
-Copie `EmotionsTS3.package` dans `Documents/Electronic Arts/Les Sims 3/Mods/Packages`.
+**[Download the latest version](https://github.com/BeardDemon01/TS3Emotions/releases)**
 
-## Vérifier
-1. Clique sur un Sim > « Émotions... » > « Émotion et souvenirs ».
-2. Fais insulter un Sim par un autre : un souvenir « Dispute » doit apparaître chez la victime.
-3. Sauvegarde, relance : le souvenir doit être toujours là.
+**This is a prototype:** not every feature has been tried in game yet. Use a new game or a copy of your save.
 
-## Journal
-En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/Electronic Arts/Les Sims 3`. Seules les vraies erreurs sont notées, en anglais, une fois chacune par session (cinq fichiers au plus). Seule exception : `kMapReport`, éteint par défaut, y écrit aussi son rapport. Un plantage du jeu lui-même produit un fichier `xcpt*.txt` au même endroit.
+## Documentation
 
-## Désinstaller
-Clique sur un Sim > « Émotions... » > « Préparer la désinstallation », sauvegarde, quitte, puis retire le package.
+| For | English | Français |
+|---|---|---|
+| Playing: emotion actions and activities | [ACTIONS.en.md](docs/ACTIONS.en.md) | [ACTIONS.md](docs/ACTIONS.md) |
+| Sorting your mod's moodlets or adding an emotion, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
+| Writing a script mod, or changing, building and releasing EmotionsTS3 | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) |
+| What is new in each version | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) | |
 
-## Drame
-- Transmission des émotions fortes dans une pièce (`kContagion`).
-- Choix à chaud au niveau 3 pour la colère, la tristesse, la tension et la gêne (`kChoices`, `kChoiceCooldownHours`).
-- Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
-- Excuses, lieux marquants et anniversaires des souvenirs (`kDaysPerYear`).
+## Installing
+Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon01/TS3Emotions/releases) and copy it into `Documents/Electronic Arts/The Sims 3/Mods/Packages`. To update, replace the old file.
 
-## Société
-- Rumeurs (`kRumors`) : les témoins racontent, surtout en échangeant des potins ; l'histoire s'use ou empire.
-- Ambiance du foyer (`kHomeMood`), de glaciale à rayonnante.
-- Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
-- Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
+Do not go back to version 0.7.0 or older with a save that contains an emotion added by another mod.
 
-## Entre adultes
-Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. Enfants et ados gardent les émotions d'avant.
-- Cinq émotions : Désir, Amour, Jalousie, Manque, Comblé.
-- Attirance (`kAttraction`) : deux choses qui plaisent et une qui refroidit, propres à chaque Sim, visibles dans son journal.
-- Désir accumulé (`kLibido`) : il monte avec les jours, et la nuit peut être torride, agréable ou décevante.
-- Jalousie (`kJealousy`) : un doute, puis une question, puis une crise, fondée ou non.
+## Checking that it works
+1. Click a Sim > "Emotions..." > "Emotion and Memories".
+2. Have one Sim insult another: the victim should get an "Argument" memory.
+3. Save and restart: the memory should still be there.
 
-## Vie intérieure
-- Œuvres teintées (`kAuras`) : une toile faite au niveau 2 ou plus prend un titre, change de valeur et transmet son émotion.
-- Portraits et toiles qui rappellent quelqu'un (`kKeepsakes`) : les vendre libère ou se regrette.
-- Travail et école (`kWork`), envies du moment (`kWishes`, `kWishReward`), rêves (`kDreamChance`).
-- Changement de trait proposé après des événements répétés (`kEvolution`), rancunes de famille (`kGrudges`).
-- Réactions des autres Sims selon leur caractère (`kNpcReactions`).
-- Frise de vie, interactions propres à chaque émotion (`kMoves`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
-- Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
+## Error log
+When something goes wrong, the mod writes a `ScriptError_*.xml` file in `Documents/Electronic Arts/The Sims 3`. Only real errors are logged, in English, once each per session (five files at most). The one exception is `kMapReport`, off by default, which also writes its report there. If the game itself crashes, it leaves an `xcpt*.txt` file in the same place.
 
-## Actions et émotions
-- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim > « Émotions... ». Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément. L'action est grisée si l'émotion est trop faible ou si elle a servi il y a moins de 12 heures. Un Sim qui n'a personne vers qui aller peut aussi la faire de lui-même.
-- Activités qui agissent sur l'émotion (`kActionEffects`) : sport, méditation, nage, danse, bain, lecture, peinture, musique, jardinage, pêche, jeux, télé, étoiles, ménage, réparation, progrès, discours, recueillement, et les câlins, compliments ou blagues reçus. Une activité apaise d'abord ce qu'elle sait apaiser ; sinon, elle donne sa propre émotion. Il faut une vraie séance, et l'effet revient au plus toutes les 6 heures.
-- Règles et dosages : `src/ActionCore.cs`.
+## Uninstalling
+Click a Sim > "Emotions..." > "Prepare to Uninstall", save, quit, then remove the package.
+
+## Drama
+- Strong emotions spread within a room (`kContagion`).
+- Heat-of-the-moment choices at level 3 for anger, sadness, tension and embarrassment (`kChoices`, `kChoiceCooldownHours`).
+- Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
+- Apologies, places that bring back memories, and memory anniversaries (`kDaysPerYear`).
+
+## Society
+- Rumors (`kRumors`): witnesses talk, mostly while gossiping, and the story fades or gets worse.
+- The mood at home (`kHomeMood`), from icy to radiant.
+- Hidden emotions (`kHiddenEmotions`): hovering over a Sim shows "Marc seems angry" (`kHoverHints`). The better the relationship, the more accurate it is.
+- A living town (`kTownSimsPerTick`): the rest of the town is updated in turns.
+
+## Between adults
+Only for young adults and older, in both directions, and never between blood relatives. Children and teens keep the all-ages emotions.
+- Five emotions: Desire, In Love, Jealous, Craving, Fulfilled.
+- Attraction (`kAttraction`): two turn-ons and one turn-off for each Sim, shown in their journal.
+- Built-up desire (`kLibido`): it rises as the days go by, and the night can be steamy, pleasant or disappointing.
+- Jealousy (`kJealousy`): a doubt, then a question, then a scene, justified or not.
+
+## Inner life
+- Emotional artwork (`kAuras`): a painting made at level 2 or above gets a title, changes in value and passes on its emotion.
+- Portraits and paintings that bring someone back to mind (`kKeepsakes`): selling them is a relief or a regret.
+- Work and school (`kWork`), passing wishes (`kWishes`, `kWishReward`), dreams (`kDreamChance`).
+- An offer to change a trait after repeated events (`kEvolution`), and family grudges (`kGrudges`).
+- Other Sims react according to their personality (`kNpcReactions`).
+- A life timeline, interactions specific to each emotion (`kMoves`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
+
+## Actions and emotions
+- Actions reserved for an emotion (`kEmotionActions`): click your own Sim > "Emotions...". Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply.
+- Activities that affect emotions (`kActionEffects`): sport, music, baths, fishing, hugs, compliments... An activity first soothes what it can soothe; otherwise, it gives its own emotion.
+
+Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 
 ## Interface
-Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau. Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`. Images : `tools/make_icons.py` et `tools/make_plates.py`.
+A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
 
-## Régler
-- `xml/EmotionsTS3.Main.xml` : inertie, bonus, fréquence des actions. Avec `kStacking` et `kSwitchMargin` à 1, on se rapproche des Sims 4.
-- `tools/make_map.py` : classement des moodlets. Un moodlet d'un autre mod peut être ajouté par son identifiant `0x...`.
-- `strings/fr.txt` et `strings/en.txt` : textes. L'anglais sert pour toutes les autres langues ; pour en ajouter une, voir `tools/make_package.py`.
+## Settings
+With S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every `k...` setting named here is in it, most of them with a comment in French. Setting `kStacking` and `kSwitchMargin` to 1 brings the mod closer to The Sims 4.
 
-## Pour les moddeurs
-Un autre mod peut classer ses propres moodlets et ajouter des émotions, sans code et sans toucher à celui-ci : voir le guide des moddeurs ([français](docs/MODDEURS.md), [English](docs/MODDERS.en.md)). Pour aller plus loin, la documentation pour développeurs ([français](docs/DEVELOPPEURS.md), [English](docs/DEVELOPERS.en.md)). `kMapReport` affiche au chargement ce qui a été lu.
+To change the texts, the moodlet table or the images, see the [developer documentation](docs/DEVELOPERS.en.md#building-testing-and-releasing).
 
-## Compiler
-`./build.sh` (Mono et Python 3) produit `build/EmotionsTS3.package`. Au premier lancement, il télécharge dans `build/dll` les DLL du jeu depuis le dépôt public de [NRaas](https://github.com/Chain-Reaction/NRaas), où leurs membres privés ont été rendus publics, et vérifie leur empreinte. Pour utiliser les tiennes : `./build.sh <dossier>`. Celles extraites directement du jeu ne suffisent pas. Elles appartiennent à EA : ne les ajoute pas au dépôt.
+## For modders
+Another mod can sort its own moodlets and add emotions, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md).
 
-GitHub compile aussi le package à chaque pull request et à chaque mise à jour de `main` : il se télécharge dans l'onglet Actions, en bas de la page de l'exécution « Package ».
-
-Publier une version : changer le numéro dans `src/Log.cs`, `src/AssemblyInfo.cs` et ce fichier, écrire `notes/<version>.md` en anglais, puis fusionner dans `main`. GitHub lance les tests, crée le tag et la release, et y joint le package. Le texte d'une release se corrige dans `notes/`, pas sur GitHub, où il serait remplacé.
-
-Tests des classements : `mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe`
-
-Tests du calcul : `mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe`
-
-Tests des actions : `mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe`
-
-Textes français et anglais : `python3 tools/check_strings.py`
-
-GitHub lance ces deux contrôles à chaque pull request.
-
-Banc d'essai : `tests/banc` exécute le mod avec le vrai code de moodlets du jeu (`Pub.cs` prépare une copie locale des DLL).
-
-## Limites
-- Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.
-- Les démarches marquées demandent l'extension qui les contient.
-- Les souvenirs créés pendant un voyage peuvent être perdus au retour.
+## Known limits
+- Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.
+- Pronounced walk styles require the expansion pack that contains them.
+- Memories made while traveling may be lost on the way back.

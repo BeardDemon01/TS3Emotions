@@ -1,0 +1,74 @@
+# Emotion actions and activities
+
+*[Version française](ACTIONS.md) · [Back to the README](../README.md)*
+
+Two ways to act on emotions, added in 0.8.0. Emotions added by other mods follow the row of the emotion they are modeled on. Teens and children never have the five adult emotions (Desire, In Love, Jealous, Craving, Fulfilled).
+
+## Actions reserved for an emotion
+Click your own Sim > "Emotions...". The action shown is the one for the current emotion.
+
+- It is greyed out if the emotion is too weak, or if it was used less than 12 hours ago.
+- A Sim with nobody to turn to may also do it on their own.
+- Setting: `kEmotionActions`.
+
+| Emotion | Action | Effect on the emotion |
+|---|---|---|
+| Happy | Savor the Moment | Prolongs it, releases some bottled-up feelings |
+| Confident | Stand Tall | Prolongs it |
+| Energized | Burn Off Energy | Prolongs it, energizes the room, releases bottled-up feelings |
+| Flirty | Strike a Pose | Gives confidence |
+| Focused | Focus Hard | Prolongs it |
+| Inspired | Chase an Idea | Prolongs it |
+| Playful | Clown Around | Prolongs it, makes the room playful |
+| Angry (level 2 or 3) | Scream It Out | Soothes it and releases a lot of bottled-up feelings, but makes the room tense and hurts the mood at home |
+| Bored | Daydream | Soothes it and gives inspiration |
+| Dazed | Come to Your Senses | Soothes it |
+| Embarrassed | Laugh at Yourself | Soothes it and gives playfulness |
+| Sad (level 2 or 3) | Have a Good Cry | Soothes it and releases a lot of bottled-up feelings |
+| Scared | Pluck Up Courage | Soothes it and gives confidence |
+| Tense | Breathe Deeply | Soothes it, releases bottled-up feelings |
+| Uncomfortable | Loosen Up | Soothes it |
+| Desire | Cool Off | Soothes it, but bottles up some feelings |
+| In Love | Sigh with Love | Prolongs it |
+| Jealous | Talk Yourself Down | Soothes it and eases the doubt, but bottles up some feelings |
+| Craving | Think of Something Else | Soothes it, but bottles up some feelings |
+| Fulfilled | Bask in the Glow | Prolongs it and warms the mood at home |
+
+## Activities that affect emotions
+An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion.
+
+- When a minimum time is shown, a shorter session does nothing.
+- The same activity works at most once every 6 hours.
+- Setting: `kActionEffects`.
+
+| Activity | Minimum | Soothes | Otherwise gives |
+|---|---|---|---|
+| Working out | 30 min | Angry, Tense, Jealous, Craving | Energized |
+| Meditating | 30 min | Angry, Tense, Scared, Sad, Jealous, Dazed | Focused |
+| Swimming | 20 min | Tense, Angry, Bored | Energized |
+| Dancing | 20 min | Sad, Bored, Tense | Playful |
+| Slow dancing | - | Sad, Tense | Happy |
+| Bath or shower | 8 min | Uncomfortable, Dazed, Tense, Desire | - |
+| Reading | 45 min | Bored, Tense | Focused |
+| Painting | 45 min | Sad, Bored | Inspired |
+| Playing an instrument | 30 min | Sad, Angry, Bored, Craving | Inspired |
+| Gardening | - | Tense, Angry, Sad | Happy |
+| Fishing | 45 min | Tense, Angry, Scared | Focused |
+| Winning a game | - | Embarrassed, Bored | Confident |
+| Losing a game | - | - | Tense |
+| Burning a meal | - | - | Embarrassed |
+| Repairing an object | - | Bored | Confident |
+| Video or computer games | 45 min | Bored, Sad | Playful |
+| Watching TV | 60 min | Bored, Tense | - |
+| Stargazing | - | Tense, Scared, Bored | Inspired |
+| Cleaning | - | Angry, Tense | - |
+| Gaining a skill level | - | Bored, Embarrassed | Confident |
+| Practicing a speech | - | Embarrassed, Scared | Confident |
+| Playing with a toy | 20 min | Bored, Sad, Scared | Playful |
+| Mourning a Sim | - | Sad | - |
+| Receiving a friendly hug | - | Sad, Scared, Tense, Embarrassed | Happy |
+| Being cheered up | - | Sad, Tense, Bored, Scared | Happy |
+| Receiving a compliment | - | Embarrassed | Confident |
+| Hearing a joke | - | Bored, Tense | Playful |
+
+The exact strengths and durations are in [`src/ActionCore.cs`](../src/ActionCore.cs). To change them, see the [developer documentation](DEVELOPERS.en.md).

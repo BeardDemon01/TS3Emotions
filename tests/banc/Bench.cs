@@ -162,6 +162,7 @@ static class B {
       Ok(z.Emotion==(int)c.Id&&z.Level==3&&vis()!=null&&vis().BuffName=="N3"&&vis().Description.StartsWith("Avant...")&&vis().mThumbString=="Banc_Nostalgique_3","emotion ajoutee : affichee avec son nom, son texte et son icone");
       Ok(vis().Guid==sad,"emotion ajoutee : moodlet de son modele, rien d'inconnu dans la sauvegarde"); Ok(z.Skills.Count==1&&z.Skills.ContainsKey((ulong)Sims3.Gameplay.Skills.SkillNames.Writing),"emotion ajoutee : ses propres competences");
       Ok(EmotionApi.NameOf(sim)=="Banc_Nostalgique"&&EmotionApi.LevelOf(sim)==3&&(string)Type.GetType("EmotionsTS3.EmotionApi").GetMethod("NameOf").Invoke(null,new object[]{sim})=="Banc_Nostalgique","emotion ajoutee : lisible par un autre mod");
+      { string why; SoloActs.Reset(); Ok(SoloActs.Kind(z)==Emotion.Sad&&SoloActs.Find(sim,out why)!=null&&SoloActs.Allowed(sim),"emotion ajoutee : a l'action de son modele"); }
       Ok(Moves.Socials(c.Id).Length==Moves.Socials(Emotion.Sad).Length&&Drama.HasChoice(c.Id)&&Wishes.For(c.Id,true)==Wishes.For(Emotion.Sad,true)&&EmotionText.Art(c.Id)==EmotionText.Art(Emotion.Sad),"emotion ajoutee : comportement et textes de son modele");
       Feelings.Add(z,c.Id,2f,50f,"reste"); Emotions.Clear(); // l'autre mod est retire : la sauvegarde garde ses numeros
       Ok(EmotionText.Name((Emotion)z.Emotion,3,false)==EmotionText.Name(Emotion.Sad,3,false)&&EmotionStyle.Icon((Emotion)z.Emotion,3)==EmotionStyle.Icon(Emotion.Sad,3)&&EmotionApi.NameOf(sim)=="Sad","mod retire : lisible avant meme le prochain calcul");

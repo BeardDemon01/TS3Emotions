@@ -118,8 +118,8 @@ namespace EmotionsTS3
 
         public static void Reset() { sClock.Reset(); }
 
-        // Seul endroit ou ces actions traduisent le numero sauvegarde en emotion.
-        public static Emotion Kind(SimState state) { return (Emotion)state.Emotion; }
+        // Une emotion ajoutee par un autre mod a l'action de son modele. Seul endroit ou le numero sauvegarde est traduit.
+        public static Emotion Kind(SimState state) { return Emotions.Base((Emotion)state.Emotion); }
 
         // Du plus expressif au plus simple : le premier que l'age et la tenue du Sim permettent est joue.
         private static ReactionTypes[] Gestures(Emotion e)

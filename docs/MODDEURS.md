@@ -1,5 +1,7 @@
 # Classer les moodlets de ton mod
 
+*[English version](MODDERS.en.md)*
+
 EmotionsTS3 transforme les moodlets en émotions. Sans indication, un moodlet inconnu est classé d'après l'humeur : positif = Joyeux, négatif = Triste, En colère, Tendu ou Mal à l'aise. Avec un petit fichier XML, ton mod choisit lui-même l'émotion et sa force. Il n'y a rien à compiler, et ton mod ne dépend pas d'EmotionsTS3 : sans lui, le jeu ignore ce fichier.
 
 Pour l'instant, on classe des moodlets dans les 21 émotions existantes. On ne peut pas encore en ajouter de nouvelles : [DEVELOPPEURS.md](DEVELOPPEURS.md) explique pourquoi, et comment lire l'émotion d'un Sim depuis un mod de script.
@@ -28,7 +30,7 @@ Pour l'instant, on classe des moodlets dans les 21 émotions existantes. On ne p
   </Entry>
 </EmotionsTS3_Map>
 ```
-La première `<Entry>`, vide, est le modèle des colonnes : garde-la en premier.
+La première `<Entry>`, vide, est le modèle des colonnes : garde-la en premier. Le jeu avale la première `<Entry>`, donc sans elle ton premier moodlet serait perdu. N'écris pas non plus de balise raccourcie comme `<Weight/>` : le jeu refuserait tout le fichier. L'outil Python corrige ces deux points tout seul.
 
 | Balise | Contenu |
 |---|---|

@@ -1,8 +1,10 @@
 # Étendre EmotionsTS3 : documentation pour développeurs
 
+*[English version](DEVELOPERS.en.md)*
+
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État : lu dans le code, pas encore essayé en jeu.** Cela vaut pour le chargement des classements et pour les exemples C# ci-dessous.
+**État : pas encore essayé en jeu.** Le mod et les exemples C# ci-dessous compilent avec les DLL du jeu, et le chargement des classements passe le banc d'essai (`tests/banc/Extensions.cs`).
 
 ## Ce qu'un autre mod peut faire
 

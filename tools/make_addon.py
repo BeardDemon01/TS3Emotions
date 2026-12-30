@@ -14,23 +14,26 @@ def emotions():
     with open(os.path.join(ROOT, 'src', 'EmotionCore.cs'), encoding='utf-8') as f: src = f.read()
     body = re.sub(r'//.*', '', re.search(r'enum Emotion\s*\{(.*?)\}', src, re.S).group(1))
     return [n.split('=')[0].strip() for n in body.split(',') if n.strip()]
+ROW = '  <Entry>\n' + ''.join('    <%s>%%s</%s>\n' % (f, f) for f in FIELDS) + '  </Entry>\n'
+def table(rows):
+    # Reecrit a neuf : le lecteur du jeu avale la premiere <Entry>, et refuse une balise comme <Weight/>.
+    lines = ''.join(ROW % r for r in [('',) * 4] + rows)
+    return ('<?xml version="1.0"?>\n<EmotionsTS3_Map>\n' + lines + '</EmotionsTS3_Map>\n').encode('utf-8')
 def check(data):
-    """Renvoie (nombre de lignes, liste des erreurs)."""
+    """Renvoie (lignes, erreurs)."""
     try: root = ET.fromstring(data)
-    except ET.ParseError as e: return 0, ['XML illisible : %s' % e]
-    known, errors, seen, count = emotions(), [], set(), 0
+    except ET.ParseError as e: return [], ['XML illisible : %s' % e]
+    known, errors, seen, rows = emotions(), [], set(), []
     entries = root.findall('Entry')
-    if not entries: return 0, ['aucune balise <Entry>']
-    if [c.tag for c in entries[0]] != list(FIELDS) or any((c.text or '').strip() for c in entries[0]):
-        errors.append('la premiere <Entry> doit etre le modele vide : %s' % ', '.join(FIELDS))
+    if not entries: return [], ['aucune balise <Entry>']
     for n, e in enumerate(entries, 1):
         for c in e:
             if c.tag not in FIELDS: errors.append('ligne %d : balise inconnue <%s>' % (n, c.tag))
-        moodlet, emotion, weight, comfort = ((e.findtext(f) or '') for f in FIELDS)
+        moodlet, emotion, weight, comfort = ((e.findtext(f) or '').strip() for f in FIELDS)
         if not moodlet:
             if n > 1: errors.append('ligne %d : <Moodlet> vide' % n)
             continue
-        count += 1
+        rows.append((moodlet, emotion, weight, comfort))
         where = 'ligne %d (%s) : ' % (n, moodlet)
         h = re.fullmatch(r'(?:\w+=)?0[xX]([0-9a-fA-F]{1,16})', moodlet)
         if h and int(h.group(1), 16) == 0: errors.append(where + 'identifiant nul')
@@ -44,16 +47,16 @@ def check(data):
             except ValueError: ok = False
             if not ok: errors.append(where + 'poids "%s" : nombre de 0 a 10, avec un point' % weight)
         if comfort not in ('', 'true', 'false'): errors.append(where + 'Comfort doit etre true ou false')
-    if not count: errors.append('aucun moodlet')
-    return count, errors
+    if not rows: errors.append('aucun moodlet')
+    return rows, errors
 def main(argv):
     if len(argv) not in (2, 3): sys.exit(__doc__)
     source = argv[1]
     name = os.path.splitext(os.path.basename(source))[0]
     with open(source, 'rb') as f: data = f.read()
-    count, errors = check(data)
+    rows, errors = check(data)
     if errors: sys.exit('\n'.join(['%s refuse :' % source] + ['  ' + e for e in errors]))
     out = argv[2] if len(argv) == 3 else os.path.splitext(source)[0] + '.package'
-    write_package(out, [(XML, GROUP, fnv64(name), data)])
-    print('%s : %d moodlets, instance 0x%016X' % (out, count, fnv64(name)))
+    write_package(out, [(XML, GROUP, fnv64(name), table(rows))])
+    print('%s : %d moodlets, instance 0x%016X' % (out, len(rows), fnv64(name)))
 if __name__ == '__main__': main(sys.argv)

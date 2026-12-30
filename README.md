@@ -55,10 +55,10 @@ Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la
 - `strings/fr.txt` et `strings/en.txt` : textes. L'anglais sert pour toutes les autres langues ; pour en ajouter une, voir `tools/make_package.py`.
 
 ## Pour les moddeurs
-Un autre mod peut classer ses propres moodlets, sans code et sans toucher à celui-ci : voir [docs/MODDEURS.md](docs/MODDEURS.md). Pour aller plus loin : [docs/DEVELOPPEURS.md](docs/DEVELOPPEURS.md). `kMapReport` affiche au chargement ce qui a été lu.
+Un autre mod peut classer ses propres moodlets, sans code et sans toucher à celui-ci : voir le guide des moddeurs ([français](docs/MODDEURS.md), [English](docs/MODDERS.en.md)). Pour aller plus loin, la documentation pour développeurs ([français](docs/DEVELOPPEURS.md), [English](docs/DEVELOPERS.en.md)). `kMapReport` affiche au chargement ce qui a été lu.
 
 ## Compiler
-`./build.sh <dossier des DLL du jeu>` (Mono et Python 3). DLL nécessaires : mscorlib, System, ScriptCore, SimIFace, UI, Sims3GameplaySystems, Sims3GameplayObjects, avec membres rendus publics comme le fait NRaas. Elles appartiennent à EA et ne sont pas fournies.
+`./build.sh` (Mono et Python 3) produit `build/EmotionsTS3.package`. Au premier lancement, il télécharge dans `build/dll` les DLL du jeu depuis le dépôt public de [NRaas](https://github.com/Chain-Reaction/NRaas), où leurs membres privés ont été rendus publics, et vérifie leur empreinte. Pour utiliser les tiennes : `./build.sh <dossier>`. Celles extraites directement du jeu ne suffisent pas. Elles appartiennent à EA : ne les ajoute pas au dépôt.
 
 Tests des classements : `mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe`
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
+using Sims3.SimIFace.CAS;
 
 namespace EmotionsTS3
 {

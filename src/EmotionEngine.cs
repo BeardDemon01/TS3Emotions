@@ -34,6 +34,7 @@ namespace EmotionsTS3
             Drama.BeginRoom(sim);
             try { Compute(sim); }
             finally { Drama.EndRoom(); }
+            MemoryBook.Follow(sim, Store.Get(sim.SimDescription.SimDescriptionId));
         }
 
         private static void Compute(Sim sim)
@@ -109,6 +110,7 @@ namespace EmotionsTS3
                 Drama.Offer(sim, state);
                 Wishes.Offer(sim, state, now);
                 ApplySkills(sim, state);
+                MemoryBook.NoteStrong(sim, state);
                 if (state.Level == 3 && sim.IsSelectable) Main.Notify(sim, EmotionText.Get("Now", sim.FirstName, EmotionText.Name(r.Primary, 3, sim.IsFemale)) + "\n" + state.Cause, EmotionStyle.Icon(r.Primary, 3));
             }
         }

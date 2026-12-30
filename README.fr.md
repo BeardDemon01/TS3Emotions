@@ -24,7 +24,7 @@ Ne reviens pas à la version 0.7.0 ou plus ancienne avec une sauvegarde qui cont
 
 ## Vérifier
 1. Clique sur la plaque de l'émotion, sous le portrait : une fenêtre s'ouvre avec son état.
-2. Fais insulter un Sim par un autre : une demi-heure de jeu plus tard, un souvenir « Dispute » doit apparaître dans le livre « Souvenirs » de la victime, si elle est du foyer.
+2. Fais insulter un Sim par un autre : un souvenir « Dispute » doit apparaître dans le livre « Souvenirs » de ceux qui sont du foyer. Le livre est rangé du plus ancien au plus récent : regarde la dernière page.
 3. Sauvegarde, relance : le souvenir doit être toujours là.
 
 ## Journal
@@ -37,7 +37,7 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 - Transmission des émotions fortes dans une pièce (`kContagion`).
 - Choix à chaud au niveau 3 pour la colère, la tristesse, la tension et la gêne (`kChoices`, `kChoiceCooldownHours`).
 - Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
-- Livre « Souvenirs » du jeu : disputes, trahisons, deuils, rancunes et premières nuits du foyer y entrent avec une photo, un texte et l'émotion ressentie. Si le jeu a déjà créé le souvenir (mariage, naissance...), le mod y ajoute seulement l'émotion (`kMemoryBook`, `kMaxBookMemories`).
+- Livre « Souvenirs » du jeu : disputes, trahisons, deuils, rancunes, premières nuits, œuvres, changements de caractère et émotions très fortes du foyer y entrent avec un texte et l'émotion ressentie, sans image pour ne pas alourdir la sauvegarde. Les souvenirs que le jeu crée reçoivent aussi l'émotion du moment. Au plus 40 souvenirs du mod par Sim (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
 - Excuses, lieux marquants et anniversaires des souvenirs (`kDaysPerYear`).
 
 ## Société
@@ -72,7 +72,7 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 - Sur un Sim : seulement le menu de l'émotion du moment (« Tristesse... », « Colère... »). Rien à faire de cette émotion, pas de menu.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
-- Bouton « ... » du jeu : préparer la désinstallation, ou réactiver le mod.
+- Bouton « ... » du jeu : couper ou remettre les souvenirs du mod dans le livre, préparer la désinstallation, ou réactiver le mod.
 
 ## Interface
 Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau. Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.

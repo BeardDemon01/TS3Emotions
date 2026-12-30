@@ -46,7 +46,7 @@ namespace EmotionsTS3
             if (kind == MemoryKind.Betrayal) state.Betrayals++;
             if (m.Strength >= 6f) Timeline.Add(sim, "Memory" + (int)kind, otherName);
             Prune(state, now);
-            if (sim.IsSelectable) MemoryBook.Add(sim, m);
+            MemoryBook.Sync(sim, state);
             if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("NewMemory", sim.FirstName, EmotionText.Memory(kind, m.OtherName)), EmotionStyle.Icon((Emotion)m.Emotion, 2));
         }
 

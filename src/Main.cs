@@ -27,7 +27,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kNotificationPortraits = false;
         [Tunable] public static int kMaxMemories = 20;
         [Tunable] public static bool kMemoryBook = true;
-        [Tunable] public static int kMaxBookMemories = 100;
+        [Tunable] public static int kMaxBookMemories = 40;
+        [Tunable] public static int kStrongMemoryDays = 3;
         [Tunable] public static bool kContagion = true;
         [Tunable] public static bool kChoices = true;
         [Tunable] public static float kChoiceCooldownHours = 24f;
@@ -103,7 +104,6 @@ namespace EmotionsTS3
                 SoloActs.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
-                MemoryBook.Reset();
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
@@ -162,7 +162,6 @@ namespace EmotionsTS3
             SoloActs.Reset();
             ActionEffects.Reset();
             Later.Reset();
-            MemoryBook.Reset();
             if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
             Store.Clear();
             Store.sDisabled = false;
@@ -205,7 +204,6 @@ namespace EmotionsTS3
         {
             if (Store.sDisabled) return;
             Later.Run();
-            MemoryBook.Run();
             try { if (sMinute == 0) BeginRound(); }
             catch (Exception ex) { Error(ex); }
 
@@ -384,6 +382,13 @@ namespace EmotionsTS3
                 Sim sim = e.Actor as Sim;
                 if (Store.sDisabled || sim == null || other == null || other == sim || other.SimDescription == null) return ListenerAction.Keep;
                 Memories.Add(sim, kind, other.SimDescription.SimDescriptionId, other.FirstName);
+                if (kind == MemoryKind.Dispute && EmotionEngine.CanFeel(other)) // celui qui a provoque la dispute s'en souvient aussi, dans le livre seulement
+                {
+                    SimState proud = Store.Find(other.SimDescription.SimDescriptionId);
+                    bool felt = proud != null && proud.Level > 0;
+                    MemoryBook.Moment(other, MemoryBook.Quarrel, felt ? (Emotion)proud.Emotion : Emotion.Angry, felt ? proud.Level : 0,
+                        EmotionText.Memory(kind, sim.FirstName), sim.SimDescription.SimDescriptionId, 24f, other.FirstName, sim.FirstName);
+                }
                 switch (kind)
                 {
                     case MemoryKind.Dispute:
@@ -416,7 +421,6 @@ namespace EmotionsTS3
         public static void Uninstall()
         {
             Store.sDisabled = true;
-            MemoryBook.Reset();
             foreach (ulong id in Store.Ids())
             {
                 SimDescription desc = SimDescription.Find(id);

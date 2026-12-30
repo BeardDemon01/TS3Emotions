@@ -24,7 +24,7 @@ Do not go back to version 0.7.0 or older with a save that contains an emotion ad
 
 ## Checking that it works
 1. Click the emotion plate under the portrait: a window opens with their state.
-2. Have one Sim insult another: half a game hour later, an "Argument" memory should appear in the victim's memory book, if they are in your household.
+2. Have one Sim insult another: an "Argument" memory should appear in the memory book of whoever is in your household. The book goes from oldest to newest, so look at the last page.
 3. Save and restart: the memory should still be there.
 
 ## Error log
@@ -37,7 +37,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 - Strong emotions spread within a room (`kContagion`).
 - Heat-of-the-moment choices at level 3 for anger, sadness, tension and embarrassment (`kChoices`, `kChoiceCooldownHours`).
 - Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
-- The game's memory book: the household's arguments, betrayals, losses, grudges and first nights go into it with a photo, a text and the emotion felt. If the game already made the memory (wedding, birth...), the mod only adds the emotion to it (`kMemoryBook`, `kMaxBookMemories`).
+- The game's memory book: the household's arguments, betrayals, losses, grudges, first nights, creations, trait changes and very strong emotions go into it with a text and the emotion felt, without a picture so the save stays light. Memories made by the game also receive the emotion of the moment. At most 40 mod memories per Sim (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
 - Apologies, places that bring back memories, and memory anniversaries (`kDaysPerYear`).
 
 ## Society
@@ -72,7 +72,7 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - On a Sim: only the menu for the current emotion ("Sadness...", "Anger..."). If there is nothing to do with that emotion, there is no menu.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline.
 - Memories: in the game's memory book.
-- The game's "..." button: prepare to uninstall, or turn the mod back on.
+- The game's "..." button: stop or resume the mod's memories in the book, prepare to uninstall, or turn the mod back on.
 
 ## Interface
 A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.

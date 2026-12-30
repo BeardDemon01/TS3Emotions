@@ -77,7 +77,6 @@ def box(w, h, radius, rim, edge, top, bottom):   # cadre arrondi, en taille reel
 LIGHT = ((122, 158, 205, 255), (206, 228, 250, 255), (246, 251, 255), (222, 239, 255))   # comme les favoris du jeu
 ON = ((28, 60, 140, 255), (255, 200, 70, 255), (255, 250, 225), (255, 236, 176))         # choix en cours
 def slot(on=False): return box(SLOT, SLOT, 6, *(ON if on else LIGHT))
-def pill(w, on): return box(w, 20, 10, *(((22, 40, 88, 255), (74, 112, 186, 255), (66, 98, 176), (40, 64, 134)) if on else ((112, 150, 202, 255), (190, 218, 248, 255), (190, 220, 252), (170, 205, 246))))
 def pair(a, b):
     im = new(S*2); im.alpha_composite(emoji(a).resize((int(S*1.25),)*2), (0, int(S*.12))); im.alpha_composite(emoji(b).resize((int(S*1.05),)*2), (int(S*.95), int(S*.85))); return im
 def tab(on):   # memes couleurs que les trois onglets du jeu
@@ -110,7 +109,8 @@ if __name__ == '__main__':
     save('taste_none', none(), ICON); save('orient_0', plumbob(), ICON)
     for i in range(1, 5): save('orient_%d' % i, gender(i), ICON)
     save('slot', slot(), SLOT); save('slot_on', slot(True), SLOT)
-    for w in (64, 86): put('pill_%d' % w, pill(w, False), w, 20); put('pill_%d_on' % w, pill(w, True), w, 20)
+    for i, e in enumerate((hair(HAIR[14]), eye(EYES[19]), emoji('👗'), emoji('😄'), emoji('🏆'))): save('group_%d' % i, e, 22)
+    put('group', box(44, 28, 6, *LIGHT), 44, 28); put('group_on', box(44, 28, 6, *ON), 44, 28)
     save('dice', emoji('🎲'), 22)
     save('love_0', pair('❤️', '🔥'), ICON); save('love_1', emoji('❤️'), ICON); save('love_2', emoji('🔥'), ICON)
     put('tab', tab(False), 36, 38); put('tab_on', tab(True), 36, 38); put('panel', panel(), 316, 414); put('close', close(), 24, 24)

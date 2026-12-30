@@ -10,14 +10,14 @@ using Sims3.UI.CAS;
 namespace EmotionsTS3
 {
     // La page des attirances. En haut, trois sections titrees : ce qui plait, ce qui refroidit, l'orientation.
-    // Dessous, de quoi changer la case choisie : des categories ecrites en toutes lettres, puis les icones et leur nom.
+    // Dessous, de quoi changer la case choisie : cinq categories en icones, le nom de celle qui est ouverte, puis ses criteres et leur nom.
     // La meme sert dans l'onglet du CAS et dans la fenetre en jeu. Tailles des images : tools/make_taste_icons.py.
     public class TasteBoard
     {
         public const float Width = 268f, Height = 322f;
-        private const float kCell = 44f, kIcon = 32f, kBadge = 16f, kStepX = 52f, kNameX = 67f, kNameY = 60f, kRight = 160f;
+        private const float kCell = 44f, kIcon = 32f, kBadge = 16f, kStepX = 52f, kNameX = 54f, kNameY = 60f, kRight = 160f;
         private const float kGrid = 202f;
-        private const int kCells = 8, kOrientation = TasteRules.Slots, kLong = 4; // a partir de la cinquieme categorie, boutons plus larges
+        private const int kCells = 10, kColumns = 5, kOrientation = TasteRules.Slots;
 
         private class Cell { public Text Slot, Icon, Badge, Name; public int Value; }
         private delegate void Clicked();
@@ -26,8 +26,8 @@ namespace EmotionsTS3
         private readonly float mX, mY;
         private readonly List<Text> mAll = new List<Text>();
         private readonly Cell[] mTop = new Cell[kOrientation + 1], mCells = new Cell[kCells];
-        private readonly Text[] mGroups = new Text[TasteRules.Groups.Length], mGroupNames = new Text[TasteRules.Groups.Length];
-        private Text mHeadOne, mLineOne, mHeadTwo, mLineTwo;
+        private readonly Text[] mGroups = new Text[TasteRules.Groups.Length], mGroupIcons = new Text[TasteRules.Groups.Length];
+        private Text mGroupName, mHeadOne, mLineOne, mHeadTwo, mLineTwo;
         private SimDescription mSim;
         private int mSlot, mGroup;
         private string mShown = "";
@@ -55,13 +55,12 @@ namespace EmotionsTS3
             for (int i = 0; i < mGroups.Length; i++)
             {
                 int group = i;
-                bool wide = i >= kLong;
-                float w = wide ? 86f : 64f, left = wide ? (i - kLong) * 91f : i * 68f, top = wide ? 174f : 151f;
-                mGroups[i] = Picture(Pill(i, false), left, top, w, 20f);
+                mGroups[i] = Picture("emotionsts3_group", 4f + i * kStepX, 149f, kCell, 28f);
+                mGroupIcons[i] = Picture("emotionsts3_group_" + i, 15f + i * kStepX, 152f, 22f, 22f);
+                mGroups[i].TooltipText = EmotionText.Get("Group" + i);
                 Listen(mGroups[i], delegate { mGroup = group; });
-                mGroupNames[i] = NewLabel(false);
-                Center(mGroupNames[i], EmotionText.Get("Group" + i), left + w / 2f, top + 10f, w);
             }
+            mGroupName = NewLabel(true);
             mHeadOne = Heading("PickAttracted", 0f, 160f);
             mLineOne = Picture("emotionsts3_line", 0f, 171f, Width, 3f);
             mHeadTwo = Heading("PickLove", 0f, 246f);
@@ -124,9 +123,14 @@ namespace EmotionsTS3
         private Text Heading(string key, float x, float middle)
         {
             Text t = NewLabel(true);
-            Rect box = Fit(t, EmotionText.Get(key), Width - x);
-            t.Area = Place(x, middle - box.Height / 2f, box.Width + 1f, box.Height);
+            Left(t, EmotionText.Get(key), x, middle);
             return t;
+        }
+
+        private void Left(Text t, string caption, float x, float middle)
+        {
+            Rect box = Fit(t, caption, Width - x);
+            t.Area = Place(x, middle - box.Height / 2f, box.Width + 1f, box.Height);
         }
 
         private void Center(Text t, string caption, float middleX, float middleY, float width)
@@ -184,7 +188,6 @@ namespace EmotionsTS3
 
         public static string TasteIcon(int taste) { return "emotionsts3_taste_" + (taste < 0 ? "none" : taste.ToString()); }
         private static string ShortName(int taste) { return EmotionText.Get(taste < 0 ? "ShortNone" : "Short" + taste); }
-        private static string Pill(int group, bool on) { return "emotionsts3_pill_" + (group >= kLong ? "86" : "64") + (on ? "_on" : ""); }
 
         public void Show(SimDescription d)
         {
@@ -205,11 +208,11 @@ namespace EmotionsTS3
             for (int i = 0; i < mGroups.Length; i++)
             {
                 See(mGroups[i], tastes);
-                See(mGroupNames[i], tastes);
-                if (!tastes) continue;
-                EmotionHud.SetBackground(mGroups[i], Pill(i, i == mGroup));
-                mGroupNames[i].TextColor = new Color(i == mGroup ? 0xFFFFFFFFu : 0xFF1C2C55u);
+                See(mGroupIcons[i], tastes);
+                if (tastes) EmotionHud.SetBackground(mGroups[i], i == mGroup ? "emotionsts3_group_on" : "emotionsts3_group");
             }
+            See(mGroupName, tastes);
+            if (tastes) Left(mGroupName, EmotionText.Get("Group" + mGroup), 0f, 189f);
             See(mHeadOne, !tastes);
             See(mLineOne, !tastes);
             See(mHeadTwo, styles);
@@ -240,7 +243,7 @@ namespace EmotionsTS3
         {
             int at = taste < 0 ? -1 : Array.IndexOf(now, taste);
             string badge = at < 0 ? null : at < TasteRules.Likes ? "emotionsts3_badge_like" : "emotionsts3_badge_off";
-            Put(cell, taste, 33f + cell % 4 * kNameX, kGrid + cell / 4 * kNameY, kNameX, TasteIcon(taste), taste == now[mSlot], ShortName(taste), Tastes.Name(taste), badge);
+            Put(cell, taste, 26f + cell % kColumns * kNameX, kGrid + cell / kColumns * kNameY, kNameX, TasteIcon(taste), taste == now[mSlot], ShortName(taste), Tastes.Name(taste), badge);
         }
 
         private void Put(int cell, int value, float middle, float top, float width, string png, bool on, string name, string tip, string badge)

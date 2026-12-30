@@ -53,6 +53,12 @@ def gender(kind):
     if kind == 3: woman(.33, .46, .19, pink); man(.57, .46, .19, blue)
     if kind == 4: ring(.5, .5, .33, (110, 122, 150, 255)); seg((110, 122, 150, 255), (.27, .73), (.73, .27))
     return im
+def plumbob():   # laisser le jeu decider : le cristal du jeu, pour ne pas le confondre avec le de du hasard
+    im = new(S); d = ImageDraw.Draw(im); P = lambda *p: [(S*x, S*y) for x, y in p]
+    for x0, x1, a, b in ((.20, .40, 0x7BE04A, 0x3FA32A), (.40, .62, 0xA8F573, 0x57C238), (.62, .80, 0x5CC93A, 0x2F8A20)):
+        d.polygon(P((.5, .02), (x0, .46), (x1, .50)), fill=rgb(a)); d.polygon(P((.5, .98), (x0, .46), (x1, .50)), fill=rgb(b))
+    d.line(P((.5, .02), (.20, .46), (.5, .98), (.80, .50), (.5, .02)), fill=(28, 90, 30, 255), width=int(.03*S), joint='curve')
+    return im
 def none():
     im = new(S); ImageDraw.Draw(im).rounded_rectangle((S*.28, S*.45, S*.72, S*.55), int(.05*S), fill=(120, 140, 180, 255)); return im
 def heart(im, c, broken):
@@ -71,6 +77,7 @@ def box(w, h, radius, rim, edge, top, bottom):   # cadre arrondi, en taille reel
 LIGHT = ((122, 158, 205, 255), (206, 228, 250, 255), (246, 251, 255), (222, 239, 255))   # comme les favoris du jeu
 ON = ((28, 60, 140, 255), (255, 200, 70, 255), (255, 250, 225), (255, 236, 176))         # choix en cours
 def slot(on=False): return box(SLOT, SLOT, 6, *(ON if on else LIGHT))
+def pill(w, on): return box(w, 20, 10, *(((22, 40, 88, 255), (74, 112, 186, 255), (66, 98, 176), (40, 64, 134)) if on else ((112, 150, 202, 255), (190, 218, 248, 255), (190, 220, 252), (170, 205, 246))))
 def pair(a, b):
     im = new(S*2); im.alpha_composite(emoji(a).resize((int(S*1.25),)*2), (0, int(S*.12))); im.alpha_composite(emoji(b).resize((int(S*1.05),)*2), (int(S*.95), int(S*.85))); return im
 def tab(on):   # memes couleurs que les trois onglets du jeu
@@ -88,7 +95,7 @@ def tab(on):   # memes couleurs que les trois onglets du jeu
     im.paste(base, (0, 0), hole); n = 11*K
     ImageDraw.Draw(im).polygon([(X(18) + n*.028*16*math.sin(t)**3, X(10.5) - n*.028*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))) for t in [i*math.pi/60 for i in range(120)]], fill=c)
     return im
-def panel(w=316, h=372): return box(w, h, 14, (22, 40, 88, 255), (74, 112, 186, 255), (166, 211, 255), (146, 197, 255))
+def panel(w=316, h=414): return box(w, h, 14, (22, 40, 88, 255), (74, 112, 186, 255), (166, 211, 255), (146, 197, 255))
 def close():
     im = new(24*K); d = ImageDraw.Draw(im); d.ellipse((0, 0, 24*K-1, 24*K-1), fill=(20, 30, 74, 255)); d.ellipse((2*K, 2*K, 22*K, 22*K), fill=(52, 70, 140, 255))
     for a, b in (((8, 8), (16, 16)), ((16, 8), (8, 16))): d.line([(a[0]*K, a[1]*K), (b[0]*K, b[1]*K)], fill=(235, 244, 255, 255), width=int(2.8*K))
@@ -100,13 +107,14 @@ if __name__ == '__main__':
     for i in range(38):
         im = emoji(EMOJI[i]) if i in EMOJI else hair(HAIR[i]) if i in HAIR else eye(EYES[i]) if i in EYES else body(i == 1)
         save('taste_%d' % i, im, ICON)
-    save('taste_none', none(), ICON); save('orient_0', emoji('🎲'), ICON)
+    save('taste_none', none(), ICON); save('orient_0', plumbob(), ICON)
     for i in range(1, 5): save('orient_%d' % i, gender(i), ICON)
     save('slot', slot(), SLOT); save('slot_on', slot(True), SLOT)
-    for i, e in enumerate((hair(HAIR[14]), eye(EYES[19]), emoji('👗'), emoji('😄'), emoji('🏆'))): save('group_%d' % i, e, 22)
-    put('group', box(44, 28, 6, *LIGHT), 44, 28); put('group_on', box(44, 28, 6, *ON), 44, 28); save('dice', emoji('🎲'), 22)
+    for w in (64, 86): put('pill_%d' % w, pill(w, False), w, 20); put('pill_%d_on' % w, pill(w, True), w, 20)
+    save('dice', emoji('🎲'), 22)
     save('love_0', pair('❤️', '🔥'), ICON); save('love_1', emoji('❤️'), ICON); save('love_2', emoji('🔥'), ICON)
-    put('tab', tab(False), 36, 38); put('tab_on', tab(True), 36, 38); put('panel', panel(), 316, 372); put('close', close(), 24, 24)
+    put('tab', tab(False), 36, 38); put('tab_on', tab(True), 36, 38); put('panel', panel(), 316, 414); put('close', close(), 24, 24)
     save('badge_like', heart(new(BADGE*K), (226, 48, 92, 255), False), BADGE); save('badge_off', heart(new(BADGE*K), (92, 98, 120, 255), True), BADGE)
-    line = Image.new('RGBA', (268, 3), (0, 0, 0, 0)); d = ImageDraw.Draw(line)
-    d.line((0, 0, 268, 0), fill=(104, 140, 196, 255)); d.line((0, 1, 268, 1), fill=(190, 218, 250, 255)); line.save(os.path.join(OUT, 'emotionsts3_line.png'))
+    for name, w in (('line', 268), ('line_off', 144), ('line_orient', 108)):
+        line = Image.new('RGBA', (w, 3), (0, 0, 0, 0)); d = ImageDraw.Draw(line)
+        d.line((0, 0, w, 0), fill=(104, 140, 196, 255)); d.line((0, 1, w, 1), fill=(190, 218, 250, 255)); line.save(os.path.join(OUT, 'emotionsts3_' + name + '.png'))

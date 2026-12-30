@@ -146,6 +146,7 @@ namespace EmotionsTS3
         public bool TastesSet;          // choisis par le joueur ; sinon tires au sort
         public bool TastesRead;         // choix faits ici, ou deja repris de l'ancien numero du Sim
         public int LikeOne, LikeTwo, TurnOff;
+        public int LikeThree, LikeFour, TurnOffTwo; // apres la 0.12.1 ; vides dans les choix plus anciens
         public int Attracted, LoveStyle;
         public int OldMale, OldFemale;  // preference du jeu avant le choix du joueur
         public List<ulong> KnownTastes = new List<ulong>();      // Sims dont il connait les gouts

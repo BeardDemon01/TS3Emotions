@@ -62,16 +62,15 @@ namespace EmotionsTS3
 
         private static void PickTastes(SimDescription d, bool likes)
         {
-            int one, two, off;
-            Tastes.Of(d, out one, out two, out off);
-            List<object> picked = AskTastes(EmotionText.Get(likes ? "AskLikes" : "AskOff", d.FirstName), likes ? 2 : 1, likes ? one : off, likes ? two : -1);
+            int from = likes ? 0 : TasteRules.Likes, to = likes ? TasteRules.Likes : TasteRules.Slots;
+            List<object> picked = AskTastes(EmotionText.Get(likes ? "AskLikes" : "AskOff", d.FirstName), to - from, Tastes.Of(d), from, to);
             if (picked == null) return;
             picked.RemoveAll(delegate(object o) { return (int)o < 0; });
-            int a = picked.Count > 0 ? (int)picked[0] : -1, b = picked.Count > 1 ? (int)picked[1] : -1;
-            if (likes) Tastes.Set(d, a, b, off, true); else Tastes.Set(d, one, two, a, false);
+            for (int i = from; i < to; i++) Tastes.Choose(d, i, -1);
+            for (int i = from; i < to && i - from < picked.Count; i++) Tastes.Choose(d, i, (int)picked[i - from]);
         }
 
-        private static List<object> AskTastes(string title, int count, int now, int alsoNow)
+        private static List<object> AskTastes(string title, int count, int[] now, int from, int to)
         {
             List<ObjectPicker.RowInfo> rows = new List<ObjectPicker.RowInfo>(), before = new List<ObjectPicker.RowInfo>();
             rows.Add(Row(-1, Tastes.Name(-1), ""));
@@ -81,7 +80,7 @@ namespace EmotionsTS3
                     if (TasteRules.IsLook(i) != look) continue;
                     ObjectPicker.RowInfo row = Row(i, Tastes.Name(i), EmotionText.Get(look ? "GroupLook" : "GroupInside"));
                     rows.Add(row);
-                    if (i == now || i == alsoNow) before.Add(row);
+                    for (int k = from; k < to; k++) if (now[k] == i) before.Add(row);
                 }
             if (before.Count == 0) before.Add(rows[0]);
             return Ask(title, rows, count, before, "PickTaste", "PickGroup");

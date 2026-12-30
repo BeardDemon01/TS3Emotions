@@ -374,10 +374,14 @@ namespace EmotionsTS3
             }
         }
 
+        // Chaque gout compte moins que le precedent : avec quatre attirances et deux repulsions, un Sim reste aussi difficile qu'avec deux et une.
+        private static readonly float[] sLikes = new float[] { 0f, 14f, 26f, 35f, 40f }, sDislikes = new float[] { 0f, 22f, 36f };
+        private static float Step(float[] steps, int n) { return steps[Math.Max(0, Math.Min(n, steps.Length - 1))]; }
+
         // 0 a 100. chemistry : 0 a 1, propre a chaque couple et a chaque sens.
         public static float Attraction(float chemistry, bool gameSpark, int likes, int dislikes, float liking, bool romantic)
         {
-            float a = 20f + 30f * chemistry + 20f * likes - 25f * dislikes + 0.15f * liking;
+            float a = 20f + 30f * chemistry + Step(sLikes, likes) - Step(sDislikes, dislikes) + 0.15f * liking;
             if (gameSpark) a += 15f;
             if (romantic) a += 10f;
             return Math.Max(0f, Math.Min(100f, a));

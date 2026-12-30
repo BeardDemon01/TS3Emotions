@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Dessine les icones des attirances (section du CAS). Necessite Pillow et la police Noto Color Emoji (licence OFL)."""
+"""Dessine les icones des attirances (page du CAS et de la fenetre en jeu). Necessite Pillow et la police Noto Color Emoji (licence OFL)."""
 import math, os
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 from make_icons import OUT
 FONT = '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
 SLOT, ICON, BADGE, K = 44, 32, 16, 8   # taille reelle en jeu ; dessine en x8 puis reduit
@@ -21,22 +21,20 @@ def emoji(text):
     im = im.crop(im.getbbox()); side = max(im.size); out = new(side)
     out.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
     return out
-def hair(c):
-    im = new(S); d = ImageDraw.Draw(im); p = lambda *v: tuple(int(x * S) for x in v)
-    d.ellipse(p(.10, .04, .90, .80), fill=rgb(c)); d.rounded_rectangle(p(.10, .40, .90, .95), int(.12*S), fill=rgb(c))
-    d.ellipse(p(.27, .24, .73, .82), fill=(247, 214, 186, 255))
-    d.pieslice(p(.20, .10, .80, .62), 180, 360, fill=rgb(c)); d.polygon([p(.24, .34), p(.76, .34), p(.66, .46), p(.44, .36), p(.27, .50)], fill=rgb(c))
-    d.arc(p(.18, .10, .82, .74), 205, 300, fill=dark(c, 1.25 if c == 0x2A2730 else .82), width=int(.035*S))
+def hair(c):   # pastille de couleur, avec quelques meches
+    im = new(S); m = Image.new('L', (S, S), 0); ImageDraw.Draw(m).ellipse((S*.03, S*.03, S*.97, S*.97), fill=255)
+    e = Image.new('RGBA', (S, S), rgb(c)); d = ImageDraw.Draw(e)
+    for i in range(-2, 9):
+        pts = [(S*(i*.15 + .10*math.sin(t*.42)), S*t/14) for t in range(15)]
+        d.line(pts, fill=dark(c, .72) if i % 2 else tuple(min(255, int(v*1.0 + 38)) for v in rgb(c)[:3]) + (255,), width=int(.035*S), joint='curve')
+    im.paste(e, (0, 0), m); ImageDraw.Draw(im).ellipse((S*.03, S*.03, S*.97, S*.97), outline=dark(c, .55), width=int(.045*S))
     return im
-def eye(c):
-    im = new(S); d = ImageDraw.Draw(im); m = Image.new('L', (S, S), 0); q = ImageDraw.Draw(m)
-    a = Image.new('L', (S, S), 0); ImageDraw.Draw(a).ellipse((int(-.06*S), int(.20*S), int(1.06*S), int(1.32*S)), fill=255)
-    q.ellipse((int(-.06*S), int(-.32*S), int(1.06*S), int(.80*S)), fill=255)
-
-    m = ImageChops.multiply(m, a); e = new(S); d = ImageDraw.Draw(e); d.rectangle((0, 0, S, S), fill=(255, 255, 255, 255))
-    r = lambda k, f: d.ellipse((S*(.5-k), S*(.5-k), S*(.5+k), S*(.5+k)), fill=f)
-    r(.27, dark(c, .6)); r(.24, rgb(c)); r(.11, (20, 18, 28, 255)); d.ellipse((S*.54, S*.32, S*.66, S*.44), fill=(255, 255, 255, 255))
-    im.paste(e, (0, 0), m); d = ImageDraw.Draw(im); d.arc((int(-.06*S), int(.20*S), int(1.06*S), int(1.32*S)), 200, 340, fill=INK, width=int(.06*S))
+def eye(c):    # un iris : la couleur d'abord
+    im = new(S); d = ImageDraw.Draw(im); r = lambda k, f: d.ellipse((S*(.5-k), S*(.5-k), S*(.5+k), S*(.5+k)), fill=f)
+    r(.47, dark(c, .5)); r(.425, rgb(c))
+    for i in range(28):
+        t = 2*math.pi*i/28; d.line([(S*(.5+.2*math.cos(t)), S*(.5+.2*math.sin(t))), (S*(.5+.40*math.cos(t)), S*(.5+.40*math.sin(t)))], fill=dark(c, .78), width=int(.018*S))
+    r(.19, (20, 18, 28, 255)); d.ellipse((S*.56, S*.22, S*.72, S*.38), fill=(255, 255, 255, 235))
     return im
 def body(wide):
     im = new(S); d = ImageDraw.Draw(im); w = .30 if wide else .15; f = (70, 120, 200, 255)
@@ -63,13 +61,39 @@ def heart(im, c, broken):
     shape(.029, (255, 255, 255, 255)); shape(.022, c)
     if broken: d.line([(n*.52, n*.20), (n*.42, n*.42), (n*.58, n*.55), (n*.48, n*.85)], fill=(255, 255, 255, 255), width=int(n*.09), joint='curve')
     return im
-def slot():   # carre clair, comme les favoris du jeu
-    n = SLOT*K; im = new(n); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, n-1, n-1), 6*K, fill=(122, 158, 205, 255)); d.rounded_rectangle((K, K, n-K-1, n-K-1), 5*K, fill=(206, 228, 250, 255))
-    g = new(n); q = ImageDraw.Draw(g)
-    for y in range(n): t = y/n; q.line((0, y, n, y), fill=(int(246-24*t), int(251-12*t), 255, 255))
-    m = Image.new('L', (n, n), 0); ImageDraw.Draw(m).rounded_rectangle((3*K, 3*K, n-3*K-1, n-3*K-1), 4*K, fill=255); im.paste(g, (0, 0), m)
+def box(w, h, radius, rim, edge, top, bottom):   # cadre arrondi, en taille reelle
+    im = Image.new('RGBA', (w*K, h*K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w*K-1, h*K-1), radius*K, fill=rim); d.rounded_rectangle((K, K, w*K-K-1, h*K-K-1), (radius-1)*K, fill=edge)
+    g = Image.new('RGBA', im.size); q = ImageDraw.Draw(g)
+    for y in range(h*K): t = y/(h*K); q.line((0, y, w*K, y), fill=tuple(int(a+(b-a)*t) for a, b in zip(top, bottom)) + (255,))
+    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((3*K, 3*K, (w-3)*K-1, (h-3)*K-1), (radius-2)*K, fill=255); im.paste(g, (0, 0), m)
     return im
+LIGHT = ((122, 158, 205, 255), (206, 228, 250, 255), (246, 251, 255), (222, 239, 255))   # comme les favoris du jeu
+ON = ((28, 60, 140, 255), (255, 200, 70, 255), (255, 250, 225), (255, 236, 176))         # choix en cours
+def slot(on=False): return box(SLOT, SLOT, 6, *(ON if on else LIGHT))
+def pair(a, b):
+    im = new(S*2); im.alpha_composite(emoji(a).resize((int(S*1.25),)*2), (0, int(S*.12))); im.alpha_composite(emoji(b).resize((int(S*1.05),)*2), (int(S*.95), int(S*.85))); return im
+def tab(on):   # memes couleurs que les trois onglets du jeu
+    w, h = 36*K, 38*K; im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); m = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, w+9*K, h-1), 6*K, fill=(28, 52, 100, 255)); ImageDraw.Draw(m).rounded_rectangle((int(1.2*K), int(1.2*K), w+9*K, h-int(1.2*K)-1), 5*K, fill=255)
+    stops = [(202, 253, 255), (140, 196, 240), (136, 183, 237)] if on else [(154, 212, 255), (108, 154, 248), (92, 131, 217)]
+    g = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(g)
+    for x in range(w):
+        t = x/w*2; i = min(int(t), 1); d.line((x, 0, x, h), fill=tuple(int(a+(b-a)*(t-i)) for a, b in zip(stops[i], stops[i+1])) + (255,))
+    im.paste(g, (0, 0), m); d = ImageDraw.Draw(im); c = (255, 255, 255, 255) if on else (0, 46, 116, 255); base = im.copy()
+    X = lambda v: int(v*K)   # un aimant, et un petit coeur entre ses poles
+    d.pieslice((X(8), X(12), X(28), X(32)), 0, 180, fill=c); d.rectangle((X(8), X(12), X(14), X(22)), fill=c); d.rectangle((X(22), X(12), X(28), X(22)), fill=c)
+    hole = Image.new('L', (w, h), 0); q = ImageDraw.Draw(hole); q.pieslice((X(14), X(18), X(22), X(26)), 0, 180, fill=255); q.rectangle((X(14), X(12), X(22), X(22)), fill=255)
+    for x in (8, 22): q.rectangle((X(x), X(16), X(x+6), X(17)), fill=255)
+    im.paste(base, (0, 0), hole); n = 11*K
+    ImageDraw.Draw(im).polygon([(X(18) + n*.028*16*math.sin(t)**3, X(10.5) - n*.028*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))) for t in [i*math.pi/60 for i in range(120)]], fill=c)
+    return im
+def panel(w=316, h=372): return box(w, h, 14, (22, 40, 88, 255), (74, 112, 186, 255), (166, 211, 255), (146, 197, 255))
+def close():
+    im = new(24*K); d = ImageDraw.Draw(im); d.ellipse((0, 0, 24*K-1, 24*K-1), fill=(20, 30, 74, 255)); d.ellipse((2*K, 2*K, 22*K, 22*K), fill=(52, 70, 140, 255))
+    for a, b in (((8, 8), (16, 16)), ((16, 8), (8, 16))): d.line([(a[0]*K, a[1]*K), (b[0]*K, b[1]*K)], fill=(235, 244, 255, 255), width=int(2.8*K))
+    return im
+def put(name, im, w, h): im.resize((w, h), Image.LANCZOS).save(os.path.join(OUT, 'emotionsts3_' + name + '.png'), optimize=True)
 def save(name, im, size): im.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, 'emotionsts3_' + name + '.png'))
 
 if __name__ == '__main__':
@@ -78,7 +102,11 @@ if __name__ == '__main__':
         save('taste_%d' % i, im, ICON)
     save('taste_none', none(), ICON); save('orient_0', emoji('🎲'), ICON)
     for i in range(1, 5): save('orient_%d' % i, gender(i), ICON)
-    save('slot', slot(), SLOT)
+    save('slot', slot(), SLOT); save('slot_on', slot(True), SLOT)
+    for i, e in enumerate((hair(HAIR[14]), eye(EYES[19]), emoji('👗'), emoji('😄'), emoji('🏆'))): save('group_%d' % i, e, 22)
+    put('group', box(44, 28, 6, *LIGHT), 44, 28); put('group_on', box(44, 28, 6, *ON), 44, 28); save('dice', emoji('🎲'), 22)
+    save('love_0', pair('❤️', '🔥'), ICON); save('love_1', emoji('❤️'), ICON); save('love_2', emoji('🔥'), ICON)
+    put('tab', tab(False), 36, 38); put('tab_on', tab(True), 36, 38); put('panel', panel(), 316, 372); put('close', close(), 24, 24)
     save('badge_like', heart(new(BADGE*K), (226, 48, 92, 255), False), BADGE); save('badge_off', heart(new(BADGE*K), (92, 98, 120, 255), True), BADGE)
     line = Image.new('RGBA', (268, 3), (0, 0, 0, 0)); d = ImageDraw.Draw(line)
     d.line((0, 0, 268, 0), fill=(104, 140, 196, 255)); d.line((0, 1, 268, 1), fill=(190, 218, 250, 255)); line.save(os.path.join(OUT, 'emotionsts3_line.png'))

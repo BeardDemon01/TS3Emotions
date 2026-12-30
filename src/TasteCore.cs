@@ -23,6 +23,22 @@ namespace EmotionsTS3
         private static readonly int[] sInside = new int[] { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 30, 31, 34 };
         private static readonly int[] sTurnOffs = new int[] { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 30, 33, 34, 36, 37 };
 
+        // Categories de la page de choix : cheveux, yeux, allure, caractere, talents et vie.
+        public static readonly int[][] Groups = new int[][]
+        {
+            new int[] { 13, 14, 15, 16, 17, 18 },
+            new int[] { 19, 20, 21, 22, 23 },
+            new int[] { 0, 1, 2, Beard, Glasses, Jewels, Makeup, Dressy },
+            new int[] { 3, 6, 7, 10, 11, 12, 31, 36, 37 },
+            new int[] { 4, 5, 8, 9, 29, 30, 32, 33, 34, 35 }
+        };
+
+        public static int GroupOf(int taste)
+        {
+            for (int i = 0; i < Groups.Length; i++) if (System.Array.IndexOf(Groups[i], taste) >= 0) return i;
+            return -1;
+        }
+
         public static bool IsLook(int taste) { return taste >= 0 && taste <= 2 || taste >= Hair && taste <= Dressy; }
 
         public static void Draw(ulong id, out int first, out int second, out int turnOff)

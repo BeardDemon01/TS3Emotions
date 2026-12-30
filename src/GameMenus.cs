@@ -41,6 +41,7 @@ namespace EmotionsTS3
             sPuck = null;
             sCas = null;
             CasTastes.Reset();
+            TastePanel.Reset();
         }
 
         public override void Simulate()
@@ -70,6 +71,7 @@ namespace EmotionsTS3
                 if (cas == null || cas.mOptionsButton != null) sCas = cas;
             }
             CasTastes.Refresh();
+            TastePanel.Refresh();
             if (sScene == null)
             {
                 sScene = UIManager.GetSceneWindow();

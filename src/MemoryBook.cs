@@ -45,6 +45,10 @@ namespace EmotionsTS3
                 case MemoryKind.FirstNight: return new EventTypeId[] { EventTypeId.kHadFirstWoohoo, EventTypeId.kWooHooed };
                 case MemoryKind.Betrayal: return new EventTypeId[] { EventTypeId.kCaughtSimCheatingOnMe, EventTypeId.kCaughtCheatingOnPartner };
                 case MemoryKind.Fight: return new EventTypeId[] { EventTypeId.kFought };
+                case MemoryKind.GrewUp: return new EventTypeId[] { EventTypeId.kSimAgeTransition, EventTypeId.kAgedUpWell, EventTypeId.kGotChildAndAgeTransition };
+                case MemoryKind.Graduated: return new EventTypeId[] { EventTypeId.kGraduated };
+                case MemoryKind.Promoted: return new EventTypeId[] { EventTypeId.kEventCareerPromotion, EventTypeId.kEventCareerPromoteOrDemote };
+                case MemoryKind.Fired: return new EventTypeId[] { EventTypeId.kCareerFired };
                 default: return new EventTypeId[0];
             }
         }
@@ -90,7 +94,7 @@ namespace EmotionsTS3
                 string feeling = Feeling(sim, (Emotion)m.Emotion, m.Strength >= 9f ? 3 : m.Strength >= 6f ? 2 : 1);
                 LifeEventManager.LifeEvent page = Make(m.Kind, EmotionText.Memory((MemoryKind)m.Kind, m.OtherName),
                     EmotionText.Get("BookText" + m.Kind, sim.FirstName, other) + "\n\n" + feeling, m.OtherId, m.Hour);
-                page.mNature = m.Kind == (int)MemoryKind.Death || Memories.IsBad(m.Kind) ? LifeEventNature.Negative : LifeEventNature.Positive;
+                page.mNature = Memories.IsPainful(m.Kind) ? LifeEventNature.Negative : LifeEventNature.Positive;
                 if (FindOurs(book, m.Kind, page) != null) continue; // ecrit par la version 0.10.0
                 if (m.Kind == (int)MemoryKind.Dispute && FindOurs(book, Quarrel, page) != null) continue; // la meme dispute, vue de l'autre cote
                 if (m.Kind == (int)MemoryKind.Fight)
@@ -156,7 +160,7 @@ namespace EmotionsTS3
                 float age = Age(e);
                 if (age < 0f || age > kLateGame) continue;
                 LifeEventManager.LifeEvent ours = null;
-                for (int kind = 0; kind <= (int)MemoryKind.Fight && ours == null; kind++) if (IsAbout(e, (MemoryKind)kind)) ours = FindOurs(book, kind, e);
+                for (int kind = 0; kind <= Memories.Last && ours == null; kind++) if (IsAbout(e, (MemoryKind)kind)) ours = FindOurs(book, kind, e);
                 if (ours != null)
                 {
                     // Le meme moment, raconte par le jeu : garder le sien, avec notre emotion.
@@ -237,9 +241,17 @@ namespace EmotionsTS3
                 case (int)MemoryKind.FirstNight:
                 case (int)MemoryKind.FirstKiss: return 6;
                 case (int)MemoryKind.FamilyGrudge:
+                case (int)MemoryKind.Fired:
+                case (int)MemoryKind.Graduated:
                 case Burst: return 5;
+                case (int)MemoryKind.GrewUp:
+                case (int)MemoryKind.Promoted:
                 case Trait: return 4;
                 case Work: return 3;
+                case (int)MemoryKind.FamilyMarriage:
+                case (int)MemoryKind.FamilyBirth:
+                case (int)MemoryKind.FamilyGraduate:
+                case (int)MemoryKind.FamilyFired:
                 case Strong: return 2;
                 default: return 1; // disputes
             }

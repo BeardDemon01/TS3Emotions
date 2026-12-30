@@ -26,6 +26,10 @@ namespace EmotionsTS3
         [Tunable] public static bool kNotifications = true;
         [Tunable] public static bool kNotificationPortraits = false;
         [Tunable] public static int kMaxMemories = 20;
+        [Tunable] public static int kMaxTownMemories = 8;
+        [Tunable] public static bool kMemoryMood = true;
+        [Tunable] public static float kMemoryRecall = 10f;
+        [Tunable] public static bool kFamilyNews = true;
         [Tunable] public static bool kMemoryBook = true;
         [Tunable] public static int kMaxBookMemories = 40;
         [Tunable] public static int kStrongMemoryDays = 3;
@@ -324,10 +328,10 @@ namespace EmotionsTS3
         private static ListenerAction OnWentToWork(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Start(s); }); }
         private static ListenerAction OnFinishedWork(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Finish(s); }); }
         private static ListenerAction OnWoohoo(Event e) { return With(e, delegate(Sim s, Event x) { Intimacy.OnWoohoo(s, x.TargetObject as Sim); }); }
-        private static ListenerAction OnPromotion(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifePromotion", s.Occupation == null ? "" : s.Occupation.CareerName); }); }
-        private static ListenerAction OnFired(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeFired", ""); }); }
-        private static ListenerAction OnGraduated(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeGraduate", ""); }); }
-        private static ListenerAction OnAge(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeAge", ""); }); }
+        private static ListenerAction OnPromotion(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifePromotion", s.Occupation == null ? "" : s.Occupation.CareerName); Memories.Add(s, MemoryKind.Promoted, 0, s.Occupation == null ? "" : s.Occupation.CareerName); }); }
+        private static ListenerAction OnFired(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeFired", ""); Memories.Add(s, MemoryKind.Fired, 0, ""); Memories.TellFamily(s, MemoryKind.FamilyFired); }); }
+        private static ListenerAction OnGraduated(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeGraduate", ""); Memories.Add(s, MemoryKind.Graduated, 0, ""); Memories.TellFamily(s, MemoryKind.FamilyGraduate); }); }
+        private static ListenerAction OnAge(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeAge", ""); Memories.Add(s, MemoryKind.GrewUp, 0, ""); }); }
 
         // Le jeu envoie le meme geste pour chacun des deux Sims, dans un ordre ou dans l'autre.
         private static ulong sTalkFrom, sTalkTo;
@@ -401,6 +405,7 @@ namespace EmotionsTS3
                 if (!Store.sDisabled)
                 {
                     Memories.Add(e.Actor as Sim, MemoryKind.Birth, 0, "");
+                    Memories.TellFamily(e.Actor as Sim, MemoryKind.FamilyBirth);
                     HomeMood.Change(e.Actor as Sim, 12f);
                 }
             }
@@ -442,6 +447,7 @@ namespace EmotionsTS3
                         Memories.SpreadGrudge(sim, other);
                         break;
                     case MemoryKind.Marriage:
+                        Memories.TellFamily(sim, MemoryKind.FamilyMarriage);
                         HomeMood.Change(sim, 12f);
                         break;
                 }

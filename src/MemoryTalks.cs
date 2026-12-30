@@ -7,6 +7,7 @@ using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Socializing;
+using Sims3.Gameplay.ThoughtBalloons;
 using Sims3.SimIFace;
 
 namespace EmotionsTS3
@@ -19,6 +20,7 @@ namespace EmotionsTS3
     {
         private const float kPending = 2f;       // heures pour que le geste ait lieu
         private const int kMaxTimes = 3;         // un sujet douloureux ne se rouvre pas sans fin
+        private const float kRecallHours = 10f;  // entre deux souvenirs qui reviennent d'eux-memes
         private const float kCloseFriend = 30f;
         private const float kKnown = 10f;        // on ne raconte pas ses histoires a un inconnu
 
@@ -42,7 +44,11 @@ namespace EmotionsTS3
                 case (int)MemoryKind.FamilyGrudge: return TalkMode.Reproach;
                 case (int)MemoryKind.FirstKiss:
                 case (int)MemoryKind.Marriage:
-                case (int)MemoryKind.FirstNight: return TalkMode.Recall;
+                case (int)MemoryKind.FirstNight:
+                case (int)MemoryKind.FamilyMarriage:
+                case (int)MemoryKind.FamilyBirth:
+                case (int)MemoryKind.FamilyGraduate: return TalkMode.Recall;
+                case (int)MemoryKind.FamilyFired: return TalkMode.Confide;
             }
             return TalkMode.None;
         }
@@ -54,9 +60,17 @@ namespace EmotionsTS3
             {
                 case (int)MemoryKind.Betrayal:
                 case (int)MemoryKind.Death:
+                case (int)MemoryKind.Fired:
+                case (int)MemoryKind.FamilyFired:
                 case MemoryBook.Strong:
                 case MemoryBook.Trait: return TalkMode.Confide;
                 case (int)MemoryKind.Birth:
+                case (int)MemoryKind.GrewUp:
+                case (int)MemoryKind.Graduated:
+                case (int)MemoryKind.Promoted:
+                case (int)MemoryKind.FamilyMarriage:
+                case (int)MemoryKind.FamilyBirth:
+                case (int)MemoryKind.FamilyGraduate:
                 case MemoryBook.Work: return TalkMode.Recall;
             }
             return TalkMode.None;
@@ -182,16 +196,57 @@ namespace EmotionsTS3
             return partners ? new string[] { "Gaze Into Eyes", "Friendly Hug", "Chat" } : new string[] { "Friendly Hug", "Chat" };
         }
 
-        public static void Push(Sim actor, Sim target, int kind, float hour, TalkMode mode)
+        // Comme dans Les Sims 2 : un souvenir revient de lui-meme. Le Sim en parle a quelqu'un de la piece, ou y repense seul.
+        public static bool Spontaneous(Sim sim, SimState s, float now)
+        {
+            if (Main.kMemoryRecall <= 0f || s.Memories.Count == 0 && s.Moments.Count == 0) return false;
+            if (now - s.LastRecall < kRecallHours && now >= s.LastRecall) return false;
+            if (s.TalkSocial != null && now <= s.TalkUntil || !RandomUtil.RandomChance(Main.kMemoryRecall)) return false;
+            s.LastRecall = now;
+            if (RandomUtil.RandomChance(60f))
+            {
+                List<Sim> near = new List<Sim>();
+                foreach (Sim other in Drama.RoomMates(sim)) if (Relationship.Get(sim, other, false) != null) near.Add(other);
+                if (near.Count > 0)
+                {
+                    Sim target = RandomUtil.GetRandomObjectFromList(near);
+                    List<Choice> all = Find(sim, target);
+                    if (all.Count > 0)
+                    {
+                        Choice c = RandomUtil.GetRandomObjectFromList(all);
+                        if (Push(sim, target, c.Memory.Kind, c.Memory.Hour, c.Mode, true)) return true;
+                    }
+                }
+            }
+            Think(sim, s, now);
+            return false; // penser n'occupe pas le Sim
+        }
+
+        public static bool Think(Sim sim, SimState s, float now)
+        {
+            List<MemoryEntry> alive = s.Memories.FindAll(delegate(MemoryEntry x) { return x.Current(now) >= 2f && now - x.Hour >= 12f; });
+            if (alive.Count == 0) return false;
+            MemoryEntry m = RandomUtil.GetRandomObjectFromList(alive);
+            Feelings.Add(s, (Emotion)m.Emotion, 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory((MemoryKind)m.Kind, m.OtherName)));
+            SimDescription d = m.OtherId == 0 ? null : SimDescription.Find(m.OtherId);
+            Sim about = d == null ? null : d.CreatedSim;
+            // La bulle du jeu, avec le visage du Sim auquel il pense : rien n'est garde.
+            if (about != null && sim.ThoughtBalloonManager != null) sim.ThoughtBalloonManager.ShowBalloon(new ThoughtBalloonManager.BalloonData(about.GetThoughtBalloonThumbnailKey()));
+            return true;
+        }
+
+        public static void Push(Sim actor, Sim target, int kind, float hour, TalkMode mode) { Push(actor, target, kind, hour, mode, false); }
+
+        private static bool Push(Sim actor, Sim target, int kind, float hour, TalkMode mode, bool alone)
         {
             Choice c = Find(actor, target).Find(delegate(Choice x) { return x.Memory.Kind == kind && x.Memory.Hour == hour && x.Mode == mode; });
-            if (c == null) return;
+            if (c == null) return false;
             SimState s = Store.Get(actor.SimDescription.SimDescriptionId);
             foreach (string social in Socials(c.Mode, actor.SimDescription.Partner == target.SimDescription))
             {
                 if (ActionData.Get(social) == null) continue;
                 InteractionInstance i = new SocialInteractionA.Definition(social, null, null, false)
-                    .CreateInstance(target, actor, new InteractionPriority(InteractionPriorityLevel.UserDirected), false, true);
+                    .CreateInstance(target, actor, new InteractionPriority(alone ? InteractionPriorityLevel.Autonomous : InteractionPriorityLevel.UserDirected), alone, true);
                 if (i == null || !i.Test() || !actor.InteractionQueue.Add(i)) continue;
                 s.MoveSocial = s.TasteSocial = null; // un seul geste du mod a la fois
                 s.TalkSocial = social;
@@ -200,9 +255,10 @@ namespace EmotionsTS3
                 s.TalkMode = (int)mode;
                 s.TalkHour = hour;
                 s.TalkUntil = EmotionEngine.Now() + kPending;
-                return;
+                return true;
             }
-            Main.Notify(actor, EmotionText.Get("MoveNo", actor.FirstName, target.FirstName));
+            if (!alone) Main.Notify(actor, EmotionText.Get("MoveNo", actor.FirstName, target.FirstName));
+            return false;
         }
 
         // Ce geste est-il le notre ? Les excuses ordinaires ne doivent pas s'ajouter aux notres.
@@ -300,10 +356,11 @@ namespace EmotionsTS3
                 case TalkMode.Confide:
                     if (well)
                     {
-                        if (Memories.IsBad(m.Kind) || m.Kind == (int)MemoryKind.Death) m.Strength *= 0.85f;
+                        if (Memories.IsPainful(m.Kind)) m.Strength *= 0.85f;
                         if (s.Level > 0 && (Emotion)s.Emotion == (Emotion)m.Emotion && m.Kind != MemoryBook.Trait) ActionEffects.Calm(s, 0.5f, 6f);
                         Drama.AddPressure(s, -20f);
                         if (m.Kind == (int)MemoryKind.Death) Feelings.Add(o, Emotion.Sad, 1.5f, 3f, back);
+                        if (m.Kind == (int)MemoryKind.FamilyFired && c.Direct) Feelings.Add(o, Emotion.Happy, 2.5f, 5f, back); // il se sent soutenu
                         liking = 6f;
                     }
                     else
@@ -344,7 +401,7 @@ namespace EmotionsTS3
                     break;
             }
             if (rel != null) rel.LTR.UpdateLiking(liking);
-            Main.Notify(actor, EmotionText.Get((well ? "TalkGood" : "TalkBad") + (int)c.Mode, actor.FirstName, target.FirstName, m.OtherName), EmotionStyle.Icon(shown, 1));
+            if (actor.IsSelectable || target.IsSelectable) Main.Notify(actor, EmotionText.Get((well ? "TalkGood" : "TalkBad") + (int)c.Mode, actor.FirstName, target.FirstName, m.OtherName), EmotionStyle.Icon(shown, 1));
             return liking;
         }
 

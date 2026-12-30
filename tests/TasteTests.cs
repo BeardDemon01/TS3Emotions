@@ -5,14 +5,34 @@ static class TasteTests {
   static int fail;
   static void Ok(bool c, string n) { Console.WriteLine((c ? "OK    " : "ECHEC ") + n); if (!c) fail++; }
   static int Main() {
-    bool good = true; var likes = new HashSet<int>(); var offs = new HashSet<int>();
-    for (ulong i = 1; i < 5000; i++) {
-      int a, b, c, a2, b2, c2; TasteRules.Draw(i, out a, out b, out c); TasteRules.Draw(i, out a2, out b2, out c2);
-      if (a != a2 || b != b2 || c != c2 || a == b || c == a || c == b || !TasteRules.IsLook(a) || TasteRules.IsLook(b) || TasteRules.IsLook(c) || Math.Max(a, Math.Max(b, c)) >= TasteRules.Count) good = false;
-      likes.Add(a); likes.Add(b); offs.Add(c);
+    bool good = true; var likes = new HashSet<int>(); var offs = new HashSet<int>(); int four = 0, two = 0, n0 = 4000;
+    for (ulong i = 1; i <= (ulong)n0; i++) {
+      int[] t = TasteRules.Draw(i), again = TasteRules.Draw(i); var seen = new HashSet<int>();
+      if (t.Length != TasteRules.Slots) good = false;
+      for (int k = 0; k < t.Length; k++) {
+        if (t[k] != again[k] || t[k] >= TasteRules.Count || t[k] >= 0 && !seen.Add(t[k])) good = false;
+        if (t[k] < 0) { if (k != 3 && k != 5) good = false; continue; }
+        if (TasteRules.IsLook(t[k]) != (k == 0 || k == 2)) good = false;
+        if (k < TasteRules.Likes) likes.Add(t[k]); else offs.Add(t[k]);
+      }
+      if (t[3] >= 0) four++; if (t[5] >= 0) two++;
     }
-    Ok(good, "tirage : stable, trois gouts differents, et ce qui refroidit n'est jamais physique");
+    Ok(good, "tirage : stable, gouts tous differents, et ce qui refroidit n'est jamais physique");
     Ok(likes.Count == 25 && offs.Count == 15, "tirage : tout peut sortir (" + likes.Count + " attirances, " + offs.Count + " repulsions)");
+    Ok(Math.Abs(four * 2 - n0) < n0 / 10 && Math.Abs(two * 2 - n0) < n0 / 10, "tirage : une quatrieme attirance et une deuxieme repulsion une fois sur deux (" + four + ", " + two + " sur " + n0 + ")");
+    // Les trois gouts de la 0.12.1, calcules ici comme alors.
+    int[] L = { 0, 1, 2, 13, 14, 15, 16, 19, 20, 21, 25 }, I = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 30, 31, 34 }, T = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 30, 33, 34, 36, 37 };
+    bool kept = true; for (ulong i = 1; i < 3000; i++) { int a = L[EmotionResolver.Mix(i, 1) % 11], b = I[EmotionResolver.Mix(i, 2) % 14], c; uint m = EmotionResolver.Mix(i, 3); do c = T[m++ % 15]; while (c == b); int[] t = TasteRules.Draw(i); if (t[0] != a || t[1] != b || t[4] != c) kept = false; }
+    Ok(kept, "tirage : les trois gouts d'avant ne changent pas");
+    // Part des Sims qui attirent (60 et plus), avant et maintenant, si un critere sur quatre correspond.
+    var rnd = new Random(1); int before = 0, now = 0, tries = 40000;
+    for (int i = 0; i < tries; i++) { float ch = (float)rnd.NextDouble(); int l = 0, o = 0; for (int k = 0; k < 2; k++) if (rnd.Next(4) == 0) l++; if (rnd.Next(4) == 0) o++;
+      if (20 + 30 * ch + 20 * l - 25 * o + 6 >= 60) before++;
+      l = o = 0; for (int k = 3 + rnd.Next(2); k > 0; k--) if (rnd.Next(4) == 0) l++; for (int k = 1 + rnd.Next(2); k > 0; k--) if (rnd.Next(4) == 0) o++;
+      if (EmotionResolver.Attraction(ch, false, l, o, 40, false) >= 60) now++; }
+    Ok(Math.Abs(now - before) < tries * 0.03, "equilibre : " + 100 * now / tries + " % des Sims attirent, contre " + 100 * before / tries + " % avec deux et une");
+    bool grows = true; for (int k = 1; k < 5; k++) if (EmotionResolver.Attraction(0.5f, false, k, 0, 0, false) <= EmotionResolver.Attraction(0.5f, false, k - 1, 0, 0, false)) grows = false;
+    Ok(grows && EmotionResolver.Attraction(0.5f, false, 1, 1, 0, false) < EmotionResolver.Attraction(0.5f, false, 0, 0, 0, false), "chaque attirance ajoute, et une repulsion pese plus qu'une attirance");
 
     int H = TasteRules.Hair, E = TasteRules.Eyes;
     Ok(TasteRules.HairOf(20, 18, 16) == H + 2 && TasteRules.HairOf(0, 0, 0) == H + 2, "cheveux noirs");
@@ -43,7 +63,7 @@ static class TasteTests {
     Ok(kind && TasteRules.Suit(Emotion.Desire, false, true) == Emotion.Flirty && TasteRules.Suit(Emotion.InLove, true, false) == Emotion.Happy && TasteRules.Suit(Emotion.Craving, false, true) == Emotion.Fine, "une orientation ne donne jamais d'emotion negative");
     int placed = 0, most = 0; bool once = true; for (int i = 0; i < TasteRules.Count; i++) { int n = 0; foreach (int[] g in TasteRules.Groups) foreach (int x in g) if (x == i) n++; if (n != 1 || TasteRules.GroupOf(i) < 0) once = false; placed += n; }
     foreach (int[] g in TasteRules.Groups) most = Math.Max(most, g.Length);
-    Ok(once && placed == TasteRules.Count && most <= 14 && TasteRules.GroupOf(-1) == -1, "categories : chaque critere une seule fois, et la grille suffit");
+    Ok(once && placed == TasteRules.Count && most <= 9 && TasteRules.GroupOf(-1) == -1, "categories : chaque critere une seule fois, et la grille suffit");
     Ok(TasteRules.AskChance(-100) == 25 && TasteRules.AskChance(100) == 95 && TasteRules.Shares(60) && !TasteRules.Shares(30), "reponses");
     return fail;
   }

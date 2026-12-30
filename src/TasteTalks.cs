@@ -47,7 +47,7 @@ namespace EmotionsTS3
             if (rel != null && Intimacy.Compatible(actor, target))
             {
                 if (Tastes.Charm(actor, target) >= 0 && sClock.Ready(id, Key(to, TasteTalk.Praise), now)) all.Add(TasteTalk.Praise);
-                if (a.Partner != t && !rel.AreRomantic() && Intimacy.Attraction(actor, target) >= 55f && sClock.Ready(id, Key(to, TasteTalk.Confess), now)) all.Add(TasteTalk.Confess);
+                if (a.Partner != t && !rel.AreRomantic() && Intimacy.Attraction(actor, target) >= 50f && sClock.Ready(id, Key(to, TasteTalk.Confess), now)) all.Add(TasteTalk.Confess);
             }
             // Ce n'est pas une avance : possible aussi en famille. Seulement si le joueur a choisi une orientation.
             if (Orientation.Chosen(s) && (liking >= 20f || actor.Household != null && actor.Household == target.Household)
@@ -179,12 +179,12 @@ namespace EmotionsTS3
             Relationship rel = Relationship.Get(to, from, true);
             if (likes > dislikes)
             {
-                Feelings.Add(s, Emotion.Flirty, 1.5f + likes, 3f, EmotionText.Get("DesireWhy", EmotionText.Get("DesireLabel", from.FirstName), Tastes.Name(Tastes.Charm(to, from))));
-                if (rel != null) rel.LTR.UpdateLiking(2f * likes);
+                Feelings.Add(s, Emotion.Flirty, 1.5f + Math.Min(likes - dislikes, 2), 3f, EmotionText.Get("DesireWhy", EmotionText.Get("DesireLabel", from.FirstName), Tastes.Name(Tastes.Charm(to, from))));
+                if (rel != null) rel.LTR.UpdateLiking(2f * Math.Min(likes - dislikes, 2));
             }
             else
             {
-                Feelings.Add(s, Emotion.Uncomfortable, 1.5f, 2f, EmotionText.Get("TurnOffLabel", from.FirstName, Tastes.OffText(to.SimDescription)));
+                Feelings.Add(s, Emotion.Uncomfortable, 1.5f, 2f, EmotionText.Get("TurnOffLabel", from.FirstName, Tastes.Name(Tastes.Chill(to, from))));
                 if (rel != null) rel.LTR.UpdateLiking(-2f);
             }
         }

@@ -81,33 +81,41 @@ namespace EmotionsTS3
             s = Store.Get(d.SimDescriptionId);
             s.TastesRead = true;
             s.TastesSet = from.TastesSet;
-            s.LikeOne = from.LikeOne; s.LikeTwo = from.LikeTwo; s.TurnOff = from.TurnOff;
+            Save(s, Saved(from));
             s.LoveStyle = from.LoveStyle;
             Orientation.Choose(d, s, Orientation.Of(from));
             return s;
         }
 
-        // -1 : rien.
-        public static void Of(SimDescription d, out int one, out int two, out int off)
+        private static int[] Saved(SimState s)
         {
-            SimState s = StateOf(d);
-            if (s == null || !s.TastesSet) { TasteRules.Draw(d.SimDescriptionId, out one, out two, out off); return; }
-            one = Valid(s.LikeOne); two = Valid(s.LikeTwo); off = Valid(s.TurnOff);
+            int[] t = new int[] { s.LikeOne, s.LikeTwo, s.LikeThree, s.LikeFour, s.TurnOff, s.TurnOffTwo };
+            for (int i = 0; i < t.Length; i++) t[i] = t[i] > 0 && t[i] <= TasteRules.Count ? t[i] - 1 : -1;
+            return t;
         }
 
-        private static int Valid(int saved) { return saved > 0 && saved <= TasteRules.Count ? saved - 1 : -1; }
-
-        // Le choix du joueur. Ce qui refroidit ne peut pas plaire en meme temps : le dernier choix gagne.
-        public static void Set(SimDescription d, int one, int two, int off, bool likesLast)
+        private static void Save(SimState s, int[] t)
         {
-            if (off >= 0 && (off == one || off == two))
-            {
-                if (likesLast) off = -1;
-                else { if (one == off) one = -1; if (two == off) two = -1; }
-            }
+            s.LikeOne = t[0] + 1; s.LikeTwo = t[1] + 1; s.LikeThree = t[2] + 1; s.LikeFour = t[3] + 1;
+            s.TurnOff = t[4] + 1; s.TurnOffTwo = t[5] + 1;
+        }
+
+        // Une case par gout, dans l'ordre de TasteRules ; -1 : rien.
+        public static int[] Of(SimDescription d)
+        {
+            SimState s = StateOf(d);
+            return s == null || !s.TastesSet ? TasteRules.Draw(d.SimDescriptionId) : Saved(s);
+        }
+
+        // Le choix du joueur. Un critere ne compte qu'une fois : pris dans une autre case, il change de place.
+        public static void Choose(SimDescription d, int slot, int taste)
+        {
+            int[] t = Of(d);
+            for (int i = 0; i < t.Length; i++) if (t[i] == taste) t[i] = -1;
+            t[slot] = taste;
             SimState s = Store.Get(d.SimDescriptionId);
             s.TastesRead = s.TastesSet = true;
-            s.LikeOne = one + 1; s.LikeTwo = two == one ? 0 : two + 1; s.TurnOff = off + 1;
+            Save(s, t);
             Intimacy.Reset();
         }
 
@@ -116,40 +124,39 @@ namespace EmotionsTS3
             SimState s = Store.Get(d.SimDescriptionId);
             s.TastesRead = true;
             s.TastesSet = false;
-            s.LikeOne = s.LikeTwo = s.TurnOff = 0;
+            Save(s, new int[] { -1, -1, -1, -1, -1, -1 });
             Intimacy.Reset();
         }
 
         public static string Name(int taste) { return EmotionText.Get(taste < 0 ? "TasteNone" : "Taste" + taste); }
 
-        public static string LikesText(SimDescription d)
-        {
-            int one, two, off;
-            Of(d, out one, out two, out off);
-            return one < 0 ? Name(two) : two < 0 ? Name(one) : Name(one) + ", " + Name(two);
-        }
+        public static string LikesText(SimDescription d) { return Names(Of(d), 0, TasteRules.Likes); }
+        public static string OffText(SimDescription d) { return Names(Of(d), TasteRules.Likes, TasteRules.Slots); }
 
-        public static string OffText(SimDescription d)
+        private static string Names(int[] t, int from, int to)
         {
-            int one, two, off;
-            Of(d, out one, out two, out off);
-            return Name(off);
+            string text = "";
+            for (int i = from; i < to; i++) if (t[i] >= 0) text += (text.Length == 0 ? "" : ", ") + Name(t[i]);
+            return text.Length == 0 ? Name(-1) : text;
         }
 
         // La premiere chose qui plait a a chez b, -1 s'il n'y en a pas.
-        public static int Charm(Sim a, Sim b)
+        public static int Charm(Sim a, Sim b) { return First(Of(a.SimDescription), 0, TasteRules.Likes, b); }
+
+        // De meme pour ce qui le refroidit.
+        public static int Chill(Sim a, Sim b) { return First(Of(a.SimDescription), TasteRules.Likes, TasteRules.Slots, b); }
+
+        private static int First(int[] t, int from, int to, Sim b)
         {
-            int one, two, off;
-            Of(a.SimDescription, out one, out two, out off);
-            return one >= 0 && Has(b, one) ? one : two >= 0 && Has(b, two) ? two : -1;
+            for (int i = from; i < to; i++) if (t[i] >= 0 && Has(b, t[i])) return t[i];
+            return -1;
         }
 
         public static void Compare(Sim a, Sim b, out int likes, out int dislikes)
         {
-            int one, two, off;
-            Of(a.SimDescription, out one, out two, out off);
-            likes = (one >= 0 && Has(b, one) ? 1 : 0) + (two >= 0 && Has(b, two) ? 1 : 0);
-            dislikes = off >= 0 && Has(b, off) ? 1 : 0;
+            int[] t = Of(a.SimDescription);
+            likes = dislikes = 0;
+            for (int i = 0; i < t.Length; i++) if (t[i] >= 0 && Has(b, t[i])) { if (i < TasteRules.Likes) likes++; else dislikes++; }
         }
 
         // ----- Ce Sim correspond-il ? -----

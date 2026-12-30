@@ -50,7 +50,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 ## Between adults
 Only for young adults and older, in both directions, and never between blood relatives. Children and teens keep the all-ages emotions.
 - Five emotions: Desire, In Love, Jealous, Craving, Fulfilled.
-- Turn-ons and turn-off (`kAttraction`): up to two things a Sim likes and one that puts them off, from 38 criteria. Hair and eye color, build, beard, glasses, jewelry, outfit, personality, talents, success... Drawn at random for each Sim, or chosen by you. A Sim is never randomly put off by someone's looks.
+- Turn-ons and turn-offs (`kAttraction`): up to four things a Sim likes and two that put them off, from 38 criteria. Hair and eye color, build, beard, glasses, jewelry, outfit, personality, talents, success... Drawn at random for each Sim (three or four turn-ons, one or two turn-offs), or chosen by you; a square can stay empty. Each matching taste counts a little less than the one before. A Sim is never randomly put off by someone's looks.
 - Orientation: men, women, both, nobody, or let the game decide; and desire and love, asexual or aromantic. It comes before tastes, and your choice always wins. An advance outside a Sim's orientation never causes a hostile reaction from the mod.
 - Where to choose: in CAS, the fourth tab of the Personality panel, the magnet (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`): click a square at the top, then an icon in the grid, sorted by category. Also through the CAS "..." button; in game, the emotion plate > "Attraction and Orientation".
 - "Attraction..." conversations (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.

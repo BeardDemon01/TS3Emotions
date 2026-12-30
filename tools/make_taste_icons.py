@@ -88,7 +88,7 @@ def tab(on):   # memes couleurs que les trois onglets du jeu
     im.paste(base, (0, 0), hole); n = 11*K
     ImageDraw.Draw(im).polygon([(X(18) + n*.028*16*math.sin(t)**3, X(10.5) - n*.028*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))) for t in [i*math.pi/60 for i in range(120)]], fill=c)
     return im
-def panel(w=316, h=372): return box(w, h, 14, (22, 40, 88, 255), (74, 112, 186, 255), (166, 211, 255), (146, 197, 255))
+def panel(w=316, h=350): return box(w, h, 14, (22, 40, 88, 255), (74, 112, 186, 255), (166, 211, 255), (146, 197, 255))
 def close():
     im = new(24*K); d = ImageDraw.Draw(im); d.ellipse((0, 0, 24*K-1, 24*K-1), fill=(20, 30, 74, 255)); d.ellipse((2*K, 2*K, 22*K, 22*K), fill=(52, 70, 140, 255))
     for a, b in (((8, 8), (16, 16)), ((16, 8), (8, 16))): d.line([(a[0]*K, a[1]*K), (b[0]*K, b[1]*K)], fill=(235, 244, 255, 255), width=int(2.8*K))
@@ -106,7 +106,7 @@ if __name__ == '__main__':
     for i, e in enumerate((hair(HAIR[14]), eye(EYES[19]), emoji('👗'), emoji('😄'), emoji('🏆'))): save('group_%d' % i, e, 22)
     put('group', box(44, 28, 6, *LIGHT), 44, 28); put('group_on', box(44, 28, 6, *ON), 44, 28); save('dice', emoji('🎲'), 22)
     save('love_0', pair('❤️', '🔥'), ICON); save('love_1', emoji('❤️'), ICON); save('love_2', emoji('🔥'), ICON)
-    put('tab', tab(False), 36, 38); put('tab_on', tab(True), 36, 38); put('panel', panel(), 316, 372); put('close', close(), 24, 24)
+    put('tab', tab(False), 36, 38); put('tab_on', tab(True), 36, 38); put('panel', panel(), 316, 350); put('close', close(), 24, 24)
     save('badge_like', heart(new(BADGE*K), (226, 48, 92, 255), False), BADGE); save('badge_off', heart(new(BADGE*K), (92, 98, 120, 255), True), BADGE)
     line = Image.new('RGBA', (268, 3), (0, 0, 0, 0)); d = ImageDraw.Draw(line)
     d.line((0, 0, 268, 0), fill=(104, 140, 196, 255)); d.line((0, 1, 268, 1), fill=(190, 218, 250, 255)); line.save(os.path.join(OUT, 'emotionsts3_line.png'))

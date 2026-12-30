@@ -28,9 +28,9 @@ namespace EmotionsTS3
         {
             new int[] { 13, 14, 15, 16, 17, 18 },
             new int[] { 19, 20, 21, 22, 23 },
-            new int[] { 0, 1, 2, Beard, Glasses, Jewels, Makeup, Dressy },
+            new int[] { 0, 1, 2, Beard, Glasses, Jewels, Makeup, Dressy, 35 },
             new int[] { 3, 6, 7, 10, 11, 12, 31, 36, 37 },
-            new int[] { 4, 5, 8, 9, 29, 30, 32, 33, 34, 35 }
+            new int[] { 4, 5, 8, 9, 29, 30, 32, 33, 34 }
         };
 
         public static int GroupOf(int taste)
@@ -41,12 +41,28 @@ namespace EmotionsTS3
 
         public static bool IsLook(int taste) { return taste >= 0 && taste <= 2 || taste >= Hair && taste <= Dressy; }
 
-        public static void Draw(ulong id, out int first, out int second, out int turnOff)
+        public const int Likes = 4, Slots = 6; // cases 0 a 3 : ce qui plait ; 4 et 5 : ce qui refroidit
+
+        // Trois ou quatre attirances, une ou deux repulsions ; -1 : case vide.
+        // Les cases 0, 1 et 4 suivent l'ancien tirage : un Sim garde les gouts qu'il avait quand il n'y en avait que trois.
+        public static int[] Draw(ulong id)
         {
-            first = sLooks[EmotionResolver.Mix(id, 1) % (uint)sLooks.Length];
-            second = sInside[EmotionResolver.Mix(id, 2) % (uint)sInside.Length];
-            uint n = EmotionResolver.Mix(id, 3);
-            do turnOff = sTurnOffs[n++ % (uint)sTurnOffs.Length]; while (turnOff == second);
+            int[] t = new int[] { -1, -1, -1, -1, -1, -1 };
+            t[0] = sLooks[EmotionResolver.Mix(id, 1) % (uint)sLooks.Length];
+            t[1] = sInside[EmotionResolver.Mix(id, 2) % (uint)sInside.Length];
+            Add(t, 4, sTurnOffs, EmotionResolver.Mix(id, 3));
+            uint more = EmotionResolver.Mix(id, 6);
+            Add(t, 2, sLooks, EmotionResolver.Mix(id, 7));
+            if ((more & 1) != 0) Add(t, 3, sInside, EmotionResolver.Mix(id, 8));
+            if ((more & 2) != 0) Add(t, 5, sTurnOffs, EmotionResolver.Mix(id, 9));
+            return t;
+        }
+
+        private static void Add(int[] t, int slot, int[] from, uint n)
+        {
+            int taste;
+            do taste = from[n++ % (uint)from.Length]; while (System.Array.IndexOf(t, taste) >= 0);
+            t[slot] = taste;
         }
 
         // ----- Orientation -----

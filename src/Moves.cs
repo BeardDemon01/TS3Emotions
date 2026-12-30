@@ -66,6 +66,7 @@ namespace EmotionsTS3
                 InteractionInstance i = new SocialInteractionA.Definition(social, null, null, false)
                     .CreateInstance(target, actor, new InteractionPriority(InteractionPriorityLevel.UserDirected), false, true);
                 if (i == null || !i.Test() || !actor.InteractionQueue.Add(i)) continue;
+                s.TalkSocial = null;
                 s.MoveSocial = social;
                 s.MoveTarget = target.SimDescription.SimDescriptionId;
                 s.MoveEmotion = s.Emotion;

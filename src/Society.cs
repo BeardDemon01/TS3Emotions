@@ -13,6 +13,7 @@ namespace EmotionsTS3
     public static class Rumors
     {
         private const int kMaxPerSim = 8;
+        private const int kMaxHops = 4;          // au-dela, l'histoire ne circule plus
         private static float sLastNotice = -1000f;
 
         public static void Reset() { sLastNotice = -1000f; }
@@ -93,7 +94,7 @@ namespace EmotionsTS3
             RumorEntry best = null;
             foreach (RumorEntry r in from.Rumors)
             {
-                if (r.CulpritId == listenerId || r.VictimId == listenerId || r.Strength < 1.5f || Known(to, r) != null) continue;
+                if (r.CulpritId == listenerId || r.VictimId == listenerId || r.Strength < 1.5f || r.Hops >= kMaxHops || Known(to, r) != null) continue;
                 if (best == null || r.Strength > best.Strength) best = r;
             }
             if (best == null) return false;

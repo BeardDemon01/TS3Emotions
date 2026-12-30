@@ -51,6 +51,7 @@ namespace EmotionsTS3
         [Tunable] public static bool kEvolution = true;
         [Tunable] public static bool kNpcReactions = true;
         [Tunable] public static bool kMoves = true;
+        [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kEmotionActions = true;
         [Tunable] public static bool kActionEffects = true;
         [Tunable] public static bool kTherapy = true;
@@ -322,18 +323,39 @@ namespace EmotionsTS3
         private static ListenerAction OnGraduated(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeGraduate", ""); }); }
         private static ListenerAction OnAge(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeAge", ""); }); }
 
+        // Le jeu envoie le meme geste pour chacun des deux Sims, dans un ordre ou dans l'autre.
+        private static ulong sTalkFrom, sTalkTo;
+        private static float sTalkHour = -1f;
+
+        private static bool IsTalk(Sim from, Sim to)
+        {
+            ulong a = from.SimDescription.SimDescriptionId, b = to.SimDescription.SimDescriptionId;
+            float gap = EmotionEngine.Now() - sTalkHour;
+            return MemoryTalks.IsTalk(Store.Find(a), b, "Apologize") || sTalkFrom == a && sTalkTo == b && gap >= 0f && gap < 0.1f;
+        }
+
         private static ListenerAction OnSocial(Event e)
         {
             try
             {
                 SocialEvent social = e as SocialEvent;
                 Sim sim = e.Actor as Sim;
-                if (Store.sDisabled || social == null || !social.WasAccepted || !EmotionEngine.CanFeel(sim)) return ListenerAction.Keep;
+                if (Store.sDisabled || social == null || !EmotionEngine.CanFeel(sim)) return ListenerAction.Keep;
                 SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
                 Sim other = e.TargetObject as Sim;
                 if (state == null || other == null || other.SimDescription == null) return ListenerAction.Keep;
 
-                if (social.WasRecipient && social.SocialName == "Apologize")
+                // Une conversation sur un souvenir : l'autre peut aussi la refuser.
+                bool talked = !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                if (talked)
+                {
+                    sTalkFrom = sim.SimDescription.SimDescriptionId;
+                    sTalkTo = other.SimDescription.SimDescriptionId;
+                    sTalkHour = EmotionEngine.Now();
+                }
+                if (!social.WasAccepted) return ListenerAction.Keep;
+
+                if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
                 {
                     if (Memories.Forgive(state, other.SimDescription.SimDescriptionId, EmotionEngine.Now())
                         && (sim.IsSelectable || other.IsSelectable))
@@ -341,7 +363,7 @@ namespace EmotionsTS3
                         Notify(sim, EmotionText.Get("Forgiven", sim.FirstName, other.FirstName), EmotionStyle.Icon(Emotion.Happy, 1));
                     }
                 }
-                else if (!social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
+                else if (!talked && !social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
                 {
                     Rumors.Tell(sim, other);
                 }
@@ -398,7 +420,7 @@ namespace EmotionsTS3
                         break;
                     case MemoryKind.Fight:
                         HomeMood.Change(sim, -10f);
-                        if (RandomUtil.RandomChance(50f)) Rumors.Witnessed(other, sim, RumorKind.Dispute, 6f);
+                        if (RandomUtil.RandomChance(50f)) Rumors.Witnessed(other, sim, RumorKind.Fight, 6f);
                         break;
                     case MemoryKind.Betrayal:
                         // Prise sur le fait : inutile que la jalousie "decouvre" la meme histoire plus tard.

@@ -35,6 +35,31 @@ Clique sur ton propre Sim. Le menu porte le nom de l'émotion en cours, par exem
 | Manque | Penser à autre chose | L'apaise, mais refoule un peu |
 | Comblé | Se prélasser | La prolonge et réchauffe l'ambiance du foyer |
 
+## Interactions liées aux souvenirs
+Clique sur un autre Sim. Le menu « Souvenirs... » n'apparaît que si ton Sim a un souvenir à partager avec lui, et montre trois interactions au plus, les plus graves d'abord (`kMemoryTalks`, 0 pour les couper).
+
+| Souvenir | Avec le Sim concerné | Avec un proche |
+|---|---|---|
+| Deuil | - | Se confier sur la perte |
+| Tromperie | Reprocher sa trahison | Se confier sur la trahison |
+| Mariage | Se rappeler le mariage | - |
+| Naissance | - | Se rappeler la naissance |
+| Bagarre | S'excuser pour la bagarre | - |
+| Première nuit (adultes) | Reparler de la première nuit | - |
+| Premier baiser | Reparler du premier baiser | - |
+| Craquage | S'excuser d'avoir craqué | - |
+| Rancune de famille | Défendre sa famille | - |
+| Changement de caractère | - | Raconter ce qui a changé en soi |
+| Œuvre marquante | - | Parler de son œuvre |
+| Émotion très forte | - | Raconter un moment fort |
+| Dispute subie | S'expliquer sur la dispute | - |
+| Dispute provoquée | S'excuser pour la dispute | - |
+
+- Une dispute, une bagarre ou une tromperie se raconte aussi à un autre Sim que le tien connaît un peu (relation d'au moins 10, ou même foyer). Il prend parti pour celui qu'il préfère. S'il croit ton Sim, son opinion de l'absent baisse et il peut répéter l'histoire. Au plus une fois toutes les 4 heures, trois fois par souvenir, et jamais deux fois au même Sim. Une rumeur s'arrête après quatre récits (`kRumors`).
+- Un proche est un Sim du même foyer ou une relation d'au moins 30.
+- L'autre Sim peut mal réagir : l'amitié augmente les chances, la rancune réduit celles des excuses.
+- Un même souvenir se rouvre au plus une fois par jour et trois fois en tout. Les bons souvenirs, tous les trois jours, sans autre limite.
+
 ## Activités qui agissent sur l'émotion
 Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne.
 

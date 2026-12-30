@@ -167,7 +167,7 @@ namespace EmotionsTS3
         {
             state.Pressure = 15f;
             state.Bursts++;
-            Timeline.Add(sim, "LifeBurst", victim.FirstName);
+            Timeline.Add(sim, "LifeBurst", victim.FirstName, victim.SimDescription.SimDescriptionId);
             state.BurstUntil = EmotionEngine.Now() + 2f;
             state.DampUntil = 0f;
             state.LastChoice = EmotionEngine.Now(); // c'est trop tard pour choisir

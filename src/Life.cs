@@ -49,7 +49,9 @@ namespace EmotionsTS3
     {
         private const int kMax = 80, kShown = 25;
 
-        public static void Add(Sim sim, string key, string arg)
+        public static void Add(Sim sim, string key, string arg) { Add(sim, key, arg, 0); }
+
+        public static void Add(Sim sim, string key, string arg, ulong otherId)
         {
             if (!EmotionEngine.CanFeel(sim)) return;
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
@@ -60,7 +62,7 @@ namespace EmotionsTS3
             state.Life.Add(e);
             if (state.Life.Count > kMax) state.Life.RemoveAt(0);
             int page = key == "LifeBurst" ? MemoryBook.Burst : key == "LifeWork" ? MemoryBook.Work : key == "LifeTrait" ? MemoryBook.Trait : 0;
-            if (page != 0) MemoryBook.Moment(sim, page, state.Level > 0 ? (Emotion)state.Emotion : Emotion.Fine, state.Level, EmotionText.Get(key, arg), 0, 24f, sim.FirstName, arg);
+            if (page != 0) MemoryBook.Moment(sim, page, state.Level > 0 ? (Emotion)state.Emotion : Emotion.Fine, state.Level, EmotionText.Get(key, arg), otherId, 24f, sim.FirstName, arg);
         }
 
         public static string Text(SimState state)

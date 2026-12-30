@@ -35,6 +35,31 @@ Click your own Sim. The menu is named after the current emotion, such as "Sadnes
 | Craving | Think of Something Else | Soothes it, but bottles up some feelings |
 | Fulfilled | Bask in the Glow | Prolongs it and warms the mood at home |
 
+## Interactions tied to memories
+Click another Sim. The "Memories..." menu only appears if your Sim has a memory to share with them, and shows at most three interactions, the most serious first (`kMemoryTalks`, 0 to turn them off).
+
+| Memory | With the Sim involved | With someone close |
+|---|---|---|
+| Loss | - | Open Up About Losing... |
+| Betrayal | Confront About the Betrayal | Open Up About the Betrayal |
+| Wedding | Reminisce About the Wedding | - |
+| Birth | - | Reminisce About the Birth |
+| Fight | Apologize for the Fight | - |
+| First night (adults) | Bring Up the First Night | - |
+| First kiss | Bring Up the First Kiss | - |
+| Outburst | Apologize for Snapping | - |
+| Family grudge | Stand Up for the Family | - |
+| Trait change | - | Share How Life Changed Them |
+| Creation | - | Talk About Their Creation |
+| Very strong emotion | - | Share an Intense Moment |
+| Argument received | Talk the Argument Over | - |
+| Argument started | Apologize for the Argument | - |
+
+- An argument, a fight or a betrayal can also be told to another Sim yours knows a little (relationship of at least 10, or same household). They side with whoever they like more. If they believe your Sim, they think less of the absent one and may repeat the story. At most once every 4 hours, three times per memory, and never twice to the same Sim. A rumor stops after four tellings (`kRumors`).
+- Someone close is a Sim of the same household, or a relationship of at least 30.
+- The other Sim may react badly: friendship raises the odds, and a grudge lowers those of an apology.
+- The same memory can be brought up at most once a day and three times in all. Good memories, every three days with no other limit.
+
 ## Activities that affect emotions
 An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion.
 

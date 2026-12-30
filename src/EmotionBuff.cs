@@ -15,7 +15,9 @@ namespace EmotionsTS3
 
         public EmotionBuff(BuffData info) : base(info) { }
 
-        public static BuffNames GuidOf(Emotion e) { return (BuffNames)(kBaseGuid + (ulong)(int)e); }
+        // Une emotion ajoutee par un autre mod utilise le moodlet de son modele, avec son propre texte et sa propre icone :
+        // la sauvegarde ne contient donc jamais de moodlet inconnu si l'autre mod est retire.
+        public static BuffNames GuidOf(Emotion e) { return (BuffNames)(kBaseGuid + (ulong)(int)Emotions.Base(e)); }
 
         public static bool IsOurs(ulong guid)
         {

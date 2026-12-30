@@ -141,6 +141,20 @@ static class B {
     { var v=vis(); v.mBuffName="ancien"; bm.OnLoadFixup(); Ok(vis().mBuffName==EmotionBuffInstance.kNameKey,"moodlet d'une ancienne sauvegarde : titre repare au chargement"); }
     { Store.Get(9999).Pressure=50; for(int i=0;i<13;i++) EmotionEngine.DailyDecay(); bool kept=Store.Find(9999)!=null; EmotionEngine.DailyDecay(); Ok(kept&&Store.Find(9999)==null,"Sim introuvable : garde 13 jours, oublie ensuite"); }
     bm.OnLoadFixup(); Ok(vis()!=null,"rechargement des moodlets"); 
+    { // Emotion ajoutee par un autre mod, puis mod retire
+      foreach(var q in new List<BuffInstance>(bm.Buffs)) bm.RemoveElement(q.Guid); var z=Store.Get(42); z.Memories.Clear(); z.Feelings.Clear(); z.Rumors.Clear(); z.Exposure.Clear(); z.Score=0; z.Emotion=0; z.Level=0; z.DampUntil=0; z.BurstUntil=0; z.Libido=0; z.Pressure=0; EmotionEngine.RemoveSkills(desc,z); Set(sim,"mIsSleeping",false);
+      var c=new CustomEmotion{Key="Banc_Nostalgique",Like=Emotion.Sad,Names=CustomEmotion.ParseNames("N1|N2|N3|F1|F2|F3"),Effect="Avant...",Icon="Banc_Nostalgique",SkillsUp=new ulong[]{(ulong)Sims3.Gameplay.Skills.SkillNames.Writing},SkillsDown=new ulong[0]};
+      Ok(Emotions.Register(c)==null,"emotion ajoutee : enregistree"); var before2=map[(ulong)BuffNames.Betrayed]; map[(ulong)BuffNames.Betrayed]=new MapEntry{Emotion=c.Id,Weight=6f};
+      bm.AddElement(BuffNames.Betrayed,Origin.None); EmotionEngine.Update(sim); var sad=EmotionBuff.GuidOf(Emotion.Sad);
+      Ok(z.Emotion==(int)c.Id&&z.Level==3&&vis()!=null&&vis().BuffName=="N3"&&vis().Description.StartsWith("Avant...")&&vis().mThumbString=="Banc_Nostalgique_3","emotion ajoutee : affichee avec son nom, son texte et son icone");
+      Ok(vis().Guid==sad,"emotion ajoutee : moodlet de son modele, rien d'inconnu dans la sauvegarde"); Ok(z.Skills.Count==1&&z.Skills.ContainsKey((ulong)Sims3.Gameplay.Skills.SkillNames.Writing),"emotion ajoutee : ses propres competences");
+      Ok(EmotionApi.NameOf(sim)=="Banc_Nostalgique"&&EmotionApi.LevelOf(sim)==3&&(string)Type.GetType("EmotionsTS3.EmotionApi").GetMethod("NameOf").Invoke(null,new object[]{sim})=="Banc_Nostalgique","emotion ajoutee : lisible par un autre mod");
+      Ok(Moves.Socials(c.Id).Length==Moves.Socials(Emotion.Sad).Length&&Drama.HasChoice(c.Id)&&Wishes.For(c.Id,true)==Wishes.For(Emotion.Sad,true)&&EmotionText.Art(c.Id)==EmotionText.Art(Emotion.Sad),"emotion ajoutee : comportement et textes de son modele");
+      Feelings.Add(z,c.Id,2f,50f,"reste"); Emotions.Clear(); // l'autre mod est retire : la sauvegarde garde ses numeros
+      Ok(EmotionText.Name((Emotion)z.Emotion,3,false)==EmotionText.Name(Emotion.Sad,3,false)&&EmotionStyle.Icon((Emotion)z.Emotion,3)==EmotionStyle.Icon(Emotion.Sad,3)&&EmotionApi.NameOf(sim)=="Sad","mod retire : lisible avant meme le prochain calcul");
+      map[(ulong)BuffNames.Betrayed]=before2; bm.RemoveElement(BuffNames.Betrayed); EmotionEngine.Update(sim);
+      Ok(z.Emotion==(int)Emotion.Sad&&vis()!=null&&vis().Guid==sad&&vis().BuffName==EmotionText.Name(Emotion.Sad,z.Level,false)&&z.Skills.Count==3,"mod retire : la tristesse prend le relais ("+vis().BuffName+")");
+      z.Feelings.Clear(); }
     foreach(var x in new List<BuffInstance>(bm.Buffs)) bm.RemoveElement(x.Guid);
     foreach(var k in Fake.Calls.Keys) if(k.Contains("Notif")) Console.WriteLine("  appel "+k);
   }

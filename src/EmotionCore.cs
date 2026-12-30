@@ -13,6 +13,115 @@ namespace EmotionsTS3
         Desire = 16, InLove, Jealous, Craving, Fulfilled
     }
 
+    // Une emotion fournie par un autre mod. Elle se comporte comme une des emotions ci-dessus.
+    public class CustomEmotion
+    {
+        public string Key;            // nom unique, par exemple MonPseudo_Nostalgique
+        public Emotion Id, Like;
+        public bool HasColor;
+        public uint Color;            // 0xFFRRVVBB
+        public string Icon;           // debut du nom des images ; null = celles de Like
+        public string Effect, Art;    // null = ceux de Like
+        public string[] Names;        // niveaux 1 a 3 au masculin, puis 1 a 3 au feminin
+        public ulong[] SkillsUp, SkillsDown; // null = competences de Like
+
+        // "a|b|c" ou "a|b|c|d|e|f". Renvoie null si ce n'est ni l'un ni l'autre.
+        public static string[] ParseNames(string text)
+        {
+            string[] p = text == null ? new string[0] : text.Split('|');
+            if (p.Length != 3 && p.Length != 6) return null;
+            string[] names = new string[6];
+            for (int i = 0; i < 6; i++)
+            {
+                names[i] = p[i % p.Length].Trim();
+                if (names[i].Length == 0) return null;
+            }
+            return names;
+        }
+    }
+
+    // Emotions du mod et des autres mods. Le numero d'une emotion ajoutee est ecrit dans les sauvegardes : il depend seulement
+    // de son nom et de Like. Il contient Like, donc il garde un sens quand l'autre mod a ete retire.
+    public static class Emotions
+    {
+        private const int kCustomBit = 0x40000000;
+        private static readonly List<CustomEmotion> sCustom = new List<CustomEmotion>();
+        private static readonly Dictionary<int, int> sSlots = new Dictionary<int, int>();
+
+        public static void Clear() { sCustom.Clear(); sSlots.Clear(); }
+
+        public static int CustomCount { get { return sCustom.Count; } }
+
+        // Ne plus changer ce calcul : les sauvegardes en dependent.
+        public static Emotion IdOf(string key, Emotion like)
+        {
+            uint h = 2166136261;
+            unchecked
+            {
+                foreach (char c in key.ToLowerInvariant()) h = (h ^ c) * 16777619;
+                h ^= h >> 15;
+            }
+            return (Emotion)(kCustomBit | (int)((h & 0x1FFFFFF) << 5) | (int)like);
+        }
+
+        // Renvoie null, ou ce qui ne va pas (en anglais, pour les moddeurs).
+        public static string Register(CustomEmotion c)
+        {
+            if (c.Key == null || c.Key.IndexOf('_') <= 0) return "the key needs an underscore, like MyName_Nostalgic";
+            foreach (char k in c.Key) if (k != '_' && (k < '0' || k > '9') && (k < 'a' || k > 'z') && (k < 'A' || k > 'Z')) return "letters, digits and underscores only";
+            if ((int)c.Like <= 0 || (int)c.Like >= EmotionResolver.Count) return "Like must be one of the mod's own emotions, except Fine";
+            if (c.Names == null) return "Name needs 3 or 6 texts separated by |";
+            c.Id = IdOf(c.Key, c.Like);
+            Emotion other;
+            if (TryFind(c.Key, out other)) return "already defined by another table";
+            if (sSlots.ContainsKey((int)c.Id)) return "same number as " + Find(c.Id).Key + ", choose another key";
+            sSlots[(int)c.Id] = EmotionResolver.Count + sCustom.Count;
+            sCustom.Add(c);
+            return null;
+        }
+
+        public static bool TryFind(string key, out Emotion e)
+        {
+            foreach (CustomEmotion c in sCustom)
+            {
+                if (string.Compare(c.Key, key, StringComparison.OrdinalIgnoreCase) == 0) { e = c.Id; return true; }
+            }
+            e = Emotion.Fine;
+            return false;
+        }
+
+        // null pour une emotion du mod, ou dont le mod a ete retire.
+        public static CustomEmotion Find(Emotion e)
+        {
+            int slot;
+            return sSlots.TryGetValue((int)e, out slot) ? sCustom[slot - EmotionResolver.Count] : null;
+        }
+
+        // L'emotion du mod qui sert de modele. Toujours une des 21, meme si l'autre mod a ete retire.
+        public static Emotion Base(Emotion e)
+        {
+            int i = (int)e;
+            if (i >= kCustomBit) i &= 31;
+            return i > 0 && i < EmotionResolver.Count ? (Emotion)i : Emotion.Fine;
+        }
+
+        // e si elle existe dans cette partie, sinon son modele.
+        public static Emotion Known(Emotion e) { return sSlots.ContainsKey((int)e) ? e : Base(e); }
+
+        public static bool IsAdult(Emotion e) { return (int)Base(e) >= EmotionResolver.FirstAdult; }
+
+        // Rang dans les tableaux de calcul : 0 a 20 pour le mod, puis les emotions ajoutees.
+        public static int Slots { get { return EmotionResolver.Count + sCustom.Count; } }
+
+        public static int SlotOf(Emotion e)
+        {
+            int slot;
+            return sSlots.TryGetValue((int)e, out slot) ? slot : (int)Base(e);
+        }
+
+        public static Emotion AtSlot(int slot) { return slot < EmotionResolver.Count ? (Emotion)slot : sCustom[slot - EmotionResolver.Count].Id; }
+    }
+
     public class Contribution
     {
         public string Label;
@@ -72,34 +181,36 @@ namespace EmotionsTS3
             List<Contribution> list = new List<Contribution>(input);
             list.Sort(ByWeight);
 
-            float[] scores = new float[Count];
-            float[] comfort = new float[Count];
-            float[] factor = new float[Count];
-            for (int i = 0; i < Count; i++) factor[i] = 1f;
+            int count = Emotions.Slots;
+            float[] scores = new float[count];
+            float[] comfort = new float[count];
+            float[] factor = new float[count];
+            for (int i = 0; i < count; i++) factor[i] = 1f;
 
             foreach (Contribution c in list)
             {
-                int e = (int)c.Emotion;
-                if (e <= 0 || e >= Count || c.Weight <= 0f) continue;
+                int e = Emotions.SlotOf(c.Emotion);
+                if (e <= 0 || c.Weight <= 0f) continue;
                 if (causes[e] == null) causes[e] = c.Label;
                 if (c.Comfort) comfort[e] += c.Weight * factor[e];
                 else scores[e] += c.Weight * factor[e];
                 factor[e] *= s.Stacking;
             }
-            for (int i = 0; i < Count; i++) scores[i] += Math.Min(comfort[i], s.ComfortCap);
+            for (int i = 0; i < count; i++) scores[i] += Math.Min(comfort[i], s.ComfortCap);
             return scores;
         }
 
         public static EmotionResult Resolve(List<Contribution> input, Emotion previous,
             float previousScore, float hoursSinceUpdate, ResolverSettings s)
         {
-            string[] causes = new string[Count];
+            int count = Emotions.Slots;
+            string[] causes = new string[count];
             float[] scores = Scores(input, s, causes);
             EmotionResult r = new EmotionResult();
 
             // Inertie : l'emotion en cours garde un reste qui decroit.
-            int prev = (int)previous;
-            if (prev > 0 && prev < Count)
+            int prev = Emotions.SlotOf(previous);
+            if (prev > 0)
             {
                 float hours = Math.Max(0f, hoursSinceUpdate);
                 float rest = previousScore * (float)Math.Pow(0.5, hours / s.HalfLifeHours);
@@ -111,7 +222,7 @@ namespace EmotionsTS3
             }
 
             int best = 0;
-            for (int i = 2; i < Count; i++)
+            for (int i = 2; i < count; i++)
             {
                 if (scores[i] >= s.Level1 && scores[i] > scores[best]) best = i;
             }
@@ -123,32 +234,32 @@ namespace EmotionsTS3
                 best = (int)Emotion.Happy;
             }
 
-            if (prev > 0 && prev < Count && best != prev && scores[prev] >= s.Level1
+            if (prev > 0 && best != prev && scores[prev] >= s.Level1
                 && scores[best] < scores[prev] * s.SwitchMargin)
             {
                 best = prev;
             }
 
             if (best != prev) r.Lingering = false;
-            r.Primary = (Emotion)best;
+            r.Primary = Emotions.AtSlot(best);
             r.Score = scores[best];
             r.Level = best == 0 ? 0 : LevelOf(r.Score, s);
             r.Cause = causes[best] == null ? "" : causes[best];
 
             int second = 0;
-            for (int i = 1; i < Count; i++)
+            for (int i = 1; i < count; i++)
             {
                 if (i == best || scores[i] < s.Level1) continue;
                 if (scores[i] >= r.Score * s.SecondaryRatio && (second == 0 || scores[i] > scores[second])) second = i;
             }
-            if (best != 0) r.Secondary = (Emotion)second;
+            if (best != 0) r.Secondary = Emotions.AtSlot(second);
             return r;
         }
 
         // Ce que ressent quelqu'un au contact de cette emotion. Fine = ne se transmet pas.
         public static Emotion Caught(Emotion source)
         {
-            switch (source)
+            switch (Emotions.Base(source))
             {
                 case Emotion.Angry:
                 case Emotion.Jealous: return Emotion.Tense;
@@ -168,6 +279,7 @@ namespace EmotionsTS3
         public static float ContagionWeight(Emotion source, int level, float liking)
         {
             if (level < 2) return 0f;
+            source = Emotions.Base(source);
             float w = level >= 3 ? 1.5f : 0.9f;
             float friend = Math.Max(0f, liking) / 100f;
             if (source == Emotion.Angry || source == Emotion.Jealous || source == Emotion.Tense || source == Emotion.Scared) return w;
@@ -231,7 +343,7 @@ namespace EmotionsTS3
                 h ^= h >> 32;
             }
             if ((h % 10000UL) / 10000f < accuracy) return actual;
-            Emotion[] wrong = sConfused[(int)actual];
+            Emotion[] wrong = sConfused[(int)Emotions.Base(actual)];
             return wrong[(int)((h / 10000UL) % (ulong)wrong.Length)];
         }
 
@@ -240,7 +352,7 @@ namespace EmotionsTS3
         // La version "tout public" d'une emotion d'adulte. Fine = rien.
         public static Emotion Public(Emotion e)
         {
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Desire:
                 case Emotion.InLove: return Emotion.Flirty;
@@ -289,7 +401,7 @@ namespace EmotionsTS3
         // Points de performance gagnes ou perdus par niveau d'emotion.
         public static float WorkFactor(Emotion e)
         {
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Focused:
                 case Emotion.Confident:
@@ -319,7 +431,7 @@ namespace EmotionsTS3
         // Prime sur la valeur d'une oeuvre, par niveau. Le chagrin et la passion font vendre, l'ennui non.
         public static float ArtBonus(Emotion e)
         {
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Inspired: return 0.25f;
                 case Emotion.Sad:
@@ -336,7 +448,7 @@ namespace EmotionsTS3
         // Ce qu'une oeuvre inspire a ceux qui la regardent.
         public static Emotion Aura(Emotion e)
         {
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Jealous: return Emotion.Tense;
                 case Emotion.Craving: return Emotion.Sad;

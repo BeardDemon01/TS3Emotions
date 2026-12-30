@@ -39,7 +39,7 @@ namespace EmotionsTS3
             ImageObject image = work as ImageObject;
             if (image != null)
             {
-                if (!image.mIsNamed) image.SetPaintingName(EmotionText.Get("Art", EmotionText.Get("Art" + (int)e), sim.FirstName));
+                if (!image.mIsNamed) image.SetPaintingName(EmotionText.Get("Art", EmotionText.Art(e), sim.FirstName));
                 image.mOriginalValue = Math.Max(1, (int)(image.mOriginalValue * (1f + EmotionResolver.ArtBonus(e) * state.Level)));
             }
             AuraEntry a = new AuraEntry();
@@ -51,8 +51,8 @@ namespace EmotionsTS3
             a.Type = work.GetType().Name;
             Store.Auras.Add(a);
             if (Store.Auras.Count > kMax) Store.Auras.RemoveAt(0);
-            Timeline.Add(sim, "LifeWork", EmotionText.Get("Art" + (int)e));
-            if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("ArtDone", sim.FirstName, EmotionText.Get("Art" + (int)e)), EmotionStyle.Icon(e, state.Level));
+            Timeline.Add(sim, "LifeWork", EmotionText.Art(e));
+            if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("ArtDone", sim.FirstName, EmotionText.Art(e)), EmotionStyle.Icon(e, state.Level));
         }
 
         // Une fois par calcul general : ou sont les oeuvres en ce moment ?

@@ -115,7 +115,7 @@ namespace EmotionsTS3
         {
             if (!Main.kWork || !EmotionEngine.CanFeel(sim)) return;
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
-            Emotion e = (Emotion)state.WorkEmotion;
+            Emotion felt = (Emotion)state.WorkEmotion, e = Emotions.Base(felt);
             int level = state.WorkLevel;
             state.WorkEmotion = 0;
             state.WorkLevel = 0;
@@ -160,7 +160,7 @@ namespace EmotionsTS3
                 text = EmotionText.Get(school ? "SchoolBad" : "WorkBad", sim.FirstName);
                 Feelings.Add(state, Emotion.Embarrassed, 1.8f, 4f, EmotionText.Get("WorkBadLabel"));
             }
-            if (sim.IsSelectable) Main.Notify(sim, text, EmotionStyle.Icon(e, level));
+            if (sim.IsSelectable) Main.Notify(sim, text, EmotionStyle.Icon(felt, level));
         }
     }
 
@@ -174,7 +174,7 @@ namespace EmotionsTS3
 
         public static WishKind For(Emotion e, bool adult)
         {
-            switch (e)
+            switch (Emotions.Base(e))
             {
                 case Emotion.Sad:
                 case Emotion.Scared: return WishKind.SeeFriend;

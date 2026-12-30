@@ -1,10 +1,10 @@
-# Sorting your mod's moodlets
+# Sorting your moodlets and adding emotions
 
 *[Version française](MODDEURS.md)*
 
 EmotionsTS3 turns moodlets into emotions. With no other information, an unknown moodlet is sorted by its mood: positive becomes Happy, negative becomes Sad, Angry, Tense or Uncomfortable. With a small XML file, your mod picks the emotion and its strength. There is nothing to compile, and your mod does not depend on EmotionsTS3: without it, the game ignores the file.
 
-For now, moodlets can only be sorted into the 21 existing emotions. You cannot add new ones yet: [DEVELOPERS.en.md](DEVELOPERS.en.md) explains why, and how to read a Sim's emotion from a script mod.
+The same file can also [add new emotions](#adding-an-emotion). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
 
 ## In short
 1. Copy [`exemple/Exemple_Moodlets.xml`](exemple/Exemple_Moodlets.xml) and give the copy a unique name, for example `MyName_MyMod.xml`.
@@ -47,6 +47,50 @@ With a single moodlet, a strength of 1 gives level 1, 3 gives level 2 and 6 give
 - Adults only: `Desire`, `InLove`, `Jealous`, `Craving`, `Fulfilled`. For younger Sims, the mod replaces them with an all-ages emotion, or ignores them.
 - `Fine`: ignore this moodlet.
 
+## Adding an emotion
+Full example: [`exemple/Exemple_Emotion.xml`](exemple/Exemple_Emotion.xml). `tools/make_addon.py` turns it into a package, just as for a simple table.
+
+```xml
+<?xml version="1.0"?>
+<EmotionsTS3_Map>
+  <CustomEmotion>
+    <Key>MyName_Nostalgic</Key>
+    <Like>Sad</Like>
+    <Color>C08A5B</Color>
+    <Name>Nostalgic|Very nostalgic|Lost in the past</Name>
+    <Name_fr>Nostalgique|Très nostalgique|Perdu dans le passé|Nostalgique|Très nostalgique|Perdue dans le passé</Name_fr>
+    <Effect>Everything was sweeter back then.</Effect>
+    <SkillsUp>Writing, Painting</SkillsUp>
+  </CustomEmotion>
+  <Entry>
+    <Moodlet>Remembering</Moodlet>
+    <Emotion>MyName_Nostalgic</Emotion>
+    <Weight>3</Weight>
+  </Entry>
+</EmotionsTS3_Map>
+```
+
+| Tag | Content |
+|---|---|
+| `Key` | Its unique name, with your nickname and a `_`. **Do not change it once published**: save files depend on it. |
+| `Like` | Its model: one of the 20 emotions above (not `Fine`). Do not change it either. |
+| `Color` | Its colour, `RRGGBB`. Empty: the model's. |
+| `Name` | Levels 1, 2 and 3 separated by `|`. You can give six names: three masculine, then three feminine. |
+| `Effect` | The tooltip text. Empty: the model's. |
+| `Art` | The subject of paintings made under this emotion. Empty: the model's. |
+| `SkillsUp`, `SkillsDown` | The skills learned faster or slower, separated by commas: `Writing, Painting`. Both empty: the model's. `None`: no skill. |
+| `Icon` | Leave it empty with the Python tool. Otherwise, the start of your images' names. |
+
+**Translations.** `Name`, `Effect` and `Art` are used for every language, so write them in English. Add `_fr`, `_de`, `_pt_br`... for a given language: `<Name_fr>`.
+
+**The model.** The new emotion has its own name, colour, icons and skills. For everything else, it behaves like its model: traits, contagion, work, wishes, interactions, walk style. An adult model (`Desire`, `InLove`, `Jealous`, `Craving`, `Fulfilled`) makes it adults only.
+
+**Images.** Without images, the tool draws them from the model's, in your colour (this needs [Pillow](https://pypi.org/project/pillow/)). To supply your own, put `MyName_Nostalgic_1.png` to `_3.png` (54 × 54) and `MyName_Nostalgic_plate_1.png` to `_plate_3.png` (96 × 30) next to the XML. You can supply only some of them.
+
+**If your mod is removed**, the save stays readable: the emotion is replaced by its model.
+
+**Between mods.** A mod can sort its moodlets into another mod's emotion by giving its `Key`. If that other mod is missing, the entry is ignored.
+
 ## If two tables list the same moodlet
 A table from another mod overrides the EmotionsTS3 one. Between two other mods, the one whose resource has the highest instance wins, and the report below mentions it.
 
@@ -55,7 +99,8 @@ In `EmotionsTS3.package`, open the `EmotionsTS3.Main` resource with S3PE and set
 
 - "Tables from other mods: 0": the resource has the wrong type or group.
 - `unknown moodlet`: the name does not exist in the game, or the identifier is badly written.
-- `unknown emotion`: the emotion's name is misspelled.
+- `unknown emotion`: the emotion's name is misspelled, or the mod that adds it is missing.
+- `emotion ... refused`: the rest of the message says what is wrong.
 
 ## Without the Python tool
 With S3PE, import the XML into your package as a resource:
@@ -65,5 +110,7 @@ With S3PE, import the XML into your package as a resource:
 | Type | `0x0333406C` (_XML) |
 | Group | `0x454D4F54` |
 | Instance | the FNV64 of a unique name, for example `MyName_MyMod` |
+
+For a new emotion, also start with an empty `<CustomEmotion>` holding the same tags, for the same reason as the first `<Entry>`. Add your images as `0x2F7D0004` resources, group 0, with the FNV64 of their name without `.png` as instance, and put your `Key` in `Icon`.
 
 The group is how EmotionsTS3 finds your file. Two mods with the same instance would overwrite each other, hence the unique name.

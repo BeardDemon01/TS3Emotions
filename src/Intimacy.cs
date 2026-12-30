@@ -202,7 +202,8 @@ namespace EmotionsTS3
             state.LastNightWith = otherId;
 
             Relationship rel = Relationship.Get(sim, other, false);
-            bool mood = state.Level > 0 && ((Emotion)state.Emotion == Emotion.Desire || (Emotion)state.Emotion == Emotion.InLove || (Emotion)state.Emotion == Emotion.Flirty);
+            Emotion e = Emotions.Base((Emotion)state.Emotion);
+            bool mood = state.Level > 0 && (e == Emotion.Desire || e == Emotion.InLove || e == Emotion.Flirty);
             int quality = EmotionResolver.NightQuality(Math.Max(40f, Attraction(sim, other)), // ils l'ont voulu tous les deux, meme si l'attirance est coupee
                 rel == null ? 0f : rel.LTR.Liking, mood, RandomUtil.GetFloat(0f, 1f));
             Finish(sim, state, other, quality, now);

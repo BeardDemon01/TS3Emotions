@@ -21,6 +21,7 @@ namespace EmotionsTS3
         {
             EmotionTable table = new EmotionTable();
             sMap = table.Entries;
+            Emotions.Clear();
             Read(table, XmlDbData.ReadData("EmotionsTS3_Map"));
             int count = table.Entries.Count;
             try
@@ -40,12 +41,20 @@ namespace EmotionsTS3
                 if (key.GroupId == kExtensionGroup) keys.Add(key);
             }
             keys.Sort(ByInstance); // meme resultat a chaque lancement, quel que soit l'ordre des packages
+            // Toutes les emotions d'abord : un mod peut classer ses moodlets dans l'emotion d'un autre.
+            List<string> names = new List<string>();
+            List<XmlDbData> files = new List<XmlDbData>();
             foreach (ResourceKey key in keys)
             {
-                table.Begin("0x" + key.InstanceId.ToString("X16"));
+                string name = "0x" + key.InstanceId.ToString("X16");
+                table.Begin(name);
                 try
                 {
-                    if (!Read(table, XmlDbData.ReadData(key, false))) table.Problem("no <Entry> found");
+                    XmlDbData data = XmlDbData.ReadData(key, false);
+                    bool found = CustomEmotions.Read(table, data);
+                    if (!found && Rows(data, "Entry") == null) table.Problem("no <Entry> or <CustomEmotion> found");
+                    names.Add(name);
+                    files.Add(data);
                 }
                 catch (Exception ex)
                 {
@@ -53,14 +62,31 @@ namespace EmotionsTS3
                     Log.Error(ex);
                 }
             }
+            for (int i = 0; i < files.Count; i++)
+            {
+                table.Resume(names[i]);
+                Read(table, files[i]);
+            }
+        }
+
+        public static XmlDbTable Rows(XmlDbData data, string name)
+        {
+            XmlDbTable rows;
+            return data != null && data.Tables != null && data.Tables.TryGetValue(name, out rows) ? rows : null;
+        }
+
+        public static bool TryParseEmotion(string text, out Emotion emotion)
+        {
+            if (Emotions.TryFind(text, out emotion)) return true;
+            return ParserFunctions.TryParseEnum<Emotion>(text, out emotion, Emotion.Fine) && (int)emotion >= 0 && (int)emotion < EmotionResolver.Count;
         }
 
         private static int ByInstance(ResourceKey a, ResourceKey b) { return a.InstanceId.CompareTo(b.InstanceId); }
 
-        private static bool Read(EmotionTable table, XmlDbData data)
+        private static void Read(EmotionTable table, XmlDbData data)
         {
-            XmlDbTable rows;
-            if (data == null || data.Tables == null || !data.Tables.TryGetValue("Entry", out rows) || rows == null) return false;
+            XmlDbTable rows = Rows(data, "Entry");
+            if (rows == null) return;
             foreach (XmlDbRow row in rows.Rows)
             {
                 string moodlet = row.GetString("Moodlet");
@@ -78,14 +104,13 @@ namespace EmotionsTS3
                 }
                 if (guid == 0) { table.Problem("unknown moodlet " + moodlet); continue; }
                 Emotion emotion;
-                if (!ParserFunctions.TryParseEnum<Emotion>(row.GetString("Emotion"), out emotion, Emotion.Fine))
+                if (!TryParseEmotion(row.GetString("Emotion"), out emotion))
                 {
                     table.Problem("unknown emotion for " + moodlet);
                     continue;
                 }
                 table.Add(moodlet, guid, emotion, ParserFunctions.ParseFloat(row.GetString("Weight"), 0f), row.GetString("Comfort") == "true");
             }
-            return true;
         }
 
         // Pour les moddeurs (kMapReport) : une notification avec les cinq premiers problemes, et un fichier avec tous.
@@ -99,9 +124,9 @@ namespace EmotionsTS3
             }
             if (table.Problems.Count > 5) first += "\n(+" + (table.Problems.Count - 5) + ")";
             Log.Write("Not an error: moodlet table report, asked by kMapReport.", table.Entries.Count + " moodlets, "
-                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them." + all);
+                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them, " + Emotions.CustomCount + " emotions added." + all);
             Main.Notify(null, EmotionText.Get("MapReport", table.Entries.Count.ToString(), table.Extensions.ToString(),
-                table.ExtensionEntries.ToString(), first));
+                table.ExtensionEntries.ToString(), first, Emotions.CustomCount.ToString()));
         }
 
         // Renvoie null si le moodlet n'a pas de portee emotionnelle.

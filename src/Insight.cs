@@ -26,7 +26,7 @@ namespace EmotionsTS3
             if (s.Asleep) return EmotionText.Get("Is", target.FirstName, Lower(EmotionText.Get(target.IsFemale ? "AsleepF" : "AsleepM")));
             Emotion actual = s.Level > 0 ? (Emotion)s.Emotion : Emotion.Fine;
             // Un enfant ou un ado ne percoit que la version tout public, sans la cause.
-            bool plain = (int)actual >= EmotionResolver.FirstAdult && !Intimacy.Adult(viewer);
+            bool plain = Emotions.IsAdult(actual) && !Intimacy.Adult(viewer);
             if (plain) actual = EmotionResolver.Public(actual) == Emotion.Flirty ? Emotion.Happy : EmotionResolver.Public(actual);
             Emotion guess = actual;
             bool sure = true;

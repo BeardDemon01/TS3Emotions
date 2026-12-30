@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- Une nouvelle emotion, et les moodlets du jeu qui la provoquent. Voir docs/MODDEURS.md. -->
+<EmotionsTS3_Map>
+  <CustomEmotion>
+    <Key>Exemple_Nostalgique</Key>
+    <Like>Sad</Like>
+    <Color>C08A5B</Color>
+    <Name>Nostalgic|Very nostalgic|Lost in the past</Name>
+    <Name_fr>Nostalgique|Très nostalgique|Perdu dans le passé|Nostalgique|Très nostalgique|Perdue dans le passé</Name_fr>
+    <Effect>Everything was sweeter back then. Writing and painting are learned faster.</Effect>
+    <Effect_fr>Tout était plus doux avant. L'écriture et la peinture progressent plus vite.</Effect_fr>
+    <Art>The good old days</Art>
+    <Art_fr>Le bon vieux temps</Art_fr>
+    <SkillsUp>Writing, Painting</SkillsUp>
+  </CustomEmotion>
+  <Entry>
+    <Moodlet>Remembering</Moodlet>
+    <Emotion>Exemple_Nostalgique</Emotion>
+    <Weight>3</Weight>
+  </Entry>
+  <Entry>
+    <Moodlet>GoodMemories</Moodlet>
+    <Emotion>Exemple_Nostalgique</Emotion>
+    <Weight>3</Weight>
+  </Entry>
+</EmotionsTS3_Map>

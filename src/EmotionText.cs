@@ -43,13 +43,26 @@ namespace EmotionsTS3
             return text;
         }
 
-        public static string Effect(Emotion e) { return Get("Effect" + (int)e); }
+        public static string Effect(Emotion e)
+        {
+            CustomEmotion c = Emotions.Find(e);
+            return c != null && c.Effect != null ? c.Effect : Get("Effect" + (int)Emotions.Base(e));
+        }
+
+        // Le sujet d'une oeuvre : "Apres l'amour"...
+        public static string Art(Emotion e)
+        {
+            CustomEmotion c = Emotions.Find(e);
+            return c != null && c.Art != null ? c.Art : Get("Art" + (int)Emotions.Base(e));
+        }
 
         public static string Name(Emotion e, int level, bool female)
         {
             if (level < 1) level = 1;
             if (level > 3) level = 3;
-            return Get("Name" + (int)e + "_" + level + (female ? "F" : "M"));
+            CustomEmotion c = Emotions.Find(e);
+            if (c != null) return c.Names[level - 1 + (female ? 3 : 0)];
+            return Get("Name" + (int)Emotions.Base(e) + "_" + level + (female ? "F" : "M"));
         }
 
         public static string Memory(MemoryKind kind, string other)

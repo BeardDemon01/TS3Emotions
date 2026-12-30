@@ -73,6 +73,7 @@ namespace EmotionsTS3
 
         public static bool HasChoice(Emotion e)
         {
+            e = Emotions.Base(e);
             return e == Emotion.Angry || e == Emotion.Sad || e == Emotion.Tense || e == Emotion.Embarrassed;
         }
 
@@ -90,6 +91,7 @@ namespace EmotionsTS3
         {
             float now = EmotionEngine.Now();
             state.DampEmotion = (int)e;
+            e = Emotions.Base(e);
             switch (choice)
             {
                 case ThreeButtonDialog.ButtonPressed.FirstButton:
@@ -197,9 +199,10 @@ namespace EmotionsTS3
                 {
                     SimState state = Store.Get(mSim.SimDescription.SimDescriptionId);
                     string cause = state.Cause.Length > 0 ? EmotionText.Get("MainCause", state.Cause) : "";
+                    int like = (int)Emotions.Base((Emotion)mEmotion); // textes de l'emotion modele
                     ThreeButtonDialog.ButtonPressed choice = ThreeButtonDialog.Show(
-                        EmotionText.Get("Ask" + mEmotion, mSim.FirstName, cause),
-                        EmotionText.Get("Vent" + mEmotion), EmotionText.Get("Hold" + mEmotion), EmotionText.Get("Pause" + mEmotion));
+                        EmotionText.Get("Ask" + like, mSim.FirstName, cause),
+                        EmotionText.Get("Vent" + like), EmotionText.Get("Hold" + like), EmotionText.Get("Pause" + like));
                     // Le Sim a pu disparaitre ou le mod etre coupe pendant que la boite etait ouverte.
                     if (!Store.sDisabled && EmotionEngine.CanFeel(mSim))
                     {

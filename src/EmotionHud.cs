@@ -237,7 +237,7 @@ namespace EmotionsTS3
             {
                 sShown = key;
                 sPlate.Caption = "";
-                if (!SetBackground(sPlate, "emotionsts3_plate_" + (int)e + "_" + level)) sPlate.ShadeColor = EmotionStyle.Pastel(e);
+                if (!SetBackground(sPlate, EmotionStyle.Plate(e, level)) && !SetBackground(sPlate, EmotionStyle.Plate(Emotions.Base(e), level))) sPlate.ShadeColor = EmotionStyle.Pastel(e);
                 sLabel.TextColor = new Color(0xFF1C2C55);
                 sLabel.Caption = name;
                 sLabel.Area = Box(0f, 0f, 180f, 10f);

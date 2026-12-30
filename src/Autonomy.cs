@@ -67,7 +67,7 @@ namespace EmotionsTS3
 
             target = liked;
             bool friendly = liked != null && best > 1f;
-            switch ((Emotion)state.Emotion)
+            switch (Emotions.Base((Emotion)state.Emotion))
             {
                 case Emotion.Angry:
                     // La colere vise la personne en cause ; elle ne deborde qu'au niveau maximal.
@@ -87,7 +87,7 @@ namespace EmotionsTS3
                 case Emotion.Fulfilled:
                     target = Lover(sim, state);
                     if (target == null) return null;
-                    return (Emotion)state.Emotion == Emotion.Fulfilled ? "Friendly Hug" : "Flirt";
+                    return Emotions.Base((Emotion)state.Emotion) == Emotion.Fulfilled ? "Friendly Hug" : "Flirt";
                 case Emotion.Jealous:
                     target = Intimacy.PartnerOf(sim);
                     if (target == null || !Drama.RoomMates(sim).Contains(target) || target.IsSleeping) return null;

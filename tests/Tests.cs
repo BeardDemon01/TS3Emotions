@@ -22,6 +22,25 @@ static class T {
     Ok(R(L(Emotion.Happy,4,false, Emotion.Flirty,3,false), Emotion.Fine,0,0).Primary == Emotion.Flirty, "une emotion precise passe avant la joie");
     Ok(EmotionResolver.Habituation(8) < 0.4f, "accoutumance");
     Ok(EmotionResolver.MemoryStrength(10, 200) >= 3f && EmotionResolver.MemoryStrength(3, 21) < 0.5f, "souvenirs forts durables, petits oublies");
+    // Emotions ajoutees par d'autres mods
+    var c = new CustomEmotion { Key = "Test_Nostalgique", Like = Emotion.Sad, Names = CustomEmotion.ParseNames("a|b|c") };
+    Ok(Emotions.Register(c) == null && Emotions.Known(c.Id) == c.Id && Emotions.Base(c.Id) == Emotion.Sad && !Emotions.IsAdult(c.Id), "emotion ajoutee : reconnue, sur le modele de la tristesse");
+    Ok((int)c.Id == 0x40000000 + 857767404, "son numero ne change jamais : il est dans les sauvegardes (" + ((int)c.Id - 0x40000000) + ")");
+    Ok(Emotions.IdOf("test_NOSTALGIQUE", Emotion.Sad) == c.Id && Emotions.IdOf("Test_Nostalgie", Emotion.Sad) != c.Id, "numero : tire du nom, sans tenir compte des majuscules");
+    r = EmotionResolver.Resolve(new List<Contribution> { new Contribution("x", c.Id, 6, false), new Contribution("y", Emotion.Sad, 4, false) }, Emotion.Fine, 0, 0, S);
+    Ok(r.Primary == c.Id && r.Level == 3 && r.Secondary == Emotion.Sad && r.Cause == "x", "calcul : distincte de son modele, et melangeable avec lui");
+    r = EmotionResolver.Resolve(L(), c.Id, 6, 1.5f, S); Ok(r.Primary == c.Id && r.Lingering, "calcul : elle retombe peu a peu");
+    Ok(EmotionResolver.Caught(c.Id) == c.Id && EmotionResolver.ContagionWeight(c.Id, 3, 80) == EmotionResolver.ContagionWeight(Emotion.Sad, 3, 80) && EmotionResolver.WorkFactor(c.Id) == -2f, "elle se comporte comme son modele");
+    var hot = new CustomEmotion { Key = "Test_Passion", Like = Emotion.Desire, Names = c.Names };
+    Ok(Emotions.Register(hot) == null && Emotions.IsAdult(hot.Id) && EmotionResolver.Public(hot.Id) == Emotion.Flirty, "modele d'adulte : jamais chez les plus jeunes");
+    bool safe = true; for (int i = 0; i < 200; i++) safe &= (int)EmotionResolver.Guess(c.Id, 0.1f, (ulong)i, 2, 3) >= 0; Ok(safe, "deviner une emotion ajoutee");
+    Ok(Emotions.Register(new CustomEmotion { Key = "TEST_nostalgique", Like = Emotion.Happy, Names = c.Names }) != null, "nom deja pris : refuse");
+    Ok(Emotions.Register(new CustomEmotion { Key = "SansPseudo", Like = Emotion.Sad, Names = c.Names }) != null && Emotions.Register(new CustomEmotion { Key = "A_b", Like = Emotion.Fine, Names = c.Names }) != null && CustomEmotion.ParseNames("a|b") == null && CustomEmotion.ParseNames("a||c") == null, "descriptions incompletes refusees");
+    Emotions.Clear();
+    Ok(Emotions.Known(c.Id) == Emotion.Sad && Emotions.Known(hot.Id) == Emotion.Desire && Emotions.IsAdult(hot.Id), "mod retire : on revient au modele");
+    r = EmotionResolver.Resolve(L(), c.Id, 6, 1.5f, S); Ok(r.Primary == Emotion.Sad && r.Level == 2 && r.Lingering, "mod retire : l'emotion en cours continue sous la forme de son modele");
+    Ok(Emotions.Known((Emotion)500) == Emotion.Fine && Emotions.Known((Emotion)(-3)) == Emotion.Fine && Emotions.Known((Emotion)0x7FFFFFFF) == Emotion.Fine, "numero incomprehensible : serein");
+    bool same = true; for (int i = 0; i < EmotionResolver.Count; i++) same &= (int)Emotions.Known((Emotion)i) == i && Emotions.SlotOf((Emotion)i) == i; Ok(same, "les 21 emotions gardent leur numero");
     return fail;
   }
 }

@@ -29,6 +29,9 @@ namespace EmotionsTS3
             if (source != null) Extensions++;
         }
 
+        // Seconde lecture d'une source deja comptee.
+        public void Resume(string source) { mSource = source; }
+
         public void Problem(string text)
         {
             Problems.Add((mSource == null ? "EmotionsTS3_Map" : mSource) + ": " + text);

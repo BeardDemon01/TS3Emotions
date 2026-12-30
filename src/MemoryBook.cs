@@ -44,6 +44,7 @@ namespace EmotionsTS3
                 case MemoryKind.Death: return new EventTypeId[] { EventTypeId.kSimDied, EventTypeId.kSelectableSimDied, EventTypeId.kMournedSim };
                 case MemoryKind.FirstNight: return new EventTypeId[] { EventTypeId.kHadFirstWoohoo, EventTypeId.kWooHooed };
                 case MemoryKind.Betrayal: return new EventTypeId[] { EventTypeId.kCaughtSimCheatingOnMe, EventTypeId.kCaughtCheatingOnPartner };
+                case MemoryKind.Fight: return new EventTypeId[] { EventTypeId.kFought };
                 default: return new EventTypeId[0];
             }
         }
@@ -92,6 +93,12 @@ namespace EmotionsTS3
                 page.mNature = m.Kind == (int)MemoryKind.Death || Memories.IsBad(m.Kind) ? LifeEventNature.Negative : LifeEventNature.Positive;
                 if (FindOurs(book, m.Kind, page) != null) continue; // ecrit par la version 0.10.0
                 if (m.Kind == (int)MemoryKind.Dispute && FindOurs(book, Quarrel, page) != null) continue; // la meme dispute, vue de l'autre cote
+                if (m.Kind == (int)MemoryKind.Fight)
+                {
+                    // La dispute qui a mene a la bagarre laisse sa place.
+                    string quarrel = EmotionText.Memory(MemoryKind.Dispute, m.OtherName);
+                    foreach (LifeEventManager.LifeEvent old in Ours(book)) if (old.mCustomName == quarrel && Gap(old, page) <= kSameMoment) Forget(book, owner, old);
+                }
                 LifeEventManager.LifeEvent twin = FindTwin(book, (MemoryKind)m.Kind, page);
                 if (twin != null) AddFeeling(twin, owner, feeling);
                 else m.Booked = Insert(sim, book, page);
@@ -107,6 +114,11 @@ namespace EmotionsTS3
             foreach (LifeEventManager.LifeEvent old in Ours(book))
             {
                 if ((kind == Strong ? KindOf(old) == kind : old.mCustomName == title) && Age(old) < hoursApart * 60f) return false;
+            }
+            if (kind == Quarrel)
+            {
+                string fight = EmotionText.Memory(MemoryKind.Fight, args[1]); // deja raconte, en plus grave
+                foreach (LifeEventManager.LifeEvent old in Ours(book)) if (old.mCustomName == fight && Age(old) < kSameMoment) return false;
             }
             string text = EmotionText.Get("BookText" + kind, args);
             if (level > 0) text += "\n\n" + Feeling(sim, e, level);
@@ -142,7 +154,7 @@ namespace EmotionsTS3
                 float age = Age(e);
                 if (age < 0f || age > kLateGame) continue;
                 LifeEventManager.LifeEvent ours = null;
-                for (int kind = 0; kind < Strong && ours == null; kind++) if (IsAbout(e, (MemoryKind)kind)) ours = FindOurs(book, kind, e);
+                for (int kind = 0; kind <= (int)MemoryKind.Fight && ours == null; kind++) if (IsAbout(e, (MemoryKind)kind)) ours = FindOurs(book, kind, e);
                 if (ours != null)
                 {
                     // Le meme moment, raconte par le jeu : garder le sien, avec notre emotion.
@@ -168,7 +180,7 @@ namespace EmotionsTS3
         // Jamais d'image : le livre montre seulement la couleur du souvenir, et rien ne pese dans la sauvegarde.
         private static bool Insert(Sim sim, LifeEventManager book, LifeEventManager.LifeEvent page)
         {
-            if (!MakeRoom(book, sim.SimDescription)) return false;
+            if (!MakeRoom(book, sim.SimDescription, page)) return false;
             book.AddCustomLifeEvent(page);
             book.OnLifeEventBecameVisible();
             return true;
@@ -210,22 +222,45 @@ namespace EmotionsTS3
             return null;
         }
 
-        private static bool IsSmall(int kind) { return kind == (int)MemoryKind.Dispute || kind == Strong || kind == Quarrel; }
+        // Gravite d'un souvenir : quand la place manque, le moins grave s'efface le premier.
+        public static int Gravity(int kind)
+        {
+            switch (kind)
+            {
+                case (int)MemoryKind.Death: return 10;
+                case (int)MemoryKind.Betrayal: return 9;
+                case (int)MemoryKind.Marriage:
+                case (int)MemoryKind.Birth: return 8;
+                case (int)MemoryKind.Fight: return 7;
+                case (int)MemoryKind.FirstNight:
+                case (int)MemoryKind.FirstKiss: return 6;
+                case (int)MemoryKind.FamilyGrudge:
+                case Burst: return 5;
+                case Trait: return 4;
+                case Work: return 3;
+                case Strong: return 2;
+                default: return 1; // disputes
+            }
+        }
 
-        // Le mod ne remplit jamais le livre : il oublie d'abord son plus vieux petit souvenir, sinon il n'ecrit plus.
-        private static bool MakeRoom(LifeEventManager book, SimDescription owner)
+        // Le mod ne remplit jamais le livre. Sans place, le souvenir le moins grave s'efface et, a gravite egale, le plus ancien.
+        // Si c'est le nouveau, il n'est pas ecrit.
+        private static bool MakeRoom(LifeEventManager book, SimDescription owner, LifeEventManager.LifeEvent page)
         {
             List<LifeEventManager.LifeEvent> ours = Ours(book);
             if (ours.Count < Main.kMaxBookMemories && book.mCurrentNumberOfVisibleLifeEvents < LifeEventManager.kMaximumNumberOfMemories - kFreePlaces) return true;
-            LifeEventManager.LifeEvent oldest = null;
-            foreach (LifeEventManager.LifeEvent e in ours)
-            {
-                if (!IsSmall(KindOf(e))) continue;
-                if (oldest == null || e.mTimestamp.Ticks < oldest.mTimestamp.Ticks) oldest = e;
-            }
-            if (oldest == null) return false;
-            Forget(book, owner, oldest);
+            LifeEventManager.LifeEvent least = page;
+            foreach (LifeEventManager.LifeEvent e in ours) if (Weighs(e, least) < 0) least = e;
+            if (least == page) return false;
+            Forget(book, owner, least);
             return true;
+        }
+
+        // Negatif si a doit s'effacer avant b.
+        private static int Weighs(LifeEventManager.LifeEvent a, LifeEventManager.LifeEvent b)
+        {
+            int gap = Gravity(KindOf(a)) - Gravity(KindOf(b));
+            return gap != 0 ? gap : a.mTimestamp.Ticks.CompareTo(b.mTimestamp.Ticks);
         }
 
         private static List<LifeEventManager.LifeEvent> Ours(LifeEventManager book)

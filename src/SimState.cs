@@ -5,7 +5,8 @@ using Sims3.SimIFace;
 namespace EmotionsTS3
 {
     // Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes.
-    public enum MemoryKind { Dispute = 0, Betrayal, FirstKiss, Marriage, Death, Birth, FamilyGrudge, FirstNight }
+    public enum MemoryKind { Dispute = 0, Betrayal, FirstKiss, Marriage, Death, Birth, FamilyGrudge, FirstNight,
+        Fight = 13 } // 8 a 12 : pris par MemoryBook
 
     [Persistable]
     public class MemoryEntry

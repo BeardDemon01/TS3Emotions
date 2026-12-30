@@ -112,6 +112,7 @@ namespace EmotionsTS3
                 EventTracker.AddListener(EventTypeId.kSimInstantiated, new ProcessEventDelegate(OnSimInstantiated));
                 EventTracker.AddListener(EventTypeId.kGotBuff, new ProcessEventDelegate(OnGotBuff));
                 Later.Listen(EventTypeId.kRecievedMeanSocial, new ProcessEventDelegate(OnMeanSocial));
+                Later.Listen(EventTypeId.kFought, new ProcessEventDelegate(OnFought)); // envoye a chacun des deux
                 Later.Listen(EventTypeId.kCaughtSimCheatingOnMe, new ProcessEventDelegate(OnBetrayed));
                 Later.Listen(EventTypeId.kHadFirstKiss, new ProcessEventDelegate(OnFirstKiss));
                 Later.Listen(EventTypeId.kSocialInteraction, new ProcessEventDelegate(OnSocial));
@@ -395,6 +396,10 @@ namespace EmotionsTS3
                         HomeMood.Change(sim, -4f);
                         if (RandomUtil.RandomChance(35f)) Rumors.Witnessed(other, sim, RumorKind.Dispute, 3f); // une pique n'en fait pas toujours une histoire
                         break;
+                    case MemoryKind.Fight:
+                        HomeMood.Change(sim, -10f);
+                        if (RandomUtil.RandomChance(50f)) Rumors.Witnessed(other, sim, RumorKind.Dispute, 6f);
+                        break;
                     case MemoryKind.Betrayal:
                         // Prise sur le fait : inutile que la jalousie "decouvre" la meme histoire plus tard.
                         SimState cheat = Store.Find(other.SimDescription.SimDescriptionId);
@@ -413,6 +418,7 @@ namespace EmotionsTS3
         }
 
         private static ListenerAction OnMeanSocial(Event e) { return Remember(e, MemoryKind.Dispute); }
+        private static ListenerAction OnFought(Event e) { return Remember(e, MemoryKind.Fight); }
         private static ListenerAction OnBetrayed(Event e) { return Remember(e, MemoryKind.Betrayal); }
         private static ListenerAction OnFirstKiss(Event e) { return Remember(e, MemoryKind.FirstKiss); }
         private static ListenerAction OnMarriage(Event e) { return Remember(e, MemoryKind.Marriage); }

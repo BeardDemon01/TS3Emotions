@@ -13,11 +13,14 @@ namespace EmotionsTS3
             { Emotion.Angry, Emotion.Angry, Emotion.Flirty, Emotion.Happy, Emotion.Sad, Emotion.Happy, Emotion.Angry, Emotion.InLove };
         private static readonly float[] sStrengths = new float[] { 3f, 10f, 6f, 9f, 10f, 8f, 5f, 7f };
 
-        public static Emotion EmotionOf(MemoryKind kind) { return sEmotions[(int)kind]; }
+        public static Emotion EmotionOf(MemoryKind kind) { return kind == MemoryKind.Fight ? Emotion.Angry : sEmotions[(int)kind]; }
+
+        private static float StrengthOf(MemoryKind kind) { return kind == MemoryKind.Fight ? 7f : sStrengths[(int)kind]; }
 
         public static bool IsBad(int kind)
         {
-            return kind == (int)MemoryKind.Dispute || kind == (int)MemoryKind.Betrayal || kind == (int)MemoryKind.FamilyGrudge;
+            return kind == (int)MemoryKind.Dispute || kind == (int)MemoryKind.Betrayal || kind == (int)MemoryKind.FamilyGrudge
+                || kind == (int)MemoryKind.Fight;
         }
 
         public static void Add(Sim sim, MemoryKind kind, ulong otherId, string otherName)
@@ -34,12 +37,21 @@ namespace EmotionsTS3
                 return;
             }
 
+            // Une dispute qui finit en bagarre ne laisse qu'un souvenir : la bagarre.
+            for (int i = state.Memories.Count - 1; i >= 0 && otherId != 0; i--)
+            {
+                MemoryEntry old = state.Memories[i];
+                if (old.OtherId != otherId || now - old.Hour > 1f) continue;
+                if (kind == MemoryKind.Dispute && old.Kind == (int)MemoryKind.Fight) return;
+                if (kind == MemoryKind.Fight && old.Kind == (int)MemoryKind.Dispute) state.Memories.RemoveAt(i);
+            }
+
             MemoryEntry m = new MemoryEntry();
             m.Kind = (int)kind;
             m.OtherId = otherId;
             m.OtherName = otherName;
-            m.Emotion = (int)sEmotions[(int)kind];
-            m.Strength = sStrengths[(int)kind];
+            m.Emotion = (int)EmotionOf(kind);
+            m.Strength = StrengthOf(kind);
             m.Hour = now;
             if (sim.LotCurrent != null && !sim.LotCurrent.IsWorldLot && sim.LotCurrent != sim.LotHome) m.LotId = sim.LotCurrent.LotId;
             state.Memories.Add(m);
@@ -139,6 +151,7 @@ namespace EmotionsTS3
             {
                 if (otherId == 0 || m.OtherId != otherId || now - m.LastApology < 24f) continue;
                 if (m.Kind == (int)MemoryKind.Dispute || m.Kind == (int)MemoryKind.FamilyGrudge) m.Strength *= 0.3f;
+                else if (m.Kind == (int)MemoryKind.Fight) m.Strength *= 0.6f;
                 else if (m.Kind == (int)MemoryKind.Betrayal) m.Strength *= 0.9f;
                 else continue;
                 m.LastApology = now;

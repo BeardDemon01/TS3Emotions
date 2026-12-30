@@ -37,7 +37,7 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 - Transmission des émotions fortes dans une pièce (`kContagion`).
 - Choix à chaud au niveau 3 pour la colère, la tristesse, la tension et la gêne (`kChoices`, `kChoiceCooldownHours`).
 - Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
-- Livre « Souvenirs » du jeu : disputes, trahisons, deuils, rancunes, premières nuits, œuvres, changements de caractère et émotions très fortes du foyer y entrent avec un texte et l'émotion ressentie, sans image pour ne pas alourdir la sauvegarde. Les souvenirs que le jeu crée reçoivent aussi l'émotion du moment. Au plus 40 souvenirs du mod par Sim (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
+- Livre « Souvenirs » du jeu : disputes, bagarres, trahisons, deuils, rancunes, premières nuits, œuvres, changements de caractère et émotions très fortes du foyer y entrent avec un texte et l'émotion ressentie, sans image pour ne pas alourdir la sauvegarde. Les souvenirs que le jeu crée reçoivent aussi l'émotion du moment. Au plus 40 souvenirs du mod par Sim ; ensuite, le moins grave s'efface le premier, une dispute avant une bagarre (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
 - Excuses, lieux marquants et anniversaires des souvenirs (`kDaysPerYear`).
 
 ## Société

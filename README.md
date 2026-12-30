@@ -37,7 +37,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 - Strong emotions spread within a room (`kContagion`).
 - Heat-of-the-moment choices at level 3 for anger, sadness, tension and embarrassment (`kChoices`, `kChoiceCooldownHours`).
 - Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
-- The game's memory book: the household's arguments, betrayals, losses, grudges, first nights, creations, trait changes and very strong emotions go into it with a text and the emotion felt, without a picture so the save stays light. Memories made by the game also receive the emotion of the moment. At most 40 mod memories per Sim (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
+- The game's memory book: the household's arguments, fights, betrayals, losses, grudges, first nights, creations, trait changes and very strong emotions go into it with a text and the emotion felt, without a picture so the save stays light. Memories made by the game also receive the emotion of the moment. At most 40 mod memories per Sim; past that, the least serious one goes first, an argument before a fight (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
 - Apologies, places that bring back memories, and memory anniversaries (`kDaysPerYear`).
 
 ## Society

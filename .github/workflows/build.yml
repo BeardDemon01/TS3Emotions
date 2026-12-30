@@ -1,24 +1,26 @@
 name: Package
+# Pull request : compile le package. main : compile, puis publie ce qui manque dans les releases
+# (nouvelle version de src/Log.cs, ou release restée sans package). Aucun geste manuel.
 on:
   pull_request:
   push:
     branches: [main]
   release:
     types: [published]
-  # À la main : (re)compiler une release déjà publiée et y joindre le package.
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Release à compléter, par exemple v0.6.3 (vide, compiler sans rien publier)
-        required: false
 permissions:
   contents: read
-env:
-  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+concurrency:
+  group: package-${{ github.event_name == 'pull_request' && github.ref || 'releases' }}
 jobs:
+  tests:
+    if: ${{ github.event_name != 'pull_request' }}
+    uses: ./.github/workflows/tests.yml
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      todo: ${{ steps.releases.outputs.todo }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,9 +31,6 @@ jobs:
       # Les DLL appartiennent à EA : hors du dossier de travail, jamais publiées ni mises en cache.
       - name: Télécharger les DLL du jeu
         run: python3 tools/fetch_dlls.py "$RUNNER_TEMP/dll"
-      - name: Se placer sur la version de la release
-        if: ${{ env.TAG != '' }}
-        run: git checkout --detach "refs/tags/$TAG"
       - name: Compiler
         run: ./build.sh "$RUNNER_TEMP/dll"
       - uses: actions/upload-artifact@v7
@@ -39,25 +38,41 @@ jobs:
           path: build/EmotionsTS3.package
           archive: false
           if-no-files-found: error
+      # Aussi sur les pull requests, sans rien publier : une panne se voit avant la fusion.
+      - name: Préparer les releases
+        id: releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/build_releases.sh "$RUNNER_TEMP/dll" "$RUNNER_TEMP/releases"
+          if [ -n "$(ls "$RUNNER_TEMP/releases")" ]; then echo todo=1 >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ steps.releases.outputs.todo }}
+        with:
+          name: releases
+          path: ${{ runner.temp }}/releases
   release:
-    if: ${{ github.event_name == 'release' || inputs.tag != '' }}
-    needs: build
+    needs: [tests, build]
+    if: ${{ needs.build.outputs.todo && (github.ref == 'refs/heads/main' || github.event_name == 'release') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: EmotionsTS3.package
-      - name: Joindre le package à la release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          name: releases
+          path: releases
+      - name: Publier
         run: |
-          # Un package déjà joint à la main n'est pas remplacé.
-          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qxF EmotionsTS3.package; then
-            echo "::notice::La release $TAG contient déjà EmotionsTS3.package, rien n'est changé."
-          else
-            gh release upload "$TAG" EmotionsTS3.package
-          fi
+          for dir in releases/*/; do
+            tag=$(basename "$dir")
+            if [ ! -f "$dir/notes.md" ]; then gh release upload "$tag" "$dir/EmotionsTS3.package"
+            elif [ "$GITHUB_REF" = refs/heads/main ]; then
+              gh release create "$tag" "$dir/EmotionsTS3.package" --target "$GITHUB_SHA" --prerelease \
+                --title "EmotionsTS3 ${tag#v} (prototype)" --notes-file "$dir/notes.md"
+            fi
+          done

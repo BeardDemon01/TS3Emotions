@@ -1,8 +1,7 @@
 name: Tests
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call: # sur main, lancé par build.yml avant toute publication
 permissions:
   contents: read
 jobs:

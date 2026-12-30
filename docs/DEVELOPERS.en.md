@@ -1,0 +1,116 @@
+# Extending EmotionsTS3: developer documentation
+
+*[Version française](DEVELOPPEURS.md)*
+
+If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
+
+**Status:** loading a table supplied by another mod has been tried in game. The C# examples below compile against the game's DLLs, but have not been tried in game yet.
+
+## What another mod can do
+
+| Need | Possible? | How |
+|---|---|---|
+| Choose the emotion of its own moodlets | Yes | XML file, [MODDERS.en.md](MODDERS.en.md) |
+| Change the emotion of a game moodlet | Yes | Same file, with the moodlet's name |
+| Have a moodlet ignored | Yes | Same file, emotion `Fine` |
+| Trigger an emotion in a Sim | Yes | Give the Sim a sorted moodlet |
+| Know which emotion a Sim feels | Yes | Look for the emotion moodlet, see below |
+| Know the level, cause or memories | Not in a stable way | Internal classes, they may change |
+| **Add a new emotion** | **No** | EmotionsTS3 itself must be changed, see below |
+| Change an emotion's name, icon, colour or effects | No | EmotionsTS3 itself must be changed |
+
+## How an emotion is worked out
+1. `EmotionMap` turns each of the Sim's moodlets into a `Contribution`: an emotion, a weight, and whether it is a small comfort.
+2. Habituation lowers the weight of moodlets received too often.
+3. The mod adds its own contributions: memories, contagion, rumours, home, works of art, desire.
+4. For younger Sims, adult emotions become all-ages ones or disappear. Traits then change the weights.
+5. `EmotionResolver` adds everything up and picks one emotion, with a level from 1 to 3. The current emotion has an advantage, to avoid constant switching.
+6. `EmotionEngine` shows the emotion moodlet and applies the skill bonuses.
+
+The active household and Sims on the same lot are updated every ten game minutes. The rest of the town takes turns, so an emotion may appear with a delay.
+
+## Reading a Sim's emotion
+Each displayed emotion is a real game moodlet. Its identifier is `0x7E3A51C0D4F20000` plus the emotion's number, so your mod does not need to reference EmotionsTS3:
+
+```csharp
+private const ulong kEmotionBase = 0x7E3A51C0D4F20000;
+
+// 0 = fine, asleep, or EmotionsTS3 not installed.
+public static int EmotionOf(Sim sim)
+{
+    if (sim == null || sim.BuffManager == null) return 0;
+    for (int i = 1; i <= 20; i++)
+    {
+        if (sim.BuffManager.HasElement((BuffNames)(kEmotionBase + (ulong)i))) return i;
+    }
+    return 0;
+}
+```
+
+| No. | Emotion | No. | Emotion | No. | Emotion |
+|---|---|---|---|---|---|
+| 1 | Happy | 8 | Angry | 15 | Uncomfortable |
+| 2 | Confident | 9 | Bored | 16 | Desire |
+| 3 | Energized | 10 | Dazed | 17 | InLove |
+| 4 | Flirty | 11 | Embarrassed | 18 | Jealous |
+| 5 | Focused | 12 | Sad | 19 | Craving |
+| 6 | Inspired | 13 | Scared | 20 | Fulfilled |
+| 7 | Playful | 14 | Tense | | |
+
+These numbers are written in save files, so they will not change. Emotions 16 to 20 are reserved for young adults and older.
+
+- Never add or remove these moodlets yourself: the next update would replace them. To trigger an emotion, use a sorted moodlet.
+- Do not use an identifier from this range for your own moodlets.
+
+## Triggering an emotion
+Sort your moodlet in the XML file, then give it to the Sim as usual:
+
+```csharp
+sim.BuffManager.AddElement((BuffNames)0x1234567890ABCDEF, Origin.None);
+```
+
+The emotion follows at the next update. It is not guaranteed: a stronger moodlet, a trait or habituation may win. Without EmotionsTS3, your moodlet keeps its normal effect.
+
+## What is stable
+You can rely on:
+- the XML file format, its type `0x0333406C` and its group `0x454D4F54`;
+- the emotions' English names and numbers;
+- the emotion moodlets' identifiers.
+
+Everything else is internal, even classes marked `public` (`Store`, `SimState`, `EmotionEngine`...).
+
+## Why you cannot add an emotion yet
+The 21 emotions, `Fine` included, are a fixed enumeration, and their number is used everywhere: save files, identifiers, texts and images. Three things are missing before another mod can add one:
+1. **A stable identity.** Otherwise two mods would both take number 21. A unique identifier would have to be saved instead of the number.
+2. **A description supplied by the mod**: name and effect per language, colour, icons, minimum age, skills and behaviour.
+3. **A fallback.** If the mod is removed, the save contains an unknown emotion: one of the 21 has to replace it.
+
+## Adding an emotion in the mod's own code
+Until then, a new emotion means changing EmotionsTS3. Its number must be the next one, 21, at the end of the enumeration.
+
+Required, otherwise the mod crashes or shows raw keys:
+
+| File | What to do |
+|---|---|
+| `src/EmotionCore.cs` | Add it at the end of `Emotion`, change `Count` to 22, add a row to `sConfused` |
+| `src/EmotionStyle.cs` | Add its colour to `sColors` |
+| `strings/fr.txt`, `strings/en.txt` | `Name21`, `Effect21`, `Art21` |
+| `tools/make_icons.py` | Colour in `C`, drawing, and the two numbers that assume 20 emotions |
+| `tools/make_plates.py` | `range(21)` becomes `range(22)` |
+| `tests/banc/Bench.cs` | The checks that count 20 moodlets or 21 emotions |
+
+Careful: the mod treats every number from `FirstAdult` (16) up as adults only, in `Insight.cs` and `Moves.cs`. For an all-ages emotion, replace those two comparisons first. For an adult emotion, add it to `EmotionResolver.Public`, which protects younger Sims.
+
+Optional, without which the emotion exists but has no particular effect:
+
+| Effect | Where |
+|---|---|
+| Moodlets that cause it | `tools/make_map.py` |
+| Influence of traits, skills | `TraitFactor` and `ApplySkills` in `src/EmotionEngine.cs` |
+| Spontaneous actions | `Choose` in `src/Autonomy.cs` |
+| Own interactions, walk style | `src/Moves.cs`, and the `Move21` text |
+| Contagion, work, value of works of art | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` in `src/EmotionCore.cs` |
+| Wishes | `Wishes.For` in `src/Life.cs` |
+| Home mood | `HomeMood.Radiate` in `src/Society.cs` |
+
+A save made with this emotion must not be opened again with a version of the mod that does not know it.

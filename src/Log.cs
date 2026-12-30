@@ -24,16 +24,20 @@ namespace EmotionsTS3
 
         public static void Error(Exception ex)
         {
-            if (!IsNew(ex)) return;
+            if (IsNew(ex)) Write("Unhandled error in EmotionsTS3. This error is logged only once per session.", ex.ToString());
+        }
+
+        public static void Write(string title, string body)
+        {
             try
             {
                 uint handle = 0;
                 Simulator.CreateScriptErrorFile(ref handle);
                 if (handle == 0) return;
                 CustomXmlWriter writer = new CustomXmlWriter(handle);
-                string body = ex.ToString().Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+                body = body.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
                 writer.WriteToBuffer("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<EmotionsTS3 version=\"" + Version
-                    + "\">\nUnhandled error in EmotionsTS3. This error is logged only once per session.\n\n" + body + "\n</EmotionsTS3>");
+                    + "\">\n" + title + "\n\n" + body + "\n</EmotionsTS3>");
                 writer.WriteEndDocument();
             }
             catch (Exception) { }

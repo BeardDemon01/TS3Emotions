@@ -1,0 +1,17 @@
+"""Ecriture d'un fichier .package (DBPF 2.0), commune a make_package.py et make_addon.py."""
+import struct
+XML = 0x0333406C
+def fnv64(s):
+    h = 0xCBF29CE484222325
+    for c in s.lower().encode(): h = ((h * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF) ^ c
+    return h
+def write_package(path, resources):
+    """resources : liste de (type, groupe, instance, contenu)."""
+    body, index = b'', struct.pack('<I', 0)
+    for t, g, i, d in resources:
+        index += struct.pack('<IIIIIIIHH', t, g, i >> 32, i & 0xFFFFFFFF, 96 + len(body), len(d) | 0x80000000, len(d), 0, 1)
+        body += d
+    h = bytearray(96); h[:4] = b'DBPF'
+    struct.pack_into('<II', h, 4, 2, 0); struct.pack_into('<I', h, 36, len(resources)); struct.pack_into('<I', h, 44, len(index))
+    struct.pack_into('<I', h, 60, 3); struct.pack_into('<I', h, 64, 96 + len(body))
+    with open(path, 'wb') as f: f.write(bytes(h) + body + index)

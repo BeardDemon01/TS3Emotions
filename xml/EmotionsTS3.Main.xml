@@ -77,5 +77,7 @@
     <kWalkStyles value="True" />
     <!-- True : une emotion poussee a bout pendant des heures peut tuer -->
     <kEmotionalDeaths value="False" />
+    <!-- Pour les moddeurs : au chargement, dire combien de classements ont ete lus et ce qui a ete refuse -->
+    <kMapReport value="False" />
   </Current_Tuning>
 </base>

@@ -154,6 +154,7 @@ GitHub compile aussi le package à chaque pull request et à chaque mise à jour
 | Classement des moodlets | `tools/make_map.py`, à relancer. Un moodlet d'un autre mod peut être ajouté par son identifiant `0x...` |
 | Actions et activités | `src/ActionCore.cs`, puis les deux pages [ACTIONS.md](ACTIONS.md) et [ACTIONS.en.md](ACTIONS.en.md) |
 | Icônes et plaques | `tools/make_icons.py`, puis `tools/make_plates.py` (avec Pillow) |
+| Icônes des attirances | `tools/make_taste_icons.py` (avec Pillow et la police Noto Color Emoji, licence OFL) |
 
 ### Tester
 Calcul des émotions, classements, actions, attirances, puis textes français et anglais :

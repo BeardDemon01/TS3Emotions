@@ -15,7 +15,6 @@ namespace EmotionsTS3
     // Aucune disposition (LAYO) n'est remplacee : on ajoute seulement nos fonctions a celles du jeu.
     public class GameMenus : Task
     {
-        private const uint kPause = 30;
 
         private static ObjectGuid sTask = ObjectGuid.InvalidObjectGuid;
         private static Puck sPuck;
@@ -50,7 +49,7 @@ namespace EmotionsTS3
             {
                 try { Hook(); }
                 catch (Exception ex) { Main.Error(ex); return; }
-                Simulator.Sleep(kPause);
+                Simulator.Sleep(0); // une image : une attente en ticks de jeu ne finit pas quand le temps est arrete, comme dans le CAS
             }
         }
 

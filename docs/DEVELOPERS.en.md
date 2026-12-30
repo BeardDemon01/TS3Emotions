@@ -116,7 +116,7 @@ Required, otherwise the mod crashes or shows raw keys:
 |---|---|
 | `src/EmotionCore.cs` | Add it at the end of `Emotion`, change `Count` to 22, add a row to `sConfused` |
 | `src/EmotionStyle.cs` | Add its colour to `sColors` |
-| `strings/fr.txt`, `strings/en.txt` | `Name21`, `Effect21`, `Art21`, `Pie21` |
+| `strings/fr.txt`, `strings/en.txt`, `strings/sp.txt`| `Name21`, `Effect21`, `Art21`, `Pie21` |
 | `tools/make_icons.py` | Colour in `C`, drawing, and the two numbers that assume 20 emotions |
 | `tools/make_plates.py` | `range(21)` becomes `range(22)` |
 | `tests/banc/Bench.cs` | The checks that count 20 moodlets or 21 emotions |
@@ -150,7 +150,7 @@ GitHub also builds the package for every pull request and every update of `main`
 | What | Where |
 |---|---|
 | Default settings | `xml/EmotionsTS3.Main.xml` |
-| Texts | `strings/fr.txt` and `strings/en.txt`. English is used for every other language; to add one, see `tools/make_package.py` |
+| Texts | `strings/fr.txt`, `strings/en.txt` and `strings/sp.txt`. English is used for every other language; to add one, see `tools/make_package.py` |
 | Moodlet table | `tools/make_map.py`, then run it again. Another mod's moodlet can be added by its `0x...` identifier |
 | Actions and activities | `src/ActionCore.cs`, then both [ACTIONS.en.md](ACTIONS.en.md) and [ACTIONS.md](ACTIONS.md) |
 | Icons and plates | `tools/make_icons.py`, then `tools/make_plates.py` (with Pillow) |

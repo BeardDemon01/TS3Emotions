@@ -59,6 +59,10 @@ Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la
 
 Tests du calcul : `mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe`
 
+Textes français et anglais : `python3 tools/check_strings.py`
+
+GitHub lance ces deux contrôles à chaque pull request.
+
 Banc d'essai : `tests/banc` exécute le mod avec le vrai code de moodlets du jeu (`Pub.cs` prépare une copie locale des DLL).
 
 ## Limites

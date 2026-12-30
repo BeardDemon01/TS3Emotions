@@ -11,6 +11,7 @@ using Sims3.UI;
 namespace EmotionsTS3
 {
     // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
+    // Souvenirs... seulement si ces deux Sims ont un souvenir dont parler (MemoryTalks.cs).
     // L'etat du Sim s'ouvre d'un clic sur la plaque ; la desinstallation est dans le menu du jeu (GameMenus.cs).
     public static class EmotionMenu
     {
@@ -18,6 +19,7 @@ namespace EmotionsTS3
         {
             if (sim == null || sim.SimDescription == null || !sim.SimDescription.IsHuman) return;
             sim.AddInteraction(MoveAction.Singleton, true);
+            sim.AddInteraction(MemoryTalkAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
         }
 

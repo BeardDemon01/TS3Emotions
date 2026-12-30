@@ -75,6 +75,8 @@
     <kNpcReactions value="True" />
     <!-- Interactions propres a chaque emotion forte -->
     <kMoves value="True" />
+    <!-- Interactions propres aux souvenirs partages : au plus N dans le menu (0 = aucune) -->
+    <kMemoryTalks value="3" />
     <!-- Actions en solo, possibles seulement sous certaines emotions -->
     <kEmotionActions value="True" />
     <!-- Sport, musique, jardinage, calins... agissent sur l'emotion -->

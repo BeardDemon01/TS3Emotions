@@ -124,7 +124,9 @@ namespace EmotionsTS3
             if (level > 0) text += "\n\n" + Feeling(sim, e, level);
             LifeEventManager.LifeEvent page = Make(kind, title, text, otherId, Now());
             page.mNature = kind == Quarrel || kind == Burst ? LifeEventNature.Negative : LifeEventNature.Neutral;
-            return Insert(sim, book, page);
+            if (!Insert(sim, book, page)) return false;
+            MemoryTalks.Keep(sim, kind, e, otherId, args.Length > 1 ? args[1] : "");
+            return true;
         }
 
         // Une emotion poussee a son maximum, au plus une fois par periode, et pas si le livre raconte deja ce moment.

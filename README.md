@@ -59,7 +59,7 @@ Only for young adults and older, in both directions, and never between blood rel
 - Work and school (`kWork`), passing wishes (`kWishes`, `kWishReward`), dreams (`kDreamChance`).
 - An offer to change a trait after repeated events (`kEvolution`), and family grudges (`kGrudges`).
 - Other Sims react according to their personality (`kNpcReactions`).
-- A life timeline, interactions specific to each emotion (`kMoves`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- A life timeline, interactions specific to each emotion (`kMoves`) and each memory (`kMemoryTalks`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
@@ -70,6 +70,7 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 
 ## Menus
 - On a Sim: only the menu for the current emotion ("Sadness...", "Anger..."). If there is nothing to do with that emotion, there is no menu.
+- On another Sim: "Memories...", only if the two have a memory to talk about.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline.
 - Memories: in the game's memory book.
 - The game's "..." button: stop or resume the mod's memories in the book, prepare to uninstall, or turn the mod back on.

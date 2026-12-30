@@ -59,7 +59,7 @@ Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. E
 - Travail et école (`kWork`), envies du moment (`kWishes`, `kWishReward`), rêves (`kDreamChance`).
 - Changement de trait proposé après des événements répétés (`kEvolution`), rancunes de famille (`kGrudges`).
 - Réactions des autres Sims selon leur caractère (`kNpcReactions`).
-- Frise de vie, interactions propres à chaque émotion (`kMoves`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
+- Frise de vie, interactions propres à chaque émotion (`kMoves`) et à chaque souvenir (`kMemoryTalks`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions
@@ -70,6 +70,7 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 
 ## Menus
 - Sur un Sim : seulement le menu de l'émotion du moment (« Tristesse... », « Colère... »). Rien à faire de cette émotion, pas de menu.
+- Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
 - Bouton « ... » du jeu : couper ou remettre les souvenirs du mod dans le livre, préparer la désinstallation, ou réactiver le mod.

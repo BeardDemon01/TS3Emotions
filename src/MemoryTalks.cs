@@ -11,7 +11,7 @@ using Sims3.SimIFace;
 
 namespace EmotionsTS3
 {
-    public enum TalkMode { None = -1, Mend = 0, Reproach, Confide, Recall }
+    public enum TalkMode { None = -1, Mend = 0, Reproach, Confide, Recall, Tell }
 
     // Interactions sociales propres a chaque souvenir. Le geste vient du jeu, l'effet vient du mod, comme dans Moves.
     // Rien n'attend et rien ne bloque : l'effet est applique a la minute suivante (Later), quand le geste a eu lieu.
@@ -20,6 +20,7 @@ namespace EmotionsTS3
         private const float kPending = 2f;       // heures pour que le geste ait lieu
         private const int kMaxTimes = 3;         // un sujet douloureux ne se rouvre pas sans fin
         private const float kCloseFriend = 30f;
+        private const float kKnown = 10f;        // on ne raconte pas ses histoires a un inconnu
 
         public class Choice
         {
@@ -61,9 +62,42 @@ namespace EmotionsTS3
             return TalkMode.None;
         }
 
+        // Force de l'histoire racontee a un tiers, comme une rumeur ; 0 = pas une histoire a raconter.
+        public static float StoryOf(int kind)
+        {
+            switch (kind)
+            {
+                case (int)MemoryKind.Betrayal: return 9f;
+                case (int)MemoryKind.Fight: return 6f;
+                case (int)MemoryKind.Dispute: return 4f;
+                case MemoryBook.Quarrel: return 3f; // sa propre version
+            }
+            return 0f;
+        }
+
+        // L'histoire telle que ce Sim la raconte : l'autre est toujours en tort.
+        private static RumorEntry Story(Sim actor, MemoryEntry m)
+        {
+            RumorEntry r = new RumorEntry();
+            r.Kind = (int)(m.Kind == (int)MemoryKind.Betrayal ? RumorKind.Betrayal : m.Kind == (int)MemoryKind.Fight ? RumorKind.Fight : RumorKind.Dispute);
+            r.CulpritId = m.OtherId;
+            r.CulpritName = m.OtherName;
+            r.VictimId = actor.SimDescription.SimDescriptionId;
+            r.VictimName = actor.FirstName;
+            r.Strength = StoryOf(m.Kind);
+            r.Hour = m.Hour;
+            r.Hops = 1;
+            return r;
+        }
+
+        private static bool CanTell(Sim actor, Sim target, MemoryEntry m)
+        {
+            return Main.kRumors && m.OtherId != 0 && StoryOf(m.Kind) > 0f && Rumors.Known(Store.Get(target.SimDescription.SimDescriptionId), Story(actor, m)) == null;
+        }
+
         public static string NameOf(Choice c)
         {
-            return EmotionText.Get((c.Direct ? "TalkD" : "TalkC") + c.Memory.Kind, string.IsNullOrEmpty(c.Memory.OtherName) ? EmotionText.Get("SomeoneClose") : c.Memory.OtherName);
+            return EmotionText.Get((c.Mode == TalkMode.Tell ? "TalkR" : c.Direct ? "TalkD" : "TalkC") + c.Memory.Kind, string.IsNullOrEmpty(c.Memory.OtherName) ? EmotionText.Get("SomeoneClose") : c.Memory.OtherName);
         }
 
         // Memes regles d'age que le reste du mod.
@@ -88,6 +122,7 @@ namespace EmotionsTS3
 
         private static bool Rested(MemoryEntry m, TalkMode mode, float now)
         {
+            if (mode == TalkMode.Tell) return m.Told < kMaxTimes && (m.LastTold <= 0f || now - m.LastTold >= 4f);
             if (mode != TalkMode.Recall && m.Talks >= kMaxTimes) return false;
             return m.LastTalk <= 0f || now - m.LastTalk >= (mode == TalkMode.Recall ? 72f : 24f);
         }
@@ -102,23 +137,30 @@ namespace EmotionsTS3
             SimState s = Store.Find(actor.SimDescription.SimDescriptionId);
             if (s == null) return all;
             float now = EmotionEngine.Now();
-            bool close = liking >= kCloseFriend || actor.Household != null && actor.Household == target.Household;
+            bool home = actor.Household != null && actor.Household == target.Household, known = home || liking >= kKnown;
+            bool close = home || liking >= kCloseFriend;
             List<MemoryEntry> memories = new List<MemoryEntry>(s.Memories);
             memories.AddRange(s.Moments);
             foreach (MemoryEntry m in memories)
             {
-                Choice c = new Choice();
-                c.Memory = m;
-                c.Direct = m.OtherId != 0 && m.OtherId == target.SimDescription.SimDescriptionId;
-                c.Mode = c.Direct ? DirectMode(m.Kind) : close ? CloseMode(m.Kind) : TalkMode.None;
-                if (c.Mode == TalkMode.None || !Rested(m, c.Mode, now) || !Suitable(m.Kind, actor, target)) continue;
-                int same = all.FindIndex(delegate(Choice x) { return x.Mode == c.Mode; });
-                if (same < 0) all.Add(c);
-                else if (Weighs(m, all[same].Memory) > 0) all[same] = c;
+                if (!Suitable(m.Kind, actor, target)) continue;
+                bool direct = m.OtherId != 0 && m.OtherId == target.SimDescription.SimDescriptionId;
+                Offer(all, m, direct, direct ? DirectMode(m.Kind) : close ? CloseMode(m.Kind) : TalkMode.None, now);
+                if (!direct && known && CanTell(actor, target, m)) Offer(all, m, false, TalkMode.Tell, now);
             }
             all.Sort(delegate(Choice a, Choice b) { return Weighs(b.Memory, a.Memory); });
             if (all.Count > Main.kMemoryTalks) all.RemoveRange(Main.kMemoryTalks, all.Count - Main.kMemoryTalks);
             return all;
+        }
+
+        private static void Offer(List<Choice> all, MemoryEntry m, bool direct, TalkMode mode, float now)
+        {
+            if (mode == TalkMode.None || !Rested(m, mode, now)) return;
+            Choice c = new Choice();
+            c.Memory = m; c.Direct = direct; c.Mode = mode;
+            int same = all.FindIndex(delegate(Choice x) { return x.Mode == mode; });
+            if (same < 0) all.Add(c);
+            else if (Weighs(m, all[same].Memory) > 0) all[same] = c;
         }
 
         private static int Weighs(MemoryEntry a, MemoryEntry b)
@@ -134,14 +176,15 @@ namespace EmotionsTS3
             {
                 case TalkMode.Mend: return new string[] { "Apologize", "Chat" };
                 case TalkMode.Reproach: return new string[] { "Argue", "Chat" };
+                case TalkMode.Tell: return new string[] { "Gossip", "Chat" };
                 case TalkMode.Confide: return new string[] { "Reveal Secret", "Chat" };
             }
             return partners ? new string[] { "Gaze Into Eyes", "Friendly Hug", "Chat" } : new string[] { "Friendly Hug", "Chat" };
         }
 
-        public static void Push(Sim actor, Sim target, int kind, float hour)
+        public static void Push(Sim actor, Sim target, int kind, float hour, TalkMode mode)
         {
-            Choice c = Find(actor, target).Find(delegate(Choice x) { return x.Memory.Kind == kind && x.Memory.Hour == hour; });
+            Choice c = Find(actor, target).Find(delegate(Choice x) { return x.Memory.Kind == kind && x.Memory.Hour == hour && x.Mode == mode; });
             if (c == null) return;
             SimState s = Store.Get(actor.SimDescription.SimDescriptionId);
             foreach (string social in Socials(c.Mode, actor.SimDescription.Partner == target.SimDescription))
@@ -154,6 +197,7 @@ namespace EmotionsTS3
                 s.TalkSocial = social;
                 s.TalkTarget = target.SimDescription.SimDescriptionId;
                 s.TalkKind = kind;
+                s.TalkMode = (int)mode;
                 s.TalkHour = hour;
                 s.TalkUntil = EmotionEngine.Now() + kPending;
                 return;
@@ -172,9 +216,10 @@ namespace EmotionsTS3
         {
             if (!IsTalk(s, target.SimDescription.SimDescriptionId, social)) return false;
             s.TalkSocial = null;
-            Choice c = Find(actor, target).Find(delegate(Choice x) { return x.Memory.Kind == s.TalkKind && x.Memory.Hour == s.TalkHour; });
+            Choice c = Find(actor, target).Find(delegate(Choice x) { return x.Memory.Kind == s.TalkKind && x.Memory.Hour == s.TalkHour && (int)x.Mode == s.TalkMode; });
             if (c == null) return false;
-            bool well = accepted && RandomUtil.RandomChance(Chance(c.Mode, Liking(actor, target), Grudge(target, actor)));
+            bool well = accepted && RandomUtil.RandomChance(c.Mode == TalkMode.Tell ? SideChance(Liking(actor, target), LikingOf(target, c.Memory.OtherId))
+                : Chance(c.Mode, Liking(actor, target), Grudge(target, actor)));
             Effect(actor, s, target, c, well);
             return true;
         }
@@ -188,6 +233,16 @@ namespace EmotionsTS3
         }
 
         // Chances que l'autre reponde bien : l'amitie aide, la rancune freine les excuses.
+        private static float LikingOf(Sim sim, ulong other)
+        {
+            SimDescription d = SimDescription.Find(other);
+            Relationship r = d == null ? null : Relationship.Get(sim.SimDescription, d, false);
+            return r == null ? 0f : r.LTR.Liking;
+        }
+
+        // Prendre parti : celui des deux que l'on prefere a le plus de chances.
+        public static float SideChance(float speaker, float absent) { return Math.Max(10f, Math.Min(95f, 50f + (speaker - absent) * 0.45f)); }
+
         public static float Chance(TalkMode mode, float liking, float grudge)
         {
             float c = mode == TalkMode.Mend ? 50f + liking * 0.4f - grudge * 4f
@@ -203,8 +258,8 @@ namespace EmotionsTS3
             SimState o = Store.Get(target.SimDescription.SimDescriptionId);
             Relationship rel = Relationship.Get(actor, target, true);
             MemoryEntry m = c.Memory;
-            m.LastTalk = EmotionEngine.Now();
-            m.Talks++;
+            if (c.Mode == TalkMode.Tell) { m.LastTold = EmotionEngine.Now(); m.Told++; }
+            else { m.LastTalk = EmotionEngine.Now(); m.Talks++; }
             string label = EmotionText.Get("TalkLabel", target.FirstName), back = EmotionText.Get("TalkLabel", actor.FirstName);
             Emotion shown = Emotion.Happy;
             float liking = 0f;
@@ -257,6 +312,21 @@ namespace EmotionsTS3
                         liking = -2f;
                     }
                     break;
+                case TalkMode.Tell:
+                    if (well)
+                    {
+                        // Il y croit : son opinion de l'absent baisse, et il pourra repeter l'histoire.
+                        Rumors.Learn(target, Story(actor, m), false);
+                        Drama.AddPressure(s, -15f);
+                        Feelings.Add(s, shown = Emotion.Confident, 2f, 4f, label);
+                        liking = 5f;
+                    }
+                    else
+                    {
+                        Feelings.Add(s, shown = Emotion.Angry, 2f, 3f, label);
+                        liking = -5f;
+                    }
+                    break;
                 default:
                     if (well)
                     {
@@ -274,7 +344,7 @@ namespace EmotionsTS3
                     break;
             }
             if (rel != null) rel.LTR.UpdateLiking(liking);
-            Main.Notify(actor, EmotionText.Get((well ? "TalkGood" : "TalkBad") + (int)c.Mode, actor.FirstName, target.FirstName), EmotionStyle.Icon(shown, 1));
+            Main.Notify(actor, EmotionText.Get((well ? "TalkGood" : "TalkBad") + (int)c.Mode, actor.FirstName, target.FirstName, m.OtherName), EmotionStyle.Icon(shown, 1));
             return liking;
         }
 
@@ -311,10 +381,11 @@ namespace EmotionsTS3
         {
             public readonly int Kind = -1;
             public readonly float Hour;
+            public readonly TalkMode Mode = TalkMode.None;
             private readonly string mName = "";
 
             public Definition() { }
-            private Definition(MemoryTalks.Choice c) { Kind = c.Memory.Kind; Hour = c.Memory.Hour; mName = MemoryTalks.NameOf(c); }
+            private Definition(MemoryTalks.Choice c) { Kind = c.Memory.Kind; Hour = c.Memory.Hour; Mode = c.Mode; mName = MemoryTalks.NameOf(c); }
 
             // Au clic : rien si ces deux Sims n'ont pas de souvenir a partager.
             public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
@@ -332,7 +403,7 @@ namespace EmotionsTS3
             try
             {
                 Definition d = InteractionDefinition as Definition;
-                if (d != null) MemoryTalks.Push(Actor, Target, d.Kind, d.Hour);
+                if (d != null) MemoryTalks.Push(Actor, Target, d.Kind, d.Hour, d.Mode);
             }
             catch (Exception ex) { Main.Error(ex); }
             return true;

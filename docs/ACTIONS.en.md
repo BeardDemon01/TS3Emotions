@@ -55,6 +55,7 @@ Click another Sim. The "Memories..." menu only appears if your Sim has a memory 
 | Argument received | Talk the Argument Over | - |
 | Argument started | Apologize for the Argument | - |
 
+- An argument, a fight or a betrayal can also be told to another Sim yours knows a little (relationship of at least 10, or same household). They side with whoever they like more. If they believe your Sim, they think less of the absent one and may repeat the story. At most once every 4 hours, three times per memory, and never twice to the same Sim. A rumor stops after four tellings (`kRumors`).
 - Someone close is a Sim of the same household, or a relationship of at least 30.
 - The other Sim may react badly: friendship raises the odds, and a grudge lowers those of an apology.
 - The same memory can be brought up at most once a day and three times in all. Good memories, every three days with no other limit.

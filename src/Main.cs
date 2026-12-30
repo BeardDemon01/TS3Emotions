@@ -346,7 +346,8 @@ namespace EmotionsTS3
                 if (state == null || other == null || other.SimDescription == null) return ListenerAction.Keep;
 
                 // Une conversation sur un souvenir : l'autre peut aussi la refuser.
-                if (!social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted))
+                bool talked = !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                if (talked)
                 {
                     sTalkFrom = sim.SimDescription.SimDescriptionId;
                     sTalkTo = other.SimDescription.SimDescriptionId;
@@ -362,7 +363,7 @@ namespace EmotionsTS3
                         Notify(sim, EmotionText.Get("Forgiven", sim.FirstName, other.FirstName), EmotionStyle.Icon(Emotion.Happy, 1));
                     }
                 }
-                else if (!social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
+                else if (!talked && !social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
                 {
                     Rumors.Tell(sim, other);
                 }
@@ -419,7 +420,7 @@ namespace EmotionsTS3
                         break;
                     case MemoryKind.Fight:
                         HomeMood.Change(sim, -10f);
-                        if (RandomUtil.RandomChance(50f)) Rumors.Witnessed(other, sim, RumorKind.Dispute, 6f);
+                        if (RandomUtil.RandomChance(50f)) Rumors.Witnessed(other, sim, RumorKind.Fight, 6f);
                         break;
                     case MemoryKind.Betrayal:
                         // Prise sur le fait : inutile que la jalousie "decouvre" la meme histoire plus tard.

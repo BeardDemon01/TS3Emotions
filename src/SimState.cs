@@ -22,6 +22,8 @@ namespace EmotionsTS3
         public float LastApology = -1000f;
         public float LastTalk;          // derniere conversation a ce sujet, 0 = jamais
         public int Talks;
+        public float LastTold;          // raconte a un autre Sim
+        public int Told;
         public bool Booked;             // deja inscrit dans le livre du jeu
 
         public MemoryEntry() { }
@@ -30,7 +32,7 @@ namespace EmotionsTS3
     }
 
     // Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes.
-    public enum RumorKind { Dispute = 0, Betrayal, Burst }
+    public enum RumorKind { Dispute = 0, Betrayal, Burst, Fight }
 
     [Persistable]
     public class RumorEntry
@@ -135,7 +137,7 @@ namespace EmotionsTS3
         public List<MemoryEntry> Moments = new List<MemoryEntry>(); // moments du livre dont on peut parler
         public string TalkSocial;       // conversation sur un souvenir en attente
         public ulong TalkTarget;
-        public int TalkKind;
+        public int TalkKind, TalkMode;
         public float TalkHour, TalkUntil;
         // Compteurs du caractere
         public int Betrayals, Bursts, Holds, WishesDone, StrongWorks, GreatNights, Sessions;

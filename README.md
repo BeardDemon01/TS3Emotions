@@ -8,6 +8,19 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 
 **This is a prototype:** not every feature has been tried in game yet. Use a new game or a copy of your save.
 
+## What the mod adds
+- **[20 emotions](#emotions)** with three levels each, which change how Sims learn and behave, and spread through a room.
+- **[Memories](#memories)** in the game's own memory book, that come back on their own as in The Sims 2, and that Sims can talk about.
+- **[Turn-ons, turn-offs and orientation](#turn-ons-turn-offs-and-orientation)** for adults, chosen from icons in CAS or in game.
+- **[Desire and jealousy](#desire-and-jealousy)** between adults.
+- **[Rumors, the mood at home and hidden emotions](#society)**.
+- **[Dreams, wishes, artwork, work, therapy and changing traits](#inner-life)**.
+- **[Actions for each emotion](#actions-and-emotions)**, and everyday activities that affect emotions.
+- **[Menus](#menus)**, and an [emotion plate](#interface) under the portrait.
+- **[Emotions and moodlets from other mods](#for-modders)**, without code.
+
+In English and French; every other language shows English.
+
 ## Documentation
 
 | For | English | Français |
@@ -20,7 +33,7 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 ## Installing
 Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon01/TS3Emotions/releases) and copy it into `Documents/Electronic Arts/The Sims 3/Mods/Packages`. To update, replace the old file.
 
-Do not go back to version 0.7.0 or older with a save that contains an emotion added by another mod.
+Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later. Going back to 0.12.1 with a save made with 0.13 has not been tested, so keep a copy. Do not go back to 0.7.0 or older with a save that contains an emotion added by another mod.
 
 ## Checking that it works
 1. Click the emotion plate under the portrait: a window opens with their state. For an adult, choose "...'s state" first.
@@ -33,13 +46,32 @@ When something goes wrong, the mod writes a `ScriptError_*.xml` file in `Documen
 ## Uninstalling
 Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Prepare to Uninstall", save, quit, then remove the package.
 
-## Drama
+## Emotions
+- Fifteen emotions for everyone: Happy, Confident, Energized, Flirty, Focused, Inspired, Playful, Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable. Five more for adults: Hot and Bothered, In Love, Jealous, Craving Touch, Satisfied.
+- Three levels each, such as Angry, Very Angry and Furious. The emotion comes from the Sim's moodlets, memories and surroundings, and fades little by little (`kHalfLifeHours`). A second emotion can mix with the first.
+- Each emotion nudges some skills up or down while it lasts (`kSkillBonusPerLevel`), and gives idle Sims ideas that match it (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
 - Strong emotions spread within a room (`kContagion`).
 - Heat-of-the-moment choices at level 3 for anger, sadness, tension and embarrassment (`kChoices`, `kChoiceCooldownHours`).
 - Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
-- The game's memory book: the household's arguments, fights, betrayals, losses, grudges, first nights, creations, trait changes and very strong emotions go into it with a text and the emotion felt, without a picture so the save stays light. Memories made by the game also receive the emotion of the moment. At most 40 mod memories per Sim; past that, the least serious one goes first, an argument before a fight (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
-- Apologies, places that bring back memories, and memory anniversaries (`kDaysPerYear`).
-- In the spirit of The Sims 2: a memory can come back on its own, and the Sim talks about it to someone or thinks it over alone (`kMemoryRecall`). Growing up, graduating, being promoted or fired leaves a memory. Parents, children and siblings remember the family's weddings, births, graduations and job losses (`kFamilyNews`). Good and bad memories together give a light background mood (`kMemoryMood`). An unplayed Sim keeps at most 8 memories (`kMaxTownMemories`).
+
+## Memories
+**In the game's memory book** (`kMemoryBook`)
+- What the household lives through goes into it, with a text and the emotion felt: arguments, fights, outbursts, betrayals, losses, family grudges, first kisses, first nights, weddings, births, birthdays, graduations, promotions, job losses, creations, trait changes and very strong emotions (`kStrongMemoryDays`).
+- No pictures, so the save stays light. When the game makes its own memory of the moment, the mod only adds the emotion to it.
+- At most 40 mod memories per Sim (`kMaxBookMemories`). Past that, the least serious one goes first: an argument before a fight.
+
+**In the spirit of The Sims 2**
+- A memory can come back on its own: the Sim talks about it to someone in the room, or thinks it over alone (`kMemoryRecall`).
+- Parents, children and siblings remember the family's weddings, births, graduations and job losses (`kFamilyNews`).
+- Good and bad memories together give a light background mood (`kMemoryMood`).
+- Places and people bring memories back, and strong ones have an anniversary (`kDaysPerYear`).
+- The rest of the town remembers too: at most 8 memories for a Sim you have never played (`kMaxTownMemories`).
+
+**Interactions tied to memories** (`kMemoryTalks`)
+- Click another Sim > "Memories...": apologize for a fight, confront someone about a betrayal, open up about a loss, reminisce about a wedding, congratulate a graduate... At most three choices, the most serious first.
+- An argument, a fight or a betrayal can be told to someone else. They take sides, and may spread the story.
+
+Every memory and its interactions: [ACTIONS.en.md](docs/ACTIONS.en.md#interactions-tied-to-memories).
 
 ## Society
 - Rumors (`kRumors`): witnesses talk, mostly while gossiping, and the story fades or gets worse.
@@ -47,13 +79,35 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 - Hidden emotions (`kHiddenEmotions`): hovering over a Sim shows "Marc seems angry" (`kHoverHints`). The better the relationship, the more accurate it is.
 - A living town (`kTownSimsPerTick`): the rest of the town is updated in turns.
 
-## Between adults
-Only for young adults and older, in both directions, and never between blood relatives. Children and teens keep the all-ages emotions.
-- Five emotions: Desire, In Love, Jealous, Craving, Fulfilled.
-- Turn-ons and turn-offs (`kAttraction`): up to four things a Sim likes and two that put them off, from 38 criteria. Hair and eye color, build, beard, glasses, jewelry, outfit, personality, talents, success... Drawn at random for each Sim (three or four turn-ons, one or two turn-offs), or chosen by you; a square can stay empty. Each matching taste counts a little less than the one before. A Sim is never randomly put off by someone's looks.
-- Orientation: men, women, both, nobody, or let the game decide; and desire and love, asexual or aromantic. It comes before tastes, and your choice always wins. An advance outside a Sim's orientation never causes a hostile reaction from the mod.
-- Where to choose: in CAS, the fourth tab of the Personality panel, the magnet (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`): click a square at the top, then an icon in one of the five categories (hair, eyes, appearance, personality, talents and life). Also through the CAS "..." button; in game, the emotion plate > "Attraction and Orientation".
-- "Attraction..." conversations (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.
+## Turn-ons, turn-offs and orientation
+Only for young adults and older, and never between blood relatives.
+
+**Turn on, turn off** (`kAttraction`): up to four things a Sim likes and two that put them off, from 38 criteria in five categories.
+
+| Category | Criteria |
+|---|---|
+| Hair | blond, brown, black, red, gray or white, brightly colored |
+| Eyes | blue, green, brown, gray, unusual |
+| Appearance | athletic, curvy or slender build, beard, glasses, jewelry, makeup, formal wear, supernatural |
+| Personality | humor, bad streak, kindness, ambition, shyness, boldness in love, tidiness, sloppiness, grumpiness |
+| Talents and life | brains, art, charisma, cooking, music, love of nature, fame, wealth, career success |
+
+- Drawn at random for each Sim (three or four turn-ons, one or two turn-offs), or chosen by you. A square can stay empty, and the die draws random tastes again.
+- Each matching taste counts a little less than the one before. A Sim is never randomly put off by someone's looks.
+
+**Orientation**
+- Attracted to men, women, both, nobody, or let the game decide. Desire and love, asexual or aromantic.
+- It comes before tastes, your choice always wins, and autonomous Sims follow it. An advance outside a Sim's orientation never causes a hostile reaction from the mod.
+
+**Where to choose**
+- In CAS: the fourth tab of the Personality panel, the magnet (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`). Click a square under Turn on, Turn off or Orientation, then an icon. The five categories are icons too, and every choice has its name under it.
+- Also in CAS: the "..." button.
+- In game: the emotion plate > "Attraction and Orientation" opens the same page.
+
+**"Attraction..." conversations** (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.
+
+## Desire and jealousy
+Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Craving Touch and Satisfied. Children and teens keep the all-ages emotions.
 - Built-up desire (`kLibido`): it rises as the days go by, and the night can be steamy, pleasant or disappointing.
 - Jealousy (`kJealousy`): a doubt, then a question, then a scene, justified or not.
 
@@ -63,7 +117,7 @@ Only for young adults and older, in both directions, and never between blood rel
 - Work and school (`kWork`), passing wishes (`kWishes`, `kWishReward`), dreams (`kDreamChance`).
 - An offer to change a trait after repeated events (`kEvolution`), and family grudges (`kGrudges`).
 - Other Sims react according to their personality (`kNpcReactions`).
-- A life timeline, interactions specific to each emotion (`kMoves`) and each memory (`kMemoryTalks`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- A life timeline, interactions specific to each emotion (`kMoves`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
@@ -77,10 +131,10 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - On another Sim: "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline. For an adult, it also offers their turn-ons and orientation.
 - Memories: in the game's memory book.
-- The game's "..." button: stop or resume the mod's memories in the book, prepare to uninstall, or turn the mod back on.
+- The game's "..." button: stop or resume the mod's memories in the book (you choose whether to erase the ones already written), prepare to uninstall, or turn the mod back on. In CAS, it opens the Sim's attraction and orientation.
 
 ## Interface
-A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
+A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
 
 ## Settings
 With S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every `k...` setting named here is in it, most of them with a comment in French. Setting `kStacking` and `kSwitchMargin` to 1 brings the mod closer to The Sims 4.
@@ -88,7 +142,7 @@ With S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every 
 To change the texts, the moodlet table or the images, see the [developer documentation](docs/DEVELOPERS.en.md#building-testing-and-releasing).
 
 ## For modders
-Another mod can sort its own moodlets and add emotions, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md).
+Another mod can sort its own moodlets and add emotions, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md). A script mod can also read a Sim's emotion and level: see [DEVELOPERS.en.md](docs/DEVELOPERS.en.md).
 
 ## Known limits
 - Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.

@@ -54,9 +54,18 @@ namespace EmotionsTS3
             text += Intimacy.Journal(sim, s);
             if (HomeMood.Applies(sim.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(sim.LotCurrent.LotId))));
             // Les souvenirs sont dans le livre du jeu ; ici seulement si ce livre est coupe.
-            return text + "\n" + (MemoryBook.Active ? "" : "\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s))
+            return text + "\n" + (MemoryBook.Active ? "" : "\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)
+                    + (MemoryBook.GameAllows ? "" : EmotionText.Get("BookOff") + "\n"))
                 + (s.Rumors.Count == 0 ? "" : "\n" + EmotionText.Get("Rumors") + "\n" + Rumors.Journal(s))
                 + "\n" + EmotionText.Get("LifeOf", sim.FirstName) + "\n" + Timeline.Text(s);
+        }
+
+        // Coupe ou remet les souvenirs du mod dans le livre, sans toucher a ceux du jeu.
+        public static void ToggleBook()
+        {
+            if (Store.sNoBook) { Store.sNoBook = false; return; }
+            Store.sNoBook = true;
+            if (TwoButtonDialog.Show(EmotionText.Get("AskBookErase"), EmotionText.Get("Erase"), EmotionText.Get("BookKeep"))) MemoryBook.EraseAll();
         }
 
         // Prepare la desinstallation, ou remet le mod en marche.

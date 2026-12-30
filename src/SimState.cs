@@ -5,7 +5,8 @@ using Sims3.SimIFace;
 namespace EmotionsTS3
 {
     // Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes.
-    public enum MemoryKind { Dispute = 0, Betrayal, FirstKiss, Marriage, Death, Birth, FamilyGrudge, FirstNight }
+    public enum MemoryKind { Dispute = 0, Betrayal, FirstKiss, Marriage, Death, Birth, FamilyGrudge, FirstNight,
+        Fight = 13 } // 8 a 12 : pris par MemoryBook
 
     [Persistable]
     public class MemoryEntry
@@ -19,6 +20,7 @@ namespace EmotionsTS3
         public ulong LotId;             // 0 = chez soi ou dans la rue : pas de lieu marquant
         public int LastAnniversary;
         public float LastApology = -1000f;
+        public bool Booked;             // deja inscrit dans le livre du jeu
 
         public MemoryEntry() { }
 
@@ -157,6 +159,10 @@ namespace EmotionsTS3
         [PersistableStatic]
         public static bool sDisabled;
 
+        // Choix du joueur : pas de souvenirs du mod dans le livre du jeu.
+        [PersistableStatic]
+        public static bool sNoBook;
+
         [PersistableStatic]
         private static Dictionary<ulong, float> sLotMoods;
 
@@ -220,6 +226,6 @@ namespace EmotionsTS3
             return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
         }
 
-        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; }
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; }
     }
 }

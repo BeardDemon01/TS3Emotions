@@ -59,6 +59,8 @@ namespace EmotionsTS3
             e.Key = key; e.Arg = arg; e.Hour = now;
             state.Life.Add(e);
             if (state.Life.Count > kMax) state.Life.RemoveAt(0);
+            int page = key == "LifeBurst" ? MemoryBook.Burst : key == "LifeWork" ? MemoryBook.Work : key == "LifeTrait" ? MemoryBook.Trait : 0;
+            if (page != 0) MemoryBook.Moment(sim, page, state.Level > 0 ? (Emotion)state.Emotion : Emotion.Fine, state.Level, EmotionText.Get(key, arg), 0, 24f, sim.FirstName, arg);
         }
 
         public static string Text(SimState state)

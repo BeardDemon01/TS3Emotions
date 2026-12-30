@@ -54,8 +54,15 @@ Click another Sim. The "Memories..." menu only appears if your Sim has a memory 
 | Very strong emotion | - | Share an Intense Moment |
 | Argument received | Talk the Argument Over | - |
 | Argument started | Apologize for the Argument | - |
+| Growing up | - | Talk About Growing Older |
+| Graduation | - | Talk About Graduating |
+| Promotion | - | Talk About the Promotion |
+| Job loss | - | Open Up About Losing Their Job |
+| A relative's wedding, birth or graduation | Congratulate them | Talk about it |
+| A relative's job loss | Offer support | Share Worries About... |
 
 - An argument, a fight or a betrayal can also be told to another Sim yours knows a little (relationship of at least 10, or same household). They side with whoever they like more. If they believe your Sim, they think less of the absent one and may repeat the story. At most once every 4 hours, three times per memory, and never twice to the same Sim. A rumor stops after four tellings (`kRumors`).
+- Sims also start these conversations on their own, played or not, if free will allows it: at most once every 10 hours per Sim (`kMemoryRecall`, 0 to turn it off).
 - Someone close is a Sim of the same household, or a relationship of at least 30.
 - The other Sim may react badly: friendship raises the odds, and a grudge lowers those of an apology.
 - The same memory can be brought up at most once a day and three times in all. Good memories, every three days with no other limit.

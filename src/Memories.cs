@@ -8,14 +8,55 @@ namespace EmotionsTS3
 {
     public static class Memories
     {
-        // { emotion, force } dans l'ordre de MemoryKind
+        public const int Last = (int)MemoryKind.FamilyFired;
+
+        // { emotion, force } dans l'ordre de MemoryKind, jusqu'a FirstNight
         private static readonly Emotion[] sEmotions = new Emotion[]
             { Emotion.Angry, Emotion.Angry, Emotion.Flirty, Emotion.Happy, Emotion.Sad, Emotion.Happy, Emotion.Angry, Emotion.InLove };
         private static readonly float[] sStrengths = new float[] { 3f, 10f, 6f, 9f, 10f, 8f, 5f, 7f };
 
-        public static Emotion EmotionOf(MemoryKind kind) { return kind == MemoryKind.Fight ? Emotion.Angry : sEmotions[(int)kind]; }
+        public static Emotion EmotionOf(MemoryKind kind)
+        {
+            switch (kind)
+            {
+                case MemoryKind.Fight: return Emotion.Angry;
+                case MemoryKind.Graduated:
+                case MemoryKind.Promoted: return Emotion.Confident;
+                case MemoryKind.Fired:
+                case MemoryKind.FamilyFired: return Emotion.Sad;
+                case MemoryKind.GrewUp:
+                case MemoryKind.FamilyMarriage:
+                case MemoryKind.FamilyBirth:
+                case MemoryKind.FamilyGraduate: return Emotion.Happy;
+            }
+            return sEmotions[(int)kind];
+        }
 
-        private static float StrengthOf(MemoryKind kind) { return kind == MemoryKind.Fight ? 7f : sStrengths[(int)kind]; }
+        private static float StrengthOf(MemoryKind kind)
+        {
+            switch (kind)
+            {
+                case MemoryKind.Fight:
+                case MemoryKind.Graduated: return 7f;
+                case MemoryKind.Fired: return 6f;
+                case MemoryKind.GrewUp:
+                case MemoryKind.Promoted:
+                case MemoryKind.FamilyMarriage:
+                case MemoryKind.FamilyBirth: return 5f;
+                case MemoryKind.FamilyGraduate:
+                case MemoryKind.FamilyFired: return 3f;
+            }
+            return sStrengths[(int)kind];
+        }
+
+        // Ce qui est arrive a un parent, et non au Sim lui-meme.
+        public static bool IsNews(int kind) { return kind >= (int)MemoryKind.FamilyMarriage && kind <= Last; }
+
+        // Un mauvais souvenir, qu'il donne ou non de la rancune.
+        public static bool IsPainful(int kind)
+        {
+            return IsBad(kind) || kind == (int)MemoryKind.Death || kind == (int)MemoryKind.Fired || kind == (int)MemoryKind.FamilyFired;
+        }
 
         public static bool IsBad(int kind)
         {
@@ -32,7 +73,8 @@ namespace EmotionsTS3
             // Le meme evenement repete dans la journee renforce le souvenir au lieu d'en creer un autre.
             foreach (MemoryEntry old in state.Memories)
             {
-                if (old.Kind != (int)kind || old.OtherId != otherId || (kind != MemoryKind.Death && now - old.Hour > 24f)) continue;
+                // Une naissance ou un mariage touche deux parents : une seule nouvelle suffit.
+                if (old.Kind != (int)kind || old.OtherId != otherId && !IsNews((int)kind) || (kind != MemoryKind.Death && now - old.Hour > 24f)) continue;
                 if (now - old.Hour > 1f && kind == MemoryKind.Dispute) old.Strength = Math.Min(8f, old.Strength + 1f);
                 return;
             }
@@ -54,12 +96,14 @@ namespace EmotionsTS3
             m.Strength = StrengthOf(kind);
             m.Hour = now;
             if (sim.LotCurrent != null && !sim.LotCurrent.IsWorldLot && sim.LotCurrent != sim.LotHome) m.LotId = sim.LotCurrent.LotId;
+            int before = state.Memories.Count;
             state.Memories.Add(m);
             if (kind == MemoryKind.Betrayal) state.Betrayals++;
-            if (m.Strength >= 6f) Timeline.Add(sim, "Memory" + (int)kind, otherName);
-            Prune(state, now);
+            if (m.Strength >= 6f && kind < MemoryKind.GrewUp) Timeline.Add(sim, "Memory" + (int)kind, otherName);
+            // Un Sim non joue garde peu de souvenirs. S'il en a deja plus, d'un temps ou il etait joue, il ne les perd pas.
+            Prune(state, now, sim.IsSelectable ? Main.kMaxMemories : Math.Min(Main.kMaxMemories, Math.Max(Main.kMaxTownMemories, before)));
             MemoryBook.Sync(sim, state);
-            if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("NewMemory", sim.FirstName, EmotionText.Memory(kind, m.OtherName)), EmotionStyle.Icon((Emotion)m.Emotion, 2));
+            if (sim.IsSelectable && !IsNews((int)kind)) Main.Notify(sim, EmotionText.Get("NewMemory", sim.FirstName, EmotionText.Memory(kind, m.OtherName)), EmotionStyle.Icon((Emotion)m.Emotion, 2));
         }
 
         // Le jeu ne remplit le nom du defunt qu'apres l'evenement : on lit donc le moodlet installe.
@@ -70,13 +114,15 @@ namespace EmotionsTS3
             Add(sim, MemoryKind.Death, grief.MissedSim.SimDescriptionId, grief.MissedSim.FirstName);
         }
 
-        public static void Prune(SimState state, float now)
+        public static void Prune(SimState state, float now) { Prune(state, now, Main.kMaxMemories); }
+
+        private static void Prune(SimState state, float now, int max)
         {
             for (int i = state.Memories.Count - 1; i >= 0; i--)
             {
                 if (state.Memories[i].Current(now) < 0.5f) state.Memories.RemoveAt(i);
             }
-            while (state.Memories.Count > Math.Max(1, Main.kMaxMemories))
+            while (state.Memories.Count > Math.Max(1, max))
             {
                 int weakest = 0;
                 for (int i = 1; i < state.Memories.Count; i++)
@@ -101,6 +147,8 @@ namespace EmotionsTS3
                 m.LastAnniversary = year;
                 if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get("Anniversary", sim.FirstName, label), EmotionStyle.Icon((Emotion)m.Emotion, 2));
             }
+            float baggage = Baggage(state, now);
+            if (baggage != 0f) list.Add(new Contribution(EmotionText.Get(baggage > 0f ? "BaggageGood" : "BaggageBad"), baggage > 0f ? Emotion.Happy : Emotion.Sad, Math.Abs(baggage), false));
             if (state.Memories.Count == 0 || sim.LotCurrent == null || sim.LotCurrent.IsWorldLot) return;
             foreach (MemoryEntry m in state.Memories)
             {
@@ -119,20 +167,52 @@ namespace EmotionsTS3
             }
         }
 
-        // Qui trahit l'un des notres nous trahit un peu aussi.
-        public static void SpreadGrudge(Sim victim, Sim culprit)
+        // Une vie de bons souvenirs met de bonne humeur, un lourd passe pese. Sous le seuil du niveau 1 : seul, ce fond ne cree aucune emotion.
+        public static float Baggage(SimState state, float now)
         {
-            if (!Main.kGrudges || victim.SimDescription == null || victim.SimDescription.Genealogy == null) return;
-            Sims3.Gameplay.Socializing.Genealogy g = victim.SimDescription.Genealogy;
+            if (!Main.kMemoryMood) return 0f;
+            float total = 0f;
+            foreach (MemoryEntry m in state.Memories) total += IsPainful(m.Kind) ? -m.Current(now) : m.Current(now);
+            return Math.Abs(total) < 6f ? 0f : Math.Max(-0.7f, Math.Min(0.7f, total * 0.04f));
+        }
+
+        private static List<Sim> FamilyOf(Sim sim)
+        {
+            List<Sim> found = new List<Sim>();
+            if (sim.SimDescription == null || sim.SimDescription.Genealogy == null) return found;
+            Sims3.Gameplay.Socializing.Genealogy g = sim.SimDescription.Genealogy;
             List<Sims3.Gameplay.Socializing.Genealogy> family = new List<Sims3.Gameplay.Socializing.Genealogy>();
             if (g.Parents != null) family.AddRange(g.Parents);
             if (g.Children != null) family.AddRange(g.Children);
             if (g.Siblings != null) family.AddRange(g.Siblings);
             foreach (Sims3.Gameplay.Socializing.Genealogy member in family)
             {
-                Sims3.Gameplay.CAS.SimDescription d = member == null ? null : member.SimDescription;
-                Sim sim = d == null ? null : d.CreatedSim;
-                if (sim == null || sim == culprit || sim == victim || !EmotionEngine.CanFeel(sim)) continue;
+                Sim s = member == null || member.SimDescription == null ? null : member.SimDescription.CreatedSim;
+                if (s != null && s != sim && !found.Contains(s) && EmotionEngine.CanFeel(s)) found.Add(s);
+            }
+            return found;
+        }
+
+        // Parents, enfants, freres et soeurs retiennent les grands moments des leurs.
+        public static void TellFamily(Sim sim, MemoryKind news)
+        {
+            if (!Main.kFamilyNews || !EmotionEngine.CanFeel(sim)) return;
+            foreach (Sim member in FamilyOf(sim))
+            {
+                Sims3.Gameplay.Socializing.Relationship r = Sims3.Gameplay.Socializing.Relationship.Get(member, sim, false);
+                if (r != null && r.LTR.Liking < 0f) continue; // en froid : il n'en garde rien
+                Add(member, news, sim.SimDescription.SimDescriptionId, sim.FirstName);
+            }
+        }
+
+        // Qui trahit l'un des notres nous trahit un peu aussi.
+        public static void SpreadGrudge(Sim victim, Sim culprit)
+        {
+            if (!Main.kGrudges) return;
+            foreach (Sim sim in FamilyOf(victim))
+            {
+                Sims3.Gameplay.CAS.SimDescription d = sim.SimDescription;
+                if (sim == culprit) continue;
                 Sims3.Gameplay.Socializing.Relationship ours = Sims3.Gameplay.Socializing.Relationship.Get(sim, victim, false);
                 if (ours == null || ours.LTR.Liking < 20f) continue; // on ne prend pas le parti de quelqu'un qu'on n'aime pas
                 // L'enfant du couple reste entre les deux : pas de rancune contre son propre parent.

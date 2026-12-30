@@ -6,7 +6,9 @@ namespace EmotionsTS3
 {
     // Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes.
     public enum MemoryKind { Dispute = 0, Betrayal, FirstKiss, Marriage, Death, Birth, FamilyGrudge, FirstNight,
-        Fight = 13 } // 8 a 12 : pris par MemoryBook
+        Fight = 13, // 8 a 12 : pris par MemoryBook
+        // Etapes de la vie, puis ce qui arrive a la famille : OtherId est alors le parent concerne.
+        GrewUp = 14, Graduated, Promoted, Fired, FamilyMarriage, FamilyBirth, FamilyGraduate, FamilyFired }
 
     [Persistable]
     public class MemoryEntry
@@ -139,6 +141,7 @@ namespace EmotionsTS3
         public ulong TalkTarget;
         public int TalkKind, TalkMode;
         public float TalkHour, TalkUntil;
+        public float LastRecall;        // dernier souvenir revenu de lui-meme
         // Attirances. Les gouts sont ecrits avec 1 de plus : 0 = rien.
         public bool TastesSet;          // choisis par le joueur ; sinon tires au sort
         public bool TastesRead;         // choix faits ici, ou deja repris de l'ancien numero du Sim

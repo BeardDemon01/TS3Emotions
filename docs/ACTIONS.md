@@ -54,8 +54,15 @@ Clique sur un autre Sim. Le menu « Souvenirs... » n'apparaît que si ton Sim a
 | Émotion très forte | - | Raconter un moment fort |
 | Dispute subie | S'expliquer sur la dispute | - |
 | Dispute provoquée | S'excuser pour la dispute | - |
+| Nouvel âge | - | Parler de son nouvel âge |
+| Diplôme | - | Raconter son diplôme |
+| Promotion | - | Parler de sa promotion |
+| Perte d'emploi | - | Se confier sur la perte de son emploi |
+| Mariage, naissance ou diplôme d'un parent | Féliciter | En parler |
+| Perte d'emploi d'un parent | Offrir son soutien | Dire son inquiétude |
 
 - Une dispute, une bagarre ou une tromperie se raconte aussi à un autre Sim que le tien connaît un peu (relation d'au moins 10, ou même foyer). Il prend parti pour celui qu'il préfère. S'il croit ton Sim, son opinion de l'absent baisse et il peut répéter l'histoire. Au plus une fois toutes les 4 heures, trois fois par souvenir, et jamais deux fois au même Sim. Une rumeur s'arrête après quatre récits (`kRumors`).
+- Les Sims lancent aussi ces conversations d'eux-mêmes, joués ou non, si le libre arbitre le permet : au plus une fois toutes les 10 heures par Sim (`kMemoryRecall`, 0 pour couper).
 - Un proche est un Sim du même foyer ou une relation d'au moins 30.
 - L'autre Sim peut mal réagir : l'amitié augmente les chances, la rancune réduit celles des excuses.
 - Un même souvenir se rouvre au plus une fois par jour et trois fois en tout. Les bons souvenirs, tous les trois jours, sans autre limite.

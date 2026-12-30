@@ -39,6 +39,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 - Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
 - The game's memory book: the household's arguments, fights, betrayals, losses, grudges, first nights, creations, trait changes and very strong emotions go into it with a text and the emotion felt, without a picture so the save stays light. Memories made by the game also receive the emotion of the moment. At most 40 mod memories per Sim; past that, the least serious one goes first, an argument before a fight (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
 - Apologies, places that bring back memories, and memory anniversaries (`kDaysPerYear`).
+- In the spirit of The Sims 2: a memory can come back on its own, and the Sim talks about it to someone or thinks it over alone (`kMemoryRecall`). Growing up, graduating, being promoted or fired leaves a memory. Parents, children and siblings remember the family's weddings, births, graduations and job losses (`kFamilyNews`). Good and bad memories together give a light background mood (`kMemoryMood`). An unplayed Sim keeps at most 8 memories (`kMaxTownMemories`).
 
 ## Society
 - Rumors (`kRumors`): witnesses talk, mostly while gossiping, and the story fades or gets worse.

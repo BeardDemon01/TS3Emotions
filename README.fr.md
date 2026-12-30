@@ -39,6 +39,7 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 - Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
 - Livre « Souvenirs » du jeu : disputes, bagarres, trahisons, deuils, rancunes, premières nuits, œuvres, changements de caractère et émotions très fortes du foyer y entrent avec un texte et l'émotion ressentie, sans image pour ne pas alourdir la sauvegarde. Les souvenirs que le jeu crée reçoivent aussi l'émotion du moment. Au plus 40 souvenirs du mod par Sim ; ensuite, le moins grave s'efface le premier, une dispute avant une bagarre (`kMemoryBook`, `kMaxBookMemories`, `kStrongMemoryDays`).
 - Excuses, lieux marquants et anniversaires des souvenirs (`kDaysPerYear`).
+- À la manière des Sims 2 : un souvenir revient de lui-même, le Sim en parle à quelqu'un ou y repense seul (`kMemoryRecall`). Grandir, obtenir un diplôme, être promu ou renvoyé laisse un souvenir. Parents, enfants, frères et sœurs retiennent les mariages, naissances, diplômes et pertes d'emploi de la famille (`kFamilyNews`). L'ensemble des bons et des mauvais souvenirs donne un léger fond d'humeur (`kMemoryMood`). Un Sim non joué garde au plus 8 souvenirs (`kMaxTownMemories`).
 
 ## Société
 - Rumeurs (`kRumors`) : les témoins racontent, surtout en échangeant des potins ; l'histoire s'use ou empire.

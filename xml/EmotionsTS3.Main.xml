@@ -75,6 +75,14 @@
     <kNpcReactions value="True" />
     <!-- Interactions propres a chaque emotion forte -->
     <kMoves value="True" />
+    <!-- Souvenirs gardes par un Sim non joue -->
+    <kMaxTownMemories value="8" />
+    <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->
+    <kMemoryMood value="True" />
+    <!-- Chance (en %) qu'un souvenir revienne de lui-meme, verifiee environ toutes les 30 minutes de jeu, 10 h au moins entre deux (0 = jamais) -->
+    <kMemoryRecall value="10" />
+    <!-- Parents, enfants, freres et soeurs retiennent les grands moments de la famille -->
+    <kFamilyNews value="True" />
     <!-- Interactions propres aux souvenirs partages : au plus N dans le menu (0 = aucune) -->
     <kMemoryTalks value="3" />
     <!-- Interactions "Attirances..." entre adultes -->

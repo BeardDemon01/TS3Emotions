@@ -70,6 +70,10 @@
     <kNpcReactions value="True" />
     <!-- Interactions propres a chaque emotion forte -->
     <kMoves value="True" />
+    <!-- Actions en solo, possibles seulement sous certaines emotions -->
+    <kEmotionActions value="True" />
+    <!-- Sport, musique, jardinage, calins... agissent sur l'emotion -->
+    <kActionEffects value="True" />
     <!-- Seance de therapie a l'hopital -->
     <kTherapy value="True" />
     <kTherapyCost value="150" />

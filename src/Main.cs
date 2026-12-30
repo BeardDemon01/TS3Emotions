@@ -48,6 +48,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kEvolution = true;
         [Tunable] public static bool kNpcReactions = true;
         [Tunable] public static bool kMoves = true;
+        [Tunable] public static bool kEmotionActions = true;
+        [Tunable] public static bool kActionEffects = true;
         [Tunable] public static bool kTherapy = true;
         [Tunable] public static int kTherapyCost = 150;
         [Tunable] public static bool kWalkStyles = true;
@@ -96,6 +98,8 @@ namespace EmotionsTS3
                 sRound.Clear();
                 Intimacy.Reset();
                 Keepsakes.Reset();
+                SoloActs.Reset();
+                ActionEffects.Reset();
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
@@ -123,6 +127,7 @@ namespace EmotionsTS3
                 EventTracker.AddListener(EventTypeId.kWorkedOnNovel, new ProcessEventDelegate(OnRelief));
                 EventTracker.AddListener(EventTypeId.kHadBaby, new ProcessEventDelegate(OnHadBaby));
                 EventTracker.AddListener(EventTypeId.kMarriage, new ProcessEventDelegate(OnMarriage));
+                ActionEffects.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
                 EmotionHud.Start();
@@ -148,6 +153,8 @@ namespace EmotionsTS3
             sWaiting.Clear();
             Intimacy.Reset();
             Keepsakes.Reset();
+            SoloActs.Reset();
+            ActionEffects.Reset();
             if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
             Store.Clear();
             Store.sDisabled = false;
@@ -333,6 +340,7 @@ namespace EmotionsTS3
                 float liking = rel == null ? 0f : rel.LTR.Liking;
                 if (state.Pressure > 0f && liking >= 60f) Drama.Relieve(sim, 10f); // parler a un vrai ami soulage
                 Wishes.FromSocial(sim, state, social.SocialName, liking);
+                if (social.WasRecipient) ActionEffects.OnReceived(sim, other, social.SocialName);
                 if (!social.WasRecipient)
                 {
                     Moves.OnSocial(sim, state, other, social.SocialName);

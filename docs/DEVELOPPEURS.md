@@ -111,6 +111,8 @@ Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 | Interactions propres, démarche | `src/Moves.cs`, et le texte `Move21` |
 | Contagion, travail, valeur des œuvres | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` dans `src/EmotionCore.cs` |
 | Envies du moment | `Wishes.For` dans `src/Life.cs` |
+| Action en solo réservée à l'émotion | `Solo` dans `src/ActionCore.cs`, `Gestures` dans `src/Actions.cs`, et les textes `Solo21`, `SoloDone21` |
+| Activités qui la donnent ou l'apaisent | `sRules` dans `src/ActionCore.cs` |
 | Ambiance du foyer | `HomeMood.Radiate` dans `src/Society.cs` |
 
 Une sauvegarde faite avec cette émotion ne doit pas être rouverte avec une version du mod qui ne la connaît pas.

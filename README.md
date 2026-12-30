@@ -46,6 +46,11 @@ Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. E
 - Frise de vie, interactions propres à chaque émotion (`kMoves`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
+## Actions et émotions
+- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim > « Émotions... ». Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément. L'action est grisée si l'émotion est trop faible ou si elle a servi il y a moins de 12 heures. Un Sim qui n'a personne vers qui aller peut aussi la faire de lui-même.
+- Activités qui agissent sur l'émotion (`kActionEffects`) : sport, méditation, nage, danse, bain, lecture, peinture, musique, jardinage, pêche, jeux, télé, étoiles, ménage, réparation, progrès, discours, recueillement, et les câlins, compliments ou blagues reçus. Une activité apaise d'abord ce qu'elle sait apaiser ; sinon, elle donne sa propre émotion. Il faut une vraie séance, et l'effet revient au plus toutes les 6 heures.
+- Règles et dosages : `src/ActionCore.cs`.
+
 ## Interface
 Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau. Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`. Images : `tools/make_icons.py` et `tools/make_plates.py`.
 
@@ -63,6 +68,8 @@ Un autre mod peut classer ses propres moodlets, sans code et sans toucher à cel
 Tests des classements : `mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe`
 
 Tests du calcul : `mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe`
+
+Tests des actions : `mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe`
 
 Textes français et anglais : `python3 tools/check_strings.py`
 

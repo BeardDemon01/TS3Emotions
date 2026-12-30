@@ -16,6 +16,7 @@ namespace EmotionsTS3
             sim.AddInteraction(JournalAction.Singleton, true);
             sim.AddInteraction(LifeAction.Singleton, true);
             sim.AddInteraction(MoveAction.Singleton, true);
+            sim.AddInteraction(SoloAction.Singleton, true);
             sim.AddInteraction(ToggleAction.Singleton, true);
         }
     }

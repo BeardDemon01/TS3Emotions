@@ -133,6 +133,8 @@ Optional, without which the emotion exists but has no particular effect:
 | Own interactions, walk style | `src/Moves.cs`, and the `Move21` text |
 | Contagion, work, value of works of art | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` in `src/EmotionCore.cs` |
 | Wishes | `Wishes.For` in `src/Life.cs` |
+| Solo action reserved for the emotion | `Solo` in `src/ActionCore.cs`, `Gestures` in `src/Actions.cs`, and the texts `Solo21`, `SoloDone21` |
+| Activities that give or soothe it | `sRules` in `src/ActionCore.cs` |
 | Home mood | `HomeMood.Radiate` in `src/Society.cs` |
 
 A save made with this emotion must not be opened again with a version of the mod that does not know it.

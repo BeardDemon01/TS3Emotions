@@ -28,7 +28,12 @@ namespace EmotionsTS3
 
             Sim target;
             string social = Choose(sim, state, now, out target);
-            if (social == null || target == null || ActionData.Get(social) == null) return;
+            if (social == null || target == null)
+            {
+                if (SoloActs.PushAutonomous(sim)) state.LastNudge = now; // personne vers qui aller : il vit l'emotion seul
+                return;
+            }
+            if (ActionData.Get(social) == null) return;
 
             InteractionInstance instance = new SocialInteractionA.Definition(social, null, null, false)
                 .CreateInstance(target, sim, new InteractionPriority(InteractionPriorityLevel.Autonomous), true, true);

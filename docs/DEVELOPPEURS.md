@@ -156,16 +156,17 @@ GitHub compile aussi le package à chaque pull request et à chaque mise à jour
 | Icônes et plaques | `tools/make_icons.py`, puis `tools/make_plates.py` (avec Pillow) |
 
 ### Tester
-Calcul des émotions, classements, actions, puis textes français et anglais :
+Calcul des émotions, classements, actions, attirances, puis textes français et anglais :
 
 ```bash
 mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
 mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
 mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe
+mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
 python3 tools/check_strings.py
 ```
 
-GitHub lance ces quatre contrôles à chaque pull request, et avant chaque release.
+GitHub lance ces cinq contrôles à chaque pull request, et avant chaque release.
 
 Banc d'essai : `tests/banc` exécute le mod avec le vrai code de moodlets du jeu (`Pub.cs` prépare une copie locale des DLL). Il se lance à la main.
 

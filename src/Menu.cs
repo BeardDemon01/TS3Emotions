@@ -12,6 +12,7 @@ namespace EmotionsTS3
 {
     // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
     // Souvenirs... seulement si ces deux Sims ont un souvenir dont parler (MemoryTalks.cs).
+    // Attirances... seulement entre adultes qui ont quelque chose a s'en dire (TasteTalks.cs).
     // L'etat du Sim s'ouvre d'un clic sur la plaque ; la desinstallation est dans le menu du jeu (GameMenus.cs).
     public static class EmotionMenu
     {
@@ -20,6 +21,7 @@ namespace EmotionsTS3
             if (sim == null || sim.SimDescription == null || !sim.SimDescription.IsHuman) return;
             sim.AddInteraction(MoveAction.Singleton, true);
             sim.AddInteraction(MemoryTalkAction.Singleton, true);
+            sim.AddInteraction(TasteTalkAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
         }
 
@@ -27,7 +29,8 @@ namespace EmotionsTS3
         public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
 
         // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
-        public static void OpenJournal()
+        // Pour un adulte, deux lignes : son etat, ou ses attirances. Les autres n'ont que leur etat.
+        public static void OpenPlate()
         {
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
             {
@@ -35,6 +38,12 @@ namespace EmotionsTS3
                 {
                     Sim sim = Sim.ActiveActor;
                     if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.CanFeel(sim)) return;
+                    if (Main.kAttraction && Intimacy.Adult(sim))
+                    {
+                        int choice = PopupMenu.Show(new string[] { EmotionText.Get("PlateState", sim.FirstName), EmotionText.Get("PlateTastes") }, UIManager.GetCursorPosition());
+                        if (choice == 1) TasteWindow.Open(sim.SimDescription);
+                        if (choice != 0) return;
+                    }
                     SimpleMessageDialog.Show(EmotionText.Get("Title"), Journal(sim));
                 }
                 catch (Exception ex) { Main.Error(ex); }

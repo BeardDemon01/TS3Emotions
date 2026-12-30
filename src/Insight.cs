@@ -46,6 +46,9 @@ namespace EmotionsTS3
             string name = EmotionText.Name(guess, sure ? s.Level : 1, target.IsFemale);
             string text = EmotionText.Get(sure ? "Is" : "Seems", target.FirstName, Lower(name));
             if (sure && !plain && s.Level > 0 && s.Cause.Length > 0) text += "\n" + EmotionText.Get("MainCause", s.Cause);
+            // Ce qu'il lui a deja confie.
+            if (Main.kAttraction && Intimacy.Adult(viewer) && Intimacy.Adult(target) && Store.Get(viewer.SimDescription.SimDescriptionId).KnownTastes.Contains(target.SimDescription.SimDescriptionId))
+                text += "\n" + EmotionText.Get("Tastes", Tastes.LikesText(target.SimDescription), Tastes.OffText(target.SimDescription));
             return text;
         }
 

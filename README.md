@@ -23,7 +23,7 @@ Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon
 Do not go back to version 0.7.0 or older with a save that contains an emotion added by another mod.
 
 ## Checking that it works
-1. Click the emotion plate under the portrait: a window opens with their state.
+1. Click the emotion plate under the portrait: a window opens with their state. For an adult, choose "...'s state" first.
 2. Have one Sim insult another: an "Argument" memory should appear in the memory book of whoever is in your household. The book goes from oldest to newest, so look at the last page.
 3. Save and restart: the memory should still be there.
 
@@ -49,7 +49,10 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Pr
 ## Between adults
 Only for young adults and older, in both directions, and never between blood relatives. Children and teens keep the all-ages emotions.
 - Five emotions: Desire, In Love, Jealous, Craving, Fulfilled.
-- Attraction (`kAttraction`): two turn-ons and one turn-off for each Sim, shown when you click the emotion plate.
+- Turn-ons and turn-off (`kAttraction`): up to two things a Sim likes and one that puts them off, from 38 criteria. Hair and eye color, build, beard, glasses, jewelry, outfit, personality, talents, success... Drawn at random for each Sim, or chosen by you. A Sim is never randomly put off by someone's looks.
+- Orientation: men, women, both, nobody, or let the game decide; and desire and love, asexual or aromantic. It comes before tastes, and your choice always wins. An advance outside a Sim's orientation never causes a hostile reaction from the mod.
+- Where to choose: in CAS, the "Attraction" button beside the favorites (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`) or the "..." button; in game, the emotion plate > "Attraction and Orientation".
+- "Attraction..." conversations (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.
 - Built-up desire (`kLibido`): it rises as the days go by, and the night can be steamy, pleasant or disappointing.
 - Jealousy (`kJealousy`): a doubt, then a question, then a scene, justified or not.
 
@@ -70,8 +73,8 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 
 ## Menus
 - On a Sim: only the menu for the current emotion ("Sadness...", "Anger..."). If there is nothing to do with that emotion, there is no menu.
-- On another Sim: "Memories...", only if the two have a memory to talk about.
-- The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline.
+- On another Sim: "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
+- The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline. For an adult, it also offers their turn-ons and orientation.
 - Memories: in the game's memory book.
 - The game's "..." button: stop or resume the mod's memories in the book, prepare to uninstall, or turn the mod back on.
 
@@ -88,5 +91,6 @@ Another mod can sort its own moodlets and add emotions, without code and without
 
 ## Known limits
 - Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.
+- Attraction choices stay in the save: a Sim exported to another game loses them.
 - Pronounced walk styles require the expansion pack that contains them.
 - Memories made while traveling may be lost on the way back.

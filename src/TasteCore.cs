@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+
+namespace EmotionsTS3
+{
+    // Qui attire ce Sim. Auto = ce que le jeu en sait deja. Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes.
+    public enum Attracted { Auto = 0, Men, Women, Both, Nobody }
+
+    // Comment il aime. Meme regle.
+    public enum LoveStyle { Full = 0, Asexual, Aromantic }
+
+    // Ce qui peut plaire ou refroidir. Aucune reference au jeu : teste par tests/TasteTests.cs.
+    // La couleur de peau n'est volontairement pas un critere, ni l'orientation : elle passe avant, dans Orientation.
+    public static class TasteRules
+    {
+        // Ne pas changer les numeros : ils sont dans les sauvegardes.
+        public const int Hair = 13, Eyes = 19, Beard = 24, Glasses = 25, Jewels = 26, Makeup = 27, Dressy = 28;
+        public const int Count = 38;
+
+        // Au hasard : une chose qui se voit, un trait de caractere, et ce qui refroidit n'est jamais physique.
+        // Le joueur, lui, choisit parmi tout.
+        private static readonly int[] sLooks = new int[] { 0, 1, 2, 13, 14, 15, 16, 19, 20, 21, 25 };
+        private static readonly int[] sInside = new int[] { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 30, 31, 34 };
+        private static readonly int[] sTurnOffs = new int[] { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 30, 33, 34, 36, 37 };
+
+        public static bool IsLook(int taste) { return taste >= 0 && taste <= 2 || taste >= Hair && taste <= Dressy; }
+
+        public static void Draw(ulong id, out int first, out int second, out int turnOff)
+        {
+            first = sLooks[EmotionResolver.Mix(id, 1) % (uint)sLooks.Length];
+            second = sInside[EmotionResolver.Mix(id, 2) % (uint)sInside.Length];
+            uint n = EmotionResolver.Mix(id, 3);
+            do turnOff = sTurnOffs[n++ % (uint)sTurnOffs.Length]; while (turnOff == second);
+        }
+
+        // ----- Orientation -----
+
+        public static bool Includes(Attracted a, bool male)
+        {
+            return a == Attracted.Both || a == (male ? Attracted.Men : Attracted.Women);
+        }
+
+        // Meme calcul que CheckAutonomousGenderPreference, pour un seul des deux Sims.
+        public static bool GameWants(int preference, bool sameSex, bool sameSexAllowed)
+        {
+            return preference > 0 || preference == 0 && (!sameSex || sameSexAllowed);
+        }
+
+        public static bool Desires(Attracted a, LoveStyle s) { return a != Attracted.Nobody && s != LoveStyle.Asexual; }
+        public static bool FallsInLove(Attracted a, LoveStyle s) { return a != Attracted.Nobody && s != LoveStyle.Aromantic; }
+
+        // Ce que devient une emotion d'adulte pour ce Sim : jamais un malaise, seulement une autre facon de vivre le moment.
+        public static Emotion Suit(Emotion e, bool desires, bool loves)
+        {
+            switch (Emotions.Base(e))
+            {
+                case Emotion.Desire: return desires ? e : loves ? Emotion.Flirty : Emotion.Happy;
+                case Emotion.Craving: return desires ? e : Emotion.Fine;
+                case Emotion.Fulfilled: return desires ? e : Emotion.Happy;
+                case Emotion.InLove: return loves ? e : Emotion.Happy;
+            }
+            return e;
+        }
+
+        // ----- Couleurs, d'apres ce que le jeu affiche -----
+
+        private static void Hsv(int r, int g, int b, out float h, out float s, out float v)
+        {
+            float max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b)), d = max - min;
+            v = max / 255f;
+            s = max <= 0f ? 0f : d / max;
+            if (d <= 0f) h = 0f;
+            else if (max == r) h = 60f * (g - b) / d;
+            else if (max == g) h = 60f * (b - r) / d + 120f;
+            else h = 60f * (r - g) / d + 240f;
+            if (h < 0f) h += 360f;
+        }
+
+        // Blonds, bruns, noirs, roux, gris ou blancs, couleur vive.
+        public static int HairOf(int r, int g, int b)
+        {
+            float h, s, v;
+            Hsv(r, g, b, out h, out s, out v);
+            if (v < 0.16f) return Hair + 2;
+            if (s < 0.16f) return v < 0.35f ? Hair + 2 : Hair + 4;
+            if (h > 60f && h < 340f) return v < 0.22f ? Hair + 2 : Hair + 5;
+            if (h >= 340f || h < 8f) return v < 0.45f ? Hair + 1 : s > 0.75f ? Hair + 5 : Hair + 3;
+            if (h < 24f && s >= 0.6f && v >= 0.4f) return Hair + 3;
+            return v >= 0.58f ? Hair : Hair + 1;
+        }
+
+        // Bleus, verts, marron, gris, couleur etonnante.
+        public static int EyesOf(int r, int g, int b)
+        {
+            float h, s, v;
+            Hsv(r, g, b, out h, out s, out v);
+            if (s < 0.14f) return v < 0.18f ? Eyes + 2 : Eyes + 3;
+            if (h >= 170f && h < 260f) return Eyes;
+            if (h >= 62f && h < 170f) return Eyes + 1;
+            if (h >= 12f && h < 62f) return v > 0.85f && s > 0.75f ? Eyes + 4 : Eyes + 2; // jaune vif : pas des yeux marron
+            return v < 0.35f ? Eyes + 2 : Eyes + 4;
+        }
+
+        // ----- Reponses -----
+
+        public static float AskChance(float liking) { return Math.Max(25f, Math.Min(95f, 50f + liking * 0.5f)); }
+        public static bool Shares(float attraction) { return attraction >= 45f; }
+    }
+}

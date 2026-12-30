@@ -40,7 +40,9 @@ namespace EmotionsTS3
         private static void Compute(Sim sim)
         {
             float now = Now();
+            Tastes.StateOf(sim.SimDescription); // reprend les choix faits dans le CAS
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
+            Orientation.Apply(sim.SimDescription, state);
 
             // On ne ressent rien en dormant. L'emotion et son heure sont gardees : au reveil, la nuit l'aura attenuee.
             if (sim.IsSleeping)
@@ -78,7 +80,7 @@ namespace EmotionsTS3
             Keepsakes.AddContributions(sim, state, now, list);
             Intimacy.AddContributions(sim, state, now, hours, list);
             Feelings.AddContributions(state, now, list);
-            if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(list);
+            if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(list); else Orientation.KeepSuitable(state, list);
             foreach (Contribution c in list)
             {
                 c.Weight *= TraitFactor(sim, c.Emotion);

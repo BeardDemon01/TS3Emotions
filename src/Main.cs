@@ -52,6 +52,10 @@ namespace EmotionsTS3
         [Tunable] public static bool kNpcReactions = true;
         [Tunable] public static bool kMoves = true;
         [Tunable] public static int kMemoryTalks = 3;
+        [Tunable] public static bool kTasteTalks = true;
+        [Tunable] public static bool kCasButton = true;
+        [Tunable] public static float kCasButtonOffsetX = 0f;
+        [Tunable] public static float kCasButtonOffsetY = 0f;
         [Tunable] public static bool kEmotionActions = true;
         [Tunable] public static bool kActionEffects = true;
         [Tunable] public static bool kTherapy = true;
@@ -101,6 +105,7 @@ namespace EmotionsTS3
                 sTownIndex = 0;
                 sRound.Clear();
                 Intimacy.Reset();
+                TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
                 ActionEffects.Reset();
@@ -160,6 +165,7 @@ namespace EmotionsTS3
             sRound.Clear(); // ne pas retenir en memoire les Sims et objets de l'ancien monde
             sWaiting.Clear();
             Intimacy.Reset();
+            TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
             ActionEffects.Reset();
@@ -353,6 +359,7 @@ namespace EmotionsTS3
                     sTalkTo = other.SimDescription.SimDescriptionId;
                     sTalkHour = EmotionEngine.Now();
                 }
+                bool tasted = !talked && !social.WasRecipient && EmotionEngine.CanFeel(other) && TasteTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
                 if (!social.WasAccepted) return ListenerAction.Keep;
 
                 if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
@@ -375,7 +382,11 @@ namespace EmotionsTS3
                 if (!social.WasRecipient)
                 {
                     Moves.OnSocial(sim, state, other, social.SocialName);
-                    if (Intimacy.IsAmorous(social.SocialName)) Intimacy.NoticeFlirt(sim, other);
+                    if (Intimacy.IsAmorous(social.SocialName))
+                    {
+                        Intimacy.NoticeFlirt(sim, other);
+                        if (!tasted) TasteTalks.OnFlirt(sim, other);
+                    }
                 }
             }
             catch (Exception ex) { Error(ex); }

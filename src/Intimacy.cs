@@ -5,7 +5,6 @@ using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Core;
-using Sims3.Gameplay.Skills;
 using Sims3.Gameplay.Socializing;
 using Sims3.SimIFace;
 using Sims3.UI;
@@ -16,8 +15,6 @@ namespace EmotionsTS3
     // sans lien de sang, et le jeu doit autoriser la romance entre eux. Tout passe par Adult et Compatible.
     public static class Intimacy
     {
-        private const int kTastes = 13;
-
         public static bool Adult(Sim sim)
         {
             return EmotionEngine.CanFeel(sim) && sim.SimDescription.YoungAdultOrAbove;
@@ -29,7 +26,9 @@ namespace EmotionsTS3
             SimDescription x = a.SimDescription, y = b.SimDescription;
             if (x.Genealogy != null && y.Genealogy != null && x.Genealogy.IsBloodRelated(y.Genealogy)) return false;
             if (!x.CanHaveRomanceWith(y)) return false;
-            return x.Partner == y || x.CheckAutonomousGenderPreference(y);
+            // Une orientation choisie par le joueur l'emporte, meme sur un couple existant.
+            if (x.Partner == y && !Orientation.Chosen(Tastes.StateOf(x)) && !Orientation.Chosen(Tastes.StateOf(y))) return true;
+            return Orientation.Wants(x, y) && Orientation.Wants(y, x);
         }
 
         // Chez les plus jeunes, on revient aux emotions tout public d'avant.
@@ -42,61 +41,13 @@ namespace EmotionsTS3
             }
         }
 
-        // ----- Gouts : deux choses qui plaisent, une qui refroidit -----
-
-        public static void Tastes(ulong id, out int first, out int second, out int turnOff)
-        {
-            first = (int)(EmotionResolver.Mix(id, 1) % kTastes);
-            second = (first + 1 + (int)(EmotionResolver.Mix(id, 2) % (kTastes - 1))) % kTastes;
-            // Ce qui refroidit est toujours un trait de caractere, jamais un physique.
-            turnOff = 3 + (int)(EmotionResolver.Mix(id, 3) % (kTastes - 3));
-            while (turnOff == first || turnOff == second) turnOff = turnOff == kTastes - 1 ? 3 : turnOff + 1;
-        }
-
-        public static string TasteName(int taste) { return EmotionText.Get("Taste" + taste); }
-
-        private static bool Any(TraitManager t, params TraitNames[] names)
-        {
-            if (t == null) return false;
-            foreach (TraitNames n in names) if (t.HasElement(n)) return true;
-            return false;
-        }
-
-        private static bool Skilled(Sim sim, params SkillNames[] names)
-        {
-            if (sim.SkillManager == null) return false;
-            foreach (SkillNames n in names) if (sim.SkillManager.GetSkillLevel(n) >= 5) return true;
-            return false;
-        }
-
-        public static bool Has(Sim sim, int taste)
-        {
-            TraitManager t = sim.TraitManager;
-            SimDescription d = sim.SimDescription;
-            switch (taste)
-            {
-                case 0: return Any(t, TraitNames.Athletic) || Skilled(sim, SkillNames.Athletic);
-                case 1: return d.Weight >= 0.3f;
-                case 2: return d.Weight <= -0.3f;
-                case 3: return Any(t, TraitNames.GoodSenseOfHumor, TraitNames.PartyAnimal, TraitNames.Childish);
-                case 4: return Any(t, TraitNames.Genius, TraitNames.BookWorm) || Skilled(sim, SkillNames.Logic);
-                case 5: return Any(t, TraitNames.Artistic) || Skilled(sim, SkillNames.Painting, SkillNames.Guitar, SkillNames.Writing);
-                case 6: return Any(t, TraitNames.MeanSpirited, TraitNames.HotHeaded, TraitNames.Rebellious, TraitNames.Daredevil);
-                case 7: return Any(t, TraitNames.Good, TraitNames.Friendly, TraitNames.Nurturing);
-                case 8: return Any(t, TraitNames.Charismatic) || Skilled(sim, SkillNames.Charisma);
-                case 9: return Any(t, TraitNames.NaturalCook) || Skilled(sim, SkillNames.Cooking);
-                case 10: return Any(t, TraitNames.Ambitious, TraitNames.Workaholic, TraitNames.Perfectionist);
-                case 11: return Any(t, TraitNames.Shy, TraitNames.Loner);
-                case 12: return Any(t, TraitNames.Flirty, TraitNames.GreatKisser, TraitNames.HopelessRomantic);
-            }
-            return false;
-        }
+        // ----- Attirance (les gouts et l'orientation sont dans Tastes.cs) -----
 
         // Parente, gouts, traits et competences changent lentement : une heure de memoire par couple.
         private struct Known { public float Value; public float Hour; }
         private static readonly Dictionary<ulong, Dictionary<ulong, Known>> sKnown = new Dictionary<ulong, Dictionary<ulong, Known>>();
 
-        public static void Reset() { sKnown.Clear(); }
+        public static void Reset() { sKnown.Clear(); Tastes.Reset(); }
 
         // 0 a 100 : ce que a ressent pour b. L'inverse peut etre tres different.
         public static float Attraction(Sim a, Sim b)
@@ -123,12 +74,12 @@ namespace EmotionsTS3
         {
             if (!Compatible(a, b)) return 0f;
             ulong id = a.SimDescription.SimDescriptionId;
-            int one, two, off;
-            Tastes(id, out one, out two, out off);
+            int likes, dislikes;
+            Tastes.Compare(a, b, out likes, out dislikes);
             Relationship rel = Relationship.Get(a, b, false);
             float chemistry = (EmotionResolver.Mix(id, b.SimDescription.SimDescriptionId) % 1000) / 1000f;
             return EmotionResolver.Attraction(chemistry, rel != null && rel.AreAttracted,
-                (Has(b, one) ? 1 : 0) + (Has(b, two) ? 1 : 0), Has(b, off) ? 1 : 0,
+                likes, dislikes,
                 rel == null ? 0f : rel.LTR.Liking, rel != null && rel.AreRomantic());
         }
 
@@ -145,7 +96,7 @@ namespace EmotionsTS3
             if (!Adult(sim)) { state.Libido = 0f; state.Doubt = 0f; return; }
             Sim partner = PartnerOf(sim);
             if (state.LastUpdate < 0f) state.Libido = EmotionResolver.Mix(sim.SimDescription.SimDescriptionId, 5) % 50; // tout le monde ne part pas du meme point
-            if (Main.kLibido) Grow(sim, state, hours); else state.Libido = 0f;
+            if (Main.kLibido && Orientation.Desires(state)) Grow(sim, state, hours); else state.Libido = 0f;
 
             Sim best = null;
             float strongest = 0f;
@@ -163,7 +114,10 @@ namespace EmotionsTS3
             if (w > 0f)
             {
                 // En manque et en bonne compagnie : le manque devient du desir.
-                list.Add(new Contribution(EmotionText.Get("DesireLabel", best.FirstName), Emotion.Desire, w + need * 0.6f, false));
+                int charm = Tastes.Charm(sim, best);
+                string why = EmotionText.Get("DesireLabel", best.FirstName);
+                if (charm >= 0) why = EmotionText.Get("DesireWhy", why, Tastes.Name(charm));
+                list.Add(new Contribution(why, Emotion.Desire, w + need * 0.6f, false));
             }
             else if (need > 0f) list.Add(new Contribution(EmotionText.Get("CravingLabel"), Emotion.Craving, need, false));
 
@@ -277,7 +231,7 @@ namespace EmotionsTS3
             state.LastDoubtTalk = now;
             if (sim.IsSelectable && Main.kChoices) { Simulator.AddObject(new DoubtTask(sim, partner)); return; }
             // Les autres reagissent selon leur caractere.
-            if (Any(sim.TraitManager, TraitNames.HotHeaded, TraitNames.MeanSpirited, TraitNames.Dramatic, TraitNames.Neurotic) || state.Doubt >= 95f) Confront(sim, state, partner);
+            if (Tastes.Any(sim.TraitManager, TraitNames.HotHeaded, TraitNames.MeanSpirited, TraitNames.Dramatic, TraitNames.Neurotic) || state.Doubt >= 95f) Confront(sim, state, partner);
             else Drama.AddPressure(state, 20f);
         }
 
@@ -319,15 +273,14 @@ namespace EmotionsTS3
             string text = "";
             if (Main.kAttraction)
             {
-                int one, two, off;
-                Tastes(sim.SimDescription.SimDescriptionId, out one, out two, out off);
-                text += "\n" + EmotionText.Get("Tastes", TasteName(one), TasteName(two), TasteName(off));
+                text += "\n" + EmotionText.Get("Tastes", Tastes.LikesText(sim.SimDescription), Tastes.OffText(sim.SimDescription));
+                if (Orientation.Chosen(state)) text += "\n" + EmotionText.Get("OrientationNow", Orientation.Describe(state));
                 Sim best = null;
                 float strongest = 0f;
                 foreach (Sim other in Drama.RoomMates(sim)) { float a = Attraction(sim, other); if (a > strongest) { strongest = a; best = other; } }
                 if (best != null) text += "\n" + EmotionText.Get("AttractionNow", best.FirstName, ((int)strongest).ToString());
             }
-            if (Main.kLibido) text += "\n" + EmotionText.Get("LibidoNow", ((int)state.Libido).ToString());
+            if (Main.kLibido && Orientation.Desires(state)) text += "\n" + EmotionText.Get("LibidoNow", ((int)state.Libido).ToString());
             if (state.Doubt >= 10f) text += "\n" + EmotionText.Get("DoubtNow", ((int)state.Doubt).ToString());
             return text;
         }

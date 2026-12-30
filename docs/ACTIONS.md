@@ -60,6 +60,19 @@ Clique sur un autre Sim. Le menu « Souvenirs... » n'apparaît que si ton Sim a
 - L'autre Sim peut mal réagir : l'amitié augmente les chances, la rancune réduit celles des excuses.
 - Un même souvenir se rouvre au plus une fois par jour et trois fois en tout. Les bons souvenirs, tous les trois jours, sans autre limite.
 
+## Interactions sur les attirances
+Clique sur un autre Sim. Le menu « Attirances... » n'apparaît qu'entre jeunes adultes et plus, et seulement s'il y a quelque chose à dire (`kTasteTalks`).
+
+| Interaction | Quand | Effet |
+|---|---|---|
+| Demander ce qui l'attire | Relation d'au moins 10, hors famille | Ses goûts sont connus, et s'affichent au survol |
+| Avouer un faible (« les yeux verts »...) | L'autre a ce qui plaît à ton Sim | L'autre gagne en confiance |
+| Avouer son attirance | Forte attirance, pas encore en couple | Partagée : amour des deux côtés. Sinon : un peu de gêne, sans perte de relation |
+| Parler de son orientation | Tu as choisi une orientation, et relation d'au moins 20 ou même foyer | Toujours bien reçu ; ton Sim est soulagé et confiant |
+
+- Les deux interactions du milieu respectent l'orientation des deux Sims.
+- La drague ordinaire du jeu compte aussi : elle plaît davantage venant de quelqu'un qui a ce qui attire, et moins venant de quelqu'un qui a ce qui refroidit.
+
 ## Activités qui agissent sur l'émotion
 Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne.
 

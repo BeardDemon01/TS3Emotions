@@ -23,7 +23,7 @@ Télécharge `EmotionsTS3.package` depuis les [releases](https://github.com/Bear
 Ne reviens pas à la version 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
 
 ## Vérifier
-1. Clique sur la plaque de l'émotion, sous le portrait : une fenêtre s'ouvre avec son état.
+1. Clique sur la plaque de l'émotion, sous le portrait : une fenêtre s'ouvre avec son état. Pour un adulte, choisis d'abord « État de... ».
 2. Fais insulter un Sim par un autre : un souvenir « Dispute » doit apparaître dans le livre « Souvenirs » de ceux qui sont du foyer. Le livre est rangé du plus ancien au plus récent : regarde la dernière page.
 3. Sauvegarde, relance : le souvenir doit être toujours là.
 
@@ -49,7 +49,10 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 ## Entre adultes
 Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. Enfants et ados gardent les émotions d'avant.
 - Cinq émotions : Désir, Amour, Jalousie, Manque, Comblé.
-- Attirance (`kAttraction`) : deux choses qui plaisent et une qui refroidit, propres à chaque Sim, visibles d'un clic sur la plaque de l'émotion.
+- Attirances et répulsion (`kAttraction`) : jusqu'à deux choses qui plaisent et une qui refroidit, parmi 38 critères. Couleur des cheveux et des yeux, silhouette, barbe, lunettes, bijoux, tenue, caractère, talents, réussite... Tirées au sort pour chaque Sim, ou choisies par toi. Un Sim ne reçoit jamais au hasard un physique qui le refroidit.
+- Orientation : hommes, femmes, les deux, personne, ou laisser le jeu décider ; et désir et amour, asexualité ou aromantisme. Elle passe avant les goûts, et ton choix l'emporte toujours. Une avance hors de l'orientation d'un Sim ne provoque aucune réaction hostile du mod.
+- Où choisir : dans le CAS, bouton « Attirances » à côté des favoris (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`) ou bouton « ... » ; en jeu, plaque de l'émotion > « Attirances et orientation ».
+- Conversations « Attirances... » (`kTasteTalks`) : demander ce qui attire, avouer un faible, avouer son attirance, parler de son orientation.
 - Désir accumulé (`kLibido`) : il monte avec les jours, et la nuit peut être torride, agréable ou décevante.
 - Jalousie (`kJealousy`) : un doute, puis une question, puis une crise, fondée ou non.
 
@@ -70,8 +73,8 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 
 ## Menus
 - Sur un Sim : seulement le menu de l'émotion du moment (« Tristesse... », « Colère... »). Rien à faire de cette émotion, pas de menu.
-- Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler.
-- État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie.
+- Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
+- État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie. Pour un adulte, elle propose aussi ses attirances et son orientation.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
 - Bouton « ... » du jeu : couper ou remettre les souvenirs du mod dans le livre, préparer la désinstallation, ou réactiver le mod.
 
@@ -88,5 +91,6 @@ Un autre mod peut classer ses propres moodlets et ajouter des émotions, sans co
 
 ## Limites
 - Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.
+- Les choix d'attirances restent dans la sauvegarde : un Sim exporté vers une autre partie les perd.
 - Les démarches marquées demandent l'extension qui les contient.
 - Les souvenirs créés pendant un voyage peuvent être perdus au retour.

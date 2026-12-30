@@ -16,7 +16,6 @@ namespace EmotionsTS3
 
         private static ObjectGuid sTask = ObjectGuid.InvalidObjectGuid;
         private static SimDisplay sOwner;      // panneau auquel la plaque est accrochee
-        private static Layout sPlateLayout, sLabelLayout;
         private static Text sPlate, sLabel;
         private static string sShown = "";
         private static bool sTinted;
@@ -83,16 +82,14 @@ namespace EmotionsTS3
         private static void Forget()
         {
             sOwner = null;
-            sPlateLayout = null;
-            sLabelLayout = null;
             sPlate = null;
             sLabel = null;
             sShown = "";
         }
 
-        private static Text Create(SimDisplay hud, out Layout layout)
+        public static Text Create(WindowBase parent)
         {
-            layout = UIManager.LoadLayoutAndAddToWindow(ResourceKey.CreateUILayoutKey(SimpleTextTooltip.kLayoutName, 0), hud);
+            Layout layout = UIManager.LoadLayoutAndAddToWindow(ResourceKey.CreateUILayoutKey(SimpleTextTooltip.kLayoutName, 0), parent);
             Text text = layout == null ? null : layout.GetWindowByExportID(SimpleTextTooltip.kTooltipWinExportID) as Text;
             if (text == null) return null;
             text.IgnoreMouse = true; // les clics continuent d'atteindre le portrait
@@ -106,12 +103,12 @@ namespace EmotionsTS3
             {
                 if (args.MouseKey != MouseKeys.kMouseLeft) return;
                 args.Handled = true;
-                EmotionMenu.OpenJournal();
+                EmotionMenu.OpenPlate();
             }
             catch (Exception ex) { Main.Error(ex); }
         }
 
-        private static bool SetBackground(Text window, string png)
+        public static bool SetBackground(Text window, string png)
         {
             UIImage image = UIManager.LoadUIImage(ResourceKey.CreatePNGKey(png, 0));
             DrawableBase drawable = window.Drawable;
@@ -131,7 +128,7 @@ namespace EmotionsTS3
             return true;
         }
 
-        private static Rect Box(float x, float y, float width, float height)
+        public static Rect Box(float x, float y, float width, float height)
         {
             return new Rect(new Vector2(x, y), new Vector2(x + width, y + height));
         }
@@ -232,8 +229,8 @@ namespace EmotionsTS3
             {
                 Forget();
                 sOwner = hud;
-                sPlate = Create(hud, out sPlateLayout);
-                sLabel = Create(hud, out sLabelLayout);
+                sPlate = Create(hud);
+                sLabel = Create(hud);
                 if (sLabel != null) SetBackground(sLabel, "emotionsts3_empty");
                 if (sPlate != null)
                 {

@@ -156,16 +156,17 @@ GitHub also builds the package for every pull request and every update of `main`
 | Icons and plates | `tools/make_icons.py`, then `tools/make_plates.py` (with Pillow) |
 
 ### Testing
-Emotion calculation, tables, actions, then French and English texts:
+Emotion calculation, tables, actions, attraction, then French and English texts:
 
 ```bash
 mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
 mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
 mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe
+mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
 python3 tools/check_strings.py
 ```
 
-GitHub runs these four checks on every pull request, and before every release.
+GitHub runs these five checks on every pull request, and before every release.
 
 Test bench: `tests/banc` runs the mod with the game's real moodlet code (`Pub.cs` prepares a local copy of the DLLs). It is run by hand.
 

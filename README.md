@@ -1,4 +1,4 @@
-# EmotionsTS3 0.6.3 (prototype)
+# EmotionsTS3 0.7.0 (prototype)
 
 Émotions, souvenirs et autonomie pour Les Sims 3, patch 1.67. Script mod pur : aucune méthode du jeu n'est remplacée.
 

@@ -20,3 +20,6 @@ jobs:
       - name: Calcul des émotions
         if: ${{ !cancelled() }}
         run: mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+      - name: Lecture des classements
+        if: ${{ !cancelled() }}
+        run: mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe

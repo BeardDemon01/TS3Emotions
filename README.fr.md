@@ -1,0 +1,84 @@
+# EmotionsTS3 (prototype)
+
+*[English version](README.md)*
+
+Émotions, souvenirs et autonomie pour Les Sims 3, patch 1.67. Script mod pur : aucune méthode du jeu n'est remplacée.
+
+**[Télécharger la dernière version](https://github.com/BeardDemon01/TS3Emotions/releases)**
+
+**C'est un prototype :** toutes les fonctions n'ont pas encore été essayées en jeu. Utilise une nouvelle partie ou une copie de ta sauvegarde.
+
+## Documentation
+
+| Pour | Français | English |
+|---|---|---|
+| Jouer : actions et activités liées aux émotions | [ACTIONS.md](docs/ACTIONS.md) | [ACTIONS.en.md](docs/ACTIONS.en.md) |
+| Classer les moodlets de ton mod, ajouter une émotion, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
+| Écrire un mod de script, modifier, compiler ou publier EmotionsTS3 | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) |
+| Nouveautés de chaque version | | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) |
+
+## Installer
+Télécharge `EmotionsTS3.package` depuis les [releases](https://github.com/BeardDemon01/TS3Emotions/releases) et copie-le dans `Documents/Electronic Arts/Les Sims 3/Mods/Packages`. Pour une mise à jour, remplace l'ancien fichier.
+
+Ne reviens pas à la version 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
+
+## Vérifier
+1. Clique sur un Sim > « Émotions... » > « Émotion et souvenirs ».
+2. Fais insulter un Sim par un autre : un souvenir « Dispute » doit apparaître chez la victime.
+3. Sauvegarde, relance : le souvenir doit être toujours là.
+
+## Journal
+En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/Electronic Arts/Les Sims 3`. Seules les vraies erreurs sont notées, en anglais, une fois chacune par session (cinq fichiers au plus). Seule exception : `kMapReport`, éteint par défaut, y écrit aussi son rapport. Un plantage du jeu lui-même produit un fichier `xcpt*.txt` au même endroit.
+
+## Désinstaller
+Clique sur un Sim > « Émotions... » > « Préparer la désinstallation », sauvegarde, quitte, puis retire le package.
+
+## Drame
+- Transmission des émotions fortes dans une pièce (`kContagion`).
+- Choix à chaud au niveau 3 pour la colère, la tristesse, la tension et la gêne (`kChoices`, `kChoiceCooldownHours`).
+- Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
+- Excuses, lieux marquants et anniversaires des souvenirs (`kDaysPerYear`).
+
+## Société
+- Rumeurs (`kRumors`) : les témoins racontent, surtout en échangeant des potins ; l'histoire s'use ou empire.
+- Ambiance du foyer (`kHomeMood`), de glaciale à rayonnante.
+- Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
+- Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
+
+## Entre adultes
+Réservé aux jeunes adultes et plus, dans les deux sens et sans lien de sang. Enfants et ados gardent les émotions d'avant.
+- Cinq émotions : Désir, Amour, Jalousie, Manque, Comblé.
+- Attirance (`kAttraction`) : deux choses qui plaisent et une qui refroidit, propres à chaque Sim, visibles dans son journal.
+- Désir accumulé (`kLibido`) : il monte avec les jours, et la nuit peut être torride, agréable ou décevante.
+- Jalousie (`kJealousy`) : un doute, puis une question, puis une crise, fondée ou non.
+
+## Vie intérieure
+- Œuvres teintées (`kAuras`) : une toile faite au niveau 2 ou plus prend un titre, change de valeur et transmet son émotion.
+- Portraits et toiles qui rappellent quelqu'un (`kKeepsakes`) : les vendre libère ou se regrette.
+- Travail et école (`kWork`), envies du moment (`kWishes`, `kWishReward`), rêves (`kDreamChance`).
+- Changement de trait proposé après des événements répétés (`kEvolution`), rancunes de famille (`kGrudges`).
+- Réactions des autres Sims selon leur caractère (`kNpcReactions`).
+- Frise de vie, interactions propres à chaque émotion (`kMoves`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
+- Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
+
+## Actions et émotions
+- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim > « Émotions... ». Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément.
+- Activités qui agissent sur l'émotion (`kActionEffects`) : sport, musique, bain, pêche, câlins, compliments... Une activité apaise d'abord ce qu'elle sait apaiser ; sinon, elle donne sa propre émotion.
+
+Liste complète : [ACTIONS.md](docs/ACTIONS.md).
+
+## Interface
+Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau. Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
+
+## Régler
+Avec S3PE, ouvre la ressource `EmotionsTS3.Main` dans `EmotionsTS3.package`. Chaque réglage `k...` cité ici s'y trouve, souvent avec une explication. Avec `kStacking` et `kSwitchMargin` à 1, on se rapproche des Sims 4.
+
+Pour changer les textes, le classement des moodlets ou les images, voir la [documentation pour développeurs](docs/DEVELOPPEURS.md#compiler-tester-et-publier).
+
+## Pour les moddeurs
+Un autre mod peut classer ses propres moodlets et ajouter des émotions, sans code et sans toucher à celui-ci : voir [MODDEURS.md](docs/MODDEURS.md).
+
+## Limites
+- Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.
+- Les démarches marquées demandent l'extension qui les contient.
+- Les souvenirs créés pendant un voyage peuvent être perdus au retour.

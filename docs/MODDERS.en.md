@@ -1,6 +1,6 @@
 # Sorting your moodlets and adding emotions
 
-*[Version française](MODDEURS.md)*
+*[Version française](MODDEURS.md) · [Back to the README](../README.md)*
 
 EmotionsTS3 turns moodlets into emotions. With no other information, an unknown moodlet is sorted by its mood: positive becomes Happy, negative becomes Sad, Angry, Tense or Uncomfortable. With a small XML file, your mod picks the emotion and its strength. There is nothing to compile, and your mod does not depend on EmotionsTS3: without it, the game ignores the file.
 
@@ -83,7 +83,7 @@ Full example: [`exemple/Exemple_Emotion.xml`](exemple/Exemple_Emotion.xml). `too
 
 **Translations.** `Name`, `Effect` and `Art` are used for every language, so write them in English. Add `_fr`, `_de`, `_pt_br`... for a given language: `<Name_fr>`.
 
-**The model.** The new emotion has its own name, colour, icons and skills. For everything else, it behaves like its model: traits, contagion, work, wishes, interactions, walk style. An adult model (`Desire`, `InLove`, `Jealous`, `Craving`, `Fulfilled`) makes it adults only.
+**The model.** The new emotion has its own name, colour, icons and skills. For everything else, it behaves like its model: traits, contagion, work, wishes, interactions, [actions and activities](ACTIONS.en.md), walk style. An adult model (`Desire`, `InLove`, `Jealous`, `Craving`, `Fulfilled`) makes it adults only.
 
 **Images.** Without images, the tool draws them from the model's, in your colour (this needs [Pillow](https://pypi.org/project/pillow/)). To supply your own, put `MyName_Nostalgic_1.png` to `_3.png` (54 × 54) and `MyName_Nostalgic_plate_1.png` to `_plate_3.png` (96 × 30) next to the XML. You can supply only some of them.
 

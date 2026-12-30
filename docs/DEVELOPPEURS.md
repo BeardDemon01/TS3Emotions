@@ -1,6 +1,6 @@
 # Étendre EmotionsTS3 : documentation pour développeurs
 
-*[English version](DEVELOPERS.en.md)*
+*[English version](DEVELOPERS.en.md) · [Retour au README](../README.fr.md)*
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
@@ -24,7 +24,7 @@ Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.
 ## Comment une émotion est calculée
 1. `EmotionMap` transforme chaque moodlet du Sim en `Contribution` : une émotion, un poids, et « petit confort » ou non.
 2. L'accoutumance réduit le poids des moodlets reçus trop souvent.
-3. Le mod ajoute ses propres contributions : souvenirs, contagion, rumeurs, foyer, œuvres, désir.
+3. Le mod ajoute ses propres contributions : souvenirs, contagion, rumeurs, foyer, œuvres, désir, [actions et activités](ACTIONS.md).
 4. Chez les plus jeunes, les émotions d'adultes deviennent tout public ou disparaissent. Puis les traits modifient les poids.
 5. `EmotionResolver` additionne et choisit une émotion, avec un niveau de 1 à 3. L'émotion en cours a un avantage, pour éviter les changements incessants.
 6. `EmotionEngine` affiche le moodlet d'émotion et applique les bonus de compétence.
@@ -138,3 +138,40 @@ Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 | Ambiance du foyer | `HomeMood.Radiate` dans `src/Society.cs` |
 
 Une sauvegarde faite avec cette émotion ne doit pas être rouverte avec une version du mod qui ne la connaît pas.
+
+## Compiler, tester et publier
+### Compiler
+`./build.sh` (Mono et Python 3) produit `build/EmotionsTS3.package`. Au premier lancement, il télécharge dans `build/dll` les DLL du jeu depuis le dépôt public de [NRaas](https://github.com/Chain-Reaction/NRaas), où leurs membres privés ont été rendus publics, et vérifie leur empreinte. Pour utiliser les tiennes : `./build.sh <dossier>`. Celles extraites directement du jeu ne suffisent pas. Elles appartiennent à EA : ne les ajoute pas au dépôt.
+
+GitHub compile aussi le package à chaque pull request et à chaque mise à jour de `main` : il se télécharge dans l'onglet Actions, en bas de la page de l'exécution « Package ».
+
+### Où changer quoi
+
+| Quoi | Où |
+|---|---|
+| Réglages par défaut | `xml/EmotionsTS3.Main.xml` |
+| Textes | `strings/fr.txt` et `strings/en.txt`. L'anglais sert pour toutes les autres langues ; pour en ajouter une, voir `tools/make_package.py` |
+| Classement des moodlets | `tools/make_map.py`, à relancer. Un moodlet d'un autre mod peut être ajouté par son identifiant `0x...` |
+| Actions et activités | `src/ActionCore.cs`, puis les deux pages [ACTIONS.md](ACTIONS.md) et [ACTIONS.en.md](ACTIONS.en.md) |
+| Icônes et plaques | `tools/make_icons.py`, puis `tools/make_plates.py` (avec Pillow) |
+
+### Tester
+Calcul des émotions, classements, actions, puis textes français et anglais :
+
+```bash
+mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
+mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe
+python3 tools/check_strings.py
+```
+
+GitHub lance ces quatre contrôles à chaque pull request, et avant chaque release.
+
+Banc d'essai : `tests/banc` exécute le mod avec le vrai code de moodlets du jeu (`Pub.cs` prépare une copie locale des DLL). Il se lance à la main.
+
+### Publier une version
+1. Change le numéro dans `src/Log.cs` et `src/AssemblyInfo.cs`.
+2. Écris `notes/<version>.md`, en anglais.
+3. Fusionne dans `main`. GitHub lance les tests, crée le tag et la release, et y joint le package.
+
+Le texte d'une release se corrige dans `notes/`, pas sur GitHub, où il serait remplacé.

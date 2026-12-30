@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status: not tried in game yet.** The mod and the C# examples below compile against the game's DLLs, and table loading passes the test bench (`tests/banc/Extensions.cs`).
+**Status:** loading a table supplied by another mod has been tried in game. The C# examples below compile against the game's DLLs, but have not been tried in game yet.
 
 ## What another mod can do
 

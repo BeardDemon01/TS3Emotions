@@ -4,7 +4,7 @@
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État : pas encore essayé en jeu.** Le mod et les exemples C# ci-dessous compilent avec les DLL du jeu, et le chargement des classements passe le banc d'essai (`tests/banc/Extensions.cs`).
+**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. Les exemples C# ci-dessous compilent avec les DLL du jeu, mais n'ont pas encore été essayés en jeu.
 
 ## Ce qu'un autre mod peut faire
 

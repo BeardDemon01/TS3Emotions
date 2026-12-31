@@ -1,10 +1,10 @@
-# Classer tes moodlets et ajouter des émotions
+# Classer tes moodlets, ajouter des émotions et des souvenirs
 
 *[English version](MODDERS.en.md) · [Retour au README](../README.fr.md)*
 
 EmotionsTS3 transforme les moodlets en émotions. Sans indication, un moodlet inconnu est classé d'après l'humeur : positif = Joyeux, négatif = Triste, En colère, Tendu ou Mal à l'aise. Avec un petit fichier XML, ton mod choisit lui-même l'émotion et sa force. Il n'y a rien à compiler, et ton mod ne dépend pas d'EmotionsTS3 : sans lui, le jeu ignore ce fichier.
 
-Le même fichier peut aussi [ajouter de nouvelles émotions](#ajouter-une-émotion). Pour lire l'émotion d'un Sim depuis un mod de script, voir [DEVELOPPEURS.md](DEVELOPPEURS.md).
+Le même fichier peut aussi [ajouter de nouvelles émotions](#ajouter-une-émotion) et [de nouveaux souvenirs](#ajouter-un-souvenir). Pour lire l'émotion d'un Sim depuis un mod de script, voir [DEVELOPPEURS.md](DEVELOPPEURS.md).
 
 ## En bref
 1. Copie [`exemple/Exemple_Moodlets.xml`](exemple/Exemple_Moodlets.xml) et renomme la copie avec un nom unique, par exemple `MonPseudo_MonMod.xml`.
@@ -91,6 +91,52 @@ Exemple complet : [`exemple/Exemple_Emotion.xml`](exemple/Exemple_Emotion.xml). 
 
 **Entre mods.** Un mod peut classer ses moodlets dans l'émotion d'un autre, en donnant sa `Key`. Si cet autre mod est absent, la ligne est ignorée.
 
+## Ajouter un souvenir
+Exemple complet : [`exemple/Exemple_Souvenir.xml`](exemple/Exemple_Souvenir.xml). `tools/make_addon.py` en fait un package.
+
+```xml
+<?xml version="1.0"?>
+<EmotionsTS3_Map>
+  <CustomMemory>
+    <Key>MonPseudo_Bet</Key>
+    <Emotion>Angry</Emotion>
+    <Strength>5</Strength>
+    <Nature>Grudge</Nature>
+    <Moodlet></Moodlet>
+    <Title>Bet lost against %1</Title>
+    <Title_fr>Pari perdu contre %1</Title_fr>
+    <Text>%2 won the bet, and %1 suspects some cheating.</Text>
+    <TalkWith>Demand a Rematch</TalkWith>
+    <TalkAbout>Complain About %1's Bet</TalkAbout>
+  </CustomMemory>
+</EmotionsTS3_Map>
+```
+
+| Balise | Contenu |
+|---|---|
+| `Key` | Son nom unique, avec ton pseudo et un `_`. Ne le change plus après publication. |
+| `Emotion` | L'émotion qu'il ravive : une des 20, ou une émotion ajoutée. |
+| `Strength` | Sa force, de 1 à 10. Vide : 5. Il s'atténue avec le temps. À partir de 6, il a un anniversaire et une ligne dans la frise de vie. Les plus faibles s'effacent les premiers quand la place manque. |
+| `Nature` | `Good` : un bon souvenir (par défaut). `Painful` : un mauvais souvenir. `Grudge` : un tort causé par l'autre Sim, qui nourrit la rancune. |
+| `Days` | Nombre de jours avant de pouvoir revivre le même. Vide : 1. |
+| `Moodlet` | Les moodlets qui laissent ce souvenir quand le Sim les reçoit, séparés par des virgules : nom du jeu ou `0x...`. Vide : seul un mod de script peut le donner. |
+| `Title` | Son titre. `%1` : le nom de l'autre Sim. |
+| `Text` | Son texte dans le livre « Souvenirs ». `%1` : le Sim qui se souvient. `%2` : l'autre. |
+| `TalkWith` | Le choix du menu « Souvenirs... » pour en parler avec l'autre Sim. `%1` : son nom. Vide : pas de conversation. |
+| `TalkAbout` | Pareil, pour en parler à un proche. |
+
+**Sans code.** Avec `Moodlet`, le souvenir arrive tout seul. Il ne concerne alors aucun autre Sim : n'utilise ni `%1` dans le titre, ni `%2` dans le texte, ni `TalkWith`.
+
+**Avec un mod de script.** `MemoryApi` donne le souvenir au moment voulu, avec l'autre Sim. Elle permet aussi de lire les souvenirs : voir [DEVELOPPEURS.md](DEVELOPPEURS.md#se-brancher-sur-les-souvenirs).
+
+**Ce que le mod fait ensuite.** Le souvenir vit comme les autres : livre du jeu, lieux, personnes et tableaux qui le ravivent, rêves, thérapie, conversations. On évoque un bon souvenir, on se confie sur un mauvais, et on reproche un `Grudge` à l'autre Sim. Il ne devient jamais une rumeur.
+
+**Traductions.** `Title`, `Text`, `TalkWith` et `TalkAbout` acceptent `_fr`, `_de`, `_pt_br`... comme pour les émotions.
+
+**Âges.** Un souvenir porté par une émotion d'adulte est réservé aux adultes. S'il est porté par `Flirty`, il est refusé aux enfants, et entre un ado et un adulte.
+
+**Si ton mod est retiré**, le souvenir garde son titre et son émotion, et s'efface avec le temps. Les conversations disparaissent.
+
 ## Si deux classements parlent du même moodlet
 Le classement d'un autre mod passe avant celui d'EmotionsTS3. Entre deux autres mods, celui dont la ressource a la plus grande instance gagne, et le rapport ci-dessous le signale.
 
@@ -100,7 +146,7 @@ Dans `EmotionsTS3.package`, ouvre la ressource `EmotionsTS3.Main` avec S3PE et m
 - « Classements d'autres mods : 0 » : la ressource n'a pas le bon type ou le bon groupe.
 - `unknown moodlet` : le nom n'existe pas dans le jeu, ou l'identifiant est mal écrit.
 - `unknown emotion` : le nom de l'émotion est mal écrit, ou le mod qui l'ajoute est absent.
-- `emotion ... refused` : la suite du message dit ce qui ne va pas.
+- `emotion ... refused` ou `memory ... refused` : la suite du message dit ce qui ne va pas.
 
 ## Sans l'outil Python
 Avec S3PE, importe le XML dans ton package comme ressource :
@@ -111,6 +157,6 @@ Avec S3PE, importe le XML dans ton package comme ressource :
 | Groupe | `0x454D4F54` |
 | Instance | le FNV64 d'un nom unique, par exemple `MonPseudo_MonMod` |
 
-Pour une nouvelle émotion, commence aussi par une `<CustomEmotion>` vide, avec les mêmes balises, pour la même raison que la première `<Entry>`. Ajoute tes images comme ressources `0x2F7D0004`, groupe 0, avec pour instance le FNV64 de leur nom sans `.png`, et mets ta `Key` dans `Icon`.
+Pour une nouvelle émotion ou un souvenir, commence aussi par une `<CustomEmotion>` ou une `<CustomMemory>` vide, avec les mêmes balises, pour la même raison que la première `<Entry>`. Ajoute tes images comme ressources `0x2F7D0004`, groupe 0, avec pour instance le FNV64 de leur nom sans `.png`, et mets ta `Key` dans `Icon`.
 
 Le groupe est ce qui permet à EmotionsTS3 de trouver ton fichier. Deux mods avec la même instance s'écraseraient, d'où le nom unique.

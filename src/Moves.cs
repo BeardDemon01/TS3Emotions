@@ -226,12 +226,12 @@ namespace EmotionsTS3
             MemoryEntry worst = null;
             foreach (MemoryEntry m in s.Memories)
             {
-                if ((Memories.IsBad(m.Kind) || m.Kind == (int)MemoryKind.Death) && (worst == null || m.Current(now) > worst.Current(now))) worst = m;
+                if ((Memories.IsBad(m) || m.Kind == (int)MemoryKind.Death || m.Nature == (int)MemoryNature.Painful) && (worst == null || m.Current(now) > worst.Current(now))) worst = m;
             }
             if (worst != null) worst.Strength *= 0.6f;
             Feelings.Add(s, Emotion.Happy, 2.5f, 8f, EmotionText.Get("TherapyLabel"));
             Main.Notify(sim, worst == null ? EmotionText.Get("TherapyDone", sim.FirstName)
-                : EmotionText.Get("TherapyMemory", sim.FirstName, EmotionText.Memory((MemoryKind)worst.Kind, worst.OtherName)), EmotionStyle.Icon(Emotion.Happy, 1));
+                : EmotionText.Get("TherapyMemory", sim.FirstName, EmotionText.Memory(worst)), EmotionStyle.Icon(Emotion.Happy, 1));
         }
 
         public sealed class Definition : InteractionDefinition<Sim, Hospital, TherapyAction>

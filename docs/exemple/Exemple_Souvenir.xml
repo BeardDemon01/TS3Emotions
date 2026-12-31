@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- Deux souvenirs. Le premier arrive avec un moodlet du jeu, le second attend un mod de script (MemoryApi). Voir docs/MODDEURS.md. -->
+<EmotionsTS3_Map>
+  <CustomMemory>
+    <Key>Exemple_Musique</Key>
+    <Emotion>Inspired</Emotion>
+    <Strength>6</Strength>
+    <Nature>Good</Nature>
+    <Days>3</Days>
+    <Moodlet>EnjoyingMusic</Moodlet>
+    <Title>The song that changed everything</Title>
+    <Title_fr>La chanson qui a tout changé</Title_fr>
+    <Text>%1 heard a song that day, and still hums it.</Text>
+    <Text_fr>Ce jour-là, %1 a entendu une chanson, et la fredonne encore.</Text_fr>
+    <TalkAbout>Talk About That Song</TalkAbout>
+    <TalkAbout_fr>Parler de cette chanson</TalkAbout_fr>
+  </CustomMemory>
+  <CustomMemory>
+    <Key>Exemple_Pari</Key>
+    <Emotion>Angry</Emotion>
+    <Strength>5</Strength>
+    <Nature>Grudge</Nature>
+    <Title>Bet lost against %1</Title>
+    <Title_fr>Pari perdu contre %1</Title_fr>
+    <Text>%2 won the bet, and %1 suspects some cheating.</Text>
+    <Text_fr>%2 a gagné le pari, et %1 soupçonne une tricherie.</Text_fr>
+    <TalkWith>Demand a Rematch</TalkWith>
+    <TalkWith_fr>Réclamer une revanche</TalkWith_fr>
+    <TalkAbout>Complain About %1's Bet</TalkAbout>
+    <TalkAbout_fr>Se plaindre du pari de %1</TalkAbout_fr>
+  </CustomMemory>
+</EmotionsTS3_Map>

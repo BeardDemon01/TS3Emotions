@@ -73,6 +73,7 @@ namespace EmotionsTS3
                 list.Add(c);
             }
             Memories.NoteMourning(sim);
+            CustomMemories.NoteMoodlets(sim, state);
             Memories.AddContributions(sim, state, now, list);
             Drama.AddContagion(sim, list);
             Rumors.AddContributions(sim, state, list);

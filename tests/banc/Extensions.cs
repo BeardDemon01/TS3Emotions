@@ -1,3 +1,4 @@
+// Exemple_Souvenir.xml doit etre dans le dossier, reecrit par tools/make_addon.py (modele vide).
 // Lit les classements d'autres mods avec le vrai lecteur XML du jeu. Se compile comme Bench.cs, dans le meme dossier, avec -main:ExtensionBench.
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Runtime.Remoting.Messaging; using System.Runtime.Remoting.Proxies;
 using Sims3.SimIFace; using Sims3.Gameplay.Utilities; using EmotionsTS3;
@@ -58,11 +59,18 @@ static class ExtensionBench {
     FakeResources.Files.Remove(new ResourceKey(9, EmotionMap.kXmlType, EmotionMap.kExtensionGroup)); Emotions.Clear();
     r = Load(Map(Use)); Ok(r.Problems.Count == 1 && r.Entries.Count == 271, "emotion inconnue : ligne refusee et signalee");
     r = Load("<m>" + none + string.Format(Row, "Banc_Faux", "Triste", "zz", "a|b", "", "Peindre") + "</m>"); Ok(Emotions.CustomCount == 0 && r.Problems.Count == 3, "description fausse : refusee et expliquee : " + string.Join(" ; ", r.Problems.ToArray()));
+    CustomMemories.Clear(); FakeResources.Locale = "fr-fr"; r = Load(File.ReadAllText("Exemple_Souvenir.xml")); var song = CustomMemories.Find("exemple_musique"); var bet = CustomMemories.Find("Exemple_Pari");
+    Ok(r.Problems.Count == 0 && r.Extensions == 1 && CustomMemories.Count == 2 && song.Title == "La chanson qui a tout changé" && song.Strength == 6f && song.Days == 3f && song.Emotion == Emotion.Inspired && song.TalkWith == null && bet.Nature == MemoryNature.Grudge && bet.Days == 1f && bet.TalkWith == "Réclamer une revanche", "souvenirs ajoutes : lus depuis l'exemple, en francais : " + string.Join(" ; ", r.Problems.ToArray()));
+    const string Memo = "<CustomMemory><Key>{0}</Key><Emotion>{1}</Emotion><Nature>{2}</Nature><Moodlet>{3}</Moodlet><Title>{4}</Title></CustomMemory>"; string blank = string.Format(Memo, "", "", "", "", "");
+    CustomMemories.Clear(); r = Load("<m>" + blank + string.Format(Memo, "SansTiret", "Sad", "", "", "T") + string.Format(Memo, "B_1", "Triste", "", "", "T") + string.Format(Memo, "B_2", "Fine", "", "", "T") + string.Format(Memo, "B_3", "Sad", "Mean", "", "T") + string.Format(Memo, "B_4", "Sad", "", "", "") + string.Format(Memo, "B_5", "Sad", "", "Nimporte, Amused", "T") + string.Format(Memo, "b_5", "Sad", "", "", "T") + "</m>");
+    Ok(CustomMemories.Count == 1 && r.Problems.Count == 7, "souvenirs mal decrits : refuses et expliques : " + string.Join(" ; ", r.Problems.ToArray()));
+    CustomMemories.Clear(); FakeResources.Files[new ResourceKey(9, EmotionMap.kXmlType, EmotionMap.kExtensionGroup)] = "<m>" + none + good + "</m>"; r = Load("<m>" + blank + string.Format(Memo, "B_6", "Banc_Nostalgique", "", "", "T") + "</m>");
+    Ok(r.Problems.Count == 0 && CustomMemories.Find("B_6") != null && CustomMemories.Find("B_6").Emotion == added, "un souvenir peut porter l'emotion d'un autre mod"); FakeResources.Files.Remove(new ResourceKey(9, EmotionMap.kXmlType, EmotionMap.kExtensionGroup)); Emotions.Clear(); CustomMemories.Clear();
     r = Load(null);
-    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%4" : k;
+    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%6|%4" : k;
     typeof(EmotionMap).GetMethod("Report", A).Invoke(null, new object[] { r });
     var waiting = (List<string>)typeof(EmotionsTS3.Main).GetField("sWaiting", A).GetValue(null);
-    Ok(waiting.Count == 1 && waiting[0] == "271|0|0|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
+    Ok(waiting.Count == 1 && waiting[0] == "271|0|0|0|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
     return fail;
   }
 }

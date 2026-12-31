@@ -97,7 +97,7 @@ namespace EmotionsTS3
             }
             if (state.Pressure >= 50f) { e = Emotion.Scared; text = EmotionText.Get("DreamBad"); }
             else if (Intimacy.Adult(sim) && Main.kLibido && state.Libido >= 70f) { e = Emotion.Desire; text = EmotionText.Get("DreamHot"); }
-            else if (strongest != null) { e = (Emotion)strongest.Emotion; text = EmotionText.Get("DreamOf", EmotionText.Memory((MemoryKind)strongest.Kind, strongest.OtherName)); }
+            else if (strongest != null) { e = (Emotion)strongest.Emotion; text = EmotionText.Get("DreamOf", EmotionText.Memory(strongest)); }
             else return;
             Feelings.Add(state, e, 2.5f, 5f, text);
             if (sim.IsSelectable) Main.Notify(sim, sim.FirstName + "\n" + text, EmotionStyle.Icon(e, 1));

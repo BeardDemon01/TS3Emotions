@@ -64,11 +64,18 @@ namespace EmotionsTS3
             return (Emotion)(kCustomBit | (int)((h & 0x1FFFFFF) << 5) | (int)like);
         }
 
+        public static string CheckKey(string key)
+        {
+            if (key == null || key.IndexOf('_') <= 0) return "the key needs an underscore, like MyName_Nostalgic";
+            foreach (char k in key) if (k != '_' && (k < '0' || k > '9') && (k < 'a' || k > 'z') && (k < 'A' || k > 'Z')) return "letters, digits and underscores only";
+            return null;
+        }
+
         // Renvoie null, ou ce qui ne va pas (en anglais, pour les moddeurs).
         public static string Register(CustomEmotion c)
         {
-            if (c.Key == null || c.Key.IndexOf('_') <= 0) return "the key needs an underscore, like MyName_Nostalgic";
-            foreach (char k in c.Key) if (k != '_' && (k < '0' || k > '9') && (k < 'a' || k > 'z') && (k < 'A' || k > 'Z')) return "letters, digits and underscores only";
+            string problem = CheckKey(c.Key);
+            if (problem != null) return problem;
             if ((int)c.Like <= 0 || (int)c.Like >= EmotionResolver.Count) return "Like must be one of the mod's own emotions, except Fine";
             if (c.Names == null) return "Name needs 3 or 6 texts separated by |";
             c.Id = IdOf(c.Key, c.Like);

@@ -27,6 +27,9 @@ namespace EmotionsTS3
         public float LastTold;          // raconte a un autre Sim
         public int Told;
         public bool Booked;             // deja inscrit dans le livre du jeu
+        // Souvenir decrit par un autre mod (CustomMemories) ; null sinon. Titre et nature restent si ce mod est retire.
+        public string Key, Title;
+        public int Nature;              // MemoryNature
 
         public MemoryEntry() { }
 
@@ -142,6 +145,7 @@ namespace EmotionsTS3
         public int TalkKind, TalkMode;
         public float TalkHour, TalkUntil;
         public float LastRecall;        // dernier souvenir revenu de lui-meme
+        public List<ulong> Triggers = new List<ulong>(); // moodlets presents qui ont deja laisse leur souvenir
         // Attirances. Les gouts sont ecrits avec 1 de plus : 0 = rien.
         public bool TastesSet;          // choisis par le joueur ; sinon tires au sort
         public bool TastesRead;         // choix faits ici, ou deja repris de l'ancien numero du Sim
@@ -170,6 +174,7 @@ namespace EmotionsTS3
             if (Skills == null) Skills = new Dictionary<ulong, float>();
             if (Rumors == null) Rumors = new List<RumorEntry>();
             if (Feelings == null) Feelings = new List<Feeling>();
+            if (Triggers == null) Triggers = new List<ulong>();
             if (Moments == null) Moments = new List<MemoryEntry>();
             if (KnownTastes == null) KnownTastes = new List<ulong>();
             if (KnownOrientation == null) KnownOrientation = new List<ulong>();

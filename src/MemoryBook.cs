@@ -92,9 +92,11 @@ namespace EmotionsTS3
                 m.Booked = true; // meme en cas d'erreur : ne pas recommencer sans fin
                 string other = string.IsNullOrEmpty(m.OtherName) ? EmotionText.Get("SomeoneClose") : m.OtherName;
                 string feeling = Feeling(sim, (Emotion)m.Emotion, m.Strength >= 9f ? 3 : m.Strength >= 6f ? 2 : 1);
-                LifeEventManager.LifeEvent page = Make(m.Kind, EmotionText.Memory((MemoryKind)m.Kind, m.OtherName),
-                    EmotionText.Get("BookText" + m.Kind, sim.FirstName, other) + "\n\n" + feeling, m.OtherId, m.Hour);
-                page.mNature = Memories.IsPainful(m.Kind) ? LifeEventNature.Negative : LifeEventNature.Positive;
+                CustomMemory custom = CustomMemories.Find(m.Key);
+                string text = !CustomMemories.IsCustom(m.Kind) ? EmotionText.Get("BookText" + m.Kind, sim.FirstName, other) + "\n\n"
+                    : custom == null || custom.Text == null ? "" : EmotionText.Fill(custom.Text, sim.FirstName, other) + "\n\n";
+                LifeEventManager.LifeEvent page = Make(m.Kind, EmotionText.Memory(m), text + feeling, m.OtherId, m.Hour);
+                page.mNature = Memories.IsPainful(m) ? LifeEventNature.Negative : LifeEventNature.Positive;
                 if (FindOurs(book, m.Kind, page) != null) continue; // ecrit par la version 0.10.0
                 if (m.Kind == (int)MemoryKind.Dispute && FindOurs(book, Quarrel, page) != null) continue; // la meme dispute, vue de l'autre cote
                 if (m.Kind == (int)MemoryKind.Fight)
@@ -231,6 +233,7 @@ namespace EmotionsTS3
         // Gravite d'un souvenir : quand la place manque, le moins grave s'efface le premier.
         public static int Gravity(int kind)
         {
+            if (CustomMemories.IsCustom(kind)) return kind - CustomMemories.kFirst;
             switch (kind)
             {
                 case (int)MemoryKind.Death: return 10;
@@ -288,6 +291,15 @@ namespace EmotionsTS3
         {
             e.Forget(owner); // efface aussi la photo, s'il en a une (version 0.10.0)
             book.mLifeEvents[0].Remove(e);
+        }
+
+        // La page d'un seul souvenir.
+        public static void Remove(SimDescription owner, MemoryEntry m)
+        {
+            LifeEventManager book = BookOf(owner);
+            if (book == null) return;
+            LifeEventManager.LifeEvent page = FindOurs(book, m.Kind, Make(m.Kind, EmotionText.Memory(m), "", 0, m.Hour));
+            if (page != null) Forget(book, owner, page);
         }
 
         // Retirer nos pages, jamais celles du jeu ou du joueur.

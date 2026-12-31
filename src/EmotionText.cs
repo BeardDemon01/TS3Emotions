@@ -71,6 +71,24 @@ namespace EmotionsTS3
             return Emotions.Find(e) != null ? Name(e, 1, female) : Get("Pie" + (int)Emotions.Base(e));
         }
 
+        // Un souvenir ajoute garde son titre, meme sans l'autre mod.
+        public static string Memory(MemoryEntry m)
+        {
+            if (!CustomMemories.IsCustom(m.Kind)) return Memory((MemoryKind)m.Kind, m.OtherName);
+            CustomMemory c = CustomMemories.Find(m.Key);
+            return Fill(c != null ? c.Title : m.Title == null ? "" : m.Title, Other(m));
+        }
+
+        public static string Other(MemoryEntry m) { return string.IsNullOrEmpty(m.OtherName) ? Get("SomeoneClose") : m.OtherName; }
+
+        // \n devient un retour a la ligne, comme dans strings/.
+        public static string Fill(string text, params string[] args)
+        {
+            text = text.Replace("\\n", "\n");
+            for (int i = 0; i < args.Length; i++) text = text.Replace("%" + (i + 1), args[i]);
+            return text;
+        }
+
         public static string Memory(MemoryKind kind, string other)
         {
             if (string.IsNullOrEmpty(other)) other = Get("SomeoneClose");

@@ -487,7 +487,7 @@ namespace EmotionsTS3
                 Button men = UIManager.GetMainWindow().GetChildByID(kMenButton, true) as Button;
                 if (men == null) { Reset(); return; }
                 WindowBase label = men.Parent, panel = label.Parent;
-                if ((object)label != (object)sHost) Create(label, panel);
+                if (label != sHost) Create(label, panel);
 
                 SimDescription d = CasTastes.Current();
                 bool shown = d != null && label.Visible;
@@ -575,6 +575,8 @@ namespace EmotionsTS3
         }
 
         // Deux copies de la ligne de Better CAS : meme apparence que ses boutons.
+        // Les fenetres se comparent avec == (leur numero), jamais par reference : le jeu ne garde que
+        // 100 enveloppes et en recree d'autres pour la meme fenetre quand le CAS en compte davantage.
         private static void Create(WindowBase label, WindowBase panel)
         {
             Reset();
@@ -589,7 +591,7 @@ namespace EmotionsTS3
                 {
                     WindowBase child = panel.GetChildByIndex(i);
                     if (child == null) break;
-                    if (child.ID == kLabel && (object)child != (object)label) copy = child;
+                    if (child.ID == kLabel && child != label) copy = child;
                 }
                 if (copy == null) throw new InvalidOperationException("Better CAS: row not found");
                 copy.ID = kOurLabel + (uint)row;
@@ -640,7 +642,7 @@ namespace EmotionsTS3
             {
                 WindowBase w = panel.GetChildByIndex(i);
                 if (w == null) break;
-                if ((object)w == (object)label || (object)w == (object)sRows[0] || (object)w == (object)sRows[1]) continue;
+                if (w == label || w == sRows[0] || w == sRows[1]) continue;
                 float y = w.Area.TopLeft.y, mine;
                 bool ours = sMoved.TryGetValue(w, out mine) && Math.Abs(y - mine) < 0.5f;
                 float original = ours ? y - sDelta : y;

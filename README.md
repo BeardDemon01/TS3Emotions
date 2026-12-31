@@ -17,9 +17,10 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 - **[Dreams, wishes, artwork, work, therapy and changing traits](#inner-life)**.
 - **[Actions for each emotion](#actions-and-emotions)**, and everyday activities that affect emotions.
 - **[Menus](#menus)**, and an [emotion plate](#interface) under the portrait.
+- **[With BetterCAS](#turn-ons-turn-offs-and-orientation)**: that mod's Sim sheet and CAS attraction buttons follow this one's orientation, automatically.
 - **[Emotions and moodlets from other mods](#for-modders)**, without code.
 
-In English and French; every other language shows English.
+In English, French and Spanish; every other language shows English.
 
 ## Documentation
 
@@ -105,6 +106,8 @@ Only for young adults and older, and never between blood relatives.
 - In game: the emotion plate > "Attraction and Orientation" opens the same page.
 
 **"Attraction..." conversations** (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.
+
+**With BetterCAS**: if [BetterCAS](https://github.com/SulSulJB/BetterCAS) is installed, this mod adapts to it by itself at startup (`BetterCas.cs`): its Sim sheet ("Sim Identity"), its CAS attraction buttons and the romantic drift follow your orientation, including nobody, asexual and aromantic. In CAS, two rows are added under BetterCAS's "Attraction" row for the choices its three buttons cannot show (nobody, let the game decide, and the way of loving), so everything is chosen in that one place. A click in its CAS writes into both mods, so removing either one keeps the choice. Without BetterCAS, nothing changes.
 
 ## Desire and jealousy
 Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Craving Touch and Satisfied. Children and teens keep the all-ages emotions.

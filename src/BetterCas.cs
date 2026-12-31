@@ -9,93 +9,473 @@ using Sims3.UI.CAS;
 
 namespace EmotionsTS3
 {
-    // Better CAS a sa propre ligne « Attirance » (hommes, femmes, les deux). Quand il est la, l'orientation se choisit
-    // a cet endroit seulement : ses trois boutons, puis deux lignes
-    // de boutons identiques, ecrits en toutes lettres. Ce qui est dessous descend d'autant.
-    // Tout passe par reflexion : aucune dependance a la compilation.
+    // Si BetterCAS est installe, EmotionsTS3 s'y adapte tout seul : la feuille du Sim
+    // ("Sim Identity"), les boutons d'attirance du CAS et la derive du jeu suivent alors
+    // l'orientation de ce mod (Attracted et LoveStyle, compteurs a +/-10) au lieu du
+    // systeme Men / Women / Both de BetterCAS (compteurs a +/-50).
+    //
+    // Sept methodes de BetterCAS sont remplacees par MonoPatcher (de LazyDuchess, l'outil
+    // dont BetterCAS se sert lui-meme pour patcher le jeu ; son assembly s'appelle
+    // « MonoPatcher », son type « MonoPatcherLib.MonoPatcher » : il est cherche par son type).
+    // Son cote n'est touche que par reflexion, au moment du jeu : BetterCAS peut etre absent
+    // (alors rien ne se passe, EmotionsTS3 marche exactement comme avant) et sa version peut
+    // changer. Si un remplacement echoue, l'ancienne synchronisation reprend la main :
+    // les clics de Better CAS sont recueillis chaque image (Sync).
+    //
+    // Priorite de lecture partout : le choix EmotionsTS3, puis les compteurs +/-50 de
+    // BetterCAS, puis son magasin, puis ce que disent les compteurs du jeu. En retour,
+    // un clic sur les boutons du CAS de BetterCAS s'ecrit dans les deux systemes :
+    // retirer l'un des deux mods laisse toujours le choix en place.
+    //
+    // La feuille du Sim : PeekShown n'a qu'un lecteur, AttractionName. L'orientation
+    // complete y voyage donc dans un octet : Attracted (0 a 4) en poids faible, LoveStyle
+    // en poids fort (0 = Full). Les valeurs 1, 2 et 3 sans facon d'aimer restent celles
+    // de BetterCAS : Men, Women, Both.
+    //
+    // L'interface du CAS reste celle d'avant : la ligne « Attirance » de Better CAS
+    // (hommes, femmes, les deux) est gardee telle quelle, et deux lignes de boutons
+    // s'y ajoutent dessous, ecrites avec nos textes : personne ou laisser le jeu
+    // decider, puis la facon d'aimer. L'orientation se choisit a cet endroit seulement :
+    // l'onglet « Attirances » de ce mod n'en parle alors plus.
     public static class BetterCas
     {
+        private const byte kMen = 1, kWomen = 2, kBoth = 3, kNeither = 4; // valeurs de BetterCASAttraction
+        private const int kAttracted = 50, kNotAttracted = -50;           // compteurs de BetterCAS
+        private const BindingFlags kStatic = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        // La ligne « Attirance » du CAS de Better CAS : son etiquette et ses trois boutons.
         private const uint kLabel = 0x0bca5120, kMenButton = 0x0bca5121; // Femmes : +1 ; les deux : +2
         private const uint kOurLabel = 0x6e5a0000, kOurButton = 0x6e5a0010; // autres numeros : Better CAS ne les confond pas
         private const ulong kRowLayout = 0xcaec0fef346ba835; // la ligne « Attirance » du package de Better CAS
         private const float kExtra = 112f; // hauteur ajoutee, pour des boutons de 42
 
-        private static bool sSearched, sFailed;
-        private static MethodInfo sGet, sSet;
+        // ----- Cote BetterCAS, par reflexion (charges quand son assembly apparait) -----
+        private static MethodInfo sReplace;    // MonoPatcherLib.MonoPatcher.ReplaceMethod(MethodInfo, MethodInfo)
+        private static MethodInfo sBcTryGet;  // BetterCASAttraction.TryGetChoice(ulong, out byte)
+        private static MethodInfo sBcSet;     // BetterCASAttraction.Set(ulong, byte)
+        private static MethodInfo sBcResolve; // BetterCASIdentityIds.Resolve(SimDescription) -> ulong
 
+        private static bool sWatching;
+        private static bool sReady;            // les magasins de BetterCAS sont branches
+        private static bool sInstalled;        // les remplacements de methodes ont ete tentes une fois
+        private static int sReplaced;
+        private static bool sPatchedSet;        // SetChoice de BetterCAS remplace : ses clics arrivent dans notre SetChoice
+        private static readonly List<string> sReported = new List<string>();
+        private static bool sSeen;             // l'assembly BetterCAS est apparu
+        private static bool sFailed;          // nos lignes du CAS ont renonce : Emotions reprend sa propre interface
+
+        // Ce que nous avons deplace : si Better CAS refait sa mise en page, on recommence.
         private static WindowBase sHost;
         private static readonly WindowBase[] sRows = new WindowBase[2];
         private static readonly Button[] sButtons = new Button[5];
         private static readonly int[] sValues = new int[] { (int)Attracted.Nobody, (int)Attracted.Auto, 10 + (int)LoveStyle.Full, 10 + (int)LoveStyle.Asexual, 10 + (int)LoveStyle.Aromantic };
-        // Ce que nous avons deplace : si Better CAS refait sa mise en page, on recommence.
         private static readonly Dictionary<WindowBase, float> sMoved = new Dictionary<WindowBase, float>();
         private static float sHeight, sDelta;
         // Fonds et cadres etires : leur hauteur d'origine.
         private static readonly Dictionary<WindowBase, float> sStretched = new Dictionary<WindowBase, float>();
         private static bool sDumped;
 
+        // Better CAS est la et nos lignes du CAS tiennent encore : l'orientation se choisit chez lui.
         public static bool Present
         {
-            get
+            get { return sSeen && !sFailed; }
+        }
+
+        // L'attirance de ce mod est allumee, et le mod n'est pas en preparation de desinstallation.
+        private static bool Usable
+        {
+            get { return Main.kAttraction && !Store.sDisabled; }
+        }
+
+        // L'etat du Sim s'il a un choix du joueur ; sinon null (Auto sans facon d'aimer, ou rien).
+        private static SimState ChoiceOf(SimDescription sim)
+        {
+            if (sim == null || !Usable) return null;
+            SimState s = Tastes.StateOf(sim);
+            return s != null && (s.Attracted != 0 || s.LoveStyle != 0) ? s : null;
+        }
+
+        // =====================================================================
+        // Installation : appelee au demarrage, puis a chaque monde charge. BetterCAS
+        // peut apparaitre avant ou apres : les deux ordres marchent.
+        // =====================================================================
+
+        public static void Install()
+        {
+            if (!sWatching)
             {
-                if (!sSearched)
+                sWatching = true;
+                try { AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad; }
+                catch (Exception ex) { Report("Install", ex); }
+            }
+            TryStart();
+        }
+
+        private static void TryStart()
+        {
+            try
+            {
+                Assembly bettercas = FindAssembly("BetterCAS");
+                if (bettercas == null) return;
+                sSeen = true;
+                if (!sReady)
                 {
-                    sSearched = true;
-                    try
-                    {
-                        foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
-                        {
-                            Type t = a.GetType("BetterCAS.BetterCASIdentity");
-                            if (t == null) continue;
-                            sGet = t.GetMethod("GetChoice");
-                            sSet = t.GetMethod("SetChoice");
-                            break;
-                        }
-                    }
-                    catch (Exception ex) { Fail(ex); } // sans detection, Emotions se comporte comme sans Better CAS
+                    sReady = true;
+                    FindStores(bettercas);   // ses magasins, par reflexion : sans MonoPatcher non plus
                 }
-                return sGet != null && sSet != null && !sFailed;
+                if (sInstalled) return;
+                sReplace = FindReplaceMethod();
+                if (sReplace == null) return;   // pas de MonoPatcher : la synchronisation prendra le relais
+                sInstalled = true;
+                InstallAll();
             }
+            catch (Exception ex) { Report("TryStart", ex); }
         }
 
-        // 0 : aucun choix ; 1 a 3 : les memes valeurs que Attracted.
-        private static int Get(SimDescription d) { return (byte)sGet.Invoke(null, new object[] { d }); }
-        private static void Set(SimDescription d, int choice) { sSet.Invoke(null, new object[] { d, (byte)choice }); }
-
-        // Apres un choix fait par Emotions : Better CAS doit avoir le meme, sinon il reecrit l'ancien.
-        public static void Push(SimDescription d, Attracted a)
+        private static void OnAssemblyLoad(object sender, AssemblyLoadEventArgs args)
         {
-            if (!Present) return;
-            try
-            {
-                Set(d, a == Attracted.Nobody ? 0 : (int)a);
-                // Retour au jeu : des compteurs a +-50 seraient relus comme un choix.
-                if (a == Attracted.Auto && Get(d) != 0) d.mGenderPreferenceMale = d.mGenderPreferenceFemale = 0;
-            }
-            catch (Exception ex) { Fail(ex); }
+            try { TryStart(); }
+            catch { }
         }
 
-        // Reprend un choix fait dans Better CAS ; une ancienne sauvegarde d'Emotions lui est transmise.
-        public static void Sync(SimDescription d)
+        // Les trois fonctions de BetterCAS lues ou ecrites par la synchronisation.
+        private static void FindStores(Assembly bettercas)
         {
-            if (!Present || d == null || Store.sDisabled) return;
+            Type attraction = bettercas.GetType("BetterCAS.BetterCASAttraction");
+            if (attraction != null)
+            {
+                sBcTryGet = attraction.GetMethod("TryGetChoice", new Type[] { typeof(ulong), typeof(byte).MakeByRefType() });
+                sBcSet = attraction.GetMethod("Set", new Type[] { typeof(ulong), typeof(byte) });
+            }
+            Type ids = bettercas.GetType("BetterCAS.BetterCASIdentityIds");
+            if (ids != null) sBcResolve = ids.GetMethod("Resolve", new Type[] { typeof(SimDescription) });
+        }
+
+        private static void InstallAll()
+        {
             try
             {
-                SimState s = Tastes.StateOf(d);
-                int theirs = Get(d);
-                if (theirs == 0)
+                Assembly bettercas = FindAssembly("BetterCAS");
+                Type identity = bettercas.GetType("BetterCAS.BetterCASIdentity");
+                Type profile = bettercas.GetType("BetterCAS.BetterCASSimProfileData");
+                if (identity == null || profile == null) { Note("BetterCAS : classes introuvables"); return; }
+
+                sReplaced += Replace(identity, "GetChoice", "GetChoice");
+                sReplaced += Replace(identity, "GetShown", "GetShown");
+                sReplaced += Replace(identity, "PeekShown", "PeekShown");
+                int set = Replace(identity, "SetChoice", "SetChoice");
+                sPatchedSet = set > 0;
+                sReplaced += set;
+                sReplaced += Replace(identity, "ApplyAttraction", "ApplyAttraction");
+                sReplaced += Replace(identity, "ResetNeutral", "ResetNeutral");
+                sReplaced += Replace(profile, "AttractionName", "AttractionName");
+            }
+            catch (Exception ex) { Report("InstallAll", ex); }
+        }
+
+        // Remplace une methode statique de BetterCAS par la notre. Refuse si les signatures
+        // ne collent pas : un echange de descripteurs sans meme signature planterait le jeu.
+        private static int Replace(Type target, string name, string mine)
+        {
+            try
+            {
+                MethodInfo original = target.GetMethod(name, kStatic);
+                MethodInfo replacement = typeof(BetterCas).GetMethod(mine, kStatic);
+                if (original == null || replacement == null) { Note(name + " : introuvable, non remplace"); return 0; }
+                if (original.ReturnType != replacement.ReturnType || !SameParameters(original, replacement))
                 {
-                    if (s != null && s.Attracted != 0 && s.Attracted != (int)Attracted.Nobody) Set(d, s.Attracted);
+                    Note(name + " : signature differente, non remplace");
+                    return 0;
+                }
+                sReplace.Invoke(null, new object[] { original, replacement });
+                return 1;
+            }
+            catch (Exception ex) { Report("Replace " + name, ex); return 0; }
+        }
+
+        private static bool SameParameters(MethodInfo a, MethodInfo b)
+        {
+            ParameterInfo[] pa = a.GetParameters(), pb = b.GetParameters();
+            if (pa.Length != pb.Length) return false;
+            for (int i = 0; i < pa.Length; i++) if (pa[i].ParameterType != pb[i].ParameterType) return false;
+            return true;
+        }
+
+        private static Assembly FindAssembly(string name)
+        {
+            try
+            {
+                foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (asm.GetName().Name == name) return asm;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        // MonoPatcher, de LazyDuchess : l'assembly s'appelle « MonoPatcher », le type « MonoPatcherLib.MonoPatcher ».
+        // Le chercher par son type, dans tous les assemblys charges : son nom a deja trompe une fois.
+        private static MethodInfo FindReplaceMethod()
+        {
+            try
+            {
+                foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    Type t = asm.GetType("MonoPatcherLib.MonoPatcher", false);
+                    if (t == null) continue;
+                    MethodInfo m = t.GetMethod("ReplaceMethod", new Type[] { typeof(MethodInfo), typeof(MethodInfo) });
+                    if (m != null) return m;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        // =====================================================================
+        // Lectures du magasin de BetterCAS (comme les originales, sans son assembly)
+        // =====================================================================
+
+        // Les combinaisons exactes +/-50 que BetterCAS ecrit lui-meme.
+        private static byte FromCounters(SimDescription sim)
+        {
+            try
+            {
+                if (sim == null) return 0;
+                int male = sim.mGenderPreferenceMale, female = sim.mGenderPreferenceFemale;
+                if (male == kNotAttracted && female == kAttracted) return kWomen;
+                if (male == kAttracted && female == kNotAttracted) return kMen;
+                if (male == kAttracted && female == kAttracted) return kBoth;
+            }
+            catch { }
+            return 0;
+        }
+
+        // L'orientation du jeu par les signes, comme Reading de BetterCAS : Men, Women,
+        // Both, Neither, ou 0 quand rien n'est encore decide (0/0, la valeur de depart).
+        private static byte ReadingOf(SimDescription sim)
+        {
+            try
+            {
+                if (sim == null) return 0;
+                int male = sim.mGenderPreferenceMale, female = sim.mGenderPreferenceFemale;
+                if (male == 0 && female == 0) return 0;
+                if (male > 0 || female > 0)
+                {
+                    if (female <= 0) return kMen;
+                    if (male <= 0) return kWomen;
+                    return kBoth;
+                }
+                if (male == 0) return kMen;
+                if (female == 0) return kWomen;
+                return kNeither;
+            }
+            catch { return 0; }
+        }
+
+        // Le choix enregistre, sauf si les compteurs disent maintenant autre chose : le
+        // dernier changement gagne. Des compteurs revenus a 0/0 ne sont qu'une remise a
+        // zero : le choix tient toujours.
+        private static byte StillChosen(SimDescription sim, byte saved)
+        {
+            byte now = ReadingOf(sim);
+            return now == 0 || now == saved ? saved : (byte)0;
+        }
+
+        private static void WriteCounters(SimDescription sim, byte choice)
+        {
+            try
+            {
+                if (sim == null || choice == 0) return;
+                sim.mGenderPreferenceMale = choice == kWomen ? kNotAttracted : kAttracted;
+                sim.mGenderPreferenceFemale = choice == kMen ? kNotAttracted : kAttracted;
+            }
+            catch { }
+        }
+
+        private static ulong ResolveId(SimDescription sim)
+        {
+            try
+            {
+                if (sim != null && sBcResolve != null) return (ulong)sBcResolve.Invoke(null, new object[] { sim });
+            }
+            catch { }
+            return sim == null ? 0UL : sim.SimDescriptionId;
+        }
+
+        private static bool TryGetBc(ulong id, out byte value)
+        {
+            value = 0;
+            try
+            {
+                if (sBcTryGet == null || id == 0UL) return false;
+                object[] args = new object[] { id, (byte)0 };
+                bool had = (bool)sBcTryGet.Invoke(null, args);
+                value = (byte)args[1];
+                return had && value != 0;
+            }
+            catch { return false; }
+        }
+
+        // BetterCASIdentity.GetChoice : compteurs d'abord, magasin ensuite.
+        private static byte GetChoiceBc(SimDescription sim)
+        {
+            byte value = FromCounters(sim);
+            if (value != 0) return value;
+            byte stored;
+            if (TryGetBc(ResolveId(sim), out stored)) return StillChosen(sim, stored);
+            return 0;
+        }
+
+        // BetterCASIdentity.GetShown : le choix, sinon ce que disent les compteurs,
+        // sinon Both (rien de decide : le jeu ne refuse personne).
+        private static byte ShownBc(SimDescription sim)
+        {
+            byte value = GetChoiceBc(sim);
+            if (value == 0) value = ReadingOf(sim);
+            return value == 0 ? kBoth : value;
+        }
+
+        // =====================================================================
+        // Methodes remplacees dans BetterCAS (signatures identiques)
+        // =====================================================================
+
+        // Le choix du joueur, 0 s'il n'y en a pas. Celui d'EmotionsTS3 passe avant ;
+        // Nobody devient Neither, que BetterCAS n'affiche jamais comme un choix.
+        public static byte GetChoice(SimDescription sim)
+        {
+            try
+            {
+                SimState s = ChoiceOf(sim);
+                if (s != null)
+                {
+                    if (s.Attracted == (int)Attracted.Nobody) return kNeither;
+                    if (s.Attracted != (int)Attracted.Auto) return (byte)s.Attracted;
+                    return 0;   // Auto : pas de choix, meme avec une facon d'aimer
+                }
+                return GetChoiceBc(sim);
+            }
+            catch (Exception ex) { Report("GetChoice", ex); return 0; }
+        }
+
+        // Ce que les boutons du CAS cochent. Nobody ne coche rien (BetterCAS n'a pas de
+        // bouton pour cela) ; Auto se comporte comme un Sim sans choix : ce que le jeu
+        // sait deja par ses compteurs, sinon Both.
+        public static byte GetShown(SimDescription sim)
+        {
+            try
+            {
+                SimState s = ChoiceOf(sim);
+                if (s != null)
+                {
+                    if (s.Attracted == (int)Attracted.Nobody) return kNeither;
+                    if (s.Attracted != (int)Attracted.Auto) return (byte)s.Attracted;
+                }
+                return ShownBc(sim);
+            }
+            catch (Exception ex) { Report("GetShown", ex); return kBoth; }
+        }
+
+        // La source de la feuille du Sim. Un choix EmotionsTS3 y voyage en entier :
+        // Attracted (0 a 4) en poids faible, LoveStyle en poids fort.
+        public static byte PeekShown(SimDescription sim, ulong id)
+        {
+            try
+            {
+                SimState s = ChoiceOf(sim);
+                if (s != null) return (byte)(s.Attracted | (s.LoveStyle << 4));
+                byte value = FromCounters(sim);
+                byte stored;
+                if (value == 0 && TryGetBc(id, out stored)) value = StillChosen(sim, stored);
+                if (value == 0) value = ReadingOf(sim);
+                return value == 0 ? kBoth : value;
+            }
+            catch (Exception ex) { Report("PeekShown", ex); return kBoth; }
+        }
+
+        // Un clic sur les boutons du CAS. D'abord EmotionsTS3 (Orientation.Choose garde
+        // les preferences du jeu d'avant le choix), puis le magasin de BetterCAS et ses
+        // compteurs : retirer l'un des deux mods laisse toujours le choix en place.
+        // Un nouveau Sim du CAS (numero 0) n'est ecrit nulle part, comme BetterCAS seul.
+        public static void SetChoice(SimDescription sim, byte choice)
+        {
+            try
+            {
+                if (sim == null) return;
+                if (Usable && sim.SimDescriptionId != 0UL && choice >= kMen && choice <= kBoth)
+                {
+                    SimState s = Tastes.StateOf(sim);
+                    if (s == null) s = Store.Get(sim.SimDescriptionId);
+                    Orientation.Choose(sim, s, (Attracted)choice);
+                }
+                if (sBcSet != null) sBcSet.Invoke(null, new object[] { ResolveId(sim), choice });
+                WriteCounters(sim, choice);
+            }
+            catch (Exception ex) { Report("SetChoice", ex); }
+        }
+
+        // Appelle par BetterCAS quand le jeu voudrait faire deriver la preference apres
+        // un geste romantique. Un choix EmotionsTS3 re-impose ses compteurs (+/-10, avec
+        // Nobody) et bloque la derive ; Auto et les autres Sims suivent BetterCAS.
+        public static bool ApplyAttraction(SimDescription sim)
+        {
+            try
+            {
+                SimState s = ChoiceOf(sim);
+                if (s != null && s.Attracted != (int)Attracted.Auto)
+                {
+                    Orientation.Apply(sim, s);
+                    return true;
+                }
+                byte choice = GetChoiceBc(sim);
+                if (choice == 0) return false;
+                WriteCounters(sim, choice);
+                return true;
+            }
+            catch (Exception ex) { Report("ApplyAttraction", ex); return false; }
+        }
+
+        // Appelle par BetterCAS quand un Sim entre dans un monde : le jeu remet les
+        // compteurs a zero. Un choix EmotionsTS3 se re-impose (+/-10) ; les autres Sims
+        // suivent BetterCAS (un choix +/-50 est garde, le reste est remis a zero).
+        public static void ResetNeutral(SimDescription sim)
+        {
+            try
+            {
+                SimState s = ChoiceOf(sim);
+                if (s != null && s.Attracted != (int)Attracted.Auto)
+                {
+                    Orientation.Apply(sim, s);
                     return;
                 }
-                if (s == null) s = Store.Get(d.SimDescriptionId);
-                if (s.Attracted == theirs) return;
-                if (s.Attracted == 0) s.OldMale = s.OldFemale = 0;
-                s.Attracted = theirs;
-                Intimacy.Reset();
+                if (sim == null || FromCounters(sim) != 0) return;
+                sim.mGenderPreferenceMale = 0;
+                sim.mGenderPreferenceFemale = 0;
             }
-            catch (Exception ex) { Fail(ex); }
+            catch (Exception ex) { Report("ResetNeutral", ex); }
         }
+
+        // Le texte de la ligne "Attracted to" de la feuille du Sim : les chaines de ce
+        // mod, facon d'aimer comprise, comme Orientation.Describe. Une valeur BetterCAS
+        // sans facon d'aimer (1, 2, 3) garde donc aussi ces chaines : une seule voix.
+        public static string AttractionName(byte attraction)
+        {
+            try
+            {
+                int a = attraction & 0x0F, love = attraction >> 4;
+                string text = EmotionText.Get("Attracted" + a);
+                if (love > 0 && a != (int)Attracted.Nobody)
+                {
+                    text = text + ", " + EmotionText.Get("Love" + love).ToLower();
+                }
+                return text;
+            }
+            catch (Exception ex) { Report("AttractionName", ex); return ""; }
+        }
+
+        // =====================================================================
+        // L'interface du CAS : deux lignes sous celle de Better CAS
+        // =====================================================================
 
         // Appele a chaque image par GameMenus.
         public static void Refresh()
@@ -115,11 +495,12 @@ namespace EmotionsTS3
                 Arrange(panel, label, men, shown);
                 if (!shown) return;
 
-                Sync(d);
+                if (!sPatchedSet && Usable) Sync(d);   // sans SetChoice remplace : reprendre ses clics, comme avant
                 SimState s = Tastes.StateOf(d);
                 int attracted = (int)Orientation.Of(s), love = (int)Orientation.StyleOf(s);
 
-                // Sans choix, Better CAS allume « Les deux » : corriger.
+                // Les trois boutons de Better CAS suivent l'orientation de ce mod : sans
+                // choix, il n'en allume aucun (Better CAS allumerait « Les deux »).
                 for (uint i = 0; i < 3; i++)
                 {
                     Button b = label.GetChildByID(kMenButton + i, false) as Button;
@@ -136,6 +517,62 @@ namespace EmotionsTS3
         }
 
         private static void Light(Button b, bool on) { if (b.Selected != on) b.Selected = on; }
+
+        // Un choix fait chez nous, au moment du clic : lui en faire part. Retirer l'un des deux mods
+        // laisse donc toujours le choix en place. Auto et Personne eteignent aussi son magasin :
+        // sans cela, un ancien choix dormirait la et ressusciterait a la premiere derive de ses
+        // compteurs vers une paire +-50.
+        public static void Push(SimDescription d, Attracted a)
+        {
+            try
+            {
+                if (d == null || !Present || !Usable || sBcSet == null) return;
+                if (a == Attracted.Auto || a == Attracted.Nobody)
+                {
+                    sBcSet.Invoke(null, new object[] { ResolveId(d), 0 });
+                    // Auto : ses compteurs a +-50 seraient relus comme un choix.
+                    if (a == Attracted.Auto && FromCounters(d) != 0) { d.mGenderPreferenceMale = 0; d.mGenderPreferenceFemale = 0; }
+                    return;
+                }
+                sBcSet.Invoke(null, new object[] { ResolveId(d), (byte)a });
+                WriteCounters(d, (byte)a);
+            }
+            catch (Exception ex) { Report("Push", ex); }
+        }
+
+        // Sans remplacement de SetChoice (MonoPatcher absent, ou signature changee) : les clics de
+        // Better CAS tournent sur son propre code. Reprendre son choix chaque image, comme le faisait
+        // l'ancienne version : le dernier qui bouge gagne. En retour, quand il n'a rien choisi,
+        // notre choix lui est donne : sa ligne et sa feuille restent d'accord avec nous.
+        private static void Sync(SimDescription d)
+        {
+            if (d == null) return;
+            SimState s = Tastes.StateOf(d);
+            byte theirs = GetChoiceBc(d);
+            if (theirs == 0)
+            {
+                if (s == null || sBcSet == null) return;
+                if (s.Attracted != 0 && s.Attracted != (int)Attracted.Nobody)
+                {
+                    sBcSet.Invoke(null, new object[] { ResolveId(d), (byte)s.Attracted });
+                    WriteCounters(d, (byte)s.Attracted);
+                }
+                else
+                {
+                    sBcSet.Invoke(null, new object[] { ResolveId(d), 0 });
+                    // Auto : ses compteurs a +-50 seraient relus comme un choix ; Personne : rien chez lui.
+                    if (s.Attracted == 0 && FromCounters(d) != 0) { d.mGenderPreferenceMale = 0; d.mGenderPreferenceFemale = 0; }
+                }
+                return;
+            }
+            // Un clic chez lui (Men, Women, Both) : le prendre, en direct comme l'ancienne version.
+            // Personne n'y est jamais chez BetterCAS.
+            if (s == null) s = Store.Get(d.SimDescriptionId);
+            if (s.Attracted == theirs) return;
+            if (s.Attracted == 0) s.OldMale = s.OldFemale = 0;
+            s.Attracted = theirs;
+            Intimacy.Reset();
+        }
 
         // Deux copies de la ligne de Better CAS : meme apparence que ses boutons.
         private static void Create(WindowBase label, WindowBase panel)
@@ -310,6 +747,35 @@ namespace EmotionsTS3
         {
             sFailed = true;
             Main.Error(ex);
+        }
+
+        // =====================================================================
+        // Erreurs : une seule fois par endroit, dans le ScriptError du mod.
+        // =====================================================================
+
+        private static void Report(string where, Exception ex)
+        {
+            try
+            {
+                if (sReported.Contains(where)) return;
+                sReported.Add(where);
+                if (ex != null) Log.Error(ex);
+            }
+            catch { }
+        }
+
+        // Une panne d'adaptation sans exception : dite une fois, et le jeu continue
+        // avec le comportement de BetterCAS d'origine.
+        private static void Note(string what)
+        {
+            try
+            {
+                if (sReported.Contains(what)) return;
+                sReported.Add(what);
+                Log.Write("BetterCAS", "EmotionsTS3 could not adapt to this BetterCAS version (" + what
+                    + "). Everything else works; BetterCAS keeps its own behavior.");
+            }
+            catch { }
         }
     }
 }

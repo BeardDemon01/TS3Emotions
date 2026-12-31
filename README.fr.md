@@ -17,9 +17,10 @@
 - **[Rêves, envies, œuvres, travail, thérapie et traits qui changent](#vie-intérieure)**.
 - **[Des actions pour chaque émotion](#actions-et-émotions)**, et des activités du quotidien qui agissent sur elles.
 - **[Des menus](#menus)**, et une [plaque de l'émotion](#interface) sous le portrait.
+- **[Avec BetterCAS](#turn-on-turn-off-et-orientation)** : la feuille du Sim et les boutons d'attirance du CAS de ce mod suivent l'orientation de celui-ci, tout seul.
 - **[Les émotions et moodlets d'autres mods](#pour-les-moddeurs)**, sans code.
 
-En français et en anglais ; les autres langues affichent l'anglais.
+En français, en anglais et en espagnol ; les autres langues affichent l'anglais.
 
 ## Documentation
 
@@ -105,6 +106,8 @@ Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 - En jeu : plaque de l'émotion > « Attirances et orientation » ouvre la même page.
 
 **Conversations « Attirances... »** (`kTasteTalks`) : demander ce qui attire, avouer un faible, avouer son attirance, parler de son orientation.
+
+**Avec BetterCAS** : si [BetterCAS](https://github.com/SulSulJB/BetterCAS) est installé, ce mod s'y adapte tout seul au démarrage (`BetterCas.cs`) : sa feuille du Sim (« Sim Identity »), ses boutons d'attirance du CAS et la dérive romantique suivent ton orientation, y compris personne, asexuel et aromantique. Dans le CAS, deux lignes s'ajoutent sous la ligne « Attirance » de BetterCAS pour les choix que ses trois boutons ne montrent pas (personne, laisser le jeu décider, et la façon d'aimer) : tout se choisit au même endroit. Un clic dans son CAS s'écrit dans les deux mods, retirer l'un garde donc le choix. Sans BetterCAS, rien ne change.
 
 ## Désir et jalousie
 Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manque et Comblé. Enfants et ados gardent les émotions tout public.

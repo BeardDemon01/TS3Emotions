@@ -31,11 +31,13 @@ def load(lang):
                 pairs['%s_%dF' % (key, i+1)] = p[i + 3 if len(p) == 6 else i]
         else: pairs[key] = text.replace('\\n', '\n')
     return pairs
-fr, en = load('fr'), load('en')
-assert fr.keys() == en.keys(), sorted(fr.keys() ^ en.keys())
-FRENCH = 0x07
-for lang in range(23):   # francais, et anglais pour toutes les autres langues du jeu
-    pairs = [(PREFIX + k, v) for k, v in (fr if lang == FRENCH else en).items()]
+fr, en, sp = load('fr'), load('en'), load('sp')
+assert fr.keys() == en.keys() == sp.keys(), sorted(fr.keys() ^ en.keys() ^ sp.keys())
+FRENCH, SPANISH = 0x07, 0x13
+SPANISH_MX = 0x14          # la traduction espagnole sert aussi l'Espagnol (Mexique)
+for lang in range(23):     # chaque langue du jeu : la sienne si elle existe, sinon l'anglais
+    texts = fr if lang == FRENCH else sp if lang in (SPANISH, SPANISH_MX) else en
+    pairs = [(PREFIX + k, v) for k, v in texts.items()]
     # Cles des infobulles de moodlets : le texte est passe en parametre par le mod.
     pairs += [('Gameplay/Excel/buffs/BuffList:EmotionsTS3Name', '{1.String}'), ('Gameplay/Excel/buffs/BuffList:EmotionsTS3Text', '{2.String}')]
     res.append((0x220557DA, (lang << 56) | (fnv64('EmotionsTS3_Strings') & 0x00FFFFFFFFFFFFFF), stbl(pairs)))

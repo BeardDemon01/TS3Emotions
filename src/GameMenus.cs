@@ -73,7 +73,6 @@ namespace EmotionsTS3
             }
             CasTastes.Refresh();
             BetterCas.Refresh();
-            BetterCasSheet.Refresh();
             TastePanel.Refresh();
             if (sScene == null)
             {

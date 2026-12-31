@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using Sims3.Gameplay.CAS;
 using Sims3.SimIFace;
+using Sims3.SimIFace.CAS;
 using Sims3.UI;
 using Sims3.UI.CAS;
 
@@ -14,7 +15,11 @@ namespace EmotionsTS3
     // l'orientation de ce mod (Attracted et LoveStyle, compteurs a +/-10) au lieu du
     // systeme Men / Women / Both de BetterCAS (compteurs a +/-50).
     //
-    // Sept methodes de BetterCAS sont remplacees par MonoPatcher (de LazyDuchess, l'outil
+    // Les adolescents (Better CAS 2.2.1) : sa ligne « Attirance » leur sert aussi, avec
+    // « Still figuring it out ». Nos deux lignes restent aux jeunes adultes et plus, et
+    // l'orientation d'un adolescent reste chez Better CAS.
+    //
+    // Jusqu'a huit methodes de BetterCAS sont remplacees par MonoPatcher (de LazyDuchess, l'outil
     // dont BetterCAS se sert lui-meme pour patcher le jeu ; son assembly s'appelle
     // « MonoPatcher », son type « MonoPatcherLib.MonoPatcher » : il est cherche par son type).
     // Son cote n'est touche que par reflexion, au moment du jeu : BetterCAS peut etre absent
@@ -45,6 +50,7 @@ namespace EmotionsTS3
 
         // La ligne « Attirance » du CAS de Better CAS : son etiquette et ses trois boutons.
         private const uint kLabel = 0x0bca5120, kMenButton = 0x0bca5121; // Femmes : +1 ; les deux : +2
+        private const uint kSearching = 0x0bca5125; // « Still figuring it out », pour les adolescents (2.2.1)
         private const uint kOurLabel = 0x6e5a0000, kOurButton = 0x6e5a0010; // autres numeros : Better CAS ne les confond pas
         private const ulong kRowLayout = 0xcaec0fef346ba835; // la ligne « Attirance » du package de Better CAS
         private const float kExtra = 112f; // hauteur ajoutee, pour des boutons de 42
@@ -168,6 +174,7 @@ namespace EmotionsTS3
                 sReplaced += set;
                 sReplaced += Replace(identity, "ApplyAttraction", "ApplyAttraction");
                 sReplaced += Replace(identity, "ResetNeutral", "ResetNeutral");
+                if (identity.GetMethod("ClearChoice", kStatic) != null) sReplaced += Replace(identity, "ClearChoice", "ClearChoice"); // depuis la 2.2.1
                 sReplaced += Replace(profile, "AttractionName", "AttractionName");
             }
             catch (Exception ex) { Report("InstallAll", ex); }
@@ -402,7 +409,8 @@ namespace EmotionsTS3
             try
             {
                 if (sim == null) return;
-                if (Usable && sim.SimDescriptionId != 0UL && choice >= kMen && choice <= kBoth)
+                // Un adolescent sans choix chez nous n'en recoit pas : Better CAS le garde seul.
+                if (Usable && sim.SimDescriptionId != 0UL && choice >= kMen && choice <= kBoth && (Grown(sim) || ChoiceOf(sim) != null))
                 {
                     SimState s = Tastes.StateOf(sim);
                     if (s == null) s = Store.Get(sim.SimDescriptionId);
@@ -412,6 +420,30 @@ namespace EmotionsTS3
                 WriteCounters(sim, choice);
             }
             catch (Exception ex) { Report("SetChoice", ex); }
+        }
+
+        // « Still figuring it out » : plus de choix nulle part, et les compteurs du jeu a leur
+        // valeur de depart. Sans ce remplacement, un ancien choix chez nous se recocherait.
+        public static void ClearChoice(SimDescription sim)
+        {
+            try
+            {
+                if (sim == null) return;
+                if (Usable && sim.SimDescriptionId != 0UL)
+                {
+                    SimState s = Tastes.StateOf(sim);
+                    if (s != null && s.Attracted != 0) Orientation.Choose(sim, s, Attracted.Auto);
+                }
+                if (sBcSet != null) sBcSet.Invoke(null, new object[] { ResolveId(sim), (byte)0 });
+                sim.mGenderPreferenceMale = 0;
+                sim.mGenderPreferenceFemale = 0;
+            }
+            catch (Exception ex) { Report("ClearChoice", ex); }
+        }
+
+        private static bool Grown(SimDescription sim)
+        {
+            return (sim.Age & (CASAgeGenderFlags.YoungAdult | CASAgeGenderFlags.Adult | CASAgeGenderFlags.Elder)) != 0;
         }
 
         // Appelle par BetterCAS quand le jeu voudrait faire deriver la preference apres
@@ -529,7 +561,7 @@ namespace EmotionsTS3
                 if (d == null || !Present || !Usable || sBcSet == null) return;
                 if (a == Attracted.Auto || a == Attracted.Nobody)
                 {
-                    sBcSet.Invoke(null, new object[] { ResolveId(d), 0 });
+                    sBcSet.Invoke(null, new object[] { ResolveId(d), (byte)0 });
                     // Auto : ses compteurs a +-50 seraient relus comme un choix.
                     if (a == Attracted.Auto && FromCounters(d) != 0) { d.mGenderPreferenceMale = 0; d.mGenderPreferenceFemale = 0; }
                     return;
@@ -559,7 +591,7 @@ namespace EmotionsTS3
                 }
                 else
                 {
-                    sBcSet.Invoke(null, new object[] { ResolveId(d), 0 });
+                    sBcSet.Invoke(null, new object[] { ResolveId(d), (byte)0 });
                     // Auto : ses compteurs a +-50 seraient relus comme un choix ; Personne : rien chez lui.
                     if (s.Attracted == 0 && FromCounters(d) != 0) { d.mGenderPreferenceMale = 0; d.mGenderPreferenceFemale = 0; }
                 }
@@ -600,6 +632,10 @@ namespace EmotionsTS3
                 WindowBase line = copy.GetChildByIndex(0);
                 if (row == 0 && line != null && !(line is Button)) line.Visible = false;
 
+                // Le bouton des adolescents, cache dans le modele : jamais chez nous, et sous un autre
+                // numero pour que Better CAS ne prenne pas notre copie pour le sien.
+                Button searching = copy.GetChildByID(kSearching, false) as Button;
+                if (searching != null) { searching.ID = kOurButton + 8u + (uint)row; searching.Visible = false; }
                 int count = row == 0 ? 2 : 3, first = row == 0 ? 0 : 2;
                 for (uint i = 0; i < 3; i++)
                 {

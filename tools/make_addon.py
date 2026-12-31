@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verifie des emotions et un classement de moodlets, et en fait un .package lisible par EmotionsTS3.
+"""Verifie des emotions, des souvenirs et un classement de moodlets, et en fait un .package lisible par EmotionsTS3.
 
 Usage : python3 tools/make_addon.py MonPseudo_MonMod.xml [sortie.package]
 Le nom du fichier XML sert d'identifiant : il doit etre unique. Voir docs/MODDEURS.md.
@@ -15,6 +15,7 @@ GROUP = 0x454D4F54   # EmotionMap.kExtensionGroup
 PNG = 0x2F7D0004
 FIELDS = ('Moodlet', 'Emotion', 'Weight', 'Comfort')
 CUSTOM = ('Key', 'Like', 'Color', 'Name', 'Effect', 'Art', 'SkillsUp', 'SkillsDown', 'Icon')
+MEMORY = ('Key', 'Emotion', 'Strength', 'Nature', 'Days', 'Moodlet', 'Title', 'Text', 'TalkWith', 'TalkAbout')
 IMAGES = ['_1', '_2', '_3', '_plate_1', '_plate_2', '_plate_3']
 def emotions():
     with open(os.path.join(ROOT, 'src', 'EmotionCore.cs'), encoding='utf-8') as f: src = f.read()
@@ -26,9 +27,10 @@ def rows_xml(tag, fields, rows):
     for row in [{}] + rows:
         out += '  <%s>\n' % tag + ''.join('    <%s>%s</%s>\n' % (f, escape(row.get(f, '')), f) for f in fields) + '  </%s>\n' % tag
     return out
-def document(customs, entries):
-    extra = sorted({f for c in customs for f in c} - set(CUSTOM))   # Name_fr, Effect_pt_br...
-    body = rows_xml('CustomEmotion', CUSTOM + tuple(extra), customs) if customs else ''
+def columns(fields, rows): return fields + tuple(sorted({f for r in rows for f in r} - set(fields)))   # Name_fr, Effect_pt_br...
+def document(customs, memories, entries):
+    body = rows_xml('CustomEmotion', columns(CUSTOM, customs), customs) if customs else ''
+    if memories: body += rows_xml('CustomMemory', columns(MEMORY, memories), memories)
     if entries: body += rows_xml('Entry', FIELDS, entries)
     return ('<?xml version="1.0"?>\n<EmotionsTS3_Map>\n' + body + '</EmotionsTS3_Map>\n').encode('utf-8')
 def read(element): return {c.tag: (c.text or '').strip() for c in element if isinstance(c.tag, str)}
@@ -52,13 +54,43 @@ def check_custom(root, known, errors):
                 errors.append(where + '%s doit avoir 3 noms, ou 6 (masculin puis feminin), separes par |' % f)
         rows.append(row)
     return rows
+def number(text, low, high):
+    try: return math.isfinite(float(text)) and low <= float(text) <= high
+    except ValueError: return False
+def moodlet_ok(text):
+    h = re.fullmatch(r'(?:\w+=)?0[xX]([0-9a-fA-F]{1,16})', text)
+    return int(h.group(1), 16) != 0 if h else bool(re.fullmatch(r'[A-Za-z_]\w*', text))
+def check_memories(root, names, errors):
+    rows, keys = [], set()
+    for n, e in enumerate(root.findall('CustomMemory'), 1):
+        row = read(e)
+        if not any(row.values()): continue
+        key = row.get('Key', '')
+        where = 'souvenir %d (%s) : ' % (n, key)
+        for f in row:
+            if f not in MEMORY and not re.fullmatch(r'(Title|Text|TalkWith|TalkAbout)_[a-z]{2}(_[a-z]{2})?', f): errors.append(where + 'balise inconnue <%s>' % f)
+        if not re.fullmatch(r'[A-Za-z0-9]\w*_\w+', key, re.ASCII): errors.append(where + 'Key doit ressembler a MonPseudo_Concert')
+        if key.lower() in keys: errors.append(where + 'en double')
+        keys.add(key.lower())
+        emotion = row.get('Emotion', '')
+        if emotion in ('', 'Fine') or emotion not in names and '_' not in emotion: errors.append(where + 'Emotion doit etre une de celles-ci : ' + ', '.join(names[1:]))
+        elif emotion not in names: print(where + 'emotion %s absente de ce fichier : elle doit venir d\'un autre mod' % emotion)
+        if row.get('Strength') and not number(row['Strength'], 1, 10): errors.append(where + 'Strength : nombre de 1 a 10, avec un point')
+        if row.get('Days') and not number(row['Days'], 0, 10000): errors.append(where + 'Days : nombre de jours, avec un point')
+        if row.get('Nature') not in (None, '', 'Good', 'Painful', 'Grudge'): errors.append(where + 'Nature doit etre Good, Painful ou Grudge')
+        if not row.get('Title'): errors.append(where + '<Title> manque (texte par defaut, en anglais)')
+        for m in row.get('Moodlet', '').split(','):
+            if m.strip() and not moodlet_ok(m.strip()): errors.append(where + 'moodlet "%s" : ni nom, ni identifiant 0x...' % m.strip())
+        rows.append(row)
+    return rows
 def check(data):
-    """Renvoie (emotions ajoutees, lignes, erreurs)."""
+    """Renvoie (emotions ajoutees, souvenirs ajoutes, lignes, erreurs)."""
     try: root = ET.fromstring(data)
-    except ET.ParseError as e: return [], [], ['XML illisible : %s' % e]
+    except ET.ParseError as e: return [], [], [], ['XML illisible : %s' % e]
     known, errors, seen, rows = emotions(), [], set(), []
     customs = check_custom(root, known, errors)
     names = known + [c.get('Key', '') for c in customs]
+    memories = check_memories(root, names, errors)
     for n, e in enumerate(root.findall('Entry'), 1):
         row = read(e)
         for f in row:
@@ -79,12 +111,10 @@ def check(data):
             if '_' in emotion: print(where + 'emotion %s absente de ce fichier : elle doit venir d\'un autre mod' % emotion)
             else: errors.append(where + 'emotion inconnue "%s". Possibles : %s' % (emotion, ', '.join(names)))
         if weight:
-            try: ok = math.isfinite(float(weight)) and 0 <= float(weight) <= 10
-            except ValueError: ok = False
-            if not ok: errors.append(where + 'poids "%s" : nombre de 0 a 10, avec un point' % weight)
+            if not number(weight, 0, 10): errors.append(where + 'poids "%s" : nombre de 0 a 10, avec un point' % weight)
         if comfort not in ('', 'true', 'false'): errors.append(where + 'Comfort doit etre true ou false')
-    if not customs and not rows and not errors: errors.append('ni <CustomEmotion>, ni <Entry>')
-    return customs, rows, errors
+    if not customs and not memories and not rows and not errors: errors.append('ni <CustomEmotion>, ni <CustomMemory>, ni <Entry>')
+    return customs, memories, rows, errors
 def draw(like, color):
     """Dessine les six images d'apres l'emotion modele."""
     try: import make_icons, make_plates
@@ -111,7 +141,7 @@ def main(argv):
     source = argv[1]
     name = os.path.splitext(os.path.basename(source))[0]
     with open(source, 'rb') as f: data = f.read()
-    customs, rows, errors = check(data)
+    customs, memories, rows, errors = check(data)
     if errors: sys.exit('\n'.join(['%s refuse :' % source] + ['  ' + e for e in errors]))
     out = argv[2] if len(argv) == 3 else os.path.splitext(source)[0] + '.package'
     resources = []
@@ -119,6 +149,6 @@ def main(argv):
         if custom.get('Icon'): continue   # images deja dans un autre package
         resources += images(custom, os.path.dirname(os.path.abspath(source)))
         custom['Icon'] = custom['Key']
-    write_package(out, [(XML, GROUP, fnv64(name), document(customs, rows))] + resources)
-    print('%s : %d emotions ajoutees, %d moodlets, %d images, instance 0x%016X' % (out, len(customs), len(rows), len(resources), fnv64(name)))
+    write_package(out, [(XML, GROUP, fnv64(name), document(customs, memories, rows))] + resources)
+    print('%s : %d emotions ajoutees, %d souvenirs, %d moodlets, %d images, instance 0x%016X' % (out, len(customs), len(memories), len(rows), len(resources), fnv64(name)))
 if __name__ == '__main__': main(sys.argv)

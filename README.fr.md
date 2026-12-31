@@ -18,7 +18,7 @@
 - **[Des actions pour chaque émotion](#actions-et-émotions)**, et des activités du quotidien qui agissent sur elles.
 - **[Des menus](#menus)**, et une [plaque de l'émotion](#interface) sous le portrait.
 - **[Avec BetterCAS](#turn-on-turn-off-et-orientation)** : la feuille du Sim et les boutons d'attirance du CAS de ce mod suivent l'orientation de celui-ci, tout seul.
-- **[Les émotions et moodlets d'autres mods](#pour-les-moddeurs)**, sans code.
+- **[Les émotions, souvenirs et moodlets d'autres mods](#pour-les-moddeurs)**, sans code.
 
 En français, en anglais et en espagnol ; les autres langues affichent l'anglais.
 
@@ -27,7 +27,7 @@ En français, en anglais et en espagnol ; les autres langues affichent l'anglais
 | Pour | Français | English |
 |---|---|---|
 | Jouer : actions et activités liées aux émotions | [ACTIONS.md](docs/ACTIONS.md) | [ACTIONS.en.md](docs/ACTIONS.en.md) |
-| Classer les moodlets de ton mod, ajouter une émotion, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
+| Classer les moodlets de ton mod, ajouter une émotion ou un souvenir, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
 | Écrire un mod de script, modifier, compiler ou publier EmotionsTS3 | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) |
 | Nouveautés de chaque version | | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) |
 
@@ -145,7 +145,7 @@ Avec S3PE, ouvre la ressource `EmotionsTS3.Main` dans `EmotionsTS3.package`. Cha
 Pour changer les textes, le classement des moodlets ou les images, voir la [documentation pour développeurs](docs/DEVELOPPEURS.md#compiler-tester-et-publier).
 
 ## Pour les moddeurs
-Un autre mod peut classer ses propres moodlets et ajouter des émotions, sans code et sans toucher à celui-ci : voir [MODDEURS.md](docs/MODDEURS.md). Un mod de script peut aussi lire l'émotion d'un Sim et son niveau : voir [DEVELOPPEURS.md](docs/DEVELOPPEURS.md).
+Un autre mod peut classer ses propres moodlets, ajouter des émotions et des souvenirs, sans code et sans toucher à celui-ci : voir [MODDEURS.md](docs/MODDEURS.md). Un mod de script peut aussi lire l'émotion et les souvenirs d'un Sim, ou lui donner un souvenir : voir [DEVELOPPEURS.md](docs/DEVELOPPEURS.md).
 
 ## Limites
 - Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.

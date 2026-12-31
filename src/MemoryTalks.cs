@@ -31,6 +31,15 @@ namespace EmotionsTS3
             public TalkMode Mode;
         }
 
+        // Un souvenir ajoute par un autre mod : sa nature decide, si ce mod donne la phrase du menu.
+        private static TalkMode ModeOf(MemoryEntry m, bool direct)
+        {
+            if (!CustomMemories.IsCustom(m.Kind)) return direct ? DirectMode(m.Kind) : CloseMode(m.Kind);
+            CustomMemory c = CustomMemories.Find(m.Key);
+            if (c == null || (direct ? c.TalkWith : c.TalkAbout) == null) return TalkMode.None;
+            return c.Nature == MemoryNature.Good ? TalkMode.Recall : direct && c.Nature == MemoryNature.Grudge ? TalkMode.Reproach : TalkMode.Confide;
+        }
+
         // Avec le Sim concerne.
         public static TalkMode DirectMode(int kind)
         {
@@ -111,13 +120,16 @@ namespace EmotionsTS3
 
         public static string NameOf(Choice c)
         {
+            CustomMemory custom = CustomMemories.Find(c.Memory.Key);
+            if (custom != null) return EmotionText.Fill(c.Direct ? custom.TalkWith : custom.TalkAbout, EmotionText.Other(c.Memory));
             return EmotionText.Get((c.Mode == TalkMode.Tell ? "TalkR" : c.Direct ? "TalkD" : "TalkC") + c.Memory.Kind, string.IsNullOrEmpty(c.Memory.OtherName) ? EmotionText.Get("SomeoneClose") : c.Memory.OtherName);
         }
 
         // Memes regles d'age que le reste du mod.
-        private static bool Suitable(int kind, Sim actor, Sim target)
+        private static bool Suitable(MemoryEntry m, Sim actor, Sim target)
         {
-            switch (kind)
+            if (CustomMemories.IsCustom(m.Kind)) return CustomMemories.Suitable((Emotion)m.Emotion, actor, target, m.OtherId == target.SimDescription.SimDescriptionId);
+            switch (m.Kind)
             {
                 case (int)MemoryKind.FirstNight: return Intimacy.Compatible(actor, target);
                 case (int)MemoryKind.FirstKiss:
@@ -157,9 +169,9 @@ namespace EmotionsTS3
             memories.AddRange(s.Moments);
             foreach (MemoryEntry m in memories)
             {
-                if (!Suitable(m.Kind, actor, target)) continue;
+                if (!Suitable(m, actor, target)) continue;
                 bool direct = m.OtherId != 0 && m.OtherId == target.SimDescription.SimDescriptionId;
-                Offer(all, m, direct, direct ? DirectMode(m.Kind) : close ? CloseMode(m.Kind) : TalkMode.None, now);
+                Offer(all, m, direct, direct || close ? ModeOf(m, direct) : TalkMode.None, now);
                 if (!direct && known && CanTell(actor, target, m)) Offer(all, m, false, TalkMode.Tell, now);
             }
             all.Sort(delegate(Choice a, Choice b) { return Weighs(b.Memory, a.Memory); });
@@ -227,7 +239,7 @@ namespace EmotionsTS3
             List<MemoryEntry> alive = s.Memories.FindAll(delegate(MemoryEntry x) { return x.Current(now) >= 2f && now - x.Hour >= 12f; });
             if (alive.Count == 0) return false;
             MemoryEntry m = RandomUtil.GetRandomObjectFromList(alive);
-            Feelings.Add(s, (Emotion)m.Emotion, 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory((MemoryKind)m.Kind, m.OtherName)));
+            Feelings.Add(s, (Emotion)m.Emotion, 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory(m)));
             SimDescription d = m.OtherId == 0 ? null : SimDescription.Find(m.OtherId);
             Sim about = d == null ? null : d.CreatedSim;
             // La bulle du jeu, avec le visage du Sim auquel il pense : rien n'est garde.
@@ -284,7 +296,7 @@ namespace EmotionsTS3
         {
             SimState o = Store.Find(holder.SimDescription.SimDescriptionId);
             float total = 0f, now = EmotionEngine.Now();
-            if (o != null) foreach (MemoryEntry m in o.Memories) if (Memories.IsBad(m.Kind) && m.OtherId == against.SimDescription.SimDescriptionId) total += m.Current(now);
+            if (o != null) foreach (MemoryEntry m in o.Memories) if (Memories.IsBad(m) && m.OtherId == against.SimDescription.SimDescriptionId) total += m.Current(now);
             return Math.Min(10f, total);
         }
 
@@ -356,7 +368,7 @@ namespace EmotionsTS3
                 case TalkMode.Confide:
                     if (well)
                     {
-                        if (Memories.IsPainful(m.Kind)) m.Strength *= 0.85f;
+                        if (Memories.IsPainful(m)) m.Strength *= 0.85f;
                         if (s.Level > 0 && (Emotion)s.Emotion == (Emotion)m.Emotion && m.Kind != MemoryBook.Trait) ActionEffects.Calm(s, 0.5f, 6f);
                         Drama.AddPressure(s, -20f);
                         if (m.Kind == (int)MemoryKind.Death) Feelings.Add(o, Emotion.Sad, 1.5f, 3f, back);

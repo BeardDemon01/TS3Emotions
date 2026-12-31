@@ -22,6 +22,7 @@ namespace EmotionsTS3
             EmotionTable table = new EmotionTable();
             sMap = table.Entries;
             Emotions.Clear();
+            CustomMemories.Clear();
             Read(table, XmlDbData.ReadData("EmotionsTS3_Map"));
             int count = table.Entries.Count;
             try
@@ -52,7 +53,7 @@ namespace EmotionsTS3
                 {
                     XmlDbData data = XmlDbData.ReadData(key, false);
                     bool found = CustomEmotions.Read(table, data);
-                    if (!found && Rows(data, "Entry") == null) table.Problem("no <Entry> or <CustomEmotion> found");
+                    if (!found && Rows(data, "Entry") == null && Rows(data, "CustomMemory") == null) table.Problem("no <Entry>, <CustomEmotion> or <CustomMemory> found");
                     names.Add(name);
                     files.Add(data);
                 }
@@ -65,6 +66,8 @@ namespace EmotionsTS3
             for (int i = 0; i < files.Count; i++)
             {
                 table.Resume(names[i]);
+                try { CustomMemories.Read(table, files[i]); }
+                catch (Exception ex) { table.Problem("unreadable memories"); Log.Error(ex); }
                 Read(table, files[i]);
             }
         }
@@ -81,6 +84,16 @@ namespace EmotionsTS3
             return ParserFunctions.TryParseEnum<Emotion>(text, out emotion, Emotion.Fine) && (int)emotion >= 0 && (int)emotion < EmotionResolver.Count;
         }
 
+        // Nom d'un moodlet du jeu, ou 0x... ; 0 = inconnu.
+        public static ulong ParseMoodlet(string text)
+        {
+            ulong guid = 0;
+            BuffNames name;
+            if (EmotionTable.IsHex(text)) EmotionTable.TryParseHex(text, out guid);
+            else if (ParserFunctions.TryParseEnum<BuffNames>(text, out name, BuffNames.Undefined)) guid = (ulong)name;
+            return guid;
+        }
+
         private static int ByInstance(ResourceKey a, ResourceKey b) { return a.InstanceId.CompareTo(b.InstanceId); }
 
         private static void Read(EmotionTable table, XmlDbData data)
@@ -92,16 +105,7 @@ namespace EmotionsTS3
                 string moodlet = row.GetString("Moodlet");
                 if (string.IsNullOrEmpty(moodlet)) continue;
 
-                ulong guid = 0;
-                if (EmotionTable.IsHex(moodlet))
-                {
-                    EmotionTable.TryParseHex(moodlet, out guid);
-                }
-                else
-                {
-                    BuffNames name;
-                    if (ParserFunctions.TryParseEnum<BuffNames>(moodlet, out name, BuffNames.Undefined)) guid = (ulong)name;
-                }
+                ulong guid = ParseMoodlet(moodlet);
                 if (guid == 0) { table.Problem("unknown moodlet " + moodlet); continue; }
                 Emotion emotion;
                 if (!TryParseEmotion(row.GetString("Emotion"), out emotion))
@@ -124,9 +128,9 @@ namespace EmotionsTS3
             }
             if (table.Problems.Count > 5) first += "\n(+" + (table.Problems.Count - 5) + ")";
             Log.Write("Not an error: moodlet table report, asked by kMapReport.", table.Entries.Count + " moodlets, "
-                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them, " + Emotions.CustomCount + " emotions added." + all);
+                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them, " + Emotions.CustomCount + " emotions added, " + CustomMemories.Count + " memories added." + all);
             Main.Notify(null, EmotionText.Get("MapReport", table.Entries.Count.ToString(), table.Extensions.ToString(),
-                table.ExtensionEntries.ToString(), first, Emotions.CustomCount.ToString()));
+                table.ExtensionEntries.ToString(), first, Emotions.CustomCount.ToString(), CustomMemories.Count.ToString()));
         }
 
         // Renvoie null si le moodlet n'a pas de portee emotionnelle.

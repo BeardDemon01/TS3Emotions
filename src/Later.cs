@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Sims3.Gameplay.EventSystem;
 
@@ -7,10 +8,13 @@ namespace EmotionsTS3
     // noter ici et les traite a la minute de jeu suivante (Main.OnTick) : il n'execute rien d'autre pendant l'interaction.
     public static class Later
     {
+        public delegate void Job();
+
         private struct Item
         {
             public ProcessEventDelegate Handler;
             public Event Event;
+            public Job Job;
         }
 
         private static List<Item> sItems = new List<Item>();
@@ -35,13 +39,25 @@ namespace EmotionsTS3
             };
         }
 
+        public static void Do(Job job)
+        {
+            Item item = new Item();
+            item.Job = job;
+            sItems.Add(item);
+        }
+
         // Un evenement recu pendant le traitement attend le tour suivant.
         public static void Run()
         {
             if (sItems.Count == 0) return;
             List<Item> items = sItems;
             sItems = new List<Item>();
-            foreach (Item item in items) item.Handler(item.Event); // chaque reaction a deja son propre garde-fou
+            foreach (Item item in items)
+            {
+                if (item.Job == null) { item.Handler(item.Event); continue; } // chaque reaction a deja son propre garde-fou
+                try { item.Job(); }
+                catch (Exception ex) { Main.Error(ex); }
+            }
         }
 
         public static void Reset() { sItems.Clear(); }

@@ -91,6 +91,8 @@ namespace EmotionsTS3
             LoadSaveManager.ObjectGroupsPreLoad += new ObjectGroupsPreLoadHandler(OnPreLoad);
             World.sOnWorldLoadFinishedEventHandler += new EventHandler(OnWorldLoaded);
             World.sOnWorldQuitEventHandler += new EventHandler(OnWorldQuit);
+            try { BetterCas.Install(); } // s'adapte a BetterCAS s'il est present, plus tard sinon
+            catch (Exception) { }
         }
 
         private static void OnPreLoad()
@@ -148,6 +150,7 @@ namespace EmotionsTS3
                 EmotionHud.Start();
                 TherapyAction.AddToWorld();
                 GameMenus.Start();
+                BetterCas.Install(); // BetterCAS et MonoPatcherLib sont alors charges, s'ils sont la
                 if (count == 0) Notify(null, EmotionText.Get("MapMissing"));
             }
             catch (Exception ex) { Error(ex); }

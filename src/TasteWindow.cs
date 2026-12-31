@@ -38,7 +38,7 @@ namespace EmotionsTS3
                 rows.Add(Row(1, EmotionText.Get("PickOff"), Tastes.OffText(d)));
                 if (!BetterCas.Present) rows.Add(Row(2, EmotionText.Get("PickAttracted"), EmotionText.Get("Attracted" + s.Attracted)));
                 if (!BetterCas.Present) rows.Add(Row(3, EmotionText.Get("PickLove"), EmotionText.Get("Love" + s.LoveStyle)));
-                if (s.TastesSet) rows.Add(Row(4, EmotionText.Get("PickRandom"), ""));
+                rows.Add(Row(4, EmotionText.Get("PickRandom"), ""));
                 if (d.CreatedSim != null) rows.Add(Row(5, EmotionText.Get("PickLook"), Tastes.LookText(d.CreatedSim)));
                 List<object> picked = Ask(EmotionText.Get("PickTitle", d.FirstName), rows, 1, null, "PickSetting", "PickNow");
                 if (picked == null) break;
@@ -48,7 +48,7 @@ namespace EmotionsTS3
                     case 1: PickTastes(d, false); break;
                     case 2: PickAttracted(d, s); break;
                     case 3: PickLove(d, s); break;
-                    case 4: Tastes.Forget(d); break;
+                    case 4: Tastes.Shuffle(d); break;
                 }
             }
             Finish(d);

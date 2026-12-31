@@ -38,6 +38,7 @@ namespace EmotionsTS3
             if (s.Attracted != 0 && a == Attracted.Auto) { d.mGenderPreferenceMale = s.OldMale; d.mGenderPreferenceFemale = s.OldFemale; }
             s.Attracted = (int)a;
             Apply(d, s);
+            BetterCas.Push(d, a);
         }
 
         // La preference du jeu suit le choix : ses propres Sims autonomes le respectent aussi.

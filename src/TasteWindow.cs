@@ -36,8 +36,8 @@ namespace EmotionsTS3
                 List<ObjectPicker.RowInfo> rows = new List<ObjectPicker.RowInfo>();
                 rows.Add(Row(0, EmotionText.Get("PickLikes"), Tastes.LikesText(d)));
                 rows.Add(Row(1, EmotionText.Get("PickOff"), Tastes.OffText(d)));
-                rows.Add(Row(2, EmotionText.Get("PickAttracted"), EmotionText.Get("Attracted" + s.Attracted)));
-                rows.Add(Row(3, EmotionText.Get("PickLove"), EmotionText.Get("Love" + s.LoveStyle)));
+                if (!BetterCas.Present) rows.Add(Row(2, EmotionText.Get("PickAttracted"), EmotionText.Get("Attracted" + s.Attracted)));
+                if (!BetterCas.Present) rows.Add(Row(3, EmotionText.Get("PickLove"), EmotionText.Get("Love" + s.LoveStyle)));
                 if (s.TastesSet) rows.Add(Row(4, EmotionText.Get("PickRandom"), ""));
                 if (d.CreatedSim != null) rows.Add(Row(5, EmotionText.Get("PickLook"), Tastes.LookText(d.CreatedSim)));
                 List<object> picked = Ask(EmotionText.Get("PickTitle", d.FirstName), rows, 1, null, "PickSetting", "PickNow");

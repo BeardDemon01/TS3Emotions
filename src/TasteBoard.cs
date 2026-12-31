@@ -279,7 +279,7 @@ namespace EmotionsTS3
 
         private void Shuffle()
         {
-            Tastes.Forget(mSim);
+            Tastes.Shuffle(mSim);
             Changed(mSim);
         }
 

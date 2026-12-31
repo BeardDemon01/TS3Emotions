@@ -4,6 +4,7 @@ using System.Reflection;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.CAS;
+using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Skills;
 using Sims3.Gameplay.Socializing;
 using Sims3.SimIFace;
@@ -120,12 +121,18 @@ namespace EmotionsTS3
             Intimacy.Reset();
         }
 
-        public static void Forget(SimDescription d)
+        // Le de : un nouveau tirage, garde comme un choix. Draw(numero du Sim) donne toujours le meme.
+        public static void Shuffle(SimDescription d)
         {
+            string before = LikesText(d) + OffText(d);
             SimState s = Store.Get(d.SimDescriptionId);
-            s.TastesRead = true;
-            s.TastesSet = false;
-            Save(s, new int[] { -1, -1, -1, -1, -1, -1 });
+            s.TastesRead = s.TastesSet = true;
+            for (int i = 0; i < 5; i++)
+            {
+                ulong seed = ((ulong)(uint)RandomUtil.GetInt(int.MaxValue - 1) << 32) | (uint)RandomUtil.GetInt(int.MaxValue - 1);
+                Save(s, TasteRules.Draw(seed));
+                if (LikesText(d) + OffText(d) != before) break;
+            }
             Intimacy.Reset();
         }
 

@@ -134,13 +134,24 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - On another Sim: "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline. For an adult, it also offers their turn-ons and orientation.
 - Memories: in the game's memory book.
-- The game's "..." button: stop or resume the mod's memories in the book (you choose whether to erase the ones already written), prepare to uninstall, or turn the mod back on. In CAS, it opens the Sim's attraction and orientation.
+- The game's "..." button: choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), prepare to uninstall, or turn the mod back on. In CAS, it opens the Sim's attraction and orientation.
 
 ## Interface
 A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
 
 ## Settings
-With S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every `k...` setting named here is in it, most of them with a comment in French. Setting `kStacking` and `kSwitchMargin` to 1 brings the mod closer to The Sims 4.
+**Pace of emotions**, in game: "..." button > "EmotionsTS3: Pace of Emotions". The choice is kept in the save and applies to the whole town.
+
+| Pace | Back to happy once extreme hunger is cured |
+|---|---|
+| Slow | about 7 in-game hours |
+| Normal (default) | about 3.5 in-game hours |
+| Fast | a little over 1 in-game hour |
+| Immediate | 10 in-game minutes at most |
+
+Emotions change more slowly than in The Sims 4 on purpose: a feeling lingers after its cause is gone, whether the need was filled by a meal or by a cheat. The pace changes how long it lingers, and how much stronger another emotion must be to take over. The times given here are for a Sim who is otherwise content.
+
+**Everything else**, in the file: with S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every `k...` setting named here is in it, most of them with a comment in French. The pace chosen in game combines with `kHalfLifeHours` and `kSwitchMargin`. Setting `kStacking` and `kSwitchMargin` to 1 brings the mod closer to The Sims 4.
 
 To change the texts, the moodlet table or the images, see the [developer documentation](docs/DEVELOPERS.en.md#building-testing-and-releasing).
 

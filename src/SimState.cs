@@ -191,6 +191,10 @@ namespace EmotionsTS3
         [PersistableStatic]
         public static bool sNoBook;
 
+        // Choix du joueur : rythme des changements d'emotion (Pace).
+        [PersistableStatic]
+        public static int sPace;
+
         [PersistableStatic]
         private static Dictionary<ulong, float> sLotMoods;
 
@@ -254,6 +258,6 @@ namespace EmotionsTS3
             return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
         }
 
-        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; }
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sPace = 0; }
     }
 }

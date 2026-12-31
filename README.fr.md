@@ -134,13 +134,24 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 - Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie. Pour un adulte, elle propose aussi ses attirances et son orientation.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
-- Bouton « ... » du jeu : couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), préparer la désinstallation, ou réactiver le mod. Dans le CAS, il ouvre les attirances et l'orientation du Sim.
+- Bouton « ... » du jeu : choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), préparer la désinstallation, ou réactiver le mod. Dans le CAS, il ouvre les attirances et l'orientation du Sim.
 
 ## Interface
 Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau, notifications pour les grands moments (`kNotifications`, `kNotificationPortraits`). Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
 
 ## Régler
-Avec S3PE, ouvre la ressource `EmotionsTS3.Main` dans `EmotionsTS3.package`. Chaque réglage `k...` cité ici s'y trouve, souvent avec une explication. Avec `kStacking` et `kSwitchMargin` à 1, on se rapproche des Sims 4.
+**Rythme des émotions**, en jeu : bouton « ... » > « EmotionsTS3 : rythme des émotions ». Le choix est gardé dans la sauvegarde et vaut pour toute la ville.
+
+| Rythme | Après une faim extrême soignée, retour à la joie |
+|---|---|
+| Lent | environ 7 heures de jeu |
+| Normal (par défaut) | environ 3 h 30 de jeu |
+| Rapide | un peu plus d'une heure de jeu |
+| Immédiat | 10 minutes de jeu au plus |
+
+Les émotions changent volontairement moins vite que dans Les Sims 4 : une émotion s'attarde après la disparition de sa cause, que le besoin soit rempli par un repas ou par une triche. Le rythme change cette durée et l'avance qu'il faut à une autre émotion pour prendre sa place. Les heures données ici supposent un Sim par ailleurs content.
+
+**Tout le reste**, dans le fichier : avec S3PE, ouvre la ressource `EmotionsTS3.Main` dans `EmotionsTS3.package`. Chaque réglage `k...` cité ici s'y trouve, souvent avec une explication. Le rythme choisi en jeu se combine avec `kHalfLifeHours` et `kSwitchMargin`. Avec `kStacking` et `kSwitchMargin` à 1, on se rapproche des Sims 4.
 
 Pour changer les textes, le classement des moodlets ou les images, voir la [documentation pour développeurs](docs/DEVELOPPEURS.md#compiler-tester-et-publier).
 

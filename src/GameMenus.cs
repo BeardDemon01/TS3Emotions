@@ -118,6 +118,11 @@ namespace EmotionsTS3
                 lines.Add(EmotionText.Get(Store.sNoBook ? "MenuBookOn" : "MenuBookOff"));
                 actions.Add(new Function(EmotionMenu.ToggleBook));
             }
+            if (!Store.sDisabled)
+            {
+                lines.Add(EmotionText.Get("MenuPace", EmotionMenu.PaceName((Pace)Store.sPace)));
+                actions.Add(new Function(EmotionMenu.ChoosePace));
+            }
             lines.Add(EmotionText.Get(Store.sDisabled ? "MenuEnable" : "MenuUninstall"));
             actions.Add(new Function(EmotionMenu.Toggle));
         }

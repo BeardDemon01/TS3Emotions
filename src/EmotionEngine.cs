@@ -17,6 +17,7 @@ namespace EmotionsTS3
             s.Stacking = Main.kStacking;
             s.SwitchMargin = Main.kSwitchMargin;
             s.HalfLifeHours = Main.kHalfLifeHours;
+            s.Apply((Pace)Store.sPace);
             return s;
         }
 

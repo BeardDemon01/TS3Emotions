@@ -136,6 +136,9 @@ namespace EmotionsTS3
         }
     }
 
+    // Rythme choisi par le joueur. Ne pas changer l'ordre : valeurs ecrites dans les sauvegardes, 0 = rythme d'origine.
+    public enum Pace { Normal = 0, Slow, Fast, Immediate }
+
     public class ResolverSettings
     {
         public float Stacking = 0.6f;        // chaque moodlet de plus sur la meme emotion compte moins
@@ -147,6 +150,20 @@ namespace EmotionsTS3
         public float Level1 = 1f;
         public float Level2 = 3f;
         public float Level3 = 6f;
+
+        // Se combine avec les valeurs du fichier XML. Immediate : rien ne reste d'une emotion dont la cause a disparu.
+        public void Apply(Pace pace)
+        {
+            float life = 1f, margin = 1f;
+            switch (pace)
+            {
+                case Pace.Slow: life = 2f; margin = 2f; break;
+                case Pace.Fast: life = 1f / 3f; margin = 0.5f; break;
+                case Pace.Immediate: life = 0f; margin = 0f; break;
+            }
+            HalfLifeHours *= life;
+            SwitchMargin = 1f + (SwitchMargin - 1f) * margin;
+        }
     }
 
     public class EmotionResult
@@ -213,7 +230,7 @@ namespace EmotionsTS3
             if (prev > 0)
             {
                 float hours = Math.Max(0f, hoursSinceUpdate);
-                float rest = previousScore * (float)Math.Pow(0.5, hours / s.HalfLifeHours);
+                float rest = s.HalfLifeHours <= 0f ? 0f : previousScore * (float)Math.Pow(0.5, hours / s.HalfLifeHours);
                 if (rest > scores[prev])
                 {
                     scores[prev] = rest;

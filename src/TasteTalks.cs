@@ -97,7 +97,9 @@ namespace EmotionsTS3
             if (string.IsNullOrEmpty(s.TasteSocial) || s.TasteSocial != social || s.TasteTarget != target.SimDescription.SimDescriptionId) return false;
             s.TasteSocial = null;
             TasteTalk talk = (TasteTalk)s.TasteTalk;
-            if (EmotionEngine.Now() > s.TasteUntil || !Find(actor, target).Contains(talk)) return false; // tout a pu changer entre-temps
+            // Tout a pu changer entre-temps. Un aveu accepte, lui, a deja rendu la relation romantique : le menu ne le propose plus.
+            bool still = talk == TasteTalk.Confess ? Main.kTasteTalks && Main.kAttraction && Intimacy.Compatible(actor, target) : Find(actor, target).Contains(talk);
+            if (EmotionEngine.Now() > s.TasteUntil || !still) return false;
             bool well = accepted && (talk == TasteTalk.Open || talk == TasteTalk.Praise
                 || (talk == TasteTalk.Confess ? TasteRules.Shares(Intimacy.Attraction(target, actor)) : RandomUtil.RandomChance(TasteRules.AskChance(Liking(actor, target)))));
             Effect(actor, s, target, talk, well);

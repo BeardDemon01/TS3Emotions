@@ -33,6 +33,14 @@ namespace EmotionsTS3
 
         public MemoryEntry() { }
 
+        public void Shift(float gap)
+        {
+            Hour += gap;
+            LastApology += gap;
+            LastTalk = SimState.Moved(LastTalk, gap);
+            LastTold = SimState.Moved(LastTold, gap);
+        }
+
         public float Current(float now) { return EmotionResolver.MemoryStrength(Strength, (now - Hour) / 24f); }
     }
 
@@ -165,6 +173,32 @@ namespace EmotionsTS3
 
         public SimState() { }
 
+        // Change toutes les heures notees quand le Sim passe dans un monde dont l'horloge differe.
+        // 0 ou moins : jamais arrive, a laisser tel quel.
+        public void Shift(float gap)
+        {
+            Repair();
+            foreach (MemoryEntry m in Memories) m.Shift(gap);
+            foreach (MemoryEntry m in Moments) m.Shift(gap);
+            foreach (RumorEntry r in Rumors) r.Hour += gap;
+            foreach (Feeling f in Feelings) f.Until += gap;
+            foreach (LifeEntry e in Life) e.Hour += gap;
+            foreach (ulong key in new List<ulong>(ExposureHour.Keys)) ExposureHour[key] += gap;
+            // Des durees comparees a l'heure actuelle : une valeur negative y est permise.
+            LastNudge += gap; LastChoice += gap; LastRelief += gap;
+            BurstUntil += gap; DampUntil += gap; WishUntil += gap; LastWish += gap;
+            LastDoubtTalk += gap; LastRecall += gap; LastNight += gap;
+            MoveUntil += gap; TalkHour += gap; TalkUntil += gap; TasteUntil += gap;
+            // Ici, 0 ou moins veut dire "jamais".
+            LastUpdate = Moved(LastUpdate, gap);
+            SleepStart = Moved(SleepStart, gap);
+            ExtremeSince = Moved(ExtremeSince, gap);
+            LastAffair = Moved(LastAffair, gap);
+            LastEvolution = Moved(LastEvolution, gap);
+        }
+
+        public static float Moved(float hour, float gap) { return hour <= 0f ? hour : Math.Max(0.01f, hour + gap); }
+
         // Une sauvegarde d'une version precedente ne contient pas les listes ajoutees depuis.
         public SimState Repair()
         {
@@ -236,6 +270,12 @@ namespace EmotionsTS3
                 float v = sLotMoods[lot] * 0.93f;
                 SetLotMood(lot, Math.Abs(v) < 0.5f ? 0f : v);
             }
+        }
+
+        public static void Put(ulong id, SimState state)
+        {
+            if (sStates == null) sStates = new Dictionary<ulong, SimState>();
+            sStates[id] = state;
         }
 
         public static void Remove(ulong id) { if (sStates != null) sStates.Remove(id); }

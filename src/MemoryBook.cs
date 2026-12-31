@@ -299,6 +299,8 @@ namespace EmotionsTS3
             LifeEventManager book = BookOf(owner);
             if (book == null) return;
             LifeEventManager.LifeEvent page = FindOurs(book, m.Kind, Make(m.Kind, EmotionText.Memory(m), "", 0, m.Hour));
+            // Apres un voyage, le livre garde l'heure de l'autre monde : retrouver alors la page par son titre.
+            if (page == null) page = Ours(book).Find(delegate(LifeEventManager.LifeEvent e) { return KindOf(e) == m.Kind && e.mCustomName == EmotionText.Memory(m); });
             if (page != null) Forget(book, owner, page);
         }
 

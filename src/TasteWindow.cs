@@ -95,7 +95,7 @@ namespace EmotionsTS3
         private static void PickLove(SimDescription d, SimState s)
         {
             object picked = PickOne("PickLove", "Love", 3, s.LoveStyle);
-            if (picked != null) s.LoveStyle = (int)picked;
+            if (picked != null) { s.LoveStyle = (int)picked; s.TastesRead = true; }
         }
 
         private static object PickOne(string title, string key, int count, int now)

@@ -134,7 +134,10 @@ namespace EmotionsTS3
                 case (int)MemoryKind.FirstNight: return Intimacy.Compatible(actor, target);
                 case (int)MemoryKind.FirstKiss:
                 case (int)MemoryKind.Marriage:
-                case (int)MemoryKind.Betrayal: return actor.SimDescription.TeenOrAbove && target.SimDescription.TeenOrAbove;
+                case (int)MemoryKind.Betrayal:
+                    // Entre eux deux, il faut encore que le jeu permette la romance : l'un a pu grandir avant l'autre.
+                    if (m.OtherId == target.SimDescription.SimDescriptionId && !actor.SimDescription.CanHaveRomanceWith(target.SimDescription)) return false;
+                    return actor.SimDescription.TeenOrAbove && target.SimDescription.TeenOrAbove;
             }
             return true;
         }
@@ -236,7 +239,7 @@ namespace EmotionsTS3
 
         public static bool Think(Sim sim, SimState s, float now)
         {
-            List<MemoryEntry> alive = s.Memories.FindAll(delegate(MemoryEntry x) { return x.Current(now) >= 2f && now - x.Hour >= 12f; });
+            List<MemoryEntry> alive = s.Memories.FindAll(delegate(MemoryEntry x) { return x.Current(now) >= 2f && now - x.Hour >= 12f && Memories.Fits(sim, x); });
             if (alive.Count == 0) return false;
             MemoryEntry m = RandomUtil.GetRandomObjectFromList(alive);
             Feelings.Add(s, (Emotion)m.Emotion, 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory(m)));

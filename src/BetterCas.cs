@@ -571,6 +571,7 @@ namespace EmotionsTS3
             if (s.Attracted == theirs) return;
             if (s.Attracted == 0) s.OldMale = s.OldFemale = 0;
             s.Attracted = theirs;
+            s.TastesRead = true;
             Intimacy.Reset();
         }
 

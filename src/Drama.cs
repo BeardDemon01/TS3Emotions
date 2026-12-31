@@ -122,12 +122,15 @@ namespace EmotionsTS3
             state.Score *= state.DampFactor;
         }
 
+        // On ne s'en prend pas a quelqu'un qui dort.
+        private static List<Sim> Awake(Sim sim) { return RoomMates(sim).FindAll(delegate(Sim x) { return !x.IsSleeping; }); }
+
         // La personne a qui on en veut le plus ; a defaut, n'importe qui dans la piece.
         private static Sim Culprit(Sim sim, SimState state, bool anyone)
         {
             Sim worst = null;
             float lowest = 0f, now = EmotionEngine.Now();
-            List<Sim> mates = RoomMates(sim);
+            List<Sim> mates = Awake(sim);
             foreach (Sim other in mates)
             {
                 float score = Memories.Bias(state, other.SimDescription.SimDescriptionId, now) + Math.Min(0f, Liking(sim, other) / 10f);
@@ -158,7 +161,7 @@ namespace EmotionsTS3
         public static void CheckBurst(Sim sim, SimState state)
         {
             if (state.Pressure < 80f || !RandomUtil.RandomChance(10f)) return;
-            List<Sim> mates = RoomMates(sim);
+            List<Sim> mates = Awake(sim);
             if (mates.Count == 0) return;
             Burst(sim, state, RandomUtil.GetRandomObjectFromList(mates));
         }

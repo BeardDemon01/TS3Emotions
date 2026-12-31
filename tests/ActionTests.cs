@@ -52,6 +52,8 @@ static class ActionTests {
     c.Use(4, 8, 100, 12); Ok(!c.Ready(4, 8, 111) && c.Ready(4, 8, 112) && c.Ready(4, 9, 101), "action en solo : une fois toutes les 12 h par emotion");
     c.Reset(); Ok(c.Ready(4, 8, 5), "autre partie : delais oublies");
 
+    c.Reset(); Ok(c.Tick(5, (int)ActionKind.Read, 100, ActionRules.Of(ActionKind.Read).Minutes, 6), "lecture : le jeu ne la signale qu'une fois, cela suffit");
+
     ActionKind g;
     Ok(ActionRules.FromSocial("Friendly Hug", out g) && g == ActionKind.Hug && ActionRules.FromSocial("Tell Joke", out g) && g == ActionKind.Joke && !ActionRules.FromSocial("Chat", out g) && !ActionRules.FromSocial("", out g), "gestes reconnus");
     return fail;

@@ -290,6 +290,7 @@ namespace EmotionsTS3
             {
                 Tastes.StateOf(d);
                 SimState s = Store.Get(d.SimDescriptionId);
+                s.TastesRead = true;
                 if (value >= 10) s.LoveStyle = value - 10; else Orientation.Choose(d, s, (Attracted)value);
                 return;
             }

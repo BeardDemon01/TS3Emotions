@@ -71,6 +71,8 @@ namespace EmotionsTS3
                 if (cas != null && cas.mOptionsButton != null) cas.mOptionsButton.Click += new UIEventHandler<UIButtonClickEventArgs>(OnOptions);
                 if (cas == null || cas.mOptionsButton != null) sCas = cas;
             }
+            if (Travels.Pending && GameStates.IsLiveState) Travels.Arrive(); // meme en pause : une sauvegarde peut suivre
+            Exports.Watch();
             CasTastes.Refresh();
             BetterCas.Refresh();
             TastePanel.Refresh();

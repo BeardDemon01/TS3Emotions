@@ -31,7 +31,7 @@ namespace EmotionsTS3
 
         public static void Update(Sim sim)
         {
-            if (!CanFeel(sim)) return;
+            if (!CanFeel(sim) || Travels.Pending) return;
             Drama.BeginRoom(sim);
             try { Compute(sim); }
             finally { Drama.EndRoom(); }
@@ -82,7 +82,7 @@ namespace EmotionsTS3
             Keepsakes.AddContributions(sim, state, now, list);
             Intimacy.AddContributions(sim, state, now, hours, list);
             Feelings.AddContributions(state, now, list);
-            if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(list); else Orientation.KeepSuitable(state, list);
+            if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             foreach (Contribution c in list)
             {
                 c.Weight *= TraitFactor(sim, c.Emotion);
@@ -117,6 +117,7 @@ namespace EmotionsTS3
                 MemoryBook.NoteStrong(sim, state);
                 if (state.Level == 3 && sim.IsSelectable) Main.Notify(sim, EmotionText.Get("Now", sim.FirstName, EmotionText.Name(r.Primary, 3, sim.IsFemale)) + "\n" + state.Cause, EmotionStyle.Icon(r.Primary, 3));
             }
+            else if (state.Skills.Count == 0) ApplySkills(sim, state); // retires par Exports
         }
 
         // L'accoutumance retombe d'environ un quart par jour.
@@ -273,7 +274,7 @@ namespace EmotionsTS3
         {
             RemoveSkills(sim.SimDescription, state);
             SkillManager sm = sim.SkillManager;
-            if (sm == null || state.Level == 0) return;
+            if (sm == null || state.Level == 0 || Exports.Open) return;
             float a = Main.kSkillBonusPerLevel * state.Level;
             CustomEmotion custom = Emotions.Find((Emotion)state.Emotion);
             if (custom != null && custom.SkillsUp != null)

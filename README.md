@@ -162,4 +162,4 @@ Another mod can sort its own moodlets, add emotions and add memories, without co
 - Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.
 - Attraction choices stay in the save: a Sim exported to another game loses them.
 - Pronounced walk styles require the expansion pack that contains them.
-- Memories made while traveling may be lost on the way back.
+- Memories made while traveling should now come home with the Sim, but this has not been tried in game yet.

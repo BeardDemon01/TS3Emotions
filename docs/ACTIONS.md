@@ -95,7 +95,7 @@ Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle d
 | Danser | 20 min | Triste, Ennuyé, Tendu | Enjoué |
 | Danser un slow | - | Triste, Tendu | Joyeux |
 | Bain ou douche | 8 min | Mal à l'aise, Étourdi, Tendu, Désir | - |
-| Lire | 45 min | Ennuyé, Tendu | Concentré |
+| Lire | - | Ennuyé, Tendu | Concentré |
 | Peindre | 45 min | Triste, Ennuyé | Inspiré |
 | Jouer d'un instrument | 30 min | Triste, En colère, Ennuyé, Manque | Inspiré |
 | Jardiner | - | Tendu, En colère, Triste | Joyeux |

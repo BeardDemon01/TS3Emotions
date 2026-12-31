@@ -47,7 +47,7 @@ namespace EmotionsTS3
         }
 
         // Name_pt_br, puis Name_pt, puis Name. null si rien n'est rempli.
-        private static string Text(XmlDbRow row, string column, string locale)
+        public static string Text(XmlDbRow row, string column, string locale)
         {
             string text = null;
             if (!string.IsNullOrEmpty(locale))

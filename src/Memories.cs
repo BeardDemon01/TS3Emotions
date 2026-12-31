@@ -58,6 +58,11 @@ namespace EmotionsTS3
             return IsBad(kind) || kind == (int)MemoryKind.Death || kind == (int)MemoryKind.Fired || kind == (int)MemoryKind.FamilyFired;
         }
 
+        public static bool IsPainful(MemoryEntry m) { return CustomMemories.IsCustom(m.Kind) ? m.Nature != (int)MemoryNature.Good : IsPainful(m.Kind); }
+
+        // Un tort cause par l'autre.
+        public static bool IsBad(MemoryEntry m) { return CustomMemories.IsCustom(m.Kind) ? m.Nature == (int)MemoryNature.Grudge : IsBad(m.Kind); }
+
         public static bool IsBad(int kind)
         {
             return kind == (int)MemoryKind.Dispute || kind == (int)MemoryKind.Betrayal || kind == (int)MemoryKind.FamilyGrudge
@@ -95,15 +100,42 @@ namespace EmotionsTS3
             m.Emotion = (int)EmotionOf(kind);
             m.Strength = StrengthOf(kind);
             m.Hour = now;
+            if (kind == MemoryKind.Betrayal) state.Betrayals++;
+            if (m.Strength >= 6f && kind < MemoryKind.GrewUp) Timeline.Add(sim, "Memory" + (int)kind, otherName);
+            Keep(sim, state, m);
+        }
+
+        // Un souvenir decrit par un autre mod.
+        public static void Add(Sim sim, CustomMemory c, Sim other, string name)
+        {
+            if (!CustomMemories.Allows(sim, c, other, name)) return;
+            SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
+            MemoryEntry m = new MemoryEntry();
+            m.Kind = CustomMemories.kFirst + Math.Max(1, Math.Min(CustomMemories.kGravities, (int)Math.Round(c.Strength)));
+            m.Key = c.Key;
+            m.Title = c.Title;
+            m.Nature = (int)c.Nature;
+            m.OtherId = other == null ? 0 : other.SimDescription.SimDescriptionId;
+            m.OtherName = name;
+            m.Emotion = (int)c.Emotion;
+            m.Strength = c.Strength;
+            m.Hour = EmotionEngine.Now();
+            // Une conversation retrouve son souvenir par le genre et l'heure : jamais deux a la meme heure.
+            while (state.Memories.Exists(delegate(MemoryEntry x) { return x.Hour == m.Hour; })) m.Hour += 0.01f;
+            if (m.Strength >= 6f) Timeline.Add(sim, "LifeMemory", EmotionText.Memory(m));
+            Keep(sim, state, m);
+        }
+
+        private static void Keep(Sim sim, SimState state, MemoryEntry m)
+        {
             if (sim.LotCurrent != null && !sim.LotCurrent.IsWorldLot && sim.LotCurrent != sim.LotHome) m.LotId = sim.LotCurrent.LotId;
             int before = state.Memories.Count;
             state.Memories.Add(m);
-            if (kind == MemoryKind.Betrayal) state.Betrayals++;
-            if (m.Strength >= 6f && kind < MemoryKind.GrewUp) Timeline.Add(sim, "Memory" + (int)kind, otherName);
             // Un Sim non joue garde peu de souvenirs. S'il en a deja plus, d'un temps ou il etait joue, il ne les perd pas.
-            Prune(state, now, sim.IsSelectable ? Main.kMaxMemories : Math.Min(Main.kMaxMemories, Math.Max(Main.kMaxTownMemories, before)));
+            Prune(state, EmotionEngine.Now(), sim.IsSelectable ? Main.kMaxMemories : Math.Min(Main.kMaxMemories, Math.Max(Main.kMaxTownMemories, before)));
             MemoryBook.Sync(sim, state);
-            if (sim.IsSelectable && !IsNews((int)kind)) Main.Notify(sim, EmotionText.Get("NewMemory", sim.FirstName, EmotionText.Memory(kind, m.OtherName)), EmotionStyle.Icon((Emotion)m.Emotion, 2));
+            if (sim.IsSelectable && !IsNews(m.Kind)) Main.Notify(sim, EmotionText.Get("NewMemory", sim.FirstName, EmotionText.Memory(m)), EmotionStyle.Icon((Emotion)m.Emotion, 2));
+            MemoryApi.Tell(sim, m);
         }
 
         // Le jeu ne remplit le nom du defunt qu'apres l'evenement : on lit donc le moodlet installe.
@@ -141,7 +173,7 @@ namespace EmotionsTS3
                 // Seuls les grands moments (force initiale d'au moins 6) ont un anniversaire.
                 int year = m.Strength >= 6f ? EmotionResolver.AnniversaryOf(m.Hour, now, Main.kDaysPerYear) : 0;
                 if (year == 0) continue;
-                string label = EmotionText.Memory((MemoryKind)m.Kind, m.OtherName);
+                string label = EmotionText.Memory(m);
                 list.Add(new Contribution(EmotionText.Get("AnniversaryLabel", label), (Emotion)m.Emotion, 2.5f, false));
                 if (m.LastAnniversary == year) continue;
                 m.LastAnniversary = year;
@@ -153,7 +185,7 @@ namespace EmotionsTS3
             foreach (MemoryEntry m in state.Memories)
             {
                 if (m.LotId == 0 || m.LotId != sim.LotCurrent.LotId || now - m.Hour < 24f) continue;
-                string label = EmotionText.Memory((MemoryKind)m.Kind, m.OtherName);
+                string label = EmotionText.Memory(m);
                 list.Add(new Contribution(EmotionText.Get("PlaceLabel", label), (Emotion)m.Emotion, Math.Min(2f, m.Current(now) * 0.25f), false));
             }
             foreach (Sim other in Drama.RoomMates(sim))
@@ -162,7 +194,7 @@ namespace EmotionsTS3
                 {
                     if (m.OtherId == 0 || m.OtherId != other.SimDescription.SimDescriptionId) continue;
                     float w = Math.Min(2.5f, m.Current(now) * 0.35f);
-                    list.Add(new Contribution(EmotionText.Get("MemoryLabel", EmotionText.Memory((MemoryKind)m.Kind, m.OtherName)), (Emotion)m.Emotion, w, false));
+                    list.Add(new Contribution(EmotionText.Get("MemoryLabel", EmotionText.Memory(m)), (Emotion)m.Emotion, w, false));
                 }
             }
         }
@@ -172,7 +204,7 @@ namespace EmotionsTS3
         {
             if (!Main.kMemoryMood) return 0f;
             float total = 0f;
-            foreach (MemoryEntry m in state.Memories) total += IsPainful(m.Kind) ? -m.Current(now) : m.Current(now);
+            foreach (MemoryEntry m in state.Memories) total += IsPainful(m) ? -m.Current(now) : m.Current(now);
             return Math.Abs(total) < 6f ? 0f : Math.Max(-0.7f, Math.Min(0.7f, total * 0.04f));
         }
 
@@ -247,7 +279,7 @@ namespace EmotionsTS3
             foreach (MemoryEntry m in state.Memories)
             {
                 if (m.OtherId != otherId || otherId == 0) continue;
-                total += IsBad(m.Kind) ? -m.Current(now) : m.Current(now);
+                total += IsBad(m) ? -m.Current(now) : m.Current(now);
             }
             return total;
         }
@@ -260,7 +292,7 @@ namespace EmotionsTS3
             {
                 MemoryEntry m = state.Memories[i];
                 int days = (int)((now - m.Hour) / 24f);
-                sb.Append("- ").Append(EmotionText.Memory((MemoryKind)m.Kind, m.OtherName));
+                sb.Append("- ").Append(EmotionText.Memory(m));
                 sb.Append(" (" + (days <= 0 ? EmotionText.Get("Today") : EmotionText.Get("DaysAgo", days.ToString())) + ")\n");
             }
             return sb.Length == 0 ? EmotionText.Get("NoMemories") : sb.ToString();

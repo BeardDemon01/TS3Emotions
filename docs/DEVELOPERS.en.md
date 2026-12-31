@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. The C# examples compile against the game's DLLs.
+**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. The C# examples compile against the game's DLLs.
 
 ## What another mod can do
 
@@ -16,7 +16,10 @@ If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md)
 | Trigger an emotion in a Sim | Yes | Give the Sim a sorted moodlet |
 | Know which emotion a Sim feels | Yes | Look for the emotion moodlet, see below |
 | Know an emotion's level | Yes | `EmotionApi`, see below |
-| Know the cause or memories | Not in a stable way | Internal classes, they may change |
+| Know an emotion's cause | Not in a stable way | Internal classes, they may change |
+| **Add a memory** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-a-memory), then a moodlet or `MemoryApi` |
+| Read a Sim's memories, or be told about a new one | Yes | `MemoryApi`, [see below](#connecting-to-memories) |
+| Change or erase EmotionsTS3's own memories | No | |
 | **Add a new emotion** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-emotion) |
 | Give a new emotion a brand new behaviour | No | It follows its model; EmotionsTS3 itself must be changed |
 | Change one of the mod's 21 emotions | No | EmotionsTS3 itself must be changed |
@@ -87,12 +90,56 @@ sim.BuffManager.AddElement((BuffNames)0x1234567890ABCDEF, Origin.None);
 
 The emotion follows at the next update. It is not guaranteed: a stronger moodlet, a trait or habituation may win. Without EmotionsTS3, your moodlet keeps its normal effect.
 
+## Connecting to memories
+First describe your memory in the [XML file](MODDERS.en.md#adding-a-memory). Then call `MemoryApi` through reflection, without referencing EmotionsTS3:
+
+```csharp
+// using System; using System.Reflection;
+private static object Memory(string method, params object[] args)
+{
+    Type api = Type.GetType("EmotionsTS3.MemoryApi, EmotionsTS3");
+    return api == null ? null : api.GetMethod(method).Invoke(null, args); // null: EmotionsTS3 not installed
+}
+
+public static void Example(Sim sim, Sim winner)
+{
+    Memory("Add", sim, "MyName_Bet", winner);
+    Memory("Listen", new Action<object[]>(OnMemory)); // once per world load is enough
+}
+
+private static void OnMemory(object[] m)
+{
+    Sim sim = (Sim)m[0];
+    string key = (string)m[1];      // "Fight", "MyName_Bet"...
+    ulong otherId = (ulong)m[2];    // SimDescriptionId, 0 = nobody
+    string otherName = (string)m[3];
+}
+```
+
+| Method | What it does |
+|---|---|
+| `bool Add(Sim sim, string key, Sim other)` | Gives your memory to `sim`, about `other` or nobody (`null`). |
+| `bool AddNamed(Sim sim, string key, string name)` | The same, about something other than a Sim, such as a place. `name` replaces `%1` in the title. |
+| `string[] KeysOf(Sim sim)` | All their memories, oldest first, including EmotionsTS3's own. |
+| `float StrengthOf(Sim sim, string key, Sim other)` | Current strength, from 0 (none) to 10. `null` for `key` or `other`: any. |
+| `int Forget(Sim sim, string key, Sim other)` | Erases memories added by a mod, and their page in the book. Returns how many. |
+| `void Listen(Action<object[]> heard)` | Calls `heard` for every new memory, with the four values of the example. |
+
+- `Add` and `AddNamed` write the memory at the next game minute, so you can call them in the middle of an interaction.
+- They return false if the memory is unknown, too recent (`Days`) or not allowed at this age, and if the Sim has no emotions (pet, toddler...).
+- Only memories described in XML can be given, not `Fight` or `Marriage`.
+- A Sim keeps at most 20 memories, or 8 if never played, so yours may be dropped.
+- Names of EmotionsTS3's own memories: `Dispute`, `Fight`, `Betrayal`, `FirstKiss`, `FirstNight`, `Marriage`, `Birth`, `Death`, `FamilyGrudge`, `GrewUp`, `Graduated`, `Promoted`, `Fired`, `FamilyMarriage`, `FamilyBirth`, `FamilyGraduate`, `FamilyFired`.
+
+An older version does not know these memories: do not reopen with it a save that contains some.
+
 ## What is stable
 You can rely on:
 - the XML file format, its type `0x0333406C` and its group `0x454D4F54`;
 - the emotions' English names and numbers;
 - the emotion moodlets' identifiers;
 - `EmotionApi.NameOf` and `EmotionApi.LevelOf`;
+- the methods of `MemoryApi` and the names of the memories;
 - an added emotion's number, derived from its `Key` and `Like`.
 
 Everything else is internal, even classes marked `public` (`Store`, `SimState`, `EmotionEngine`...).

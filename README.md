@@ -18,7 +18,7 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 - **[Actions for each emotion](#actions-and-emotions)**, and everyday activities that affect emotions.
 - **[Menus](#menus)**, and an [emotion plate](#interface) under the portrait.
 - **[With BetterCAS](#turn-ons-turn-offs-and-orientation)**: that mod's Sim sheet and CAS attraction buttons follow this one's orientation, automatically.
-- **[Emotions and moodlets from other mods](#for-modders)**, without code.
+- **[Emotions, memories and moodlets from other mods](#for-modders)**, without code.
 
 In English, French and Spanish; every other language shows English.
 
@@ -27,7 +27,7 @@ In English, French and Spanish; every other language shows English.
 | For | English | Français |
 |---|---|---|
 | Playing: emotion actions and activities | [ACTIONS.en.md](docs/ACTIONS.en.md) | [ACTIONS.md](docs/ACTIONS.md) |
-| Sorting your mod's moodlets or adding an emotion, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
+| Sorting your mod's moodlets, adding an emotion or a memory, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
 | Writing a script mod, or changing, building and releasing EmotionsTS3 | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) |
 | What is new in each version | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) | |
 
@@ -145,7 +145,7 @@ With S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every 
 To change the texts, the moodlet table or the images, see the [developer documentation](docs/DEVELOPERS.en.md#building-testing-and-releasing).
 
 ## For modders
-Another mod can sort its own moodlets and add emotions, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md). A script mod can also read a Sim's emotion and level: see [DEVELOPERS.en.md](docs/DEVELOPERS.en.md).
+Another mod can sort its own moodlets, add emotions and add memories, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md). A script mod can also read a Sim's emotion and memories, or give them a memory: see [DEVELOPERS.en.md](docs/DEVELOPERS.en.md).
 
 ## Known limits
 - Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.

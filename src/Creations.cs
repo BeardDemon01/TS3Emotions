@@ -142,7 +142,7 @@ namespace EmotionsTS3
             float now = EmotionEngine.Now();
             MemoryEntry m = Match(state, sim.SimDescription.SimDescriptionId, image, now);
             if (m == null) return;
-            if (Memories.IsBad(m.Kind))
+            if (Memories.IsBad(m))
             {
                 m.Strength *= 0.6f;
                 Drama.AddPressure(state, -20f);

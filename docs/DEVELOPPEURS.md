@@ -4,7 +4,7 @@
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les exemples C# compilent avec les DLL du jeu.
+**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les souvenirs d'autres mods et `MemoryApi` n'ont pas encore été essayés en jeu, seulement au banc d'essai. Les exemples C# compilent avec les DLL du jeu.
 
 ## Ce qu'un autre mod peut faire
 
@@ -16,7 +16,10 @@ Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.
 | Provoquer une émotion chez un Sim | Oui | Ajouter au Sim un moodlet classé |
 | Savoir quelle émotion un Sim ressent | Oui | Chercher le moodlet d'émotion, voir plus bas |
 | Connaître le niveau d'une émotion | Oui | `EmotionApi`, voir plus bas |
-| Connaître la cause ou les souvenirs | Pas de façon stable | Classes internes, elles peuvent changer |
+| Connaître la cause d'une émotion | Pas de façon stable | Classes internes, elles peuvent changer |
+| **Ajouter un souvenir** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-un-souvenir), puis un moodlet ou `MemoryApi` |
+| Lire les souvenirs d'un Sim, ou être prévenu d'un nouveau | Oui | `MemoryApi`, [voir plus bas](#se-brancher-sur-les-souvenirs) |
+| Modifier ou effacer les souvenirs d'EmotionsTS3 | Non | |
 | **Ajouter une nouvelle émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-émotion) |
 | Donner à une nouvelle émotion un comportement inédit | Non | Elle suit son modèle ; il faut modifier EmotionsTS3 |
 | Changer une des 21 émotions du mod | Non | Il faut modifier EmotionsTS3 |
@@ -87,12 +90,56 @@ sim.BuffManager.AddElement((BuffNames)0x1234567890ABCDEF, Origin.None);
 
 L'émotion suit au prochain calcul. Elle n'est pas garantie : un autre moodlet plus fort, un trait ou l'accoutumance peuvent l'emporter. Sans EmotionsTS3, ton moodlet garde son effet normal.
 
+## Se brancher sur les souvenirs
+Décris d'abord ton souvenir dans le [fichier XML](MODDEURS.md#ajouter-un-souvenir). Ensuite, `MemoryApi` s'appelle par réflexion, sans référencer EmotionsTS3 :
+
+```csharp
+// using System; using System.Reflection;
+private static object Memory(string method, params object[] args)
+{
+    Type api = Type.GetType("EmotionsTS3.MemoryApi, EmotionsTS3");
+    return api == null ? null : api.GetMethod(method).Invoke(null, args); // null: EmotionsTS3 absent
+}
+
+public static void Example(Sim sim, Sim winner)
+{
+    Memory("Add", sim, "MonPseudo_Bet", winner);
+    Memory("Listen", new Action<object[]>(OnMemory)); // une fois par chargement de monde suffit
+}
+
+private static void OnMemory(object[] m)
+{
+    Sim sim = (Sim)m[0];
+    string key = (string)m[1];      // "Fight", "MonPseudo_Bet"...
+    ulong otherId = (ulong)m[2];    // SimDescriptionId, 0 = personne
+    string otherName = (string)m[3];
+}
+```
+
+| Méthode | Ce qu'elle fait |
+|---|---|
+| `bool Add(Sim sim, string key, Sim other)` | Donne ton souvenir à `sim`, à propos de `other` ou de personne (`null`). |
+| `bool AddNamed(Sim sim, string key, string name)` | Pareil, à propos d'autre chose qu'un Sim, comme un lieu. `name` remplace `%1` dans le titre. |
+| `string[] KeysOf(Sim sim)` | Tous ses souvenirs, du plus ancien au plus récent, ceux d'EmotionsTS3 compris. |
+| `float StrengthOf(Sim sim, string key, Sim other)` | Force actuelle, de 0 (aucun) à 10. `key` ou `other` à `null` : n'importe lequel. |
+| `int Forget(Sim sim, string key, Sim other)` | Efface des souvenirs ajoutés par un mod, et leur page du livre. Renvoie leur nombre. |
+| `void Listen(Action<object[]> heard)` | Appelle `heard` à chaque nouveau souvenir, avec les quatre valeurs de l'exemple. |
+
+- `Add` et `AddNamed` écrivent le souvenir à la minute de jeu suivante : tu peux les appeler au milieu d'une interaction.
+- Elles renvoient faux si le souvenir est inconnu, trop récent (`Days`) ou interdit à cet âge, et si le Sim ne ressent pas d'émotions (animal, bambin...).
+- Seuls les souvenirs décrits en XML peuvent être donnés, pas `Fight` ou `Marriage`.
+- Un Sim garde au plus 20 souvenirs, et 8 s'il n'a jamais été joué : le tien peut s'effacer.
+- Noms des souvenirs d'EmotionsTS3 : `Dispute`, `Fight`, `Betrayal`, `FirstKiss`, `FirstNight`, `Marriage`, `Birth`, `Death`, `FamilyGrudge`, `GrewUp`, `Graduated`, `Promoted`, `Fired`, `FamilyMarriage`, `FamilyBirth`, `FamilyGraduate`, `FamilyFired`.
+
+Une version plus ancienne ne connaît pas ces souvenirs : ne rouvre pas avec elle une sauvegarde qui en contient.
+
 ## Ce qui est stable
 Tu peux compter sur ces éléments :
 - le format du fichier XML, son type `0x0333406C` et son groupe `0x454D4F54` ;
 - les noms anglais des émotions et leurs numéros ;
 - les identifiants des moodlets d'émotion ;
 - `EmotionApi.NameOf` et `EmotionApi.LevelOf` ;
+- les méthodes de `MemoryApi` et les noms des souvenirs ;
 - le numéro d'une émotion ajoutée, tiré de sa `Key` et de son `Like`.
 
 Tout le reste est interne, même les classes marquées `public` (`Store`, `SimState`, `EmotionEngine`...).

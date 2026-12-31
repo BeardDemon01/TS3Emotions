@@ -79,6 +79,29 @@ namespace EmotionsTS3
             if (TwoButtonDialog.Show(EmotionText.Get("AskBookErase"), EmotionText.Get("Erase"), EmotionText.Get("BookKeep"))) MemoryBook.EraseAll();
         }
 
+        // Dans l'ordre du menu, du plus lent au plus rapide.
+        private static readonly Pace[] sPaces = new Pace[] { Pace.Slow, Pace.Normal, Pace.Fast, Pace.Immediate };
+
+        public static string PaceName(Pace pace) { return EmotionText.Get("Pace" + pace); }
+
+        // Rythme des changements d'emotion, garde dans la sauvegarde. Dans sa propre tache, comme OpenPlate.
+        public static void ChoosePace()
+        {
+            Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
+            {
+                try
+                {
+                    string[] lines = new string[sPaces.Length];
+                    for (int i = 0; i < lines.Length; i++) lines[i] = PaceName(sPaces[i]);
+                    int choice = PopupMenu.Show(lines, UIManager.GetCursorPosition());
+                    if (choice < 0 || choice >= sPaces.Length || Store.sDisabled) return;
+                    Store.sPace = (int)sPaces[choice];
+                    Main.Notify(null, EmotionText.Get("PaceNow", lines[choice]) + "\n" + EmotionText.Get("PaceInfo" + sPaces[choice]));
+                }
+                catch (Exception ex) { Main.Error(ex); }
+            }));
+        }
+
         // Prepare la desinstallation, ou remet le mod en marche.
         public static void Toggle()
         {

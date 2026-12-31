@@ -6,6 +6,12 @@ static class T {
   static void Ok(bool c, string n) { Console.WriteLine((c ? "OK    " : "ECHEC ") + n); if (!c) fail++; }
   static List<Contribution> L(params object[] a) { var l = new List<Contribution>(); for (int i = 0; i < a.Length; i += 3) l.Add(new Contribution(a[i].ToString(), (Emotion)a[i], Convert.ToSingle(a[i+1]), (bool)a[i+2])); return l; }
   static EmotionResult R(List<Contribution> l, Emotion p, float ps, float h) { return EmotionResolver.Resolve(l, p, ps, h, S); }
+  // Minutes de jeu pour redevenir joyeux apres une faim extreme, avec une mise a jour toutes les 10 minutes.
+  static int Recovery(Pace p) {
+    var s = new ResolverSettings(); s.Apply(p); var well = L(Emotion.Happy,2,true); Emotion e = Emotion.Uncomfortable; float score = 6; int m = 0;
+    while (e != Emotion.Happy && m < 6000) { var r = EmotionResolver.Resolve(well, e, score, 1f/6, s); e = r.Primary; score = r.Score; m += 10; }
+    return m;
+  }
   static int Main() {
     Ok(R(L(), Emotion.Fine, 0, 0).Primary == Emotion.Fine, "rien : serein");
     var r = R(L(Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,3,true, Emotion.Happy,3,true), Emotion.Fine, 0, 0);
@@ -19,6 +25,13 @@ static class T {
     Ok(R(L(), Emotion.Angry, 6, 6f).Primary == Emotion.Fine, "puis disparait");
     float sc = 6; Emotion e = Emotion.Angry; int n = 0; while (e != Emotion.Fine && n < 1000) { r = R(L(), e, sc, 1f/6); sc = r.Score; e = r.Primary; n++; }
     Ok(n > 20 && n < 30, "meme retombee avec des mises a jour de 10 min (" + n + " pas)");
+    var pace = new ResolverSettings(); pace.Apply(Pace.Normal);
+    Ok(pace.HalfLifeHours == S.HalfLifeHours && pace.SwitchMargin == S.SwitchMargin && (int)Pace.Normal == 0, "rythme normal : rien ne change");
+    int slow = Recovery(Pace.Slow), normal = Recovery(Pace.Normal), fast = Recovery(Pace.Fast), now = Recovery(Pace.Immediate);
+    Ok(normal == 210 && slow == 420 && fast == 70 && now == 10, "retour a la joie apres une faim extreme : lent " + slow + " min, normal " + normal + ", rapide " + fast + ", immediat " + now);
+    pace.Apply(Pace.Immediate);
+    r = EmotionResolver.Resolve(L(), Emotion.Angry, 6, 0, pace); Ok(r.Primary == Emotion.Fine && r.Level == 0 && !r.Lingering, "immediat : plus de cause, plus d'emotion");
+    r = EmotionResolver.Resolve(L(Emotion.Sad,3,false, Emotion.Angry,3,false), Emotion.Angry, 3, 1f/6, pace); Ok(r.Primary == Emotion.Angry, "immediat : a egalite, l'emotion en cours reste");
     Ok(R(L(Emotion.Happy,4,false, Emotion.Flirty,3,false), Emotion.Fine,0,0).Primary == Emotion.Flirty, "une emotion precise passe avant la joie");
     Ok(EmotionResolver.Habituation(8) < 0.4f, "accoutumance");
     Ok(EmotionResolver.MemoryStrength(10, 200) >= 3f && EmotionResolver.MemoryStrength(3, 21) < 0.5f, "souvenirs forts durables, petits oublies");

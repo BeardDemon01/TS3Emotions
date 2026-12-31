@@ -41,6 +41,7 @@ namespace EmotionsTS3
             sPuck = null;
             sCas = null;
             CasTastes.Reset();
+            BetterCas.Reset();
             TastePanel.Reset();
         }
 
@@ -71,6 +72,8 @@ namespace EmotionsTS3
                 if (cas == null || cas.mOptionsButton != null) sCas = cas;
             }
             CasTastes.Refresh();
+            BetterCas.Refresh();
+            BetterCasSheet.Refresh();
             TastePanel.Refresh();
             if (sScene == null)
             {

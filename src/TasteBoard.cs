@@ -43,9 +43,13 @@ namespace EmotionsTS3
             dice.TooltipText = EmotionText.Get("PickRandom");
             Heading("PickOff", 0f, 82f);
             Picture("emotionsts3_line_off", 0f, 93f, 144f, 3f);
-            Heading("HeadOrientation", kRight, 82f);
-            Picture("emotionsts3_line_orient", kRight, 93f, Width - kRight, 3f);
-            for (int i = 0; i <= kOrientation; i++)
+            bool orient = !BetterCas.Present; // avec Better CAS, l'orientation se choisit chez lui
+            if (orient)
+            {
+                Heading("HeadOrientation", kRight, 82f);
+                Picture("emotionsts3_line_orient", kRight, 93f, Width - kRight, 3f);
+            }
+            for (int i = 0; i <= (orient ? kOrientation : kOrientation - 1); i++)
             {
                 int slot = i;
                 mTop[i] = NewCell(delegate { mSlot = slot; if (slot < kOrientation) ShowGroupOf(slot); }, false);
@@ -201,8 +205,8 @@ namespace EmotionsTS3
             mShown = key;
 
             for (int i = 0; i < kOrientation; i++) Fill(mTop[i], TasteIcon(now[i]), mSlot == i, EmotionText.Get(i >= TasteRules.Likes ? "CasOff" : "CasLike", Tastes.Name(now[i])));
-            Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, EmotionText.Get("OrientationNow", Orientation.Describe(s)));
-            foreach (Cell c in mTop) See(c.Badge, false); // les titres suffisent
+            if (mTop[kOrientation] != null) Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, EmotionText.Get("OrientationNow", Orientation.Describe(s)));
+            foreach (Cell c in mTop) if (c != null) See(c.Badge, false); // les titres suffisent
 
             bool tastes = mSlot != kOrientation, styles = !tastes && attracted != (int)Attracted.Nobody;
             for (int i = 0; i < mGroups.Length; i++)

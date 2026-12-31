@@ -42,6 +42,7 @@ namespace EmotionsTS3
             float now = Now();
             Tastes.StateOf(sim.SimDescription); // reprend les choix faits dans le CAS
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
+            if (Intimacy.Adult(sim)) BetterCas.Sync(sim.SimDescription);
             Orientation.Apply(sim.SimDescription, state);
 
             // On ne ressent rien en dormant. L'emotion et son heure sont gardees : au reveil, la nuit l'aura attenuee.

@@ -113,7 +113,7 @@ Activities with a clip in [`animations/`](../animations/README.md) play their ow
 
 ### Extra actions for some Sims
 - **Teens only:** "Daydream About a Crush", "Write in a Diary" and "Listen to Music to Calm Down", depending on the emotion.
-- **Young adults and older only:** "Take Some Private Time", for a Sim with a craving (or feeling desire) and no partner. They must be at home, with a free bed in an empty room. Everything happens off screen, for 40 minutes. The craving and the pressure drop, but if someone walks in, embarrassment follows (`kPrivateTime`).
+- **Young adults and older only:** "Take Some Private Time", for a Sim with a craving (or feeling desire) and no partner. They must be at home, with a free bed in an empty room. They slip under the covers for 40 minutes, with the game's own WooHoo effect and voice, then get out of bed. The craving and the pressure drop, but if someone walks in, embarrassment follows (`kPrivateTime`).
 
 ## Proud, Nostalgic, Curious, Relieved, Guilty and Lonely
 Six emotions for all ages. The choice is inspired by Lumpinou's Mood Pack (Sims 4). No text, image or code is taken from it.

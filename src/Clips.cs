@@ -59,6 +59,13 @@ namespace EmotionsTS3
             return all;
         }
 
+        // L'animation propre a une activite en solo, ou null : le mod joue alors des gestes du jeu.
+        public static string Alone(Sim sim, int id)
+        {
+            string name = "a_EmotionsTS3_Alone" + id + "_x";
+            return sim.SimDescription.TeenOrAbove && Exists(name) ? name : null;
+        }
+
         public static void Play(Sim sim, string clip)
         {
             sim.LoopIdle();

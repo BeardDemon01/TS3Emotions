@@ -52,6 +52,8 @@ By default the Sim plays one of the game's gestures. A separate package can supp
 ### Solo activities
 Each emotion also has one or two activities, each with its own effect and a small risk. The number is the minimum level. Each one can be used once a day (24 in-game hours), and only shows up if the Sim has what it takes nearby. Sims also do them on their own.
 
+Each one has its own animation, made for this mod, with the game's sounds. Children play the game's own gestures, because their skeleton is different. Details in [`animations/`](../animations/README.md).
+
 | Emotion | Activity | Needs | If all goes well | The risk |
 |---|---|---|---|---|
 | Happy (1) | Sing at the Top of Your Lungs | - | Playful | 25%: Embarrassed |

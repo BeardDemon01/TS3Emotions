@@ -52,6 +52,8 @@ Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'aut
 ### Activités en solo
 Chaque émotion a aussi une ou deux activités, avec un effet propre et un petit risque. Le chiffre est le niveau minimum. Chacune sert une fois par jour (24 heures de jeu), et n'apparaît que si le Sim a ce qu'il faut autour de lui. Les Sims les font aussi d'eux-mêmes.
 
+Chacune a sa propre animation, créée pour ce mod, avec des sons du jeu. Les enfants jouent des gestes du jeu, car leur squelette est différent. Détails dans [`animations/`](../animations/README.md).
+
 | Émotion | Activité | Il faut | Si tout va bien | Le risque |
 |---|---|---|---|---|
 | Joyeux (1) | Chanter à tue-tête | - | Enjoué | 25 % : Gêné |

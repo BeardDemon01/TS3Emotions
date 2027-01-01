@@ -18,6 +18,18 @@ namespace EmotionsTS3
         public float Doubt;                     // jalousie
     }
 
+    // Action en solo reservee aux ados. Textes : Teen + numero, TeenDone + numero.
+    public class TeenRule
+    {
+        public int Id;
+        public float Calm, Pressure;
+        public Emotion Gives;
+        public Emotion[] Moods;
+
+        public TeenRule(int id, float calm, float pressure, Emotion gives, params Emotion[] moods) { Id = id; Calm = calm; Pressure = pressure; Gives = gives; Moods = moods; }
+        public bool Suits(Emotion e) { return Array.IndexOf(Moods, e) >= 0; }
+    }
+
     // Une activite ordinaire du jeu qui agit sur l'emotion. Texte : Act + nom.
     public enum ActionKind
     {
@@ -49,6 +61,13 @@ namespace EmotionsTS3
         public const float SoloCooldown = 12f;  // plus long que l'effet : une emotion ne s'entretient pas toute seule
         public const float Cooldown = 6f;
         public const float Hours = 3f;
+
+        public static readonly TeenRule[] Teens = new TeenRule[]
+        {
+            new TeenRule(1, 1f, 0f, Emotion.Happy, Emotion.Flirty, Emotion.Happy, Emotion.Bored),                                    // revasser a son beguin
+            new TeenRule(2, 0.6f, -25f, Emotion.Inspired, Emotion.Sad, Emotion.Embarrassed, Emotion.Tense, Emotion.Angry, Emotion.Scared), // ecrire dans son journal
+            new TeenRule(3, 0.5f, -15f, Emotion.Fine, Emotion.Angry, Emotion.Tense, Emotion.Sad, Emotion.Bored)                      // ecouter de la musique
+        };
 
         private static SoloRule Boost(Emotion e, float hours)
         {

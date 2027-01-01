@@ -8,7 +8,7 @@ Two ways to act on emotions, added in 0.8.0. Emotions added by other mods follow
 Click your own Sim. The menu is named after the current emotion, such as "Sadness...".
 
 - The menu does not appear if the emotion is too weak, or if the action was used less than 12 hours ago.
-- On another Sim, from level 2, the same menu offers what the emotion lets you do with them (`kMoves`).
+- On another Sim, the same menu offers [what the emotion lets you do with them](#interactions-based-on-mood).
 - A Sim with nobody to turn to may also do it on their own.
 - Setting: `kEmotionActions`.
 
@@ -25,7 +25,7 @@ By default the Sim plays one of the game's gestures. A separate package can supp
 | Happy | Savor the Moment | Prolongs it, releases some bottled-up feelings |
 | Confident | Stand Tall | Prolongs it |
 | Energized | Burn Off Energy | Prolongs it, energizes the room, releases bottled-up feelings |
-| Flirty | Strike a Pose | Gives confidence |
+| Flirty (young adults and older) | Strike a Pose | Gives confidence |
 | Focused | Focus Hard | Prolongs it |
 | Inspired | Chase an Idea | Prolongs it |
 | Playful | Clown Around | Prolongs it, makes the room playful |
@@ -42,6 +42,101 @@ By default the Sim plays one of the game's gestures. A separate package can supp
 | Jealous | Talk Yourself Down | Soothes it and eases the doubt, but bottles up some feelings |
 | Craving | Think of Something Else | Soothes it, but bottles up some feelings |
 | Fulfilled | Bask in the Glow | Prolongs it and warms the mood at home |
+
+### Solo activities
+Each emotion also has one or two activities, each with its own effect and a small risk. The number is the minimum level. Each one can be used once a day (24 in-game hours), and only shows up if the Sim has what it takes nearby. Sims also do them on their own.
+
+| Emotion | Activity | Needs | If all goes well | The risk |
+|---|---|---|---|---|
+| Happy (1) | Sing at the Top of Your Lungs | - | Playful | 25%: Embarrassed |
+| Happy (2) | List Life's Little Joys | - | Happy | 10%: Sad |
+| Confident (1) | Give a Champion's Speech in the Mirror | a mirror | Energized | if someone is there: Embarrassed |
+| Confident (2) | Bet Against Yourself | - | Confident | 40%: Tense |
+| Energized (1) | Shadowbox an Invisible Opponent | - | Confident | if someone is there: Embarrassed |
+| Energized (2) | Attempt an Absurd Record | - | Playful | 35%: Uncomfortable |
+| Flirty (1) | Charm the Mirror | a mirror | Confident | if someone is there: Embarrassed |
+| Focused (1) | Plan the Day to the Minute | - | Confident | 30%: Tense |
+| Focused (2) | Play Chess in Your Head | - | Inspired | 30%: Dazed |
+| Inspired (1) | Jot Down a Midnight Idea | night time | Focused | 30%: Dazed |
+| Inspired (2) | Fix the World Out Loud | - | Confident | 25%: Tense |
+| Playful (1) | Make Faces in the Mirror | a mirror | Happy | if someone is there: Embarrassed |
+| Playful (2) | Dance Like Nobody's Watching | - | Energized | if someone is there: Embarrassed |
+| Angry (1) | Scream Into a Pillow | a free bed, at home | soothes | 20%: Dazed |
+| Angry (2) | Write a Letter That Will Never Be Sent | - | soothes | 20%: Sad |
+| Bored (1) | Count the Spots on the Ceiling | - | soothes, Focused | 30%: Dazed |
+| Bored (1) | Invent an Impossible Sandwich | a fridge, at home | soothes, Inspired | 35%: Uncomfortable |
+| Dazed (1) | Drink a Big Glass of Ice Water | a fridge, at home | soothes, Energized | 25%: Uncomfortable |
+| Dazed (2) | Walk an Imaginary Line | - | soothes, Playful | 35%: Embarrassed |
+| Embarrassed (1) | Replay the Scene in the Mirror | a mirror | soothes, Confident | 30%: Embarrassed |
+| Embarrassed (2) | Act Like Nothing Happened | - | soothes, Playful | 25%: Tense |
+| Sad (1) | Eat Ice Cream From the Tub | a fridge, at home | soothes, Happy | 30%: Uncomfortable |
+| Sad (1) | Listen to the Rain | rain (Seasons expansion) | soothes, Inspired | 25%: Sad |
+| Scared (1) | Check All the Doors | a door, at home | soothes, Confident | 25%: Scared |
+| Scared (1) | Tell Yourself a Funny Story | - | soothes, Playful | 30%: Tense |
+| Tense (1) | Pop Bubble Wrap | - | soothes | 20%: Bored |
+| Tense (2) | Sort Everything by Color | - | soothes, Focused | 25%: Angry |
+| Uncomfortable (1) | Stretch Like a Cat | - | soothes, Happy | 20%: Tense |
+| Uncomfortable (2) | Scold Your Shoes | - | soothes, Playful | 20%: Angry |
+| Desire (1) | Splash Your Face With Cold Water | - | soothes | 20%: Uncomfortable |
+| In love (1) | Write a Love Poem | - | Inspired | 30%: Embarrassed |
+| In love (2) | Dance With an Imaginary Partner | - | Happy | if someone is there: Embarrassed |
+| Jealous (1) | Run a Little Investigation | - | soothes | 40%: Tense |
+| Jealous (2) | Tear Up an Old Photo | - | soothes, Confident | 30%: Sad |
+| Craving (1) | Find Comfort in Chocolate | a fridge, at home | soothes, Happy | 30%: Uncomfortable |
+| Fulfilled (1) | Share Your Bliss With the Plants | - | Happy | if someone is there: Embarrassed |
+
+- Some also change needs: ice cream fills the stomach, dancing is fun but tiring.
+- If it goes wrong, the emotion is only half soothed.
+- "Run a Little Investigation" calms jealousy, or feeds it.
+- Flirty, Desire, In love, Jealous, Craving and Fulfilled: young adults and older only.
+
+### Extra actions for some Sims
+- **Teens only:** "Daydream About a Crush", "Write in a Diary" and "Listen to Music to Calm Down", depending on the emotion.
+- **Young adults and older only:** "Take Some Private Time", for a Sim with a craving (or feeling desire) and no partner. They must be at home, with a free bed in an empty room. Everything happens off screen, for 40 minutes. The craving and the pressure drop, but if someone walks in, embarrassment follows (`kPrivateTime`).
+
+## Interactions based on mood
+Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood Pack. None of its text, images or code is used.
+
+| Your Sim's emotion | Original (level 2) | From level 1 | Level 2 |
+|---|---|---|---|
+| Happy | Share the Joy | Thank for Being There | Share Good News |
+| Confident | Boost Confidence | Recount Past Triumphs | Encourage to Go for It |
+| Energized | Motivate | Issue a Challenge | Spread Enthusiasm |
+| Flirty | Give a Smoldering Look | Pay a Charming Compliment | Joke with a Wink |
+| Focused | - | Debate an Idea | Give Sound Advice |
+| Inspired | Share a Wild Idea | Ask for Thoughts on an Idea | Improvise a Story |
+| Playful | Set Off a Laughing Fit | Tease Gently | Tell a Risky Joke |
+| Angry | Let It All Out | Rant About Everything | Provoke |
+| Bored | - | Complain About Being Bored | Ask for the Latest Gossip |
+| Dazed | - | Talk Nonsense | Ask What's Going On |
+| Embarrassed | Admit Embarrassment | Laugh About It Together | Change the Subject |
+| Sad | Cry on Their Shoulder | Talk About What's Wrong | Ask for a Hug |
+| Scared | Seek Comfort | Admit Worries | Ask to Stay Close |
+| Tense | Share the Stress | Complain About the Day | Ask for Advice |
+| Uncomfortable | - | Complain About Discomfort | Ask for a Hand |
+| Desire | Whisper Something Naughty | Admire Their Charm | Suggest Time Alone Together |
+| In love | Declare Undying Love | Say "I Love You" | Dream of a Future Together |
+| Jealous | Demand Answers | Ask for Reassurance | Make a Bitter Remark |
+| Craving | Admit the Craving | Ask for Tenderness | Drop a Hint |
+| Fulfilled | Snuggle Up | Give Tender Thanks | Share a Private Joke |
+
+If the other Sim is feeling bad and the two know each other, one interaction appears directly, without a submenu:
+
+| The other Sim's emotion | Interaction |
+|---|---|
+| Angry | Calm Paul Down |
+| Bored | Entertain Paul |
+| Dazed | Help Paul Snap Out of It |
+| Embarrassed | Put Paul at Ease |
+| Sad | Console Paul |
+| Scared | Reassure Paul |
+| Tense | Help Paul Unwind |
+| Uncomfortable | Take Care of Paul |
+
+- The other Sim may take it well or badly, depending on your relationship, their mood and their personality. An angry Sim rarely enjoys a joke. Their reaction changes their emotions, your Sim's, and the relationship.
+- The same interaction with the same Sim comes back after 4 hours.
+- Romantic interactions stay between adults, and respect orientation and family ties. Those for jealousy target the partner.
+- Sims also do this on their own, if free will allows it.
 
 ## Interactions tied to memories
 Click another Sim. The "Memories..." menu only appears if your Sim has a memory to share with them, and shows at most three interactions, the most serious first (`kMemoryTalks`, 0 to turn them off).

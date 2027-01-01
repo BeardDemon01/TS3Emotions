@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Interactions;
@@ -25,6 +26,7 @@ namespace EmotionsTS3
             float now = EmotionEngine.Now();
             if (now - state.LastNudge < kCooldownHours) return;
             if (MemoryTalks.Spontaneous(sim, state, now)) { state.LastNudge = now; return; }
+            if (Care(sim, state)) { state.LastNudge = now; return; }
             if (state.Level == 0) return;
             if (!RandomUtil.RandomChance(Main.kNudgeChancePerLevel * state.Level)) return;
 
@@ -32,14 +34,30 @@ namespace EmotionsTS3
             string social = Choose(sim, state, now, out target);
             if (social == null || target == null)
             {
-                if (SoloActs.PushAutonomous(sim)) state.LastNudge = now; // personne vers qui aller : il vit l'emotion seul
+                if (RandomUtil.CoinFlip() && AloneActs.PushAutonomous(sim) || SoloActs.PushAutonomous(sim)) state.LastNudge = now; // personne vers qui aller : il vit l'emotion seul
                 return;
             }
+            // Une fois sur deux, une des interactions propres a son humeur ; sinon, le geste simple du jeu.
+            if (RandomUtil.CoinFlip() && Moves.PushAutonomous(sim, target, false)) { state.LastNudge = now; return; }
             if (ActionData.Get(social) == null) return;
 
             InteractionInstance instance = new SocialInteractionA.Definition(social, null, null, false)
                 .CreateInstance(target, sim, new InteractionPriority(InteractionPriorityLevel.Autonomous), true, true);
             if (instance != null && instance.Test() && sim.InteractionQueue.Add(instance)) state.LastNudge = now;
+        }
+
+        // Aller vers un proche qui va mal. Un Sim lui-meme en colere, ou mechant, n'y pense pas.
+        private static bool Care(Sim sim, SimState state)
+        {
+            if (state.Level > 0 && Emotions.Base((Emotion)state.Emotion) == Emotion.Angry || sim.TraitManager.HasElement(TraitNames.MeanSpirited)) return false;
+            foreach (Sim other in Drama.RoomMates(sim))
+            {
+                SimState o = Store.Find(other.SimDescription.SimDescriptionId);
+                Relationship rel = o == null || o.Level < 2 || other.IsSleeping ? null : Relationship.Get(sim, other, false);
+                if (rel == null || rel.LTR.Liking < 30f) continue;
+                return RandomUtil.RandomChance(Main.kNudgeChancePerLevel * o.Level) && Moves.PushAutonomous(sim, other, true);
+            }
+            return false;
         }
 
         // Son partenaire d'abord. Sans partenaire, quelqu'un qui plait vraiment. On ne trompe personne a cause du mod.

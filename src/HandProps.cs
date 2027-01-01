@@ -77,6 +77,19 @@ namespace EmotionsTS3
             return null;
         }
 
+        // Sur l'os de la main, repere dans lequel les objets sont dessines. L'emplacement de la main du jeu
+        // (Sim.ParentToRightHand) est decale de l'os, et n'accepte qu'un objet a la fois : il ne sert que de secours.
+        private static bool Hold(Sim sim, GameObject o, bool right)
+        {
+            Vector3 trans = Vector3.Zero, axis = Vector3.UnitY;
+            uint bone = ResourceUtils.HashString32(right ? "b__R_Hand__" : "b__L_Hand__");
+            if (!Slots.IsSuccess(Slots.AttachToBone(o.ObjectId, sim.ObjectId, bone, false, ref trans, ref axis, 0f))
+                && !Slots.IsSuccess(Slots.AttachToSlot(o.ObjectId, sim.ObjectId, (uint)(right ? Sim.ContainmentSlots.RightHand : Sim.ContainmentSlots.LeftHand), false)))
+                return false;
+            o.EnsureConsistencyWithParent(sim);
+            return true;
+        }
+
         // Un objet absent ou refuse par le jeu n'empeche jamais l'animation.
         public void Take(Sim sim, int id)
         {
@@ -87,7 +100,7 @@ namespace EmotionsTS3
                 {
                     o = Make(i.Name);
                     if (o == null) continue;
-                    if (!(i.Right ? sim.ParentToRightHand(o) : sim.ParentToLeftHand(o))) { o.Destroy(); continue; }
+                    if (!Hold(sim, o, i.Right)) { o.Destroy(); continue; }
                     o.SetHiddenFlags(i.Shown(0) ? HiddenFlags.Nothing : HiddenFlags.Model);
                     o.AddToWorld();
                     mItems.Add(i);

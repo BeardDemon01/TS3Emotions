@@ -13,12 +13,13 @@ Clique sur ton propre Sim. Le menu porte le nom de l'émotion en cours, par exem
 - Réglage : `kEmotionActions`.
 
 ### Animations supplémentaires
-Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'autres animations : le mod les reconnaît à leur nom. Il joue alors, une fois sur deux, une de ces animations ou un geste du jeu, au hasard et sans rejouer aussitôt le même. Sans ce package, rien ne change.
+Par défaut, le Sim joue un geste du jeu. Un autre mod peut ajouter ses propres animations, enfants compris : voir [MODDEURS.md](MODDEURS.md#ajouter-une-animation). Il joue alors, une fois sur deux, une de ces animations ou un geste du jeu, au hasard et sans rejouer aussitôt le même. Sans animation ajoutée, rien ne change.
 
+L'outil des [animations des Sims 4](ANIMATIONS.md) utilise des noms réservés, reconnus sans fichier XML :
 - Nom du clip : `a_EmotionsTS3_<Émotion>_<numéro>_x`, par exemple `a_EmotionsTS3_Sad_1_x`. Les numéros commencent à 1, se suivent, et vont jusqu'à 9.
 - Pour un seul genre : `a_EmotionsTS3_Flirty_F_1_x` (femmes) ou `a_EmotionsTS3_Flirty_M_1_x` (hommes).
 - L'émotion porte son nom anglais du code (`Happy`, `Sad`, `Angry`...). Ressource de type `0x6B20C4F3`, groupe 0, instance FNV64 du nom.
-- Seuls les ados et les adultes les jouent.
+- Seuls les ados et les adultes jouent celles-là.
 
 | Émotion | Action | Effet sur l'émotion |
 |---|---|---|

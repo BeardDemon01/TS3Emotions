@@ -6,6 +6,10 @@ def fnv64(s):
     for c in s.lower().encode(): h = ((h * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF) ^ c
     return h
 CLIP = 0x6B20C4F3
+def clip_id(name):
+    """Instance d'une animation. Verifie sur les clips du jeu : c_ (enfant) est range sous le nom en a_, avec l'age dans l'octet de poids fort."""
+    i = fnv64('a_' + name[2:] if name.startswith('c_') else name) & 0x7FFFFFFFFFFFFFFF
+    return i ^ 0x83 << 56 if name.startswith('c_') else i
 def sizes(t, d):
     """(taille reelle, compression)"""
     if t == CLIP and d[:2] == b'\x10\xfb': return int.from_bytes(d[2:5], 'big'), 0xFFFF

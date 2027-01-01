@@ -31,6 +31,7 @@ case "$CASE" in
   regles)
     prepare
     python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Souvenir.xml" Exemple_Souvenir.xml
+    python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Animation.xml" Exemple_Animation.xml
     build Bench.exe B "$ROOT/src" Bench.cs Extensions.cs; build Extensions.exe ExtensionBench "$ROOT/src" Bench.cs Extensions.cs
     status=0; mono --debug Bench.exe || status=1; mono --debug Extensions.exe || status=1; exit $status ;;
   sauvegardes)

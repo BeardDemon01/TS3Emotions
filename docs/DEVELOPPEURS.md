@@ -4,7 +4,7 @@
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les souvenirs d'autres mods et `MemoryApi` n'ont pas encore été essayés en jeu, seulement au banc d'essai. Les exemples C# compilent avec les DLL du jeu.
+**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les souvenirs d'autres mods et `MemoryApi` n'ont pas encore été essayés en jeu, seulement au banc d'essai. Les animations d'autres mods non plus. Les exemples C# compilent avec les DLL du jeu.
 
 ## Ce qu'un autre mod peut faire
 
@@ -19,6 +19,7 @@ Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.
 | Connaître la cause d'une émotion | Pas de façon stable | Classes internes, elles peuvent changer |
 | **Ajouter un souvenir** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-un-souvenir), puis un moodlet ou `MemoryApi` |
 | Lire les souvenirs d'un Sim, ou être prévenu d'un nouveau | Oui | `MemoryApi`, [voir plus bas](#se-brancher-sur-les-souvenirs) |
+| **Ajouter une animation d'émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-animation) |
 | Modifier ou effacer les souvenirs d'EmotionsTS3 | Non | |
 | **Ajouter une nouvelle émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-émotion) |
 | Donner à une nouvelle émotion un comportement inédit | Non | Elle suit son modèle ; il faut modifier EmotionsTS3 |
@@ -44,7 +45,7 @@ private const ulong kEmotionBase = 0x7E3A51C0D4F20000;
 public static int EmotionOf(Sim sim)
 {
     if (sim == null || sim.BuffManager == null) return 0;
-    for (int i = 1; i <= 20; i++)
+    for (int i = 1; i <= 26; i++)
     {
         if (sim.BuffManager.HasElement((BuffNames)(kEmotionBase + (ulong)i))) return i;
     }
@@ -137,7 +138,7 @@ Une version plus ancienne ne connaît pas ces souvenirs : ne rouvre pas avec ell
 
 ## Ce qui est stable
 Tu peux compter sur ces éléments :
-- le format du fichier XML, son type `0x0333406C` et son groupe `0x454D4F54` ;
+- le format du fichier XML, balises `CustomEmotion`, `CustomMemory` et `CustomAnimation` comprises, son type `0x0333406C` et son groupe `0x454D4F54` ;
 - les noms anglais des émotions et leurs numéros ;
 - les identifiants des moodlets d'émotion ;
 - `EmotionApi.NameOf` et `EmotionApi.LevelOf` ;

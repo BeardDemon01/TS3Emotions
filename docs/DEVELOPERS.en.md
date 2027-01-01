@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. The C# examples compile against the game's DLLs.
+**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. Nor have animations from other mods. The C# examples compile against the game's DLLs.
 
 ## What another mod can do
 
@@ -19,6 +19,7 @@ If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md)
 | Know an emotion's cause | Not in a stable way | Internal classes, they may change |
 | **Add a memory** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-a-memory), then a moodlet or `MemoryApi` |
 | Read a Sim's memories, or be told about a new one | Yes | `MemoryApi`, [see below](#connecting-to-memories) |
+| **Add an emotion animation** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-animation) |
 | Change or erase EmotionsTS3's own memories | No | |
 | **Add a new emotion** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-emotion) |
 | Give a new emotion a brand new behaviour | No | It follows its model; EmotionsTS3 itself must be changed |
@@ -44,7 +45,7 @@ private const ulong kEmotionBase = 0x7E3A51C0D4F20000;
 public static int EmotionOf(Sim sim)
 {
     if (sim == null || sim.BuffManager == null) return 0;
-    for (int i = 1; i <= 20; i++)
+    for (int i = 1; i <= 26; i++)
     {
         if (sim.BuffManager.HasElement((BuffNames)(kEmotionBase + (ulong)i))) return i;
     }
@@ -137,7 +138,7 @@ An older version does not know these memories: do not reopen with it a save that
 
 ## What is stable
 You can rely on:
-- the XML file format, its type `0x0333406C` and its group `0x454D4F54`;
+- the XML file format, including the `CustomEmotion`, `CustomMemory` and `CustomAnimation` tags, its type `0x0333406C` and its group `0x454D4F54`;
 - the emotions' English names and numbers;
 - the emotion moodlets' identifiers;
 - `EmotionApi.NameOf` and `EmotionApi.LevelOf`;

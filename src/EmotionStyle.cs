@@ -28,6 +28,16 @@ namespace EmotionsTS3
             return new Color(0xFF000000 | (r << 16) | (g << 8) | b);
         }
 
+        // Version plus vive, pour le plumbob : il emet de la lumiere, et les couleurs douces y paraissent blanches.
+        public static Vector3 Vivid(Emotion e)
+        {
+            uint c = Raw(e);
+            float r = ((c >> 16) & 0xFF) / 255f, g = ((c >> 8) & 0xFF) / 255f, b = (c & 0xFF) / 255f;
+            float max = System.Math.Max(r, System.Math.Max(g, b)), low = System.Math.Min(r, System.Math.Min(g, b)) * 0.6f;
+            float k = max > low ? max / (max - low) : 0f;
+            return new Vector3((r - low) * k, (g - low) * k, (b - low) * k);
+        }
+
         // Version foncee, lisible sur le bleu clair des infobulles.
         public static Color Dark(Emotion e)
         {

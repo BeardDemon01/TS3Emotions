@@ -137,7 +137,7 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 - Bouton « ... » du jeu : choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), préparer la désinstallation, ou réactiver le mod. Dans le CAS, il ouvre les attirances et l'orientation du Sim.
 
 ## Interface
-Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau, notifications pour les grands moments (`kNotifications`, `kNotificationPortraits`). Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
+Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, halo derrière le portrait (`kHalo`), plumbob (`kTintPlumbBob`) et fond des portraits du foyer (`kTintHousehold`) à la couleur de l'émotion de chaque Sim, jauge d'humeur de la même couleur, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau, notifications pour les grands moments (`kNotifications`, `kNotificationPortraits`). Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`.
 
 ## Régler
 **Rythme des émotions**, en jeu : bouton « ... » > « EmotionsTS3 : rythme des émotions ». Le choix est gardé dans la sauvegarde et vaut pour toute la ville.

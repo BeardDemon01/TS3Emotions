@@ -83,7 +83,7 @@ Every memory and its interactions: [ACTIONS.en.md](docs/ACTIONS.en.md#interactio
 - Rumors (`kRumors`): witnesses talk, mostly while gossiping, and the story fades or gets worse.
 - The mood at home (`kHomeMood`), from icy to radiant.
 - Hidden emotions (`kHiddenEmotions`): hovering over a Sim shows "Marc seems angry" (`kHoverHints`). The better the relationship, the more accurate it is.
-- Weather (`kWeather`, needs the Seasons expansion): rain that lasts more than eight hours weighs a little on Sims, the first snow of the year cheers them up for a day, and a clear summer night does good to those who are outside. Traits matter: Sims who love the cold enjoy the snow more, and rain does not bother a gardener.
+- Weather (`kWeather`, needs the Seasons expansion): rain that lasts more than six hours (`kLongRainHours`) weighs a little on Sims, the first snow of the year cheers them up for a day, and a clear summer night does good to those who are outside. Traits matter: Sims who love the cold enjoy the snow more, and rain does not bother a gardener.
 - A living town (`kTownSimsPerTick`): the rest of the town is updated in turns.
 
 ## Turn-ons, turn-offs and orientation

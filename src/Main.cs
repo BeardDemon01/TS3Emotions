@@ -44,6 +44,7 @@ namespace EmotionsTS3
         [Tunable] public static bool kHoverHints = true;
         [Tunable] public static bool kHomeMood = true;
         [Tunable] public static bool kWeather = true;
+        [Tunable] public static float kLongRainHours = 6f;
         [Tunable] public static int kTownSimsPerTick = 4;
         [Tunable] public static bool kAttraction = true;
         [Tunable] public static bool kLibido = true;

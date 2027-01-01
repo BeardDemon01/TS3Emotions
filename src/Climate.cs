@@ -45,7 +45,7 @@ namespace EmotionsTS3
             bool known = Store.sClimateHour > 0f;
             float gap = now - Store.sClimateHour;
             Store.sClimateHour = Math.Max(0.01f, now);
-            if (known && gap > 0f && gap < 3f) Store.sWetHours = ClimateRules.Wet(Store.sWetHours, gap, sky);
+            if (known && gap > 0f && gap < 3f) Store.sWetHours = ClimateRules.Wet(Store.sWetHours, gap, sky, Main.kLongRainHours);
 
             // Mod installe alors que la neige est deja au sol : la premiere est passee.
             if (!known && snowOnGround) { Store.sSnowSeen = true; Store.sLastSnow = Store.sClimateHour; }
@@ -80,7 +80,7 @@ namespace EmotionsTS3
         {
             SimDescription d = sim.SimDescription;
             TraitManager t = sim.TraitManager;
-            float rain = ClimateRules.RainWeight(Store.sWetHours);
+            float rain = ClimateRules.RainWeight(Store.sWetHours, Main.kLongRainHours);
             if (rain > 0f) Put(list, "RainLabel", ClimateRules.RainEmotion(d.Child), rain * RainFactor(t));
             float snow = Store.sFirstSnow > 0f ? ClimateRules.SnowWeight(now - Store.sFirstSnow) : 0f;
             if (snow > 0f) Put(list, "SnowLabel", ClimateRules.SnowEmotion(d.Child, d.Teen, d.Elder), snow * OutFactor(t, TraitNames.LovesTheCold, TraitNames.LovesTheHeat));

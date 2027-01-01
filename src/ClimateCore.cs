@@ -7,18 +7,21 @@ namespace EmotionsTS3
 
     public static class ClimateRules
     {
-        public const float LongRain = 8f;       // heures de pluie avant qu'elle pese
-        public const float MaxRain = 24f;
         public const float SnowHours = 16f;     // duree de la joie des premiers flocons
 
-        // Heures de pluie accumulees. Une eclaircie les efface trois fois plus vite : une averse ne compte pas.
-        public static float Wet(float wet, float hours, Sky sky)
+        // Heures de pluie accumulees, trois fois limit au plus. Une eclaircie les efface deux fois plus vite : une averse ne compte pas.
+        // limit : heures de pluie avant qu'elle pese (kLongRainHours).
+        public static float Wet(float wet, float hours, Sky sky, float limit)
         {
-            return Math.Max(0f, Math.Min(MaxRain, wet + (sky == Sky.Rain ? hours : -3f * hours)));
+            return Math.Max(0f, Math.Min(3f * Math.Max(1f, limit), wet + (sky == Sky.Rain ? hours : -2f * hours)));
         }
 
-        // Sous 1, l'emotion ne se montre pas seule. Jamais plus que le niveau 1, meme chez un Sim hypersensible.
-        public static float RainWeight(float wet) { return wet < LongRain ? 0f : 0.6f + 0.6f * (Math.Min(MaxRain, wet) - LongRain) / (MaxRain - LongRain); }
+        // Sous 1, l'emotion ne se montre pas seule : c'est a deux fois limit. Jamais plus que le niveau 1, meme chez un hypersensible.
+        public static float RainWeight(float wet, float limit)
+        {
+            limit = Math.Max(1f, limit);
+            return wet < limit ? 0f : 0.7f + 0.3f * Math.Min(2f, wet / limit - 1f);
+        }
 
         // age : heures depuis les premiers flocons. Pleine force pendant la premiere moitie, puis elle s'efface.
         public static float SnowWeight(float age)

@@ -15,7 +15,7 @@ def fade(im, area, radius, top, bottom):
     for y in range(y0, y1): t = (y - y0) / (y1 - y0); d.line((0, y, im.width, y), fill=tuple(int(p + (q - p) * t) for p, q in zip(top, bottom)) + (255,))
     m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle(area, radius * K, fill=255); im.paste(g, (0, 0), m)
 
-def panel(w=610, h=486):    # le cadre des options du jeu : bord sombre, fond clair, page plus foncée
+def panel(w=610, h=578):    # le cadre des options du jeu : bord sombre, fond clair, page plus foncée
     im = new(w, h); d = ImageDraw.Draw(im)
     d.rounded_rectangle(box(0, 0, w, h), 20 * K, fill=(28, 52, 104, 255))
     fade(im, box(2, 2, w - 2, h - 2), 18, (66, 104, 176), (42, 70, 136))

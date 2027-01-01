@@ -44,6 +44,12 @@ static class T {
     Ok(R(L(Emotion.Happy,4,false, Emotion.Flirty,3,false), Emotion.Fine,0,0).Primary == Emotion.Flirty, "une emotion precise passe avant la joie");
     Ok(EmotionResolver.Habituation(8) < 0.4f, "accoutumance");
     Ok(EmotionResolver.MemoryStrength(10, 200) >= 3f && EmotionResolver.MemoryStrength(3, 21) < 0.5f, "souvenirs forts durables, petits oublies");
+    Func<float,float> stays = f => { var ps = new ResolverSettings(); ps.Personal(f); Emotion x = Emotion.Angry; float q = 6; int k = 0; while (x != Emotion.Fine && k < 1000) { var v = EmotionResolver.Resolve(L(), x, q, 1f/6, ps); x = v.Primary; q = v.Score; k++; } return k / 6f; };
+    float teen = stays(EmotionResolver.AgeLinger(false,true,false)), adult = stays(EmotionResolver.AgeLinger(false,false,false)), elder = stays(EmotionResolver.AgeLinger(false,false,true)), fiery = stays(1.6f);
+    Ok(teen < adult && adult < elder && adult < fiery, "duree d'une fureur sans cause : ado " + teen.ToString("0.0") + " h, adulte " + adult.ToString("0.0") + ", tete brulee " + fiery.ToString("0.0") + ", aine " + elder.ToString("0.0"));
+    var own = new ResolverSettings(); own.Apply(Pace.Immediate); own.Personal(2f); Ok(own.HalfLifeHours == 0 && own.SwitchMargin == 1f, "rythme immediat : pareil pour tous");
+    own = new ResolverSettings(); own.Personal(99f); Ok(own.HalfLifeHours == S.HalfLifeHours * 2.5f, "traits cumules : duree bornee");
+    Ok(EmotionResolver.Wear(Emotion.Sad,1) == 0 && EmotionResolver.Wear(Emotion.Sad,2) > 0 && EmotionResolver.Wear(Emotion.Sad,3) > EmotionResolver.Wear(Emotion.Sad,2) && EmotionResolver.Wear(Emotion.Happy,3) == 0 && EmotionResolver.Wear(Emotion.Bored,3) == 0 && EmotionResolver.NeedLoss(1) == 0, "consequences : seulement des le niveau 2");
     // Emotions ajoutees par d'autres mods
     var c = new CustomEmotion { Key = "Test_Nostalgique", Like = Emotion.Sad, Names = CustomEmotion.ParseNames("a|b|c") };
     Ok(Emotions.Register(c) == null && Emotions.Known(c.Id) == c.Id && Emotions.Base(c.Id) == Emotion.Sad && !Emotions.IsAdult(c.Id), "emotion ajoutee : reconnue, sur le modele de la tristesse");

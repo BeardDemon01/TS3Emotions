@@ -22,6 +22,7 @@ namespace EmotionsTS3
         [Tunable] public static float kSwitchMargin = 1.25f;
         [Tunable] public static float kHalfLifeHours = 1.5f;
         [Tunable] public static float kSkillBonusPerLevel = 0.1f;
+        [Tunable] public static bool kHardship = true;
         [Tunable] public static float kNudgeChancePerLevel = 15f;
         [Tunable] public static bool kNudgeActiveHousehold = true;
         [Tunable] public static bool kNotifications = true;

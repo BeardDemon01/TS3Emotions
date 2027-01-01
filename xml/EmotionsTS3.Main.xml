@@ -12,6 +12,8 @@
     <kHalfLifeHours value="1.5" />
     <!-- Bonus ou malus d'apprentissage par niveau (0.1 = 10 %) -->
     <kSkillBonusPerLevel value="0.1" />
+    <!-- Des le niveau 2, la colere donne faim, la tristesse fatigue et les bons moments durent moins ; l'ennui freine l'apprentissage. Se coupe aussi en jeu -->
+    <kHardship value="True" />
     <!-- Chance (en %) par niveau, toutes les 30 minutes, qu'un Sim inoccupe agisse selon son emotion -->
     <kNudgeChancePerLevel value="15" />
     <kNudgeActiveHousehold value="True" />

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems;
+using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.Skills;
 using Sims3.Gameplay.Utilities;
 using Sims3.SimIFace;
@@ -63,6 +64,8 @@ namespace EmotionsTS3
             state.Asleep = false;
             float hours = state.LastUpdate < 0f ? 0f : now - state.LastUpdate;
 
+            Hardship.Apply(sim, state, hours);
+
             List<Contribution> list = new List<Contribution>();
             foreach (BuffInstance buff in sim.BuffManager.Buffs)
             {
@@ -85,6 +88,7 @@ namespace EmotionsTS3
             Feelings.AddContributions(state, now, list);
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             ResolverSettings settings = Settings();
+            settings.Personal(LingerFactor(sim, (Emotion)state.Emotion));
             foreach (Contribution c in list) c.Weight *= TraitFactor(sim, c.Emotion);
             if (now < state.DampUntil) EmotionResolver.Calm(list, (Emotion)state.DampEmotion, state.DampFactor, settings);
             if (now < state.BurstUntil) list.Add(new Contribution(EmotionText.Get("BurstLabel"), Emotion.Angry, 7f, false));
@@ -116,7 +120,7 @@ namespace EmotionsTS3
                 MemoryBook.NoteStrong(sim, state);
                 if (state.Level == 3 && sim.IsSelectable) Main.Notify(sim, EmotionText.Get("Now", sim.FirstName, EmotionText.Name(r.Primary, 3, sim.IsFemale)) + "\n" + state.Cause, EmotionStyle.Icon(r.Primary, 3));
             }
-            else if (state.Skills.Count == 0) ApplySkills(sim, state); // retires par Exports
+            else if (state.Skills.Count == 0 || Emotions.Base(r.Primary) == Emotion.Bored) ApplySkills(sim, state); // retires par Exports, ou reglage change
         }
 
         // L'accoutumance retombe d'environ un quart par jour.
@@ -207,6 +211,59 @@ namespace EmotionsTS3
                 case Emotion.Energized:
                     if (t.HasElement(TraitNames.Athletic)) f *= 1.4f;
                     if (t.HasElement(TraitNames.CouchPotato)) f *= 0.7f;
+                    break;
+            }
+            return f;
+        }
+
+        // Combien de temps ce Sim garde cette emotion : TraitFactor change sa force, ceci change sa duree.
+        private static float LingerFactor(Sim sim, Emotion e)
+        {
+            SimDescription d = sim.SimDescription;
+            float f = EmotionResolver.AgeLinger(d.Child, d.Teen, d.Elder);
+            TraitManager t = sim.TraitManager;
+            if (t == null) return f;
+            e = Emotions.Base(e);
+            if (t.HasElement(TraitNames.OverEmotional)) f *= 1.3f;
+            if (EmotionResolver.IsHeavy(e))
+            {
+                if (t.HasElement(TraitNames.Grumpy)) f *= 1.4f;
+                if (t.HasElement(TraitNames.Carefree)) f *= 0.5f;
+            }
+            else if (EmotionResolver.IsPleasant(e))
+            {
+                if (t.HasElement(TraitNames.Grumpy)) f *= 0.6f;
+                if (t.HasElement(TraitNames.Excitable)) f *= 1.4f;
+            }
+            switch (e)
+            {
+                case Emotion.Angry:
+                    if (t.HasElement(TraitNames.HotHeaded) || t.HasElement(TraitNames.MeanSpirited)) f *= 1.6f;
+                    if (t.HasElement(TraitNames.Good)) f *= 0.6f;
+                    break;
+                case Emotion.Sad:
+                case Emotion.Tense:
+                    if (t.HasElement(TraitNames.Neurotic)) f *= 1.5f;
+                    break;
+                case Emotion.Scared:
+                    if (t.HasElement(TraitNames.Coward)) f *= 1.5f;
+                    if (t.HasElement(TraitNames.Brave)) f *= 0.5f;
+                    break;
+                case Emotion.Embarrassed:
+                    if (t.HasElement(TraitNames.Shy)) f *= 1.6f;
+                    if (t.HasElement(TraitNames.Charismatic)) f *= 0.6f;
+                    break;
+                case Emotion.InLove:
+                case Emotion.Flirty:
+                    if (t.HasElement(TraitNames.HopelessRomantic)) f *= 1.5f;
+                    if (t.HasElement(TraitNames.CommitmentIssues)) f *= 0.6f;
+                    break;
+                case Emotion.Inspired:
+                    if (t.HasElement(TraitNames.Artistic)) f *= 1.5f;
+                    break;
+                case Emotion.Focused:
+                    if (t.HasElement(TraitNames.Genius)) f *= 1.5f;
+                    if (t.HasElement(TraitNames.AbsentMinded)) f *= 0.5f;
                     break;
             }
             return f;
@@ -312,6 +369,8 @@ namespace EmotionsTS3
                     Bonus(state, sm, -a, SkillNames.Charisma); break;
                 case Emotion.Embarrassed:
                     Bonus(state, sm, -a, SkillNames.Charisma); break;
+                case Emotion.Bored:
+                    if (Hardship.Active) Bonus(state, sm, -a, SkillNames.Logic, SkillNames.Handiness, SkillNames.Painting, SkillNames.Writing); break;
                 case Emotion.Tense:
                 case Emotion.Dazed:
                 case Emotion.Uncomfortable:

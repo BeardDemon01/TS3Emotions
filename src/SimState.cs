@@ -234,6 +234,10 @@ namespace EmotionsTS3
         [PersistableStatic]
         public static int sPace;
 
+        // Choix du joueur : les emotions negatives ne coutent rien (Hardship).
+        [PersistableStatic]
+        public static bool sNoHardship;
+
         [PersistableStatic]
         private static Dictionary<ulong, float> sLotMoods;
 
@@ -303,6 +307,6 @@ namespace EmotionsTS3
             return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
         }
 
-        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sPace = 0; }
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0; }
     }
 }

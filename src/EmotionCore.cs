@@ -171,6 +171,14 @@ namespace EmotionsTS3
             HalfLifeHours *= life;
             SwitchMargin = 1f + (SwitchMargin - 1f) * margin;
         }
+
+        // Propre a chaque Sim, en plus du rythme : 1 = duree ordinaire, 0.5 = emotions deux fois plus courtes et plus vite remplacees.
+        public void Personal(float factor)
+        {
+            factor = Math.Max(0.4f, Math.Min(2.5f, factor));
+            HalfLifeHours *= factor;
+            SwitchMargin = 1f + (SwitchMargin - 1f) * factor;
+        }
     }
 
     public class EmotionResult
@@ -442,6 +450,40 @@ namespace EmotionsTS3
         }
 
         public static float JealousWeight(float doubt) { return doubt < 40f ? 0f : 1f + (doubt - 40f) / 11f; }
+
+        // ----- Consequences des emotions negatives, a partir du niveau 2 -----
+
+        // Celles qui gachent les bons moments. L'ennui se contente de freiner l'apprentissage.
+        public static bool IsHeavy(Emotion e)
+        {
+            switch (Emotions.Base(e))
+            {
+                case Emotion.Angry:
+                case Emotion.Sad:
+                case Emotion.Scared:
+                case Emotion.Tense:
+                case Emotion.Embarrassed:
+                case Emotion.Uncomfortable:
+                case Emotion.Jealous: return true;
+            }
+            return false;
+        }
+
+        public static bool IsPleasant(Emotion e)
+        {
+            e = Emotions.Base(e);
+            return e >= Emotion.Happy && e <= Emotion.Playful || e == Emotion.InLove || e == Emotion.Fulfilled;
+        }
+
+        // Heures perdues par un bon sentiment pour chaque heure vecue dans une emotion negative.
+        public static float Wear(Emotion e, int level) { return level < 2 || !IsHeavy(e) ? 0f : level == 2 ? 0.5f : 1f; }
+
+        // Points de besoin perdus en plus, par heure (un besoin va de -100 a 100).
+        public static float NeedLoss(int level) { return level < 2 ? 0f : level == 2 ? 2f : 4f; }
+
+        // ----- Duree selon l'age -----
+
+        public static float AgeLinger(bool child, bool teen, bool elder) { return child ? 0.6f : teen ? 0.7f : elder ? 1.4f : 1f; }
 
         // ----- Travail -----
 

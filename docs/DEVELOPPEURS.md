@@ -175,7 +175,8 @@ Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 | Effet | Où |
 |---|---|
 | Moodlets qui la provoquent | `tools/make_map.py` |
-| Influence des traits, compétences | `TraitFactor` et `ApplySkills` dans `src/EmotionEngine.cs` |
+| Influence des traits (force, durée), compétences | `TraitFactor`, `LingerFactor` et `ApplySkills` dans `src/EmotionEngine.cs` |
+| Conséquences d'une émotion négative | `IsHeavy` dans `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Actions spontanées | `Choose` dans `src/Autonomy.cs` |
 | Interactions propres, démarche | `src/Moves.cs`, et le texte `Move21` |
 | Contagion, travail, valeur des œuvres | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` dans `src/EmotionCore.cs` |

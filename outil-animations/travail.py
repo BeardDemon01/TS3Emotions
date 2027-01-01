@@ -85,7 +85,7 @@ def convert(job): return job[2], CONVERTER.convert(*job)
 
 def build(root3, root4, step, workers):
     """({cle: ressource} du package, noms absents). `step(quoi, fait, total)` suit l'avancement."""
-    sims3 = paquets.Game(root3, [pkg.RIG, sons.AUDT, sons.SNR], lambda k, n: step(text('reading', 3), k, n))
+    sims3 = paquets.Game(root3, [pkg.RIG, sons.AUDT], lambda k, n: step(text('reading', 3), k, n))
     sims4 = paquets.Game(root4, [pkg.RIG, pkg.CLIP, sons.PROPS, sons.SNR], lambda k, n: step(text('reading', 4), k, n))
     rigs = [g.get(pkg.RIG, conversion.AURIG) for g in (sims3, sims4)]
     for which, root, rig in ((3, root3, rigs[0]), (4, root4, rigs[1])):
@@ -101,7 +101,6 @@ def build(root3, root4, step, workers):
             n += 1                                 # le mod s'arrete au premier numero qui manque
             if n <= MAX: jobs.append((data, source, 'a_EmotionsTS3_%s_%d_x' % (emotion, n), sounds.events(data, tone)))
     if not jobs: raise Stop(text('incomplete', 4, root4))
-    sounds.pillow()
     load_rigs(*rigs)                               # une erreur ici s'affiche ; dans un processus du Pool, elle tournerait sans fin
     res, worst = {}, 0
     step(text('converting'), 0, len(jobs))

@@ -45,6 +45,6 @@ for name in sorted(os.listdir(os.path.join(ROOT, 'icons'))):
     res.append((0x2F7D0004, fnv64(name[:-4]), read('icons', name)))
 for name in sorted(os.listdir(os.path.join(ROOT, 'animations'))):   # activites en solo
     if name.endswith('.clip'): res.append((CLIP, fnv64(name[:-5]) & 0x7FFFFFFFFFFFFFFF, read('animations', name)))
-props = list(read_package(os.path.join(ROOT, 'animations', 'objets.package')))    # objets tenus en main
+props = [r for name in ('objets', 'cri') for r in read_package(os.path.join(ROOT, 'animations', name + '.package'))]   # objets tenus en main, cri dans l'oreiller
 write_package(os.path.join(ROOT, 'build', 'EmotionsTS3.package'), [(t, 0, i, d) for t, i, d in res] + props)
 print('EmotionsTS3.package :', len(res) + len(props), 'ressources')

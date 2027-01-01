@@ -9,7 +9,7 @@ import math, os, struct, subprocess, sys, tempfile, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, 'ts3renderer')]
 import numpy as np
-import conversion, etouffe, mains, dossiers, paquets, reperes, sons
+import conversion, mains, dossiers, paquets, reperes, sons
 from engine import clip as cm, clipwrite, pkg
 from liste import ANIMATIONS
 
@@ -125,30 +125,6 @@ def homes():
     print('OK    outil : le dossier Mods est trouve dans un prefixe Wine')
 
 
-def cry():
-    """Un son invente : etouffe, il garde ses graves, sa duree et ses scalefactors, et perd ses aigus."""
-    def sound(bass, treble):                                                     # deux granules : paires (1, -1) dans la table 1, jusqu'a la raie 200
-        body = b''
-        for second in (0, 1):
-            data = etouffe.Out()
-            for pair in range(100):
-                on = bass if pair < 19 else treble; data.put(*etouffe.TABLES[1][0][int(on), int(on)])
-                if on: data.put(0b01, 2)
-            g = etouffe.Out(); g.put(0, 8); g.put(0b11101100, 8); g.put(second, 1)
-            if second: g.put(0, 4)
-            g.put(data.n, 12); g.put(100, 9); g.put(180, 8); g.put(0, 4); g.put(0, 1)
-            for _ in range(3): g.put(1, 5)
-            g.put(7, 4); g.put(7, 3); g.put(0, 3); g.add(data); body += g.bytes()
-        return bytes.fromhex('05007d00') + (1152).to_bytes(4, 'big') + bytes([0x80]) + (len(body) + 8).to_bytes(3, 'big') + (1152).to_bytes(4, 'big') + body
-    full, low, soft = sound(1, 1), sound(1, 0), etouffe.muffle(sound(1, 1))
-    assert etouffe.muffle(low) == etouffe.muffle(full) and len(soft) < len(low) < len(full) and soft[:8] == full[:8] and soft[12:16] == full[12:16]
-    assert etouffe.muffle(soft) == soft and etouffe.muffle(soft, 4) != soft
-    for bad in (b'\x04' + full[1:], full[:40]):
-        try: etouffe.muffle(bad); assert False
-        except ValueError: pass
-    print("OK    outil : le cri etouffe garde les graves et perd les aigus")
-
-
 def main():
     tool = [os.path.abspath(sys.argv[1])] if len(sys.argv) > 1 else [sys.executable, os.path.join(HERE, 'emotions_animations.py')]
     audt = lambda n: struct.pack('>I', 2) + sons.SAMPLES + struct.pack('>2I', n, 16) + bytes(16 * n) + b'fin.'
@@ -206,5 +182,5 @@ def window():
 
 
 if __name__ == '__main__':
-    hands(); slots(); homes(); cry(); main()
+    hands(); slots(); homes(); main()
     if os.environ.get('EMOTIONS_ESSAI'): window()

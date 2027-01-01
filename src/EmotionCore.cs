@@ -210,34 +210,52 @@ namespace EmotionsTS3
             return b.Weight.CompareTo(a.Weight);
         }
 
+        // Les memes tableaux d'un calcul a l'autre : Emotions.Slots ne bouge qu'a l'ajout d'une emotion.
+        private static float[] sScores = new float[0], sComfort = new float[0], sFactor = new float[0];
+        private static string[] sCauses = new string[0];
+
+        // Renvoie un tableau partage, ecrit au prochain appel : a lire tout de suite, comme le fait Resolve.
         public static float[] Scores(List<Contribution> input, ResolverSettings s, string[] causes)
         {
-            List<Contribution> list = new List<Contribution>(input);
-            list.Sort(ByWeight);
+            input.Sort(ByWeight);   // en place : apres le calcul, personne ne depend de l'ordre de la liste
 
             int count = Emotions.Slots;
-            float[] scores = new float[count];
-            float[] comfort = new float[count];
-            float[] factor = new float[count];
-            for (int i = 0; i < count; i++) factor[i] = 1f;
+            if (sScores.Length < count)
+            {
+                sScores = new float[count]; sComfort = new float[count]; sFactor = new float[count]; sCauses = new string[count];
+            }
+            for (int i = 0; i < count; i++) { sScores[i] = 0f; sComfort[i] = 0f; sFactor[i] = 1f; sCauses[i] = null; }
 
-            foreach (Contribution c in list)
+            foreach (Contribution c in input)
             {
                 int e = Emotions.SlotOf(c.Emotion);
                 if (e <= 0 || c.Weight <= 0f) continue;
-                if (causes[e] == null) causes[e] = c.Label;
-                if (c.Comfort) comfort[e] += c.Weight * factor[e];
-                else scores[e] += c.Weight * factor[e];
-                factor[e] *= s.Stacking;
+                if (sCauses[e] == null) sCauses[e] = c.Label;
+                if (c.Comfort) sComfort[e] += c.Weight * sFactor[e];
+                else sScores[e] += c.Weight * sFactor[e];
+                sFactor[e] *= s.Stacking;
             }
-            for (int i = 0; i < count; i++) scores[i] += Math.Min(comfort[i], s.ComfortCap);
-            return scores;
+            for (int i = 0; i < count; i++) sScores[i] += Math.Min(sComfort[i], s.ComfortCap);
+
+            if (causes != null) for (int i = 0; i < count && i < causes.Length; i++) causes[i] = sCauses[i];
+            return sScores;
         }
 
         // Apaise une emotion. Tant que sa cause est la (input), elle ne perd qu'un niveau : un deuil ne s'efface pas d'un geste.
         public static void Calm(List<Contribution> input, Emotion e, float factor, ResolverSettings s)
         {
-            float raw = Scores(input, s, new string[Emotions.Slots])[Emotions.SlotOf(e)];
+            // Seule l'emotion apaisee compte : ni copie de la liste, ni tableau des causes.
+            input.Sort(ByWeight);   // les contributions les plus fortes d'abord, comme le fait Scores
+            int slot = Emotions.SlotOf(e);
+            float score = 0f, comfort = 0f, stacking = 1f;
+            foreach (Contribution c in input)
+            {
+                if (Emotions.SlotOf(c.Emotion) != slot || c.Weight <= 0f) continue;
+                if (c.Comfort) comfort += c.Weight * stacking;
+                else score += c.Weight * stacking;
+                stacking *= s.Stacking;
+            }
+            float raw = score + Math.Min(comfort, s.ComfortCap);
             if (raw <= 0f) return;
             int level = LevelOf(raw, s);
             float floor = level == 3 ? s.Level2 : level == 2 ? s.Level1 : 0f;
@@ -250,8 +268,7 @@ namespace EmotionsTS3
             float previousScore, float hoursSinceUpdate, ResolverSettings s)
         {
             int count = Emotions.Slots;
-            string[] causes = new string[count];
-            float[] scores = Scores(input, s, causes);
+            float[] scores = Scores(input, s, null);
             EmotionResult r = new EmotionResult();
 
             // Inertie : l'emotion en cours garde un reste qui decroit.
@@ -290,7 +307,7 @@ namespace EmotionsTS3
             r.Primary = Emotions.AtSlot(best);
             r.Score = scores[best];
             r.Level = best == 0 ? 0 : LevelOf(r.Score, s);
-            r.Cause = causes[best] == null ? "" : causes[best];
+            r.Cause = sCauses[best] == null ? "" : sCauses[best];
 
             int second = 0;
             for (int i = 1; i < count; i++)

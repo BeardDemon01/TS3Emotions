@@ -32,24 +32,37 @@ namespace EmotionsTS3
 
         public static bool IsOurs(LifeEventManager.LifeEvent e) { return e.mId == 0 && (e.mInputNumber & ~0xFF) == kMark; }
 
-        // Evenements pour lesquels le jeu peut deja creer un souvenir.
+        // Evenements pour lesquels le jeu peut deja creer un souvenir. Fixe : jamais de tableau a refaire.
+        private static readonly EventTypeId[] kNone = new EventTypeId[0];
+        private static readonly EventTypeId[] kGameFirstKiss = new EventTypeId[] { EventTypeId.kHadFirstKiss, EventTypeId.kSimKissed };
+        private static readonly EventTypeId[] kGameMarriage = new EventTypeId[] { EventTypeId.kMarriage };
+        private static readonly EventTypeId[] kGameBirth = new EventTypeId[] { EventTypeId.kHadBaby, EventTypeId.kNewBaby, EventTypeId.kNewBabySingle,
+            EventTypeId.kNewBabyTwins, EventTypeId.kNewBabyTriplets, EventTypeId.kHadGhostBaby, EventTypeId.kChildBornOrAdopted };
+        private static readonly EventTypeId[] kGameDeath = new EventTypeId[] { EventTypeId.kSimDied, EventTypeId.kSelectableSimDied, EventTypeId.kMournedSim };
+        private static readonly EventTypeId[] kGameFirstNight = new EventTypeId[] { EventTypeId.kHadFirstWoohoo, EventTypeId.kWooHooed };
+        private static readonly EventTypeId[] kGameBetrayal = new EventTypeId[] { EventTypeId.kCaughtSimCheatingOnMe, EventTypeId.kCaughtCheatingOnPartner };
+        private static readonly EventTypeId[] kGameFight = new EventTypeId[] { EventTypeId.kFought };
+        private static readonly EventTypeId[] kGameGrewUp = new EventTypeId[] { EventTypeId.kSimAgeTransition, EventTypeId.kAgedUpWell, EventTypeId.kGotChildAndAgeTransition };
+        private static readonly EventTypeId[] kGameGraduated = new EventTypeId[] { EventTypeId.kGraduated };
+        private static readonly EventTypeId[] kGamePromoted = new EventTypeId[] { EventTypeId.kEventCareerPromotion, EventTypeId.kEventCareerPromoteOrDemote };
+        private static readonly EventTypeId[] kGameFired = new EventTypeId[] { EventTypeId.kCareerFired };
+
         private static EventTypeId[] GameEvents(MemoryKind kind)
         {
             switch (kind)
             {
-                case MemoryKind.FirstKiss: return new EventTypeId[] { EventTypeId.kHadFirstKiss, EventTypeId.kSimKissed };
-                case MemoryKind.Marriage: return new EventTypeId[] { EventTypeId.kMarriage };
-                case MemoryKind.Birth: return new EventTypeId[] { EventTypeId.kHadBaby, EventTypeId.kNewBaby, EventTypeId.kNewBabySingle,
-                    EventTypeId.kNewBabyTwins, EventTypeId.kNewBabyTriplets, EventTypeId.kHadGhostBaby, EventTypeId.kChildBornOrAdopted };
-                case MemoryKind.Death: return new EventTypeId[] { EventTypeId.kSimDied, EventTypeId.kSelectableSimDied, EventTypeId.kMournedSim };
-                case MemoryKind.FirstNight: return new EventTypeId[] { EventTypeId.kHadFirstWoohoo, EventTypeId.kWooHooed };
-                case MemoryKind.Betrayal: return new EventTypeId[] { EventTypeId.kCaughtSimCheatingOnMe, EventTypeId.kCaughtCheatingOnPartner };
-                case MemoryKind.Fight: return new EventTypeId[] { EventTypeId.kFought };
-                case MemoryKind.GrewUp: return new EventTypeId[] { EventTypeId.kSimAgeTransition, EventTypeId.kAgedUpWell, EventTypeId.kGotChildAndAgeTransition };
-                case MemoryKind.Graduated: return new EventTypeId[] { EventTypeId.kGraduated };
-                case MemoryKind.Promoted: return new EventTypeId[] { EventTypeId.kEventCareerPromotion, EventTypeId.kEventCareerPromoteOrDemote };
-                case MemoryKind.Fired: return new EventTypeId[] { EventTypeId.kCareerFired };
-                default: return new EventTypeId[0];
+                case MemoryKind.FirstKiss: return kGameFirstKiss;
+                case MemoryKind.Marriage: return kGameMarriage;
+                case MemoryKind.Birth: return kGameBirth;
+                case MemoryKind.Death: return kGameDeath;
+                case MemoryKind.FirstNight: return kGameFirstNight;
+                case MemoryKind.Betrayal: return kGameBetrayal;
+                case MemoryKind.Fight: return kGameFight;
+                case MemoryKind.GrewUp: return kGameGrewUp;
+                case MemoryKind.Graduated: return kGameGraduated;
+                case MemoryKind.Promoted: return kGamePromoted;
+                case MemoryKind.Fired: return kGameFired;
+                default: return kNone;
             }
         }
 
@@ -220,9 +233,12 @@ namespace EmotionsTS3
 
         private static LifeEventManager.LifeEvent FindOurs(LifeEventManager book, int kind, LifeEventManager.LifeEvent near)
         {
-            foreach (LifeEventManager.LifeEvent e in Ours(book))
+            // Sans copie de liste : le livre bouge pendant qu'on le lit (une page s'efface, une autre entre).
+            List<LifeEventManager.LifeEvent> custom;
+            if (!book.mLifeEvents.TryGetValue(0, out custom)) return null;
+            foreach (LifeEventManager.LifeEvent e in custom)
             {
-                if (KindOf(e) != kind || Gap(e, near) > kSameMoment) continue;
+                if (!e.IsVisible || !IsOurs(e) || KindOf(e) != kind || Gap(e, near) > kSameMoment) continue;
                 // Deux disputes dans l'heure, avec deux Sims, sont bien deux souvenirs.
                 if (near.mId == 0 && e.mCustomName != near.mCustomName) continue;
                 return e;

@@ -209,10 +209,11 @@ namespace EmotionsTS3
             }
             foreach (Sim other in Drama.RoomMates(sim))
             {
+                bool romance = sim.SimDescription.CanHaveRomanceWith(other.SimDescription); // un seul appel par voisin, pas par souvenir
                 foreach (MemoryEntry m in state.Memories)
                 {
                     if (m.OtherId == 0 || m.OtherId != other.SimDescription.SimDescriptionId) continue;
-                    if (IsRomantic(m) && !sim.SimDescription.CanHaveRomanceWith(other.SimDescription)) continue;
+                    if (IsRomantic(m) && !romance) continue;
                     float w = Math.Min(2.5f, m.Current(now) * 0.35f);
                     list.Add(new Contribution(EmotionText.Get("MemoryLabel", EmotionText.Memory(m)), (Emotion)m.Emotion, w, false));
                 }

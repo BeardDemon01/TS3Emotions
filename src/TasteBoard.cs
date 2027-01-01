@@ -33,7 +33,9 @@ namespace EmotionsTS3
         private Text mGroupName, mHeadOne, mLineOne, mHeadTwo, mLineTwo;
         private SimDescription mSim;
         private int mSlot, mGroup;
-        private string mShown = "";
+        // Ce qui est affiche a l'ecran : des champs a comparer, plutot qu'une cle a refabriquer a chaque image.
+        private bool mShownAny;
+        private int mShownSlot, mShownGroup, mShownOne, mShownTwo, mShownThree, mShownFour, mShownOff, mShownOffTwo, mShownAttracted, mShownLove;
 
         // Tout est cree cache : Show l'affiche.
         public TasteBoard(WindowBase parent, float x, float y, bool readOnly)
@@ -186,7 +188,7 @@ namespace EmotionsTS3
                     if (args.MouseKey != MouseKeys.kMouseLeft || mSim == null) return;
                     args.Handled = true;
                     action();
-                    mShown = "";
+                    mShownAny = false;
                     Show(mSim);
                 }
                 catch (Exception ex) { Main.Error(ex); }
@@ -199,7 +201,7 @@ namespace EmotionsTS3
         public void Hide()
         {
             mSim = null;
-            mShown = "";
+            mShownAny = false;
             foreach (Text t in mAll) See(t, false);
         }
 
@@ -213,11 +215,17 @@ namespace EmotionsTS3
             SimState s = Tastes.StateOf(d);
             int[] now = Tastes.Of(d);
             int attracted = (int)Orientation.Of(s), love = (int)Orientation.StyleOf(s);
-            string key = d.SimDescriptionId + "|" + now[0] + "|" + now[1] + "|" + now[2] + "|" + now[3] + "|" + now[4] + "|" + now[5] + "|" + attracted + "|" + love + "|" + mSlot + "|" + mGroup;
-            if (key == mShown) return;
+            // Rien n'a bouge : ne rien refaire. Un tirage non choisi ne change pas non plus : il ne depend que du numero du Sim.
+            if (mShownAny && mSim == d && mSlot == mShownSlot && mGroup == mShownGroup
+                && now[0] == mShownOne && now[1] == mShownTwo && now[2] == mShownThree && now[3] == mShownFour
+                && now[4] == mShownOff && now[5] == mShownOffTwo && attracted == mShownAttracted && love == mShownLove) return;
             if (mSim == null) foreach (Text t in mAll) See(t, true);
             mSim = d;
-            mShown = key;
+            mShownAny = true;
+            mShownSlot = mSlot; mShownGroup = mGroup;
+            mShownOne = now[0]; mShownTwo = now[1]; mShownThree = now[2]; mShownFour = now[3];
+            mShownOff = now[4]; mShownOffTwo = now[5];
+            mShownAttracted = attracted; mShownLove = love;
 
             for (int i = 0; i < kOrientation; i++) Fill(mTop[i], TasteIcon(now[i]), mSlot == i, EmotionText.Get(i >= TasteRules.Likes ? "CasOff" : "CasLike", Tastes.Name(now[i])));
             if (mTop[kOrientation] != null) Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, EmotionText.Get("OrientationNow", Orientation.Describe(s)));

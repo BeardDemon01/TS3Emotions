@@ -434,7 +434,7 @@ namespace EmotionsTS3
             if (!d.Child && !d.Teen) return;
 
             FamilyBond closest = null, worst = null;
-            if (d.Genealogy != null) foreach (Genealogy g in d.Genealogy.Parents)
+            if (d.Genealogy != null && d.Genealogy.Parents != null) foreach (Genealogy g in d.Genealogy.Parents) // Parents nul : comme FamilyOf, liste vide
             {
                 SimDescription parent = g == null ? null : g.SimDescription;
                 if (parent == null || parent.IsDead || !IsParent(parent, d)) continue;

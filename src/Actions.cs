@@ -128,7 +128,18 @@ namespace EmotionsTS3
         public static Emotion Kind(SimState state) { return Emotions.Base((Emotion)state.Emotion); }
 
         // Du plus expressif au plus simple : le premier que l'age et la tenue du Sim permettent est joue.
+        // Une liste par emotion, construite au premier appel : les gestes ne changent jamais.
+        private static readonly ReactionTypes[] kAnyGestures = new ReactionTypes[] { ReactionTypes.Stretch, ReactionTypes.WipeBrow, ReactionTypes.Think };
+        private static readonly ReactionTypes[][] sGestures = new ReactionTypes[EmotionResolver.Count][];
+
         private static ReactionTypes[] Gestures(Emotion e)
+        {
+            int i = (int)e;
+            if (i < 0 || i >= sGestures.Length) return kAnyGestures; // une emotion ajoutee : les gestes de tout le monde
+            return sGestures[i] != null ? sGestures[i] : sGestures[i] = Build((Emotion)i);
+        }
+
+        private static ReactionTypes[] Build(Emotion e)
         {
             switch (e)
             {

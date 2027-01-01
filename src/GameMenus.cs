@@ -20,6 +20,7 @@ namespace EmotionsTS3
         private static Puck sPuck;
         private static SceneMgrWindow sScene;
         private static CASPuck sCas;
+        private static bool sEditTown;
         private static List<Function> sActions = new List<Function>(); // une par ligne ajoutee
 
         public static void Start()
@@ -72,6 +73,9 @@ namespace EmotionsTS3
                 if (cas != null && cas.mOptionsButton != null) cas.mOptionsButton.Click += new UIEventHandler<UIButtonClickEventArgs>(OnOptions);
                 if (cas == null || cas.mOptionsButton != null) sCas = cas;
             }
+            bool edit = GameStates.IsEditTownState;
+            if (sEditTown && !edit) TherapyAction.AddToWorld(); // un hopital place ou deplace pendant l'edition, lui aussi
+            sEditTown = edit;
             if (Travels.Pending && GameStates.IsLiveState) Travels.Arrive(); // meme en pause : une sauvegarde peut suivre
             Exports.Watch();
             CasTastes.Refresh();

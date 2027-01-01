@@ -90,8 +90,18 @@ namespace EmotionsTS3
             return r;
         }
 
-        // null = pas d'action pour cette emotion.
+        // Les regles ne dependent que de l'emotion : une par case, construite au premier appel.
+        private static readonly SoloRule[] sSolo = new SoloRule[EmotionResolver.Count];
+
+        // null = pas d'action pour cette emotion. Les emotions ajoutees n'en ont pas non plus.
         public static SoloRule Solo(Emotion e)
+        {
+            int i = (int)e;
+            if (i < 1 || i >= sSolo.Length) return null;
+            return sSolo[i] != null ? sSolo[i] : sSolo[i] = Build((Emotion)i);
+        }
+
+        private static SoloRule Build(Emotion e)
         {
             SoloRule r;
             switch (e)
@@ -183,10 +193,16 @@ namespace EmotionsTS3
     {
         private class Session { public float Start, Last, Next; }
 
+        // Bouge a chaque minute de jeu, a chaque image et a chaque geste accomplit : les listes d'actions
+        // que les menus reconstruisent se calculent une fois, puis tiennent jusqu'au prochain changement.
+        private static int sVersion;
+        public static int Version { get { return sVersion; } }
+        public static void Changed() { sVersion++; }
+
         private const float kGap = 1f; // une heure sans nouvelles : c'est une autre seance
         private readonly Dictionary<ulong, Dictionary<int, Session>> mSims = new Dictionary<ulong, Dictionary<int, Session>>();
 
-        public void Reset() { mSims.Clear(); }
+        public void Reset() { mSims.Clear(); Changed(); }
 
         private Session Get(ulong sim, int kind)
         {
@@ -199,7 +215,7 @@ namespace EmotionsTS3
 
         public bool Ready(ulong sim, int kind, float now) { return now >= Get(sim, kind).Next; }
 
-        public void Use(ulong sim, int kind, float now, float cooldown) { Get(sim, kind).Next = now + cooldown; }
+        public void Use(ulong sim, int kind, float now, float cooldown) { Get(sim, kind).Next = now + cooldown; Changed(); }
 
         // Vrai une seule fois, quand la seance a assez dure.
         public bool Tick(ulong sim, int kind, float now, float minutes, float cooldown)
@@ -209,6 +225,7 @@ namespace EmotionsTS3
             s.Last = now;
             if (now < s.Next || (now - s.Start) * 60f < minutes) return false;
             s.Next = now + cooldown;
+            Changed();
             return true;
         }
     }

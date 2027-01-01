@@ -91,7 +91,7 @@ namespace EmotionsTS3
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             ResolverSettings settings = Settings();
             settings.Personal(LingerFactor(sim, (Emotion)state.Emotion));
-            foreach (Contribution c in list) c.Weight *= TraitFactor(sim, c.Emotion);
+            for (int i = 0; i < list.Count; i++) list[i].Weight *= TraitFactor(sim, state, list[i].Emotion);
             if (now < state.DampUntil) EmotionResolver.Calm(list, (Emotion)state.DampEmotion, state.DampFactor, settings);
             if (now < state.BurstUntil) list.Add(new Contribution(EmotionText.Get("BurstLabel"), Emotion.Angry, 7f, false));
 
@@ -169,11 +169,10 @@ namespace EmotionsTS3
             state.Exposure[guid] = Math.Min(8f, v + 1f);
         }
 
-        private static float TraitFactor(Sim sim, Emotion e)
+        private static float TraitFactor(Sim sim, SimState state, Emotion e)
         {
             TraitManager t = sim.TraitManager;
             if (t == null) return 1f;
-            SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
             float f = state == null ? 1f : FamilyRules.Trace((ParentStyle)state.Raised, Emotions.Base(e)); // facon dont il a ete eleve
             f *= Growth.Feel(sim, state, Emotions.Base(e));
             if (t.HasElement(TraitNames.OverEmotional)) f *= 1.3f;

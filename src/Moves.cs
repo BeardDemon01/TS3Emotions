@@ -19,7 +19,17 @@ namespace EmotionsTS3
     public static class Moves
     {
         // Socials du jeu a essayer dans l'ordre ; null = pas d'interaction pour cette emotion.
+        // Une liste par emotion de base, construite au premier appel : elles ne changent jamais.
+        private static readonly string[][] sSocials = new string[EmotionResolver.Count][];
+
         public static string[] Socials(Emotion e)
+        {
+            int i = (int)Emotions.Base(e);
+            if (i < 1 || i >= sSocials.Length) return null;
+            return sSocials[i] != null ? sSocials[i] : sSocials[i] = Build((Emotion)i);
+        }
+
+        private static string[] Build(Emotion e)
         {
             switch (Emotions.Base(e))
             {
@@ -81,10 +91,45 @@ namespace EmotionsTS3
         }
 
         // Tout ce que l'acteur peut faire avec l'autre : selon sa propre humeur, puis selon celle de l'autre.
+        // Le menu appelle Find pour chaque entree, puis Test encore : la liste tient jusqu'a ce que l'humeur
+        // de l'un change, celle de l'autre, son sommeil, ses griefs, la minute de jeu (la nuit, les refus
+        // qui expirent), ou qu'un geste soit accomplit (ActionClock.Version).
+        private static readonly List<MoveRule> sFound = new List<MoveRule>();
+        private static ulong sActorId, sTargetId;
+        private static int sActorEmotion, sActorLevel, sTargetEmotion, sTargetLevel, sVersion, sMinute, sTargetGrievances;
+        private static bool sTargetAsleep;
+
         public static List<MoveRule> Find(Sim actor, Sim target)
         {
+            if (actor != null && target != null && actor.SimDescription != null && target.SimDescription != null
+                && actor != target && EmotionEngine.CanFeel(actor) && EmotionEngine.CanFeel(target))
+            {
+                SimState sa = Store.Find(actor.SimDescription.SimDescriptionId), so = Store.Find(target.SimDescription.SimDescriptionId);
+                int se = sa == null ? 0 : sa.Emotion, sl = sa == null ? 0 : sa.Level;
+                int oe = so == null ? 0 : so.Emotion, ol = so == null ? 0 : so.Level;
+                bool asleep = target.IsSleeping;
+                int grievances = so == null ? 0 : so.Memories.Count; // un pardon demande un grief : leur nombre suffit
+                int minute = (int)(EmotionEngine.Now() * 60f);
+                if (actor.SimDescription.SimDescriptionId == sActorId && target.SimDescription.SimDescriptionId == sTargetId
+                    && se == sActorEmotion && sl == sActorLevel && oe == sTargetEmotion && ol == sTargetLevel
+                    && asleep == sTargetAsleep && grievances == sTargetGrievances && minute == sMinute
+                    && ActionClock.Version == sVersion) return sFound;
+                sFound.Clear();
+                Fill(actor, target, sFound);
+                sActorId = actor.SimDescription.SimDescriptionId; sTargetId = target.SimDescription.SimDescriptionId;
+                sActorEmotion = se; sActorLevel = sl; sTargetEmotion = oe; sTargetLevel = ol;
+                sTargetAsleep = asleep; sTargetGrievances = grievances; sMinute = minute;
+                sVersion = ActionClock.Version;
+                return sFound;
+            }
             List<MoveRule> all = new List<MoveRule>();
-            if (!Main.kMoves || Store.sDisabled || actor == target || !EmotionEngine.CanFeel(actor) || !EmotionEngine.CanFeel(target) || target.IsSleeping) return all;
+            Fill(actor, target, all);
+            return all;
+        }
+
+        private static void Fill(Sim actor, Sim target, List<MoveRule> all)
+        {
+            if (!Main.kMoves || Store.sDisabled || actor == target || !EmotionEngine.CanFeel(actor) || !EmotionEngine.CanFeel(target) || target.IsSleeping) return;
             SimState s = Store.Find(actor.SimDescription.SimDescriptionId), o = Store.Find(target.SimDescription.SimDescriptionId);
             if (s != null && s.Level > 0)
             {
@@ -105,7 +150,6 @@ namespace EmotionsTS3
             ulong id = actor.SimDescription.SimDescriptionId;
             float now = EmotionEngine.Now();
             all.RemoveAll(delegate(MoveRule r) { return !r.Basic && !Suitable(actor, target, r) || !sClock.Ready(id, Key(r.Id, target), now); });
-            return all;
         }
 
         public static bool Push(Sim actor, Sim target, int id) { return Push(actor, target, id, false); }

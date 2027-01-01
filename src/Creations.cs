@@ -108,15 +108,25 @@ namespace EmotionsTS3
             return found;
         }
 
-        private static MemoryEntry Match(SimState state, ulong self, ImageObject image, float now)
+        // Force de chaque souvenir a cet instant : Current(now) ne lit que le souvenir, autant le calculer une fois.
+        private static float[] Strengths(SimState state, float now)
+        {
+            float[] strengths = new float[state.Memories.Count];
+            for (int i = 0; i < strengths.Length; i++) strengths[i] = state.Memories[i].Current(now);
+            return strengths;
+        }
+
+        // Indexe du meilleur souvenir attache a ce tableau : -1 si aucun.
+        private static int Match(SimState state, ulong self, ImageObject image, float[] strengths)
         {
             ulong subject = image.mPortraitSubject == null ? 0 : image.mPortraitSubject.SimDescriptionId;
             ulong painter = image.PainterSimId;
-            MemoryEntry best = null;
-            foreach (MemoryEntry m in state.Memories)
+            int best = -1;
+            for (int i = 0; i < strengths.Length; i++)
             {
+                MemoryEntry m = state.Memories[i];
                 if (m.OtherId == 0 || m.OtherId == self || (m.OtherId != subject && m.OtherId != painter)) continue;
-                if (best == null || m.Current(now) > best.Current(now)) best = m;
+                if (best < 0 || strengths[i] > strengths[best]) best = i;
             }
             return best;
         }
@@ -124,15 +134,18 @@ namespace EmotionsTS3
         public static void AddContributions(Sim sim, SimState state, float now, List<Contribution> list)
         {
             if (!Main.kKeepsakes || state.Memories.Count == 0 || sim.LotCurrent == null || sim.LotCurrent.IsWorldLot) return;
-            MemoryEntry best = null;
+            float[] strengths = Strengths(state, now);
+            int best = -1;
             foreach (ImageObject image in On(sim.LotCurrent))
             {
                 if (image == null || image.HasBeenDestroyed || image.RoomId != sim.RoomId) continue;
-                MemoryEntry m = Match(state, sim.SimDescription.SimDescriptionId, image, now);
-                if (m != null && (best == null || m.Current(now) > best.Current(now))) best = m;
+                int i = Match(state, sim.SimDescription.SimDescriptionId, image, strengths);
+                if (i >= 0 && (best < 0 || strengths[i] > strengths[best])) best = i;
             }
-            if (best == null || !Memories.Fits(sim, best)) return;
-            list.Add(new Contribution(EmotionText.Get("KeepsakeLabel", best.OtherName), (Emotion)best.Emotion, Math.Min(1.8f, best.Current(now) * 0.25f), false));
+            if (best < 0) return;
+            MemoryEntry kept = state.Memories[best];
+            if (!Memories.Fits(sim, kept)) return;
+            list.Add(new Contribution(EmotionText.Get("KeepsakeLabel", kept.OtherName), (Emotion)kept.Emotion, Math.Min(1.8f, strengths[best] * 0.25f), false));
         }
 
         // S'en debarrasser : une liberation, ou un regret.
@@ -141,8 +154,9 @@ namespace EmotionsTS3
             if (!Main.kKeepsakes || image == null || !EmotionEngine.CanFeel(sim)) return;
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
             float now = EmotionEngine.Now();
-            MemoryEntry m = Match(state, sim.SimDescription.SimDescriptionId, image, now);
-            if (m == null) return;
+            int found = Match(state, sim.SimDescription.SimDescriptionId, image, Strengths(state, now));
+            if (found < 0) return;
+            MemoryEntry m = state.Memories[found];
             if (Memories.IsBad(m))
             {
                 m.Strength *= 0.6f;

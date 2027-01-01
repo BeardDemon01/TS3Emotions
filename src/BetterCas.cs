@@ -77,9 +77,16 @@ namespace EmotionsTS3
         private static readonly int[] sValues = new int[] { (int)Attracted.Nobody, (int)Attracted.Auto, 10 + (int)LoveStyle.Full, 10 + (int)LoveStyle.Asexual, 10 + (int)LoveStyle.Aromantic };
         private static readonly Dictionary<WindowBase, float> sMoved = new Dictionary<WindowBase, float>();
         private static float sHeight, sDelta;
-        // Fonds et cadres etires : leur hauteur d'origine.
+        // Fonds et cadres etires : leur hauteur d'origine (0 : la fenetre n'est pas un cadre a etirer).
         private static readonly Dictionary<WindowBase, float> sStretched = new Dictionary<WindowBase, float>();
         private static bool sDumped;
+        // Le bouton « Hommes » de Better CAS : l'ancre de la recherche. Le chercher une image sur huit suffit,
+        // la fouille de toutes les fenetres a chaque image ne se voit pas.
+        private static Button sMen;
+        private static uint sScan;
+        // La mise en page d'Arrange, refaite a chaque image : des listes gardees d'une image sur l'autre.
+        private static readonly List<WindowBase> sMove = new List<WindowBase>();
+        private static readonly List<float> sTo = new List<float>();
 
         // Better CAS est la et nos lignes du CAS tiennent encore : l'orientation se choisit chez lui.
         public static bool Present
@@ -516,8 +523,14 @@ namespace EmotionsTS3
             try
             {
                 if (CASPuck.Instance == null) { Reset(); return; }
-                Button men = UIManager.GetMainWindow().GetChildByID(kMenButton, true) as Button;
-                if (men == null) { Reset(); return; }
+                sScan++;
+                if (sMen == null || sScan % 8 == 0) // une fouille complete une image sur huit : le reste du temps, l'ancre connue
+                {
+                    Button found = UIManager.GetMainWindow().GetChildByID(kMenButton, true) as Button;
+                    if (found == null) { Reset(); return; }
+                    sMen = found;
+                }
+                Button men = sMen;
                 WindowBase label = men.Parent, panel = label.Parent;
                 if (label != sHost) Create(label, panel);
 
@@ -673,8 +686,8 @@ namespace EmotionsTS3
 
             float delta = shown ? kExtra * scale : 0f;
             float limit = own.TopLeft.y + men.Area.BottomRight.y - 4f;
-            List<WindowBase> move = new List<WindowBase>();
-            List<float> to = new List<float>();
+            sMove.Clear();
+            sTo.Clear();
             for (uint i = 0; i < 300; i++)
             {
                 WindowBase w = panel.GetChildByIndex(i);
@@ -684,8 +697,8 @@ namespace EmotionsTS3
                 bool ours = sMoved.TryGetValue(w, out mine) && Math.Abs(y - mine) < 0.5f;
                 float original = ours ? y - sDelta : y;
                 if (!ours && (!shown || original < limit)) continue;
-                move.Add(w);
-                to.Add(original + delta);
+                sMove.Add(w);
+                sTo.Add(original + delta);
             }
 
             // La hauteur d'abord : des fenetres ancrees en bas bougent avec elle, puis sont replacees.
@@ -696,11 +709,11 @@ namespace EmotionsTS3
             sDelta = delta;
 
             sMoved.Clear();
-            for (int i = 0; i < move.Count; i++)
+            for (int i = 0; i < sMove.Count; i++)
             {
-                Rect r = move[i].Area;
-                if (Math.Abs(r.TopLeft.y - to[i]) > 0.5f) move[i].Area = EmotionHud.Box(r.TopLeft.x, to[i], r.Width, r.Height);
-                if (shown) sMoved[move[i]] = to[i];
+                Rect r = sMove[i].Area;
+                if (Math.Abs(r.TopLeft.y - sTo[i]) > 0.5f) sMove[i].Area = EmotionHud.Box(r.TopLeft.x, sTo[i], r.Width, r.Height);
+                if (shown) sMoved[sMove[i]] = sTo[i];
             }
 
             // Le fond n'est pas la fenetre du panneau : etirer tout cadre de sa largeur qui traverse la nouvelle zone.
@@ -722,7 +735,7 @@ namespace EmotionsTS3
                     float top = Top(w), ratio = r.Width / panel.Area.Width;
                     bool frame = delta > 0f && w.Visible && ratio > 0.7f && ratio < 1.5f && r.Height > 300f * scale && top < line && top + r.Height > line;
                     original = frame ? r.Height : 0f;
-                    if (frame) sStretched[w] = original;
+                    sStretched[w] = original; // meme sans etre un cadre : Top(w) n'a plus a etre recalcule
                 }
                 if (original > 0f && Math.Abs(r.Height - original - delta) > 0.5f)
                     w.Area = EmotionHud.Box(r.TopLeft.x, r.TopLeft.y, r.Width, original + delta);
@@ -776,16 +789,47 @@ namespace EmotionsTS3
         public static void Reset()
         {
             sHost = null;
+            sMen = null;
             sMoved.Clear();
             sStretched.Clear();
             sHeight = sDelta = 0f;
         }
 
-        // En cas d'erreur, Emotions reprend sa propre interface pour la session.
+        // En cas d'erreur, Emotions reprend sa propre interface pour la session — et rend au CAS
+        // sa mise en page d'origine, du mieux possible : mieux vaut un panneau d'origine qu'un
+        // panneau deplace dont plus personne ne s'occupe.
         private static void Fail(Exception ex)
         {
             sFailed = true;
+            try { PutBack(); }
+            catch (Exception) { } // du mieux possible : la suite se debrouillera
+            Reset();
             Main.Error(ex);
+        }
+
+        // Remonte les fenetres deplacees, rend aux cadres leur hauteur et au panneau la sienne.
+        private static void PutBack()
+        {
+            if (sHost == null) return;
+            WindowBase panel = sHost.Parent;
+            foreach (WindowBase row in sRows) if (row != null) row.Visible = false;
+            foreach (KeyValuePair<WindowBase, float> moved in sMoved)
+            {
+                Rect r = moved.Key.Area;
+                float y = moved.Value - sDelta;
+                if (Math.Abs(r.TopLeft.y - y) > 0.5f) moved.Key.Area = EmotionHud.Box(r.TopLeft.x, y, r.Width, r.Height);
+            }
+            foreach (KeyValuePair<WindowBase, float> stretched in sStretched)
+            {
+                Rect r = stretched.Key.Area;
+                if (Math.Abs(r.Height - stretched.Value) > 0.5f) stretched.Key.Area = EmotionHud.Box(r.TopLeft.x, r.TopLeft.y, r.Width, stretched.Value);
+            }
+            if (panel != null && sDelta != 0f)
+            {
+                Rect box = panel.Area;
+                float height = box.Height - sDelta;
+                if (Math.Abs(box.Height - height) > 0.5f) panel.Area = EmotionHud.Box(box.TopLeft.x, box.TopLeft.y, box.Width, height);
+            }
         }
 
         // =====================================================================

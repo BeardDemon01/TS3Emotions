@@ -19,11 +19,9 @@ namespace EmotionsTS3
         [Tunable] internal static bool kInstantiator = false;
         [Tunable] public static float kStacking = 0.6f;
         [Tunable] public static float kComfortCap = 0.9f;
-        [Tunable] public static float kComfortCap = 0.9f;
         [Tunable] public static float kSwitchMargin = 1.25f;
         [Tunable] public static float kHalfLifeHours = 1.5f;
         [Tunable] public static float kSkillBonusPerLevel = 0.1f;
-        [Tunable] public static bool kHardship = true;
         [Tunable] public static bool kHardship = true;
         [Tunable] public static float kNudgeChancePerLevel = 15f;
         [Tunable] public static bool kNudgeActiveHousehold = true;
@@ -65,12 +63,6 @@ namespace EmotionsTS3
         [Tunable] public static float kCrisisChance = 12f;
         [Tunable] public static bool kGrowth = true;
         [Tunable] public static float kQuestionDays = 2f;
-        [Tunable] public static bool kPrivateTime = true;
-        [Tunable] public static bool kFamilyBonds = true;
-        [Tunable] public static bool kTeenCrisis = true;
-        [Tunable] public static float kCrisisChance = 12f;
-        [Tunable] public static bool kGrowth = true;
-        [Tunable] public static float kQuestionDays = 2f;
         [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kTasteTalks = true;
         [Tunable] public static bool kCasButton = true;
@@ -94,14 +86,6 @@ namespace EmotionsTS3
         [Tunable] public static bool kActionCorners = true;
         [Tunable] public static float kCornerOffsetX = 0f;
         [Tunable] public static float kCornerOffsetY = 0f;
-        [Tunable] public static bool kHalo = true;
-        [Tunable] public static float kHaloOffsetX = 0f;
-        [Tunable] public static float kHaloOffsetY = 0f;
-        [Tunable] public static bool kTintPlumbBob = true;
-        [Tunable] public static bool kTintHousehold = true;
-        [Tunable] public static bool kActionCorners = true;
-        [Tunable] public static float kCornerOffsetX = 0f;
-        [Tunable] public static float kCornerOffsetY = 0f;
         [Tunable] public static bool kLiftPortrait = true;
         [Tunable] public static float kPlateWidth = 96f;
         [Tunable] public static float kPlateHeight = 30f;
@@ -109,6 +93,7 @@ namespace EmotionsTS3
         [Tunable] public static float kBannerOffsetY = 0f;
 
         private static AlarmHandle sTick = AlarmHandle.kInvalidHandle;
+        private static ObjectGuid sNoticeTask = ObjectGuid.InvalidObjectGuid; // notifications en attente d'une partie vraiment ouverte
         private static int sTicks;                  // tours complets
         private static int sMinute;                 // 0 a 9 : position dans le tour
         private static int sNext;                   // prochain Sim a calculer
@@ -124,7 +109,7 @@ namespace EmotionsTS3
             World.sOnWorldLoadFinishedEventHandler += new EventHandler(OnWorldLoaded);
             World.sOnWorldQuitEventHandler += new EventHandler(OnWorldQuit);
             try { BetterCas.Install(); } // s'adapte a BetterCAS s'il est present, plus tard sinon
-            catch (Exception) { }
+            catch (Exception ex) { Log.Error(ex); }
         }
 
         private static void OnPreLoad()
@@ -148,7 +133,6 @@ namespace EmotionsTS3
                 Keepsakes.Reset();
                 SoloActs.Reset();
                 Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
-                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -157,12 +141,6 @@ namespace EmotionsTS3
                 HandProps.Clean();
                 Kitchen.Clean();
                 int count = EmotionMap.Load();
-                foreach (Sim sim in LotManager.Actors)
-                {
-                    EmotionMenu.AddTo(sim);
-                    SimState hidden = sim.SimDescription == null ? null : Store.Find(sim.SimDescription.SimDescriptionId);
-                    if (hidden != null) PrivateTime.Return(sim, hidden);
-                }
                 foreach (Sim sim in LotManager.Actors)
                 {
                     EmotionMenu.AddTo(sim);
@@ -195,8 +173,6 @@ namespace EmotionsTS3
                 ActionEffects.Listen();
                 Family.Listen();
                 Growth.Listen();
-                Family.Listen();
-                Growth.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
                 EmotionHud.Start();
@@ -223,16 +199,21 @@ namespace EmotionsTS3
             sTick = AlarmHandle.kInvalidHandle;
             sRound.Clear(); // ne pas retenir en memoire les Sims et objets de l'ancien monde
             sWaiting.Clear();
+            if (sNoticeTask != ObjectGuid.InvalidObjectGuid)
+            {
+                Simulator.DestroyObject(sNoticeTask); // sa notification ne dirait plus rien de ce monde
+                sNoticeTask = ObjectGuid.InvalidObjectGuid;
+            }
             Intimacy.Reset();
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
             Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
-            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
-            Travels.Leave(GameStates.IsTravelling ? GameStates.TravelerIds : null);
+            try { Travels.Leave(GameStates.IsTravelling ? GameStates.TravelerIds : null); }
+            catch (Exception ex) { Error(ex); } // le nettoyage du monde doit suivre, meme apres une panne
             if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
             Store.Clear();
             Store.sDisabled = false;
@@ -258,7 +239,8 @@ namespace EmotionsTS3
         // Le reste de la ville, quelques Sims a la fois et a tour de role.
         private static void AddTown(List<Sim> list)
         {
-            List<Sim> town = new List<Sim>(LotManager.Actors);
+            IList<Sim> town = LotManager.Actors; // lu tel quel : la copie coutait plus cher que le tour
+            if (town == null || town.Count == 0) return;
             int wanted = Math.Min(kTownSimsPerTick, town.Count);
             for (int tried = 0; tried < town.Count && wanted > 0; tried++)
             {
@@ -273,6 +255,7 @@ namespace EmotionsTS3
         // Un tour dure dix minutes de jeu. Le travail est reparti minute par minute, sans a-coup.
         private static void OnTick()
         {
+            ActionClock.Changed(); // le temps a passe : les listes d'actions se recalculent
             try { Travels.Arrive(); Travels.Tick(); }
             catch (Exception ex) { Error(ex); }
             if (Store.sDisabled) return;
@@ -289,7 +272,6 @@ namespace EmotionsTS3
                 try
                 {
                     EmotionEngine.Update(sim);
-                    if (sNext < sRelevantCount) Questions.Consider(sim);
                     if (sNext < sRelevantCount) Questions.Consider(sim);
                     // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
                     if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
@@ -435,14 +417,6 @@ namespace EmotionsTS3
                 }
 
                 if (!social.WasRecipient && social.SocialName == "Apologize") Growth.Did(sim, Deed.Apology, 3f);
-                if (!talked && !tasted && !social.WasRecipient && EmotionEngine.CanFeel(other)) Family.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
-                if (!social.WasAccepted)
-                {
-                    if (!social.WasRecipient && EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, false);
-                    return ListenerAction.Keep;
-                }
-
-                if (!social.WasRecipient && social.SocialName == "Apologize") Growth.Did(sim, Deed.Apology, 3f);
                 if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
                 {
                     if (Memories.Forgive(state, other.SimDescription.SimDescriptionId, EmotionEngine.Now())
@@ -464,15 +438,8 @@ namespace EmotionsTS3
                     ActionEffects.OnReceived(sim, other, social.SocialName);
                     Family.OnReceived(sim, other, social.SocialName);
                 }
-                if (social.WasRecipient)
-                {
-                    ActionEffects.OnReceived(sim, other, social.SocialName);
-                    Family.OnReceived(sim, other, social.SocialName);
-                }
                 if (!social.WasRecipient)
                 {
-                    if (social.SocialName == "Apologize") Echoes.Ease(state, other.FirstName);
-                    if (EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, true);
                     if (social.SocialName == "Apologize") Echoes.Ease(state, other.FirstName);
                     if (EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, true);
                     if (Intimacy.IsAmorous(social.SocialName))
@@ -560,10 +527,11 @@ namespace EmotionsTS3
             {
                 SimDescription desc = SimDescription.Find(id);
                 if (desc == null) continue;
+                SimState state = Store.Find(id);
                 MemoryBook.Erase(desc);
-                EmotionEngine.RemoveSkills(desc, Store.Find(id));
-                Orientation.Release(desc, Store.Find(id));
-                if (desc.CreatedSim != null) Walks.Clear(desc.CreatedSim, Store.Find(id));
+                EmotionEngine.RemoveSkills(desc, state);
+                Orientation.Release(desc, state);
+                if (desc.CreatedSim != null) Walks.Clear(desc.CreatedSim, state);
             }
             foreach (Sim sim in LotManager.Actors)
             {
@@ -586,7 +554,7 @@ namespace EmotionsTS3
             if (sim == null && NotificationManager.Instance == null)
             {
                 sWaiting.Add(text);
-                if (sWaiting.Count == 1) Simulator.AddObject(new NoticeTask());
+                if (sNoticeTask == ObjectGuid.InvalidObjectGuid) sNoticeTask = Simulator.AddObject(new NoticeTask());
                 return;
             }
             StyledNotification.Format format = new StyledNotification.Format(text,
@@ -602,7 +570,11 @@ namespace EmotionsTS3
 
             public override void Simulate()
             {
-                while (NotificationManager.Instance == null || !GameStates.IsLiveState) Simulator.Sleep(30);
+                while (NotificationManager.Instance == null || !GameStates.IsLiveState)
+                {
+                    Simulator.Sleep(30);
+                    if (sNoticeTask == ObjectGuid.InvalidObjectGuid) { Simulator.DestroyObject(ObjectId); return; } // un autre monde a pris la place
+                }
                 try
                 {
                     List<string> texts = new List<string>(sWaiting);
@@ -610,6 +582,7 @@ namespace EmotionsTS3
                     foreach (string text in texts) Notify(null, text);
                 }
                 catch (Exception ex) { Log.Error(ex); }
+                sNoticeTask = ObjectGuid.InvalidObjectGuid;
                 Simulator.DestroyObject(ObjectId);
             }
         }

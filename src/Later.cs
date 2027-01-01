@@ -54,9 +54,12 @@ namespace EmotionsTS3
             sItems = new List<Item>();
             foreach (Item item in items)
             {
-                if (item.Job == null) { item.Handler(item.Event); continue; } // chaque reaction a deja son propre garde-fou
-                try { item.Job(); }
-                catch (Exception ex) { Main.Error(ex); }
+                try
+                {
+                    if (item.Job == null) item.Handler(item.Event); // chaque reaction a deja son propre garde-fou
+                    else item.Job();
+                }
+                catch (Exception ex) { Main.Error(ex); } // un evenement malade ne doit pas arreter les autres
             }
         }
 

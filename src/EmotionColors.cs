@@ -27,9 +27,14 @@ namespace EmotionsTS3
         private static uint sPlumbBobColor;
         private static Sim sPlumbBobSim;
 
+        private const uint kScanEvery = 30; // une relecture complete toutes les 30 images suffit : une emotion ne change qu'une fois par tour
+
         private static IHudModel sModel;
         private static Skewer sSkewer;
         private static readonly bool[] sTinted = new bool[Skewer.kMaxSims];
+        private static uint sPass;
+        private static readonly ObjectGuid[] sGuids = new ObjectGuid[Skewer.kMaxSims];
+        private static readonly Emotion[] sEmotions = new Emotion[Skewer.kMaxSims];
 
         public static bool Wanted { get { return Main.kHalo || Main.kTintPlumbBob || Main.kTintHousehold; } }
 
@@ -47,6 +52,7 @@ namespace EmotionsTS3
         public static void Refresh()
         {
             if (sFailed) return;
+            sPass++;
             try
             {
                 int level;
@@ -83,7 +89,7 @@ namespace EmotionsTS3
             ForgetHalo();
             sPlumbBobSim = null;
             sSkewer = null;
-            Array.Clear(sTinted, 0, sTinted.Length);
+            ClearHousehold();
         }
 
         // ---- Halo ----
@@ -192,7 +198,7 @@ namespace EmotionsTS3
             if ((object)skewer != (object)sSkewer)
             {
                 // Nouvelle interface : se rebrancher apres elle, pour passer derriere ses propres couleurs.
-                Array.Clear(sTinted, 0, sTinted.Length);
+                ClearHousehold();
                 if (sModel != null) sModel.SimMoodValueChanged -= new SimStateChangedCallback(OnMoodValueChanged);
                 sSkewer = skewer;
                 sModel = skewer == null ? null : skewer.mHudModel;
@@ -215,12 +221,32 @@ namespace EmotionsTS3
             catch (Exception ex) { Main.Error(ex); }
         }
 
+        private static void ClearHousehold()
+        {
+            Array.Clear(sTinted, 0, sTinted.Length);
+            for (int i = 0; i < sGuids.Length; i++) sGuids[i] = ObjectGuid.InvalidObjectGuid;
+            Array.Clear(sEmotions, 0, sEmotions.Length);
+        }
+
         // Les Sims absents (internat, voyage) gardent le gris du jeu, les animaux leur vert.
+        // L'emotion d'un portrait ne change qu'une fois par tour de jeu : la relire a chaque image est du travail perdu.
         private static void TintItem(int i, Skewer.SkewerItem item, bool feel)
         {
-            if (item.mMood == null || item.mSimInfo == null) { sTinted[i] = false; return; }
-            int level;
-            Emotion e = feel && item.mSimInfo.mGuid != ObjectGuid.InvalidObjectGuid ? Current(GameObject.GetObject<Sim>(item.mSimInfo.mGuid), out level) : Emotion.Fine;
+            if (item.mMood == null || item.mSimInfo == null) { sTinted[i] = false; sGuids[i] = ObjectGuid.InvalidObjectGuid; return; }
+            Emotion e;
+            if (feel)
+            {
+                ObjectGuid guid = item.mSimInfo.mGuid;
+                if (guid != sGuids[i] || sPass % kScanEvery == 0) // nouveau Sim au portrait, ou releve periodique
+                {
+                    int level;
+                    e = guid != ObjectGuid.InvalidObjectGuid ? Current(GameObject.GetObject<Sim>(guid), out level) : Emotion.Fine;
+                    sGuids[i] = guid;
+                    sEmotions[i] = e;
+                }
+                else e = sEmotions[i];
+            }
+            else e = Emotion.Fine;
             if (e == Emotion.Fine && !sTinted[i]) return;
             Color color = e == Emotion.Fine ? item.mSimInfo.mMoodSingleColor : EmotionStyle.ColorOf(e);
             sTinted[i] = e != Emotion.Fine;

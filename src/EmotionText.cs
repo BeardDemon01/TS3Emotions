@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Sims3.Gameplay.Utilities;
 
 namespace EmotionsTS3
@@ -14,33 +15,80 @@ namespace EmotionsTS3
 
         private static string FromGame(string key) { return Localization.LocalizeString(Prefix + key, new object[0]); }
 
-        public static void Reset() { sCache.Clear(); }
+        public static void Reset() { sCache.Clear(); sParts.Clear(); }
 
         // BuffInstance.BuffName est une cle, pas un texte : meme traduction que l'infobulle du jeu.
+        // Le nom traduit peut parler du Sim (son nom) et prendre un parametre : la cle les retient tous les deux.
         public static string Moodlet(Sims3.Gameplay.Actors.Sim sim, Sims3.Gameplay.ActorSystems.BuffInstance buff)
         {
             string parameter = buff.BuffNameParameter3, text;
-            string cacheKey = "buff" + (sim.IsFemale ? "F" : "M") + buff.BuffGuid;
-            if (parameter == null && sCache.TryGetValue(cacheKey, out text)) return text;
+            string cacheKey = "buff" + buff.BuffGuid + "s" + sim.SimDescription.SimDescriptionId
+                + (sim.IsFemale ? "F" : "M") + "p" + parameter;
+            if (sCache.TryGetValue(cacheKey, out text)) return text;
             text = Localization.LocalizeString(sim.IsFemale, buff.mBuffName, new object[] { sim, parameter });
             // Texte absent (moodlet mal traduit d'un autre mod) : ne pas montrer la cle.
             if (string.IsNullOrEmpty(text) || text.StartsWith("Gameplay/")) text = "";
-            if (parameter == null) sCache[cacheKey] = text;
+            sCache[cacheKey] = text;
             return text;
         }
 
-        // %1, %2... sont remplaces par les arguments.
+        // %1, %2... sont remplaces par les arguments. Les gabarits sont decoupes une fois : assembler les
+        // morceaux coute une chaine, au lieu d'une par Replace.
+        private static readonly Dictionary<string, string[]> sParts = new Dictionary<string, string[]>();
+
         public static string Get(string key, params string[] args)
         {
-            string text;
-            if (!sCache.TryGetValue(key, out text))
+            string[] parts;
+            if (!sParts.TryGetValue(key, out parts))
             {
-                text = Source(key);
-                if (string.IsNullOrEmpty(text)) text = key;
-                sCache[key] = text;
+                string text;
+                if (!sCache.TryGetValue(key, out text))
+                {
+                    text = Source(key);
+                    if (string.IsNullOrEmpty(text)) text = key;
+                    sCache[key] = text;
+                }
+                sParts[key] = parts = Cut(text);
             }
-            for (int i = 0; i < args.Length; i++) text = text.Replace("%" + (i + 1), args[i] == null ? "" : args[i]);
-            return text;
+            return Join(parts, args);
+        }
+
+        // Decoupe un gabarit : texte, chiffre du trou, texte, chiffre... Les trous sont %1 a %9.
+        private static string[] Cut(string text)
+        {
+            List<string> parts = new List<string>();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == '%' && i + 1 < text.Length && text[i + 1] >= '1' && text[i + 1] <= '9')
+                {
+                    parts.Add(sb.ToString());
+                    sb.Length = 0;
+                    parts.Add(text.Substring(i + 1, 1));
+                    i++;
+                }
+                else sb.Append(c);
+            }
+            parts.Add(sb.ToString());
+            return parts.ToArray();
+        }
+
+        private static string Join(string[] parts, string[] args)
+        {
+            if (parts.Length == 1) return parts[0];
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if ((i & 1) == 0) sb.Append(parts[i]);
+                else
+                {
+                    int hole = parts[i][0] - '1';
+                    if (hole < args.Length) sb.Append(args[hole] == null ? "" : args[hole]);
+                    else sb.Append('%').Append(parts[i]); // pas d'argument pour ce trou : le laisser tel quel
+                }
+            }
+            return sb.ToString();
         }
 
         public static string Effect(Emotion e)

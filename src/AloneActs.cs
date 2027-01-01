@@ -30,16 +30,41 @@ namespace EmotionsTS3
             return Intimacy.Adult(sim) || e != Emotion.Flirty && EmotionResolver.Public(e) == e;
         }
 
+        // Le menu appelle Find pour chaque entree, puis Test encore : la liste tient jusqu'a ce que l'emotion
+        // change, son niveau, la minute de jeu (la nuit tombe, la pluie se met a tomber), ou qu'une activite
+        // soit accomplie (ActionClock.Version).
+        private static readonly List<AloneRule> sFound = new List<AloneRule>();
+        private static ulong sSimId;
+        private static int sEmotion, sLevel, sVersion, sMinute;
+
         public static List<AloneRule> Find(Sim sim)
         {
+            if (sim != null && sim.SimDescription != null && EmotionEngine.CanFeel(sim))
+            {
+                SimState s = Store.Find(sim.SimDescription.SimDescriptionId);
+                int emotion = s == null ? 0 : s.Emotion, level = s == null ? 0 : s.Level;
+                int minute = (int)(EmotionEngine.Now() * 60f);
+                if (sim.SimDescription.SimDescriptionId == sSimId && emotion == sEmotion && level == sLevel
+                    && minute == sMinute && ActionClock.Version == sVersion) return sFound;
+                sFound.Clear();
+                Fill(sim, sFound);
+                sSimId = sim.SimDescription.SimDescriptionId; sEmotion = emotion; sLevel = level; sMinute = minute;
+                sVersion = ActionClock.Version;
+                return sFound;
+            }
             List<AloneRule> all = new List<AloneRule>();
-            if (!Main.kEmotionActions || Store.sDisabled || !EmotionEngine.CanFeel(sim) || sim.IsSleeping) return all;
+            Fill(sim, all);
+            return all;
+        }
+
+        private static void Fill(Sim sim, List<AloneRule> all)
+        {
+            if (!Main.kEmotionActions || Store.sDisabled || !EmotionEngine.CanFeel(sim) || sim.IsSleeping) return;
             ulong id = sim.SimDescription.SimDescriptionId;
             SimState s = Store.Find(id);
-            if (s == null || s.Level == 0 || !Suits(sim, SoloActs.Kind(s))) return all;
+            if (s == null || s.Level == 0 || !Suits(sim, SoloActs.Kind(s))) return;
             foreach (AloneRule r in AloneRules.For(SoloActs.Kind(s), s.Level))
                 if (sClock.Ready(id, r.Id, EmotionEngine.Now()) && Possible(sim, r.Place)) all.Add(r);
-            return all;
         }
 
         public static AloneRule Get(Sim sim, int id) { return Find(sim).Find(delegate(AloneRule r) { return r.Id == id; }); }

@@ -220,7 +220,7 @@ python3 tools/check_strings.py
 Fichiers du dépôt et package compilé :
 
 ```bash
-python3 tools/check_sources.py                              # réglages, classements, textes, version, aucun fichier d'EA
+python3 tools/check_sources.py                              # réglages, classements, textes, version, aucun fichier d'EA (sauf le cri étouffé, voir SCREAM dans check_package.py)
 python3 tools/check_package.py build/EmotionsTS3.package    # après ./build.sh
 ```
 

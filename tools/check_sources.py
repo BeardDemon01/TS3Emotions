@@ -5,7 +5,7 @@ L'historique compte aussi : un fichier d'EA ajoute puis retire resterait telecha
 """
 import contextlib, glob, io, os, re, subprocess, sys
 import xml.etree.ElementTree as ET
-from check_package import own_clip, png_ok, props_errors
+from check_package import own_clip, png_ok, props_errors, scream_ok
 from check_strings import fr
 from make_addon import check as check_addon, emotions, number
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -34,6 +34,7 @@ while at < len(p):
     folder, _, name = names[sha].rpartition('/')
     if folder == 'animations' and name.endswith('.clip') and own_clip(name[:-5], data): continue
     if names[sha] == 'animations/objets.package' and not props_errors(data): continue
+    if names[sha] == 'animations/cri.package' and scream_ok(data): continue   # seule exception, voir check_package.py
     try:
         if '\0' in data.decode('utf-8'): raise ValueError
     except ValueError: errors.append('%s (%s) : ni texte, ni PNG, ni animation ou objet a nous. Les fichiers du jeu n\'ont pas leur place dans le depot, meme dans son historique' % (names[sha], sha[:10]))

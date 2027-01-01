@@ -17,6 +17,10 @@ REFPACK = 0xFFFF
 OBJD, OBJK, VPXY, MODL, DDS = 0x319E4F1D, 0x02DC343F, 0x736884F1, 0x01661233, 0x00B2D882
 SHARED = {0x8EAF13DE, 0x03B4C61D, 0xD382BF57}
 PROPS = {OBJD, OBJK, VPXY, MODL, DDS} | SHARED
+SOUNDS = {0x01A527DB, 0x8070223D}
+# Seule exception a la regle « aucun fichier d'EA », voulue par l'auteur du mod : le cri etouffe, tire d'un son du jeu.
+# L'empreinte ne laisse passer que ce fichier : tout autre son, ou ce cri modifie, demande une nouvelle decision.
+SCREAM = 'ca31be2126ad99942cda403f3de1701c4981e678eb4536253d87c32a281ce1f5'
 LANGUAGES = 23
 
 def read_package(data):
@@ -82,6 +86,8 @@ def props_errors(data):
         if not ok: errors.append('ressource inattendue : %08X-%016X' % (t, i))
     return errors
 
+def scream_ok(data): return hashlib.sha256(data).hexdigest() == SCREAM
+
 def check(data):
     errors = []
     try: resources = read_package(data)
@@ -91,7 +97,7 @@ def check(data):
         if (t, g, i) in seen: errors.append('ressource en double : %08X-%08X-%016X' % (t, g, i))
         seen.add((t, g, i))
         by_type.setdefault(t, {})[i] = d
-    for t in set(by_type) - {SCRIPT, XML, TEXTS, PNG, CLIP} - PROPS: errors.append('type de ressource inattendu : %08X (si c\'est voulu, l\'ajouter a check_package.py)' % t)
+    for t in set(by_type) - {SCRIPT, XML, TEXTS, PNG, CLIP} - PROPS - SOUNDS: errors.append('type de ressource inattendu : %08X (si c\'est voulu, l\'ajouter a check_package.py)' % t)
 
     # Script : notre DLL, et rien d'EA
     scripts = by_type.get(SCRIPT, {})
@@ -147,14 +153,16 @@ def check(data):
         elif not own_clip(n[:-5], clips[i]): errors.append('animation %s illisible, ou pas a nous' % n)
     for i in sorted(clips.keys() - expected): errors.append('animation 0x%016X inconnue de animations/' % i)
 
-    # Objets : exactement ceux de animations/objets.package, a l'identique
-    path, source = os.path.join(folder, 'objets.package'), []
-    if os.path.exists(path):
-        with open(path, 'rb') as f: raw = f.read()
-        errors += ['objets.package, ' + e for e in props_errors(raw)]
-        try: source = read_package(raw)
-        except (ValueError, struct.error): pass   # deja signale
-    if sorted(r for r in resources if r[0] in PROPS) != sorted(source): errors.append('les objets du package ne sont pas ceux de animations/objets.package')
+    # Objets et cri : exactement ceux de animations/, a l'identique
+    for name, types, problems in (('objets.package', PROPS, props_errors),
+                                  ('cri.package', SOUNDS, lambda raw: [] if scream_ok(raw) else ['ce n\'est pas le son autorise'])):
+        path, source = os.path.join(folder, name), []
+        if os.path.exists(path):
+            with open(path, 'rb') as f: raw = f.read()
+            errors += ['%s, %s' % (name, e) for e in problems(raw)]
+            try: source = read_package(raw)
+            except (ValueError, struct.error) as e: errors.append('%s, illisible : %s' % (name, e))
+        if sorted(r for r in resources if r[0] in types) != sorted(source): errors.append('le package ne reprend pas exactement animations/%s' % name)
     return errors, len(resources)
 
 def main(argv):

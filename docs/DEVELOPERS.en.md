@@ -220,7 +220,7 @@ python3 tools/check_strings.py
 Repository files and built package:
 
 ```bash
-python3 tools/check_sources.py                              # settings, tables, texts, version, no EA files
+python3 tools/check_sources.py                              # settings, tables, texts, version, no EA files (except the muffled scream, see SCREAM in check_package.py)
 python3 tools/check_package.py build/EmotionsTS3.package    # after ./build.sh
 ```
 

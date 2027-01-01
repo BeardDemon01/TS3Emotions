@@ -93,3 +93,6 @@ jobs:
       - name: Deuil en étapes
         if: ${{ !cancelled() }}
         run: mcs -out:t8.exe tests/GriefTests.cs src/GriefCore.cs src/EmotionCore.cs && mono t8.exe
+      - name: Groupes de conversation
+        if: ${{ !cancelled() }}
+        run: mcs -out:t9.exe tests/GroupTests.cs src/GroupCore.cs && mono t9.exe

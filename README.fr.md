@@ -128,7 +128,7 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Travail et école (`kWork`), envies du moment (`kWishes`, `kWishReward`), rêves (`kDreamChance`).
 - Changement de trait proposé après des événements répétés (`kEvolution`), rancunes de famille (`kGrudges`).
 - Réactions des autres Sims selon leur caractère (`kNpcReactions`).
-- Frise de vie, plusieurs interactions entre Sims selon leur humeur (`kMoves`), moment d'intimité hors champ pour un adulte sans partenaire (`kPrivateTime`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
+- Frise de vie, plusieurs interactions entre Sims selon leur humeur (`kMoves`), s'asseoir ou manger en groupe quand plusieurs Sims parlent ensemble (`kGroupActions`), moment d'intimité hors champ pour un adulte sans partenaire (`kPrivateTime`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
 - Liens parent-enfant avec des sentiments mêlés, et crise d'adolescence (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
 - Caractère des bambins, enfants et ados en cinq valeurs, et questions posées au parent de temps en temps (`kGrowth`, `kQuestionDays`).
 - Chiens et chats consolent un Sim triste qu'ils aiment, et se cachent quand on crie (`kPets`, demande Animaux & Cie).

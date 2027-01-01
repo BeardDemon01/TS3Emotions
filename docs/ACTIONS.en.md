@@ -168,6 +168,15 @@ When someone dies, each Sim who cared about them grieves at their own pace (`kGr
 
 The exact rules are in [`src/GriefCore.cs`](../src/GriefCore.cs) and [`src/Grief.cs`](../src/Grief.cs).
 
+## Doing things as a group
+When several Sims talk together, click one of them, then **Friendly** (`kGroupActions`). Nothing is saved.
+
+- **Sit as a Group**: everyone goes to free seats close to each other, in the same room, and keeps talking for up to two hours.
+- **Eat as a Group**: everyone takes a portion from the dishes served nearby, then sits at the same table when there is room. Greyed out with no dish served.
+- Not enough seats: the others stay standing nearby. Not enough portions: the others sit with the group without a plate. A message names them.
+- A Sim who is asleep, on duty or busy with something urgent does not come. A Sim you do not control also refuses if they are your Sim's enemy or rival, or are furious.
+- If you cancel before your Sim has settled, those still on their way stop too. After that, cancelling only concerns that Sim.
+
 ## Interactions based on mood
 Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood Pack. None of its text, images or code is used.
 

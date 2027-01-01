@@ -168,6 +168,15 @@ Quand quelqu'un meurt, chaque Sim qui tenait à lui fait son deuil à son rythme
 
 Les règles exactes sont dans [`src/GriefCore.cs`](../src/GriefCore.cs) et [`src/Grief.cs`](../src/Grief.cs).
 
+## Agir en groupe
+Quand plusieurs Sims parlent ensemble, clique sur l'un d'eux, puis **Amical** (`kGroupActions`). Rien n'est gardé dans la sauvegarde.
+
+- **S'asseoir en groupe** : chacun va sur un siège libre proche des autres, dans la même pièce, et la discussion continue jusqu'à deux heures.
+- **Manger en groupe** : chacun prend une part des plats servis autour, puis s'assoit à la même table s'il y a la place. L'action est grisée sans plat servi.
+- Pas assez de sièges : les autres restent debout à côté. Pas assez de parts : les autres s'assoient avec le groupe, sans assiette. Un message donne leurs noms.
+- Un Sim endormi, en service ou pris par une urgence ne vient pas. Un Sim que tu ne diriges pas refuse aussi s'il est l'ennemi ou le rival de ton Sim, ou s'il est furieux.
+- Si tu annules avant que ton Sim soit installé, ceux qui sont encore en chemin s'arrêtent aussi. Ensuite, annuler ne concerne que ce Sim.
+
 ## Interactions selon l'humeur
 Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de Lumpinou. Aucun texte, image ou code n'en est repris.
 

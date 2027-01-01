@@ -93,6 +93,8 @@
     <kNpcReactions value="True" />
     <!-- Interactions entre Sims selon leur humeur -->
     <kMoves value="True" />
+    <!-- S'asseoir ou manger en groupe quand plusieurs Sims parlent ensemble -->
+    <kGroupActions value="True" />
     <!-- Un adulte en manque et sans partenaire peut s'accorder un moment d'intimite, hors champ -->
     <kPrivateTime value="True" />
     <!-- Liens parent-enfant : confiance, rancoeur, culpabilite, et interactions "En famille..." -->

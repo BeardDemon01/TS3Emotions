@@ -27,6 +27,7 @@ namespace EmotionsTS3
             float now = EmotionEngine.Now();
             if (Letters.Consider(sim, state, now)) { state.LastNudge = now; return; }
             if (now - state.LastNudge < kCooldownHours) return;
+            if (Feuds.Spontaneous(sim, state, now)) { state.LastNudge = now; return; }
             if (MemoryTalks.Spontaneous(sim, state, now)) { state.LastNudge = now; return; }
             if (Family.Spontaneous(sim, state)) { state.LastNudge = now; return; }
             if (Care(sim, state)) { state.LastNudge = now; return; }
@@ -57,7 +58,7 @@ namespace EmotionsTS3
             {
                 SimState o = Store.Find(other.SimDescription.SimDescriptionId);
                 Relationship rel = o == null || o.Level < 2 || other.IsSleeping ? null : Relationship.Get(sim, other, false);
-                if (rel == null || rel.LTR.Liking < 30f) continue;
+                if (rel == null || rel.LTR.Liking < 30f || Feuds.Rivals(sim.SimDescription, other.SimDescription)) continue;
                 return RandomUtil.RandomChance(Main.kNudgeChancePerLevel * o.Level) && Moves.PushAutonomous(sim, other, true);
             }
             return false;
@@ -95,7 +96,7 @@ namespace EmotionsTS3
                 Relationship rel = Relationship.Get(sim, other, false);
                 if (rel == null) continue; // ne se connaissent pas
                 float score = rel.LTR.Liking / 10f + Memories.Bias(state, other.SimDescription.SimDescriptionId, now);
-                if (score > best) { best = score; liked = other; }
+                if (score > best && !Feuds.Rivals(sim.SimDescription, other.SimDescription)) { best = score; liked = other; }
                 if (score < worst) { worst = score; disliked = other; }
             }
 

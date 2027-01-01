@@ -242,6 +242,30 @@ Clique sur un autre Sim. Le menu « Souvenirs... » n'apparaît que si ton Sim a
 - L'autre Sim peut mal réagir : l'amitié augmente les chances, la rancune réduit celles des excuses.
 - Un même souvenir se rouvre au plus une fois par jour et trois fois en tout. Les bons souvenirs, tous les trois jours, sans autre limite.
 
+## Rivalités et trêves
+Réglages : `kFeuds`, et `kPeaceGiftCost` pour le prix du cadeau.
+
+**Devenir rivaux.** Les disputes, bagarres et trahisons entre deux Sims s'additionnent, et s'effacent quand tout reste calme. Plusieurs piques de suite comptent pour une seule dispute. Deux bagarres, ou une dispute par jour pendant environ six jours, en font des rivaux, tant que leurs souvenirs gardent de la rancune. De bons amis (relation de 40 ou plus) passent l'éponge. Un parent et son enfant ou son ado ont [leur propre lien](#parents-enfants-et-crise-dadolescence), et un couple ne devient jamais rival.
+
+**Être rivaux.** Dans la même pièce, les deux sont tendus, ou en colère s'ils sont soupe au lait, grincheux ou méchants. D'eux-mêmes, ils changent de pièce, se provoquent parfois, et ne se choisissent plus pour les gestes amicaux du mod. Les discussions amicales du jeu restent possibles. Clique sur la plaque du Sim pour voir ses rivaux.
+
+**Faire la paix.** Clique sur le rival. Les gestes sont dans les catégories Amical et Méchant du jeu.
+
+| Geste | Quand | S'il est accepté |
+|---|---|---|
+| Proposer une trêve | Rivaux | Trêve |
+| Présenter de vraies excuses | Rivaux | Trêve, et les mauvais souvenirs s'effacent de moitié |
+| Offrir un cadeau de paix (50 §) | Rivaux, à partir de jeune adulte | Trêve. Les meilleures chances des trois, mais l'argent est dépensé dans tous les cas |
+| Enterrer la hache de guerre | Pendant une trêve | La rivalité finit tout de suite, et les deux sont soulagés |
+| Provoquer | Rivaux, à partir d'ado | Défoule un peu, et met l'autre en colère |
+
+- Une trêve met fin à la rivalité après trois jours sans dispute. Une seule dispute la rompt, et la suivante est plus dure à obtenir.
+- Attendre quelques jours, des excuses ordinaires et la bonne humeur de l'autre aident. La colère et les rancunes fraîches compliquent tout.
+- Après un geste, le même Sim attend 12 heures avant d'en tenter un autre envers ce rival.
+- Les Sims gentils font parfois le premier pas d'eux-mêmes. Dans le reste de la ville, une rivalité peut s'éteindre après dix jours de calme. Dans ton foyer, il faut un geste.
+
+Les règles exactes sont dans [`src/FeudCore.cs`](../src/FeudCore.cs).
+
 ## Interactions sur les attirances
 Clique sur un autre Sim. Le menu « Attirances... » n'apparaît qu'entre jeunes adultes et plus, et seulement s'il y a quelque chose à dire (`kTasteTalks`).
 

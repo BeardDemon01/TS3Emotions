@@ -88,6 +88,34 @@ namespace EmotionsTS3
         public FamilyBond() { }
     }
 
+    // Ce qu'il y a entre deux Sims qui se disputent (Feuds.cs). Ecrit a l'identique chez les deux, sauf LastTry.
+    [Persistable]
+    public class Feud
+    {
+        public ulong OtherId;
+        public string OtherName;
+        public int Stage;               // FeudStage, 0 = seulement des disputes
+        public float Clashes, LastWorth, Eased;
+        public int Broken;              // treves rompues
+        public float Since, LastClash, Touched;
+        public float LastTry;           // dernier geste de ce Sim envers l'autre, 0 = jamais
+        public Feud() { }
+
+        public void Take(Feud f)
+        {
+            Stage = f.Stage; Clashes = f.Clashes; LastWorth = f.LastWorth; Eased = f.Eased;
+            Broken = f.Broken; Since = f.Since; LastClash = f.LastClash; Touched = f.Touched;
+        }
+
+        public void Shift(float gap)
+        {
+            Since = SimState.Moved(Since, gap);
+            LastClash = SimState.Moved(LastClash, gap);
+            LastTry = SimState.Moved(LastTry, gap);
+            Touched += gap;
+        }
+    }
+
     // Une ligne de la frise de vie.
     [Persistable]
     public class LifeEntry
@@ -212,6 +240,12 @@ namespace EmotionsTS3
         public int ReadCause, ReadChoice;
         public string ReadSocial;
         public float ReadUntil;
+        // Rivalites et treves (Feuds.cs)
+        public List<Feud> Feuds = new List<Feud>();
+        public string FeudSocial;       // interaction en attente
+        public ulong FeudTarget;
+        public int FeudRule;
+        public float FeudUntil;
 
         public SimState() { }
 
@@ -232,6 +266,9 @@ namespace EmotionsTS3
             LastDoubtTalk += gap; LastRecall += gap; LastNight += gap;
             MoveUntil += gap; TalkHour += gap; TalkUntil += gap; TasteUntil += gap;
             FamilyUntil += gap; ReadUntil += gap;
+            FamilyUntil += gap;
+            FeudUntil += gap;
+            foreach (Feud f in Feuds) f.Shift(gap);
             // Ici, 0 ou moins veut dire "jamais".
             foreach (FamilyBond b in Bonds) b.LastCare = Moved(b.LastCare, gap);
             LastQuestion = Moved(LastQuestion, gap);
@@ -262,6 +299,7 @@ namespace EmotionsTS3
             if (KnownTastes == null) KnownTastes = new List<ulong>();
             if (KnownOrientation == null) KnownOrientation = new List<ulong>();
             if (Bonds == null) Bonds = new List<FamilyBond>();
+            if (Feuds == null) Feuds = new List<Feud>();
             if (Growth == null) Growth = new List<float>();
             while (Growth.Count < GrowthRules.Count) Growth.Add(0f);
             if (Asked == null) Asked = new List<int>();

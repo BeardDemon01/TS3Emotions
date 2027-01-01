@@ -100,6 +100,9 @@
     <!-- Crise d'adolescence, et chance de depart (en % par jour, avant les liens et le caractere) -->
     <kTeenCrisis value="True" />
     <kCrisisChance value="12" />
+    <!-- Rivalites et treves entre Sims qui se disputent sans cesse, et prix du cadeau de paix -->
+    <kFeuds value="True" />
+    <kPeaceGiftCost value="50" />
     <!-- Caractere des bambins, enfants et ados : manieres, responsabilite, empathie, maitrise de soi, conflits -->
     <kGrowth value="True" />
     <!-- Questions posees au parent : une tous les tant de jours environ, pour tout le foyer (0 = aucune) -->

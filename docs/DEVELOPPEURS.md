@@ -216,6 +216,7 @@ mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs src/ClimateCore.cs && mono t.ex
 mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
 mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/AloneCore.cs src/EmotionCore.cs && mono t3.exe
 mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
+mcs -out:t7.exe tests/FeudTests.cs src/FeudCore.cs src/MoveCore.cs src/EmotionCore.cs && mono t7.exe
 python3 tools/check_strings.py
 ```
 
@@ -230,6 +231,7 @@ Banc d'essai : `tests/banc` exécute le mod avec les vraies classes du jeu, sans
 
 ```bash
 tests/banc/lancer.sh regles                            # le comportement du mod
+tests/banc/lancer.sh rivaux                            # les rivalités, de la dispute à la paix
 tests/banc/lancer.sh sauvegardes                       # une partie de chaque release se recharge
 BASE=origin/main tests/banc/lancer.sh extremes         # cas absurdes : temps et mémoire comparés à main
 ```

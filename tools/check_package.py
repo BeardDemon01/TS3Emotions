@@ -13,6 +13,10 @@ sys.path.append(os.path.join(ROOT, 'outil-animations', 'ts3renderer'))
 from engine.pkg import refpack
 SCRIPT, TEXTS, PNG, CLIP = 0x073FAA07, 0x220557DA, 0x2F7D0004, 0x6B20C4F3
 REFPACK = 0xFFFF
+# Objets tenus en main (animations/objets.package) : definition, script, modele, formes, images, puis squelette, lumiere et emprise communs.
+OBJD, OBJK, VPXY, MODL, DDS = 0x319E4F1D, 0x02DC343F, 0x736884F1, 0x01661233, 0x00B2D882
+SHARED = {0x8EAF13DE, 0x03B4C61D, 0xD382BF57}
+PROPS = {OBJD, OBJK, VPXY, MODL, DDS} | SHARED
 LANGUAGES = 23
 
 def read_package(data):
@@ -60,6 +64,24 @@ def own_clip(name, d):
     """Nos animations s'appellent a_EmotionsTS3_..., dans le fichier comme dans le clip : celles du jeu gardent leur propre nom."""
     return name.startswith('a_EmotionsTS3_') and clip_name(d) == name
 
+def props_errors(data):
+    """Un package d'objets a nous : chaque identifiant vient d'un nom EmotionsTS3_Prop... Une ressource copiee du jeu garderait le sien."""
+    try: resources = read_package(data)
+    except (ValueError, struct.error) as e: return ['illisible : %s' % e]
+    errors, known = [], set()
+    for t, _, i, d in resources:
+        if t != OBJD: continue
+        name = d[17:17 + d[16]].decode('utf-16-be', 'replace')
+        if not name.startswith('EmotionsTS3_Prop') or fnv64(name) != i: errors.append('objet 0x%016X : pas a nous (%s)' % (i, name))
+        else: known.add(i)
+    shapes = [d for t, _, i, d in resources if t == MODL and i in known]
+    for t, _, i, _ in resources:
+        if t == DDS: ok = any(struct.pack('<QII', i, DDS, 0) in d for d in shapes)   # une image sert a une de nos formes
+        elif t in SHARED: ok = i == fnv64('EmotionsTS3_PropShared')
+        else: ok = t in PROPS and i in known
+        if not ok: errors.append('ressource inattendue : %08X-%016X' % (t, i))
+    return errors
+
 def check(data):
     errors = []
     try: resources = read_package(data)
@@ -69,7 +91,7 @@ def check(data):
         if (t, g, i) in seen: errors.append('ressource en double : %08X-%08X-%016X' % (t, g, i))
         seen.add((t, g, i))
         by_type.setdefault(t, {})[i] = d
-    for t in set(by_type) - {SCRIPT, XML, TEXTS, PNG, CLIP}: errors.append('type de ressource inattendu : %08X (si c\'est voulu, l\'ajouter a check_package.py)' % t)
+    for t in set(by_type) - {SCRIPT, XML, TEXTS, PNG, CLIP} - PROPS: errors.append('type de ressource inattendu : %08X (si c\'est voulu, l\'ajouter a check_package.py)' % t)
 
     # Script : notre DLL, et rien d'EA
     scripts = by_type.get(SCRIPT, {})
@@ -124,6 +146,15 @@ def check(data):
         if i not in clips: errors.append('animation %s absente' % n)
         elif not own_clip(n[:-5], clips[i]): errors.append('animation %s illisible, ou pas a nous' % n)
     for i in sorted(clips.keys() - expected): errors.append('animation 0x%016X inconnue de animations/' % i)
+
+    # Objets : exactement ceux de animations/objets.package, a l'identique
+    path, source = os.path.join(folder, 'objets.package'), []
+    if os.path.exists(path):
+        with open(path, 'rb') as f: raw = f.read()
+        errors += ['objets.package, ' + e for e in props_errors(raw)]
+        try: source = read_package(raw)
+        except (ValueError, struct.error): pass   # deja signale
+    if sorted(r for r in resources if r[0] in PROPS) != sorted(source): errors.append('les objets du package ne sont pas ceux de animations/objets.package')
     return errors, len(resources)
 
 def main(argv):

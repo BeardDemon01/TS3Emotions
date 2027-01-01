@@ -1,0 +1,25 @@
+name: Cas extrêmes, en grand
+# Les mêmes cas absurdes que sur les pull requests, trois fois plus gros, comparés à la dernière release. Ne publie rien.
+on:
+  schedule:
+    - cron: '17 4 * * 1' # le lundi, sur main
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extremes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Installer Mono
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mono-mcs mono-runtime libmono-cecil-private-cil
+      - name: Télécharger les DLL du jeu
+        run: python3 tools/fetch_dlls.py "$RUNNER_TEMP/dll"
+      - name: Comparer avec la dernière release
+        env:
+          TAILLE: 3
+        run: BASE=$(git tag -l 'v*' | sort -V | tail -1) tests/banc/lancer.sh extremes "$RUNNER_TEMP/dll"

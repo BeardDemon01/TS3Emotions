@@ -1,0 +1,82 @@
+name: Outil d'animations
+# Compile l'outil des animations pour Windows et Linux, et l'essaie sur des jeux inventés (aucun fichier d'EA).
+# Sur main, après le workflow Package : le joint à la release de la version en cours s'il n'y est pas encore.
+on:
+  pull_request:
+    paths: [outil-animations/**, icons/emotionsts3_1_2.png, .github/workflows/outil.yml]
+  workflow_run:
+    workflows: [Package]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: outil-${{ github.event_name == 'pull_request' && github.ref || 'releases' }}
+jobs:
+  build:
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request') }}
+    strategy:
+      matrix:
+        include:
+          - { os: windows-2025, file: EmotionsTS3-Animations.exe }
+          - { os: ubuntu-22.04, file: EmotionsTS3-Animations-Linux }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install pyinstaller==6.22.3 numpy==2.3.5 pillow==12.0.0
+      - name: Compiler
+        run: >
+          pyinstaller --onefile --console --hide-console hide-early --name ${{ matrix.file }} --paths outil-animations/ts3renderer
+          --icon icons/emotionsts3_1_2.png --exclude-module PIL
+          --add-data icons/emotionsts3_1_2.png:. --add-data outil-animations/ts3renderer/LICENSE:licences/TS3Renderer
+          outil-animations/emotions_animations.py
+      - name: Essayer
+        shell: bash
+        env:
+          EMOTIONS_ESSAI: 1
+          EMOTIONS_IMAGE: fenetre.png
+          EMOTIONS_ATTENTE: 4.5
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} python outil-animations/essai.py dist/${{ matrix.file }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: fenetre-${{ runner.os }}
+          path: fenetre.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/${{ matrix.file }}
+          archive: false
+          if-no-files-found: error
+  release:
+    needs: build
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: outil
+          merge-multiple: true
+      - name: Joindre à la release
+        run: |
+          tag=v$(sed -n 's/.*const string Version = "\([0-9.]*\)".*/\1/p' src/Log.cs)
+          assets=$(gh release view "$tag" --json assets --jq '.assets[].name') || { echo "::warning::Pas de release $tag."; exit 0; }
+          find outil -type f -name 'EmotionsTS3-Animations*' | while read -r f; do
+            if ! grep -qxF "$(basename "$f")" <<< "$assets"; then gh release upload "$tag" "$f"; fi
+          done

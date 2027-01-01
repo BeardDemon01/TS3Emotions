@@ -6,6 +6,8 @@ import dossiers, travail
 from travail import Stop, text
 BACK, INK, SOFT, ACCENT, BAD, LINE = '#ffffff', '#22302a', '#5f6f67', '#2f8f57', '#b3372f', '#dfe6e2'
 
+HOME = os.path.join(os.path.expanduser('~'), 'EmotionsTS3')                      # sans dossier Mods connu
+
 
 class Cancelled(Exception): pass
 
@@ -55,8 +57,8 @@ class Window:
     def search(self):
         try:
             three, four = dossiers.find_game(3), dossiers.find_game(4)
-            self.news.put(('found', three, four, dossiers.find_mods(three or '') or os.path.join(os.path.expanduser('~'), 'EmotionsTS3')))
-        except Exception: self.news.put(('found', None, None, os.path.expanduser('~')))
+            self.news.put(('found', three, four, dossiers.find_mods(three or '') or HOME))
+        except Exception: self.news.put(('found', None, None, HOME))
 
     def work(self, *job):
         def step(what, done, total):
@@ -110,7 +112,12 @@ class Window:
 
     def browse(self, key):
         path = filedialog.askdirectory(parent=self.root, title=text(key), initialdir=self.paths[key].get() or os.path.expanduser('~'), mustexist=key != 'folder')
-        if path: self.paths[key].set(os.path.normpath(path)); self.entries[key].xview_moveto(1)
+        if not path: return
+        self.paths[key].set(os.path.normpath(path))
+        root = self.roots()[0] if key == 'step3' else None
+        if root and self.paths['folder'].get() == HOME:                          # le dossier Mods est souvent a cote du jeu
+            self.paths['folder'].set(dossiers.find_mods(root) or HOME); self.entries['folder'].xview_moveto(1)
+        self.entries[key].xview_moveto(1)
 
     def press(self):
         if self.busy: self.stop.set(); self.go.configure(state='disabled'); return

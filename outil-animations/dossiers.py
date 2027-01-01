@@ -42,7 +42,8 @@ def steam_libraries():
         out.append(os.path.join(r, 'steamapps'))
         try:
             with open(os.path.join(r, 'steamapps', 'libraryfolders.vdf'), encoding='utf-8', errors='replace') as f:
-                out += [os.path.join(p.replace('\\\\', '\\'), 'steamapps') for p in re.findall(r'"path"\s+"([^"]+)"', f.read())]
+                for p in re.findall(r'"path"\s+"([^"]+)"', f.read()):
+                    p = p.replace('\\\\', '\\'); out += [os.path.join(p, 'steamapps'), p]
         except OSError: pass
     return out
 

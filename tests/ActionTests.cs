@@ -28,6 +28,26 @@ static class ActionTests {
     Ok(useful, "chaque activite donne ou apaise quelque chose, sans se contredire");
     Ok(minors, "aucune activite ne donne une emotion d'adulte");
 
+    // Interactions entre Sims selon l'humeur.
+    bool enough = true, kind = true, safe = true; var ids = new HashSet<int>();
+    foreach (Emotion e in Enum.GetValues(typeof(Emotion))) {
+      if (e == Emotion.Fine) continue;
+      if (MoveRules.For(e, 1).Count < 1 || MoveRules.For(e, 3).Count < 2) enough = false;
+    }
+    foreach (MoveRule r in MoveRules.All) {
+      if (!ids.Add(r.Id) || r.Basic || MoveRules.Of(r.Id) != r || r.Socials.Length == 0) kind = false;
+      if (r.Tone != MoveTone.Heat && (Adult(r.Gives) || Adult(r.Hurts) || r.Gives == Emotion.Flirty)) safe = false;
+      if (r.Tone == MoveTone.Comfort && Adult(r.Mood)) safe = false;
+    }
+    Ok(enough, "interactions : au moins deux de plus pour chacune des 20 emotions, la premiere des le niveau 1");
+    Ok(kind, "interactions : numeros uniques, avec un geste du jeu");
+    Ok(safe, "interactions : rien d'adulte ni de seducteur hors du ton romantique");
+    Ok(MoveRules.Chance(MoveTone.Share, 50, Emotion.Happy, 0) > MoveRules.Chance(MoveTone.Share, 50, Emotion.Angry, 0) && MoveRules.Chance(MoveTone.Open, 80, Emotion.Fine, 0) > MoveRules.Chance(MoveTone.Open, -20, Emotion.Fine, 0)
+      && MoveRules.Chance(MoveTone.Tease, -100, Emotion.Angry, -50) == 10f, "interactions : l'humeur de l'autre et la relation comptent");
+    bool innocent = true;
+    foreach (TeenRule r in ActionRules.Teens) { if (Adult(r.Gives) || r.Gives == Emotion.Flirty) innocent = false; foreach (Emotion e in r.Moods) if (Adult(e)) innocent = false; }
+    Ok(innocent, "ados : aucune action liee a une emotion d'adulte");
+
     // Une action qui prolonge une emotion ne doit pas suffire a l'entretenir indefiniment.
     var s = new ResolverSettings(); bool fades = true;
     foreach (Emotion e in Enum.GetValues(typeof(Emotion))) {

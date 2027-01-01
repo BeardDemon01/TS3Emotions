@@ -8,7 +8,7 @@ Deux façons d'agir sur les émotions, ajoutées dans la 0.8.0. Une émotion ajo
 Clique sur ton propre Sim. Le menu porte le nom de l'émotion en cours, par exemple « Tristesse... ».
 
 - Le menu n'apparaît pas si l'émotion est trop faible, ou si l'action a servi il y a moins de 12 heures.
-- Sur un autre Sim, à partir du niveau 2, le même menu propose ce que l'émotion permet de faire avec lui (`kMoves`).
+- Sur un autre Sim, le même menu propose [ce que l'émotion permet de faire avec lui](#interactions-selon-lhumeur).
 - Un Sim qui n'a personne vers qui aller peut aussi la faire de lui-même.
 - Réglage : `kEmotionActions`.
 
@@ -25,7 +25,7 @@ Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'aut
 | Joyeux | Savourer l'instant | La prolonge, libère un peu ce qui est refoulé |
 | Confiant | Bomber le torse | La prolonge |
 | Énergique | Se défouler sur place | La prolonge, donne de l'énergie à la pièce, libère ce qui est refoulé |
-| Séducteur | Prendre la pose | Donne confiance |
+| Séducteur (jeunes adultes et plus) | Prendre la pose | Donne confiance |
 | Concentré | Se concentrer à fond | La prolonge |
 | Inspiré | Creuser une idée | La prolonge |
 | Enjoué | Faire le pitre | La prolonge, égaie la pièce |
@@ -42,6 +42,54 @@ Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'aut
 | Jalousie | Se faire une raison | L'apaise et calme le doute, mais refoule un peu |
 | Manque | Penser à autre chose | L'apaise, mais refoule un peu |
 | Comblé | Se prélasser | La prolonge et réchauffe l'ambiance du foyer |
+
+### En plus, pour certains Sims
+- **Ados seulement :** « Rêvasser à son béguin », « Écrire dans son journal » et « Écouter de la musique pour se calmer », selon l'émotion.
+- **Jeunes adultes et plus seulement :** « S'accorder un moment d'intimité », pour un Sim en manque (ou en proie au désir) et sans partenaire. Il doit être chez lui, avec un lit libre dans une pièce vide. Tout se passe hors champ, pendant 40 minutes. Le manque et la pression retombent, mais si quelqu'un entre, c'est la gêne (`kPrivateTime`).
+
+## Interactions selon l'humeur
+Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de Lumpinou. Aucun texte, image ou code n'en est repris.
+
+| Émotion de ton Sim | D'origine (niveau 2) | Dès le niveau 1 | Niveau 2 |
+|---|---|---|---|
+| Joyeux | Partager sa joie | Remercier d'être là | Raconter une bonne nouvelle |
+| Confiant | Donner confiance | Raconter ses exploits | Encourager à se lancer |
+| Énergique | Motiver | Lancer un défi | Communiquer son enthousiasme |
+| Séducteur | Lancer un regard brûlant | Complimenter avec charme | Plaisanter avec un clin d'œil |
+| Concentré | - | Débattre d'une idée | Donner un conseil avisé |
+| Inspiré | Partager une idée folle | Demander un avis sur une idée | Improviser une histoire |
+| Enjoué | Déclencher un fou rire | Taquiner gentiment | Faire une blague douteuse |
+| En colère | Vider son sac | Râler contre tout | Provoquer |
+| Ennuyé | - | Se plaindre de l'ennui | Réclamer les derniers potins |
+| Étourdi | - | Raconter n'importe quoi | Demander ce qui se passe |
+| Gêné | Avouer sa gêne | En rire ensemble | Changer de sujet |
+| Triste | Pleurer sur son épaule | Parler de ce qui ne va pas | Demander un câlin |
+| Effrayé | Se faire rassurer | Avouer ses inquiétudes | Demander de rester à ses côtés |
+| Tendu | Confier son stress | Se plaindre de sa journée | Demander conseil |
+| Mal à l'aise | - | Se plaindre de son inconfort | Demander un coup de main |
+| Désir | Murmurer une envie coquine | Admirer son charme | Proposer un moment à deux |
+| Amour | Déclarer sa flamme | Dire « je t'aime » | Rêver de l'avenir ensemble |
+| Jalousie | Demander des comptes | Demander à se faire rassurer | Faire une remarque amère |
+| Manque | Avouer son désir | Demander de la tendresse | Laisser deviner son envie |
+| Comblé | Se blottir tendrement | Remercier tendrement | Partager un secret complice |
+
+Si l'autre Sim va mal et que les deux se connaissent, une interaction apparaît directement, sans sous-menu :
+
+| Émotion de l'autre | Interaction |
+|---|---|
+| En colère | Calmer Paul |
+| Ennuyé | Distraire Paul |
+| Étourdi | Aider Paul à reprendre ses esprits |
+| Gêné | Mettre Paul à l'aise |
+| Triste | Consoler Paul |
+| Effrayé | Rassurer Paul |
+| Tendu | Aider Paul à décompresser |
+| Mal à l'aise | Prendre soin de Paul |
+
+- L'autre peut bien ou mal le prendre, selon votre relation, son humeur et son caractère. Un Sim en colère apprécie rarement une blague. Sa réaction change ses émotions, celles de ton Sim et la relation.
+- La même interaction avec le même Sim revient au bout de 4 heures.
+- Les interactions romantiques restent entre adultes, et respectent l'orientation et les liens de famille. Celles de la jalousie visent le partenaire.
+- Les Sims le font aussi d'eux-mêmes, si le libre arbitre le permet.
 
 ## Interactions liées aux souvenirs
 Clique sur un autre Sim. Le menu « Souvenirs... » n'apparaît que si ton Sim a un souvenir à partager avec lui, et montre trois interactions au plus, les plus graves d'abord (`kMemoryTalks`, 0 pour les couper).

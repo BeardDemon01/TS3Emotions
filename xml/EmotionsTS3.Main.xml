@@ -81,8 +81,10 @@
     <kEvolution value="True" />
     <!-- Les Sims non diriges reagissent selon leur caractere -->
     <kNpcReactions value="True" />
-    <!-- Interactions propres a chaque emotion forte -->
+    <!-- Interactions entre Sims selon leur humeur -->
     <kMoves value="True" />
+    <!-- Un adulte en manque et sans partenaire peut s'accorder un moment d'intimite, hors champ -->
+    <kPrivateTime value="True" />
     <!-- Souvenirs gardes par un Sim non joue -->
     <kMaxTownMemories value="8" />
     <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->

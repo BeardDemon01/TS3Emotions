@@ -187,6 +187,7 @@ namespace EmotionsTS3
             Emotion e = Kind(state);
             SoloRule rule = ActionRules.Solo(e);
             if (rule == null || EmotionResolver.Public(e) != e && !Intimacy.Adult(sim)) return false;
+            if (e == Emotion.Flirty && !Intimacy.Adult(sim)) return false; // un ado reve plutot a son beguin (TeenActs)
             return state.Level >= rule.MinLevel && sClock.Ready(id, (int)e, EmotionEngine.Now());
         }
 

@@ -55,6 +55,7 @@ namespace EmotionsTS3
         [Tunable] public static bool kEvolution = true;
         [Tunable] public static bool kNpcReactions = true;
         [Tunable] public static bool kMoves = true;
+        [Tunable] public static bool kPrivateTime = true;
         [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kTasteTalks = true;
         [Tunable] public static bool kCasButton = true;
@@ -120,13 +121,19 @@ namespace EmotionsTS3
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
+                Moves.Reset(); TeenActs.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
                 int count = EmotionMap.Load();
-                foreach (Sim sim in LotManager.Actors) EmotionMenu.AddTo(sim);
+                foreach (Sim sim in LotManager.Actors)
+                {
+                    EmotionMenu.AddTo(sim);
+                    SimState hidden = sim.SimDescription == null ? null : Store.Find(sim.SimDescription.SimDescriptionId);
+                    if (hidden != null) PrivateTime.Return(sim, hidden);
+                }
                 EventTracker.AddListener(EventTypeId.kSimInstantiated, new ProcessEventDelegate(OnSimInstantiated));
                 EventTracker.AddListener(EventTypeId.kGotBuff, new ProcessEventDelegate(OnGotBuff));
                 Later.Listen(EventTypeId.kRecievedMeanSocial, new ProcessEventDelegate(OnMeanSocial));
@@ -181,6 +188,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
+            Moves.Reset(); TeenActs.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -377,7 +385,11 @@ namespace EmotionsTS3
                     sTalkHour = EmotionEngine.Now();
                 }
                 bool tasted = !talked && !social.WasRecipient && EmotionEngine.CanFeel(other) && TasteTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
-                if (!social.WasAccepted) return ListenerAction.Keep;
+                if (!social.WasAccepted)
+                {
+                    if (!social.WasRecipient && EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, false);
+                    return ListenerAction.Keep;
+                }
 
                 if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
                 {
@@ -398,7 +410,7 @@ namespace EmotionsTS3
                 if (social.WasRecipient) ActionEffects.OnReceived(sim, other, social.SocialName);
                 if (!social.WasRecipient)
                 {
-                    Moves.OnSocial(sim, state, other, social.SocialName);
+                    if (EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, true);
                     if (Intimacy.IsAmorous(social.SocialName))
                     {
                         Intimacy.NoticeFlirt(sim, other);

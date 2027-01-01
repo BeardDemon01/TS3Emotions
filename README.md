@@ -121,7 +121,7 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - Work and school (`kWork`), passing wishes (`kWishes`, `kWishReward`), dreams (`kDreamChance`).
 - An offer to change a trait after repeated events (`kEvolution`), and family grudges (`kGrudges`).
 - Other Sims react according to their personality (`kNpcReactions`).
-- A life timeline, interactions specific to each emotion (`kMoves`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- A life timeline, several interactions between Sims based on their mood (`kMoves`), off-screen private time for an adult without a partner (`kPrivateTime`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions

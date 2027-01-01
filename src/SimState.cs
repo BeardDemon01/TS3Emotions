@@ -146,12 +146,14 @@ namespace EmotionsTS3
         public ulong MoveTarget;        // interaction d'emotion en attente
         public string MoveSocial;
         public int MoveEmotion;
+        public int MoveRule;            // MoveRule.Id, 0 = interaction d'origine de MoveEmotion
         public float MoveUntil;
         public List<MemoryEntry> Moments = new List<MemoryEntry>(); // moments du livre dont on peut parler
         public string TalkSocial;       // conversation sur un souvenir en attente
         public ulong TalkTarget;
         public int TalkKind, TalkMode;
         public float TalkHour, TalkUntil;
+        public bool OutOfSight;         // moment d'intimite en cours : le Sim est invisible
         public float LastRecall;        // dernier souvenir revenu de lui-meme
         public List<ulong> Triggers = new List<ulong>(); // moodlets presents qui ont deja laisse leur souvenir
         // Attirances. Les gouts sont ecrits avec 1 de plus : 0 = rien.

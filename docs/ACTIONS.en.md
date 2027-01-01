@@ -8,7 +8,7 @@ Two ways to act on emotions, added in 0.8.0. Emotions added by other mods follow
 Click your own Sim. The menu is named after the current emotion, such as "Sadness...".
 
 - The menu does not appear if the emotion is too weak, or if the action was used less than 12 hours ago.
-- On another Sim, from level 2, the same menu offers what the emotion lets you do with them (`kMoves`).
+- On another Sim, the same menu offers [what the emotion lets you do with them](#interactions-based-on-mood).
 - A Sim with nobody to turn to may also do it on their own.
 - Setting: `kEmotionActions`.
 
@@ -25,7 +25,7 @@ By default the Sim plays one of the game's gestures. A separate package can supp
 | Happy | Savor the Moment | Prolongs it, releases some bottled-up feelings |
 | Confident | Stand Tall | Prolongs it |
 | Energized | Burn Off Energy | Prolongs it, energizes the room, releases bottled-up feelings |
-| Flirty | Strike a Pose | Gives confidence |
+| Flirty (young adults and older) | Strike a Pose | Gives confidence |
 | Focused | Focus Hard | Prolongs it |
 | Inspired | Chase an Idea | Prolongs it |
 | Playful | Clown Around | Prolongs it, makes the room playful |
@@ -42,6 +42,54 @@ By default the Sim plays one of the game's gestures. A separate package can supp
 | Jealous | Talk Yourself Down | Soothes it and eases the doubt, but bottles up some feelings |
 | Craving | Think of Something Else | Soothes it, but bottles up some feelings |
 | Fulfilled | Bask in the Glow | Prolongs it and warms the mood at home |
+
+### Extra actions for some Sims
+- **Teens only:** "Daydream About a Crush", "Write in a Diary" and "Listen to Music to Calm Down", depending on the emotion.
+- **Young adults and older only:** "Take Some Private Time", for a Sim with a craving (or feeling desire) and no partner. They must be at home, with a free bed in an empty room. Everything happens off screen, for 40 minutes. The craving and the pressure drop, but if someone walks in, embarrassment follows (`kPrivateTime`).
+
+## Interactions based on mood
+Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood Pack. None of its text, images or code is used.
+
+| Your Sim's emotion | Original (level 2) | From level 1 | Level 2 |
+|---|---|---|---|
+| Happy | Share the Joy | Thank for Being There | Share Good News |
+| Confident | Boost Confidence | Recount Past Triumphs | Encourage to Go for It |
+| Energized | Motivate | Issue a Challenge | Spread Enthusiasm |
+| Flirty | Give a Smoldering Look | Pay a Charming Compliment | Joke with a Wink |
+| Focused | - | Debate an Idea | Give Sound Advice |
+| Inspired | Share a Wild Idea | Ask for Thoughts on an Idea | Improvise a Story |
+| Playful | Set Off a Laughing Fit | Tease Gently | Tell a Risky Joke |
+| Angry | Let It All Out | Rant About Everything | Provoke |
+| Bored | - | Complain About Being Bored | Ask for the Latest Gossip |
+| Dazed | - | Talk Nonsense | Ask What's Going On |
+| Embarrassed | Admit Embarrassment | Laugh About It Together | Change the Subject |
+| Sad | Cry on Their Shoulder | Talk About What's Wrong | Ask for a Hug |
+| Scared | Seek Comfort | Admit Worries | Ask to Stay Close |
+| Tense | Share the Stress | Complain About the Day | Ask for Advice |
+| Uncomfortable | - | Complain About Discomfort | Ask for a Hand |
+| Desire | Whisper Something Naughty | Admire Their Charm | Suggest Time Alone Together |
+| In love | Declare Undying Love | Say "I Love You" | Dream of a Future Together |
+| Jealous | Demand Answers | Ask for Reassurance | Make a Bitter Remark |
+| Craving | Admit the Craving | Ask for Tenderness | Drop a Hint |
+| Fulfilled | Snuggle Up | Give Tender Thanks | Share a Private Joke |
+
+If the other Sim is feeling bad and the two know each other, one interaction appears directly, without a submenu:
+
+| The other Sim's emotion | Interaction |
+|---|---|
+| Angry | Calm Paul Down |
+| Bored | Entertain Paul |
+| Dazed | Help Paul Snap Out of It |
+| Embarrassed | Put Paul at Ease |
+| Sad | Console Paul |
+| Scared | Reassure Paul |
+| Tense | Help Paul Unwind |
+| Uncomfortable | Take Care of Paul |
+
+- The other Sim may take it well or badly, depending on your relationship, their mood and their personality. An angry Sim rarely enjoys a joke. Their reaction changes their emotions, your Sim's, and the relationship.
+- The same interaction with the same Sim comes back after 4 hours.
+- Romantic interactions stay between adults, and respect orientation and family ties. Those for jealousy target the partner.
+- Sims also do this on their own, if free will allows it.
 
 ## Interactions tied to memories
 Click another Sim. The "Memories..." menu only appears if your Sim has a memory to share with them, and shows at most three interactions, the most serious first (`kMemoryTalks`, 0 to turn them off).

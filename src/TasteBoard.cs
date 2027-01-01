@@ -331,13 +331,13 @@ namespace EmotionsTS3
                 sCas = InCas;
                 sRoot = Frame(sCas ? UICategory.CAS : UICategory.NewHUD, "emotionsts3_panel", kWidth, kHeight, out sLayout);
                 if (sRoot == null) { Close(); return false; }
-                Text title = TasteBoard.Style(EmotionHud.Create(sRoot), false);
+                Text title = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
                 Rect box = TasteBoard.Fit(title, EmotionText.Get("PickTitle", d.FirstName), kWidth - 70f);
                 title.Area = EmotionHud.Box((float)Math.Round((kWidth - box.Width) / 2f), (float)Math.Round(18f - box.Height / 2f), box.Width + 1f, box.Height);
                 sBoard = new TasteBoard(sRoot, 24f, 42f);
                 sBoard.Show(d);
 
-                Text close = EmotionHud.Create(sRoot);
+                Text close = EmotionHud.CreateShown(sRoot);
                 EmotionHud.SetBackground(close, "emotionsts3_close");
                 close.Caption = "";
                 close.Area = EmotionHud.Box(kWidth - 30f, 6f, 24f, 24f);
@@ -346,7 +346,7 @@ namespace EmotionsTS3
                 close.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; Close(); };
                 if (d.CreatedSim != null)
                 {
-                    Text look = TasteBoard.Style(EmotionHud.Create(sRoot), false);
+                    Text look = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
                     Rect size = TasteBoard.Fit(look, EmotionText.Get("CasLook", Tastes.LookText(d.CreatedSim)), kWidth - 24f);
                     look.Area = EmotionHud.Box((float)Math.Round((kWidth - size.Width) / 2f), (float)Math.Round(388f - size.Height / 2f), size.Width + 1f, size.Height);
                 }
@@ -363,6 +363,7 @@ namespace EmotionsTS3
             layout = UIManager.LoadLayoutAndAddToWindow(ResourceKey.CreateUILayoutKey(SimpleTextTooltip.kLayoutName, 0), category);
             Text root = layout == null ? null : layout.GetWindowByExportID(SimpleTextTooltip.kTooltipWinExportID) as Text;
             if (root == null || !EmotionHud.SetBackground(root, png)) return null;
+            root.Visible = true; // comme la plaque : sans cela, la fenetre peut rester cachee
             root.Caption = "";
             root.ShadeColor = new Color(0xFFFFFFFF);
             root.IgnoreMouse = false; // un clic a cote d'une icone ne doit pas atteindre la ville

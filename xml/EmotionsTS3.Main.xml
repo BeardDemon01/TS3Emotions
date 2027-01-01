@@ -85,6 +85,11 @@
     <kMoves value="True" />
     <!-- Un adulte en manque et sans partenaire peut s'accorder un moment d'intimite, hors champ -->
     <kPrivateTime value="True" />
+    <!-- Liens parent-enfant : confiance, rancoeur, culpabilite, et interactions "En famille..." -->
+    <kFamilyBonds value="True" />
+    <!-- Crise d'adolescence, et chance de depart (en % par jour, avant les liens et le caractere) -->
+    <kTeenCrisis value="True" />
+    <kCrisisChance value="12" />
     <!-- Souvenirs gardes par un Sim non joue -->
     <kMaxTownMemories value="8" />
     <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->

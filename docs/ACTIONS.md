@@ -183,6 +183,41 @@ Clique sur un autre Sim. Le menu « Attirances... » n'apparaît qu'entre jeunes
 - Les deux interactions du milieu respectent l'orientation des deux Sims.
 - La drague ordinaire du jeu compte aussi : elle plaît davantage venant de quelqu'un qui a ce qui attire, et moins venant de quelqu'un qui a ce qui refroidit.
 
+## Parents, enfants et crise d'adolescence
+L'idée vient du pack « Être parents » des Sims 4. Aucun texte, image ou code n'en est repris. Réglages : `kFamilyBonds` pour les liens, `kTeenCrisis` et `kCrisisChance` pour la crise.
+
+Clique sur ton parent, ou sur ton enfant ou ado : le menu « En famille... » ne montre que ce qui a un sens à ce moment-là. Il existe aussi entre un enfant et le conjoint marié de son parent.
+
+**Chacun garde sa propre version du lien.** L'enfant a de la confiance, de la rancœur et de la culpabilité envers chaque parent. Le parent a de la confiance, une blessure, de la culpabilité et de l'inquiétude. Ces jauges se mélangent : on peut aimer son parent et lui en vouloir, ou lui en vouloir et s'en vouloir aussi. Le sentiment s'ajoute à l'émotion quand les deux sont dans la même pièce. Un clic sur la plaque du Sim les montre.
+
+| Le parent peut | L'enfant ou l'ado peut |
+|---|---|
+| Encourager, dire sa fierté | Se confier, remercier |
+| Écouter sans juger, s'excuser | S'excuser, dire ce qui fait mal |
+| Fixer une limite, punir | Demander de l'attention |
+| Ado : laisser de l'espace, accorder plus de liberté, raconter sa jeunesse | Ado : répondre, mentir, demander plus de liberté |
+| Faire la paix | Faire la paix, dire « je t'aime quand même » |
+
+- L'humeur des deux compte. Un parent en colère écoute mal, un ado triste vit mal qu'on le laisse seul, et une règle passe mal en pleine révolte.
+- Avec Générations, « Punir » applique aussi la punition du jeu. Les punitions et les pardons du jeu agissent sur les liens, comme les disputes, les devoirs faits ensemble et les couvre-feux manqués.
+- Trois jours sans un bon moment ensemble, et l'enfant joué se sent délaissé.
+- Les Sims font une partie de ces gestes d'eux-mêmes, selon leur caractère. Punir et accorder plus de liberté restent ton choix.
+
+**La crise d'adolescence** dure environ huit jours si personne ne fait rien. Plus la confiance est basse et la rancœur haute, plus elle a de chances de commencer.
+
+| Étape | Ce qui se passe | Ce qui aide |
+|---|---|---|
+| Ça couve | Tendu, ennuyé | Écouter : la crise peut encore être évitée |
+| Révolte | Répond, ment, claque la porte, change vite d'humeur | Laisser de l'espace, écouter |
+| Repli | Boude, rêve de partir | Laisser de l'espace |
+| Prête à s'apaiser | Voudrait revenir, sans oser | Faire la paix |
+
+Faire la paix met fin à la crise et renforce le lien. Si personne ne fait le premier pas, la crise passe, mais la confiance baisse. Une nouvelle crise attend au moins une semaine.
+
+**À l'âge adulte**, la façon dont le Sim a été élevé (tendre, stricte, à l'écoute avec des limites, absente) laisse une trace légère et durable sur certaines émotions, et une ligne dans sa frise de vie.
+
+Il n'y a ni romance ni violence physique dans ces interactions. Les règles exactes sont dans [`src/FamilyCore.cs`](../src/FamilyCore.cs).
+
 ## Activités qui agissent sur l'émotion
 Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne.
 

@@ -183,6 +183,41 @@ Click another Sim. The "Attraction..." menu only appears between young adults an
 - The two interactions in the middle respect both Sims' orientation.
 - The game's ordinary flirting counts too: it works better coming from someone with a turn-on, and worse from someone with the turn-off.
 
+## Parents, Children and the Teen Crisis
+The idea comes from The Sims 4 Parenthood. None of its text, images or code is used. Settings: `kFamilyBonds` for the bonds, `kTeenCrisis` and `kCrisisChance` for the crisis.
+
+Click your parent, or your child or teen: the "Family..." menu only shows what makes sense at that moment. It also exists between a child and their parent's spouse.
+
+**Each of them keeps their own version of the bond.** The child feels trust, resentment and guilt toward each parent. The parent feels trust, hurt, guilt and worry. These gauges mix: a Sim can love a parent and resent them, or blame them and feel guilty too. The feeling adds to their emotion when both are in the same room. Click the Sim's plate to see them.
+
+| The parent can | The child or teen can |
+|---|---|
+| Encourage, say how proud they are | Confide, say thank you |
+| Listen without judging, apologize | Apologize, say what hurts |
+| Set a boundary, punish | Ask for attention |
+| Teen: give space, give more freedom, talk about being a teen | Teen: talk back, lie, ask for more freedom |
+| Make peace | Make peace, say "I love you anyway" |
+
+- Both moods matter. An angry parent listens badly, a sad teen takes being left alone badly, and a rule goes down badly in the middle of a revolt.
+- With Generations, "Punish" also applies the game's punishment. The game's own punishments and pardons affect the bonds, and so do arguments, homework done together and missed curfews.
+- After three days without a good moment together, a played child feels neglected.
+- Sims do some of this on their own, depending on their personality. Punishing and giving more freedom stay your choice.
+
+**The teen crisis** lasts about eight days if nobody does anything. The lower the trust and the higher the resentment, the more likely it is to start.
+
+| Stage | What happens | What helps |
+|---|---|---|
+| Brewing | Tense, bored | Listening: the crisis can still be avoided |
+| Revolt | Talks back, lies, slams doors, mood swings | Giving space, listening |
+| Withdrawal | Sulks, dreams of leaving | Giving space |
+| Ready to ease | Wants to reach out, but doesn't dare | Making peace |
+
+Making peace ends the crisis and strengthens the bond. If nobody makes the first move, the crisis passes, but trust drops. A new crisis waits at least a week.
+
+**As an adult**, the way the Sim was raised (gentle, strict, attentive with boundaries, absent) leaves a light, lasting mark on some emotions, and a line in their life timeline.
+
+There is no romance and no physical violence in these interactions. The exact rules are in [`src/FamilyCore.cs`](../src/FamilyCore.cs).
+
 ## Activities that affect emotions
 An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion.
 

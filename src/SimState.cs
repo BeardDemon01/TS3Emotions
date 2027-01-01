@@ -75,6 +75,19 @@ namespace EmotionsTS3
         public Feeling() { }
     }
 
+    // Le lien entre un parent et son enfant, vu par l'un des deux. Jauges de 0 a 100.
+    [Persistable]
+    public class FamilyBond
+    {
+        public ulong OtherId;
+        public string OtherName;
+        public bool AsChild;            // vu par l'enfant
+        public float Trust = 50f, Resent, Guilt, Worry;
+        public float Tender, Strict, Listen; // facon d'elever de ce parent, notee par l'enfant
+        public float LastCare;          // dernier bon moment ensemble
+        public FamilyBond() { }
+    }
+
     // Une ligne de la frise de vie.
     [Persistable]
     public class LifeEntry
@@ -173,6 +186,16 @@ namespace EmotionsTS3
         public int Betrayals, Bursts, Holds, WishesDone, StrongWorks, GreatNights, Sessions;
         public float LastEvolution;
 
+        // Liens parent-enfant et crise d'adolescence (Family.cs)
+        public List<FamilyBond> Bonds = new List<FamilyBond>();
+        public int Crisis;              // CrisisPhase, 0 = aucune
+        public float CrisisTension, CrisisStart, CrisisPhaseStart, CrisisRest; // Rest : pas de nouvelle crise avant cette heure
+        public int Raised;              // ParentStyle recu, connu a l'age adulte
+        public string FamilySocial;     // interaction en attente
+        public ulong FamilyTarget;
+        public int FamilyRule;
+        public float FamilyUntil;
+
         public SimState() { }
 
         // Change toutes les heures notees quand le Sim passe dans un monde dont l'horloge differe.
@@ -191,7 +214,12 @@ namespace EmotionsTS3
             BurstUntil += gap; DampUntil += gap; WishUntil += gap; LastWish += gap;
             LastDoubtTalk += gap; LastRecall += gap; LastNight += gap;
             MoveUntil += gap; TalkHour += gap; TalkUntil += gap; TasteUntil += gap;
+            FamilyUntil += gap;
             // Ici, 0 ou moins veut dire "jamais".
+            foreach (FamilyBond b in Bonds) b.LastCare = Moved(b.LastCare, gap);
+            CrisisStart = Moved(CrisisStart, gap);
+            CrisisPhaseStart = Moved(CrisisPhaseStart, gap);
+            CrisisRest = Moved(CrisisRest, gap);
             LastUpdate = Moved(LastUpdate, gap);
             SleepStart = Moved(SleepStart, gap);
             ExtremeSince = Moved(ExtremeSince, gap);
@@ -214,6 +242,7 @@ namespace EmotionsTS3
             if (Moments == null) Moments = new List<MemoryEntry>();
             if (KnownTastes == null) KnownTastes = new List<ulong>();
             if (KnownOrientation == null) KnownOrientation = new List<ulong>();
+            if (Bonds == null) Bonds = new List<FamilyBond>();
             if (Life == null) Life = new List<LifeEntry>();
             if (Cause == null) Cause = "";
             return this;

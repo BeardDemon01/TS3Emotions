@@ -82,10 +82,11 @@ namespace EmotionsTS3
             Keepsakes.AddContributions(sim, state, now, list);
             Intimacy.AddContributions(sim, state, now, hours, list);
             Feelings.AddContributions(state, now, list);
+            Family.AddContributions(sim, state, now, list);
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             foreach (Contribution c in list)
             {
-                c.Weight *= TraitFactor(sim, c.Emotion);
+                c.Weight *= TraitFactor(sim, c.Emotion) * FamilyRules.Trace((ParentStyle)state.Raised, Emotions.Base(c.Emotion));
                 if (now < state.DampUntil && (int)c.Emotion == state.DampEmotion) c.Weight *= state.DampFactor;
             }
             if (now < state.BurstUntil) list.Add(new Contribution(EmotionText.Get("BurstLabel"), Emotion.Angry, 7f, false));
@@ -137,6 +138,7 @@ namespace EmotionsTS3
                 Rumors.Forget(state);
                 state.Doubt = state.Doubt < 5f ? 0f : state.Doubt * 0.85f;
                 Character.CheckEvolution(id, state, now);
+                Family.Daily(id, state, now);
                 foreach (ulong key in new List<ulong>(state.Exposure.Keys))
                 {
                     float v = state.Exposure[key] * 0.75f;

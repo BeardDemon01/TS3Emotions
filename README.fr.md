@@ -122,6 +122,7 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Changement de trait proposé après des événements répétés (`kEvolution`), rancunes de famille (`kGrudges`).
 - Réactions des autres Sims selon leur caractère (`kNpcReactions`).
 - Frise de vie, plusieurs interactions entre Sims selon leur humeur (`kMoves`), moment d'intimité hors champ pour un adulte sans partenaire (`kPrivateTime`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
+- Liens parent-enfant avec des sentiments mêlés, et crise d'adolescence (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions

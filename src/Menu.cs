@@ -22,6 +22,8 @@ namespace EmotionsTS3
             sim.AddInteraction(MoveAction.Singleton, true);
             sim.AddInteraction(MemoryTalkAction.Singleton, true);
             sim.AddInteraction(TasteTalkAction.Singleton, true);
+            sim.AddInteraction(FamilyAction.Singleton, true);
+            sim.AddInteraction(CrisisAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
             sim.AddInteraction(AloneAction.Singleton, true);
             sim.AddInteraction(TeenAction.Singleton, true);
@@ -66,6 +68,7 @@ namespace EmotionsTS3
             if (s.Pressure >= 1f) text += "\n" + EmotionText.Get("Pressure", ((int)s.Pressure).ToString());
             if (s.Wish != 0) text += "\n" + EmotionText.Get("WishNow", Wishes.Name(s.Wish));
             text += Intimacy.Journal(sim, s);
+            text += Family.Journal(sim, s);
             if (HomeMood.Applies(sim.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(sim.LotCurrent.LotId))));
             // Les souvenirs sont dans le livre du jeu ; ici seulement si ce livre est coupe.
             return text + "\n" + (MemoryBook.Active ? "" : "\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)

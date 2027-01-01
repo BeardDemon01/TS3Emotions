@@ -28,3 +28,6 @@ jobs:
       - name: Attirances et orientation
         if: ${{ !cancelled() }}
         run: mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
+      - name: Liens parent-enfant et crise d'adolescence
+        if: ${{ !cancelled() }}
+        run: mcs -out:t5.exe tests/FamilyTests.cs src/FamilyCore.cs src/EmotionCore.cs && mono t5.exe

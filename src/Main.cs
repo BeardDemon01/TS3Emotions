@@ -110,6 +110,7 @@ namespace EmotionsTS3
                 sNext = 0;
                 sTownIndex = 0;
                 sRound.Clear();
+                Travels.Tick();
                 Intimacy.Reset();
                 TasteTalks.Reset();
                 Keepsakes.Reset();
@@ -177,6 +178,8 @@ namespace EmotionsTS3
             SoloActs.Reset();
             ActionEffects.Reset();
             Later.Reset();
+            Exports.Reset();
+            Travels.Leave(GameStates.IsTravelling ? GameStates.TravelerIds : null);
             if (GameStates.IsTravelling) return; // garder les souvenirs pendant un voyage
             Store.Clear();
             Store.sDisabled = false;
@@ -217,6 +220,8 @@ namespace EmotionsTS3
         // Un tour dure dix minutes de jeu. Le travail est reparti minute par minute, sans a-coup.
         private static void OnTick()
         {
+            try { Travels.Arrive(); Travels.Tick(); }
+            catch (Exception ex) { Error(ex); }
             if (Store.sDisabled) return;
             Later.Run();
             try { if (sMinute == 0) BeginRound(); }
@@ -468,6 +473,7 @@ namespace EmotionsTS3
         // A lancer avant de retirer le mod, puis sauvegarder.
         public static void Uninstall()
         {
+            Travels.Arrive();
             Store.sDisabled = true;
             foreach (ulong id in Store.Ids())
             {
@@ -475,6 +481,7 @@ namespace EmotionsTS3
                 if (desc == null) continue;
                 MemoryBook.Erase(desc);
                 EmotionEngine.RemoveSkills(desc, Store.Find(id));
+                Orientation.Release(desc, Store.Find(id));
                 if (desc.CreatedSim != null) Walks.Clear(desc.CreatedSim, Store.Find(id));
             }
             foreach (Sim sim in LotManager.Actors)

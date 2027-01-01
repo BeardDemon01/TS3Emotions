@@ -43,6 +43,8 @@ namespace EmotionsTS3
                 // Seul un tres proche n'a plus de doute : il percoit aussi l'intensite et la cause.
                 sure = accuracy >= 0.95f;
             }
+            // Se tromper ne doit pas non plus preter ce sentiment a un enfant, ni le lui faire deviner.
+            if (!target.SimDescription.TeenOrAbove || !viewer.SimDescription.TeenOrAbove) guess = EmotionResolver.Young(guess, true);
             string name = EmotionText.Name(guess, sure ? s.Level : 1, target.IsFemale);
             string text = EmotionText.Get(sure ? "Is" : "Seems", target.FirstName, Lower(name));
             if (sure && !plain && s.Level > 0 && s.Cause.Length > 0) text += "\n" + EmotionText.Get("MainCause", s.Cause);

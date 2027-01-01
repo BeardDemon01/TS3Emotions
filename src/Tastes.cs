@@ -38,8 +38,17 @@ namespace EmotionsTS3
             if (s.Attracted == 0 && a != Attracted.Auto) { s.OldMale = d.mGenderPreferenceMale; s.OldFemale = d.mGenderPreferenceFemale; }
             if (s.Attracted != 0 && a == Attracted.Auto) { d.mGenderPreferenceMale = s.OldMale; d.mGenderPreferenceFemale = s.OldFemale; }
             s.Attracted = (int)a;
+            s.TastesRead = true; // un choix fait ici : ne plus reprendre ceux de l'original
             Apply(d, s);
             BetterCas.Push(d, a);   // Better CAS, s'il est la, tient son magasin a jour de ce clic
+        }
+
+        // Le mod s'en va : rendre au jeu la preference d'avant. Si Better CAS garde aussi un choix, c'est le sien qui reste.
+        public static void Release(SimDescription d, SimState s)
+        {
+            if (Of(s) == Attracted.Auto || BetterCas.Present && BetterCas.ApplyAttraction(d)) return;
+            d.mGenderPreferenceMale = s.OldMale;
+            d.mGenderPreferenceFemale = s.OldFemale;
         }
 
         // La preference du jeu suit le choix : ses propres Sims autonomes le respectent aussi.
@@ -86,6 +95,7 @@ namespace EmotionsTS3
             Save(s, Saved(from));
             s.LoveStyle = from.LoveStyle;
             Orientation.Choose(d, s, Orientation.Of(from));
+            if (from.Attracted != 0) { s.OldMale = from.OldMale; s.OldFemale = from.OldFemale; } // la copie arrive avec la preference deja forcee
             return s;
         }
 

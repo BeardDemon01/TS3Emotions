@@ -108,7 +108,7 @@ namespace EmotionsTS3
             new ActionRule(ActionKind.Dance, 20f, Emotion.Playful, 2f, 0.6f, Emotion.Sad, Emotion.Bored, Emotion.Tense),
             new ActionRule(ActionKind.SlowDance, 0f, Emotion.Happy, 2f, 0.7f, Emotion.Sad, Emotion.Tense),
             new ActionRule(ActionKind.Wash, 8f, Emotion.Fine, 0f, 0.6f, Emotion.Uncomfortable, Emotion.Dazed, Emotion.Tense, Emotion.Desire),
-            new ActionRule(ActionKind.Read, 45f, Emotion.Focused, 1.8f, 0.6f, Emotion.Bored, Emotion.Tense),
+            new ActionRule(ActionKind.Read, 0f, Emotion.Focused, 1.8f, 0.6f, Emotion.Bored, Emotion.Tense),
             new ActionRule(ActionKind.Paint, 45f, Emotion.Inspired, 2f, 0.6f, Emotion.Sad, Emotion.Bored),
             new ActionRule(ActionKind.Music, 30f, Emotion.Inspired, 2f, 0.6f, Emotion.Sad, Emotion.Angry, Emotion.Bored, Emotion.Craving),
             new ActionRule(ActionKind.Garden, 0f, Emotion.Happy, 1.2f, 0.7f, Emotion.Tense, Emotion.Angry, Emotion.Sad),

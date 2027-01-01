@@ -46,6 +46,8 @@ static class T {
     Ok(EmotionResolver.Caught(c.Id) == c.Id && EmotionResolver.ContagionWeight(c.Id, 3, 80) == EmotionResolver.ContagionWeight(Emotion.Sad, 3, 80) && EmotionResolver.WorkFactor(c.Id) == -2f, "elle se comporte comme son modele");
     var hot = new CustomEmotion { Key = "Test_Passion", Like = Emotion.Desire, Names = c.Names };
     Ok(Emotions.Register(hot) == null && Emotions.IsAdult(hot.Id) && EmotionResolver.Public(hot.Id) == Emotion.Flirty, "modele d'adulte : jamais chez les plus jeunes");
+    Ok(EmotionResolver.Young(hot.Id, true) == Emotion.Happy && EmotionResolver.Young(Emotion.InLove, true) == Emotion.Happy && EmotionResolver.Young(Emotion.Flirty, true) == Emotion.Happy
+      && EmotionResolver.Young(Emotion.Desire, false) == Emotion.Flirty && EmotionResolver.Young(Emotion.Jealous, true) == Emotion.Angry && EmotionResolver.Young(Emotion.Craving, true) == Emotion.Fine, "enfant : jamais seducteur ; ado : version tout public");
     bool safe = true; for (int i = 0; i < 200; i++) safe &= (int)EmotionResolver.Guess(c.Id, 0.1f, (ulong)i, 2, 3) >= 0; Ok(safe, "deviner une emotion ajoutee");
     Ok(Emotions.Register(new CustomEmotion { Key = "TEST_nostalgique", Like = Emotion.Happy, Names = c.Names }) != null, "nom deja pris : refuse");
     Ok(Emotions.Register(new CustomEmotion { Key = "SansPseudo", Like = Emotion.Sad, Names = c.Names }) != null && Emotions.Register(new CustomEmotion { Key = "A_b", Like = Emotion.Fine, Names = c.Names }) != null && CustomEmotion.ParseNames("a|b") == null && CustomEmotion.ParseNames("a||c") == null, "descriptions incompletes refusees");

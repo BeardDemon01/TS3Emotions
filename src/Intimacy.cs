@@ -32,11 +32,12 @@ namespace EmotionsTS3
         }
 
         // Chez les plus jeunes, on revient aux emotions tout public d'avant.
-        public static void KeepSuitable(List<Contribution> list)
+        public static void KeepSuitable(Sim sim, List<Contribution> list)
         {
+            bool child = !sim.SimDescription.TeenOrAbove;
             for (int i = list.Count - 1; i >= 0; i--)
             {
-                list[i].Emotion = EmotionResolver.Public(list[i].Emotion);
+                list[i].Emotion = EmotionResolver.Young(list[i].Emotion, child);
                 if (list[i].Emotion == Emotion.Fine) list.RemoveAt(i);
             }
         }

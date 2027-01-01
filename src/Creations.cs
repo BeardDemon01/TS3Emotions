@@ -29,10 +29,10 @@ namespace EmotionsTS3
 
         public static void OnFinished(Sim sim, GameObject work)
         {
-            if (!Main.kAuras || work == null || !EmotionEngine.CanFeel(sim)) return;
+            if (!EmotionEngine.CanFeel(sim)) return;
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
             Wishes.Done(sim, state, WishKind.Create);
-            if (state.Level < 2) return;
+            if (!Main.kAuras || work == null || state.Level < 2) return;
             Emotion e = (Emotion)state.Emotion;
             state.StrongWorks++;
 
@@ -130,7 +130,7 @@ namespace EmotionsTS3
                 MemoryEntry m = Match(state, sim.SimDescription.SimDescriptionId, image, now);
                 if (m != null && (best == null || m.Current(now) > best.Current(now))) best = m;
             }
-            if (best == null) return;
+            if (best == null || !Memories.Fits(sim, best)) return;
             list.Add(new Contribution(EmotionText.Get("KeepsakeLabel", best.OtherName), (Emotion)best.Emotion, Math.Min(1.8f, best.Current(now) * 0.25f), false));
         }
 

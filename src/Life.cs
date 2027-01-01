@@ -92,6 +92,7 @@ namespace EmotionsTS3
             MemoryEntry strongest = null;
             foreach (MemoryEntry m in state.Memories)
             {
+                if (!Memories.Fits(sim, m)) continue;
                 // Un peu de hasard : ce n'est pas toujours le meme souvenir qui revient.
                 if (m.Current(now) >= 2f && (strongest == null || m.Current(now) * RandomUtil.GetFloat(0.5f, 1f) > strongest.Current(now) * 0.75f)) strongest = m;
             }

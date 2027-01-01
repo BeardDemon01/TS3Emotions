@@ -95,7 +95,7 @@ An activity first soothes the current emotion, if it can. Otherwise, it gives it
 | Dancing | 20 min | Sad, Bored, Tense | Playful |
 | Slow dancing | - | Sad, Tense | Happy |
 | Bath or shower | 8 min | Uncomfortable, Dazed, Tense, Desire | - |
-| Reading | 45 min | Bored, Tense | Focused |
+| Reading | - | Bored, Tense | Focused |
 | Painting | 45 min | Sad, Bored | Inspired |
 | Playing an instrument | 30 min | Sad, Angry, Bored, Craving | Inspired |
 | Gardening | - | Tense, Angry, Sad | Happy |

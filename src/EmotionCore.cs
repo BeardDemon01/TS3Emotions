@@ -387,6 +387,13 @@ namespace EmotionsTS3
             return e;
         }
 
+        // Ce qu'un Sim trop jeune peut ressentir : chez un enfant, rien de romantique non plus.
+        public static Emotion Young(Emotion e, bool child)
+        {
+            e = Public(e);
+            return child && Emotions.Base(e) == Emotion.Flirty ? Emotion.Happy : e;
+        }
+
         // Nombre stable tire de deux identifiants : les gouts d'un Sim ne changent jamais.
         public static uint Mix(ulong a, ulong b)
         {

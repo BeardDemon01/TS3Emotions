@@ -165,6 +165,20 @@ namespace EmotionsTS3
             }
         }
 
+        // Un souvenir romantique ne remue plus rien si les ages se sont ecartes depuis : un ado et un jeune adulte, par exemple.
+        public static bool Fits(Sim sim, MemoryEntry m)
+        {
+            if (m.OtherId == 0 || !IsRomantic(m)) return true;
+            Sims3.Gameplay.CAS.SimDescription other = Sims3.Gameplay.CAS.SimDescription.Find(m.OtherId);
+            return other == null || sim.SimDescription.CanHaveRomanceWith(other);
+        }
+
+        private static bool IsRomantic(MemoryEntry m)
+        {
+            Emotion e = (Emotion)m.Emotion;
+            return Emotions.Base(e) == Emotion.Flirty || Emotions.IsAdult(e);
+        }
+
         // Etre dans la meme piece que quelqu'un ravive les souvenirs lies a cette personne.
         public static void AddContributions(Sim sim, SimState state, float now, List<Contribution> list)
         {
@@ -172,7 +186,7 @@ namespace EmotionsTS3
             {
                 // Seuls les grands moments (force initiale d'au moins 6) ont un anniversaire.
                 int year = m.Strength >= 6f ? EmotionResolver.AnniversaryOf(m.Hour, now, Main.kDaysPerYear) : 0;
-                if (year == 0) continue;
+                if (year == 0 || !Fits(sim, m)) continue;
                 string label = EmotionText.Memory(m);
                 list.Add(new Contribution(EmotionText.Get("AnniversaryLabel", label), (Emotion)m.Emotion, 2.5f, false));
                 if (m.LastAnniversary == year) continue;
@@ -184,7 +198,7 @@ namespace EmotionsTS3
             if (state.Memories.Count == 0 || sim.LotCurrent == null || sim.LotCurrent.IsWorldLot) return;
             foreach (MemoryEntry m in state.Memories)
             {
-                if (m.LotId == 0 || m.LotId != sim.LotCurrent.LotId || now - m.Hour < 24f) continue;
+                if (m.LotId == 0 || m.LotId != sim.LotCurrent.LotId || now - m.Hour < 24f || !Fits(sim, m)) continue;
                 string label = EmotionText.Memory(m);
                 list.Add(new Contribution(EmotionText.Get("PlaceLabel", label), (Emotion)m.Emotion, Math.Min(2f, m.Current(now) * 0.25f), false));
             }
@@ -193,6 +207,7 @@ namespace EmotionsTS3
                 foreach (MemoryEntry m in state.Memories)
                 {
                     if (m.OtherId == 0 || m.OtherId != other.SimDescription.SimDescriptionId) continue;
+                    if (IsRomantic(m) && !sim.SimDescription.CanHaveRomanceWith(other.SimDescription)) continue;
                     float w = Math.Min(2.5f, m.Current(now) * 0.35f);
                     list.Add(new Contribution(EmotionText.Get("MemoryLabel", EmotionText.Memory(m)), (Emotion)m.Emotion, w, false));
                 }

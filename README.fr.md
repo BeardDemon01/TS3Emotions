@@ -162,4 +162,4 @@ Un autre mod peut classer ses propres moodlets, ajouter des émotions et des sou
 - Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.
 - Les choix d'attirances restent dans la sauvegarde : un Sim exporté vers une autre partie les perd.
 - Les démarches marquées demandent l'extension qui les contient.
-- Les souvenirs créés pendant un voyage peuvent être perdus au retour.
+- Les souvenirs créés pendant un voyage devraient maintenant revenir avec le Sim, mais ce n'est pas encore essayé en jeu.

@@ -27,6 +27,14 @@
     <kMoodTooltip value="True" />
     <!-- La jauge d'humeur prend la couleur de l'emotion -->
     <kTintMoodBar value="True" />
+    <!-- Halo de la couleur de l'emotion derriere le portrait. Decalage en pixels : X positif = droite, Y positif = bas -->
+    <kHalo value="True" />
+    <kHaloOffsetX value="0" />
+    <kHaloOffsetY value="0" />
+    <!-- Le plumbob prend la couleur de l'emotion -->
+    <kTintPlumbBob value="True" />
+    <!-- Le fond des portraits du foyer prend la couleur de l'emotion de chaque Sim -->
+    <kTintHousehold value="True" />
     <!-- Les emotions fortes se transmettent dans une piece -->
     <kContagion value="True" />
     <!-- Question posee au joueur quand une emotion difficile atteint le niveau 3 -->

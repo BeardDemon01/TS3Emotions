@@ -137,7 +137,7 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - The game's "..." button: choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), prepare to uninstall, or turn the mod back on. In CAS, it opens the Sim's attraction and orientation.
 
 ## Interface
-A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
+A plate built into the panel, under the portrait, which moves up along with the sun and moon. A glow behind the portrait (`kHalo`), the plumbob (`kTintPlumbBob`) and the background of the household portraits (`kTintHousehold`) in the color of each Sim's emotion. A mood bar in the same color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`.
 
 ## Settings
 **Pace of emotions**, in game: "..." button > "EmotionsTS3: Pace of Emotions". The choice is kept in the save and applies to the whole town.

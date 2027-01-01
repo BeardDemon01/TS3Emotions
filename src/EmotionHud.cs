@@ -32,7 +32,7 @@ namespace EmotionsTS3
         {
             Close();
             sFailed = false;
-            if (Main.kShowBanner || Main.kTintMoodBar || Main.kHoverHints || Main.kMoodTooltip) sTask = Simulator.AddObject(new EmotionHud());
+            if (Main.kShowBanner || Main.kTintMoodBar || Main.kHoverHints || Main.kMoodTooltip || EmotionColors.Wanted) sTask = Simulator.AddObject(new EmotionHud());
         }
 
         public static void Close()
@@ -41,6 +41,7 @@ namespace EmotionsTS3
             sTask = ObjectGuid.InvalidObjectGuid;
             Insight.Hide();
             MoodTip.Remove();
+            EmotionColors.Close(false);
             Hide();
             Restore();
             Forget();
@@ -55,6 +56,7 @@ namespace EmotionsTS3
                 try
                 {
                     if (turn++ % 3 == 0 && (Main.kShowBanner || Main.kTintMoodBar)) Refresh();
+                    EmotionColors.Refresh(); // apres la plaque, qui deplace le portrait
                     MoodTip.Install();
                     Insight.Refresh();
                 }
@@ -63,6 +65,7 @@ namespace EmotionsTS3
                     // Une interface defaillante ne doit pas gener la partie : on l'arrete pour la session.
                     sFailed = true;
                     try { Insight.Hide(); Hide(); Restore(); } catch (Exception) { }
+                    try { EmotionColors.Close(true); } catch (Exception) { }
                     Main.Error(ex);
                 }
                 Simulator.Sleep(kPause);
@@ -181,6 +184,8 @@ namespace EmotionsTS3
             }
             return false;
         }
+
+        public static bool Lifted { get { return sLiftedHud != null; } }
 
         private static void Restore()
         {

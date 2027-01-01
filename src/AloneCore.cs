@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace EmotionsTS3
 {
-    public enum AlonePlace { Anywhere = 0, Mirror, Fridge, Bed, Doors, Night, Rain }
+    public enum AlonePlace { Anywhere = 0, Mirror, Fridge, Bed, Doors, Night, Rain, Counter }
     public enum AloneNeed { None = 0, Hunger, Energy, Hygiene, Fun, Bladder }
 
     // Textes : Alone + Id, AloneDone + Id, AloneOops + Id.
@@ -73,7 +73,7 @@ namespace EmotionsTS3
             Add(19, Emotion.Focused, 1, AlonePlace.Anywhere, Emotion.Confident, "TraitNeat", "Think").Soothe(1f, -10f).Chance(30, Emotion.Tense);
             Add(20, Emotion.Focused, 2, AlonePlace.Anywhere, Emotion.Inspired, "TraitGenius", "Think", "Fascinated").Fill(AloneNeed.Fun, 20f).Chance(30, Emotion.Dazed);
             Add(21, Emotion.Bored, 1, AlonePlace.Anywhere, Emotion.Focused, "Bored", "Think", "Yawn").Soothe(0.5f, 0f).Chance(30, Emotion.Dazed);
-            Add(22, Emotion.Bored, 1, AlonePlace.Fridge, Emotion.Inspired, "Think", "RubTummy", "SmellYummy").Soothe(0.4f, 0f).Fill(AloneNeed.Hunger, 25f).Chance(35, Emotion.Uncomfortable);
+            Add(22, Emotion.Bored, 1, AlonePlace.Counter, Emotion.Inspired, "Think", "RubTummy", "SmellYummy").Soothe(0.4f, 0f).Fill(AloneNeed.Hunger, 25f).Chance(35, Emotion.Uncomfortable);
             Add(23, Emotion.Dazed, 1, AlonePlace.Fridge, Emotion.Energized, "Shiver", "WipeBrow").Soothe(0.4f, 0f).Spend(AloneNeed.Bladder, 15f).Chance(25, Emotion.Uncomfortable);
             Add(24, Emotion.Dazed, 2, AlonePlace.Anywhere, Emotion.Playful, "TraitAbsentMinded", "HeadPain").Soothe(0.5f, 0f).Chance(35, Emotion.Embarrassed);
             Add(25, Emotion.Tense, 1, AlonePlace.Anywhere, none, "TraitNeurotic", "Giggle", "Smile").Soothe(0.5f, -15f).Fill(AloneNeed.Fun, 10f).Chance(20, Emotion.Bored);

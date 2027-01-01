@@ -35,21 +35,20 @@ namespace EmotionsTS3
 
         static HandProps()
         {
-            Item book = new Item("Notebook", false, 0, -1);
             sItems[1] = new Item[] { new Item("Pillow", true, 0, -1) };
             sItems[2] = new Item[] { new Item("Letter", false, 0, 2), new Item("Pen", true, 0, 1), new Item("LetterLeft", false, 2, 3), new Item("LetterRight", true, 2, 3), new Item("Ball", true, 3, 4) };
             sItems[3] = new Item[] { new Item("Tub", false, 0, -1), new Item("Spoon", true, 0, -1) };
-            sItems[7] = new Item[] { book, new Item("Pen", true, 1, -1) };
+            sItems[7] = new Item[] { new Item("NotebookShut", false, 0, 2), new Item("NotebookHalf", false, 2, 3), new Item("Notebook", false, 3, -1), new Item("Pen", true, 1, -1) };
             sItems[13] = new Item[] { new Item("Brush", true, 0, -1) };
-            sItems[14] = new Item[] { book, new Item("Pen", true, 0, 1) };
-            sItems[19] = new Item[] { book, new Item("Pen", true, 0, 1) };
+            sItems[14] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookHalf", false, 1, 2), new Item("Notebook", false, 2, -1), new Item("Pen", true, 0, 3) };
+            sItems[19] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookHalf", false, 1, 2), new Item("Notebook", false, 2, -1), new Item("Pen", true, 0, 3) };
             sItems[22] = new Item[] { new Item("Sandwich", false, 1, -1) };
             sItems[23] = new Item[] { new Item("Glass", true, 0, -1) };
             sItems[25] = new Item[] { new Item("Bubble", false, 0, -1) };
-            sItems[30] = new Item[] { book, new Item("Pen", true, 0, 1) };
+            sItems[30] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookHalf", false, 1, 2), new Item("Notebook", false, 2, -1), new Item("Pen", true, 0, 3) };
             sItems[33] = new Item[] { new Item("Lens", true, 1, 2) };
             sItems[34] = new Item[] { new Item("Photo", false, 0, 1), new Item("PhotoLeft", false, 1, 2), new Item("PhotoRight", true, 1, 2) };
-            sItems[35] = new Item[] { new Item("Chocolate", false, 0, -1) };
+            sItems[35] = new Item[] { new Item("Chocolate", false, 0, 1), new Item("ChocolateBitten", false, 1, 2), new Item("ChocolateEnd", false, 2, -1) };
         }
 
         public static Item[] Of(int id) { Item[] all; return sItems.TryGetValue(id, out all) ? all : sNone; }
@@ -67,6 +66,17 @@ namespace EmotionsTS3
 
         public int Count { get { return mObjects.Count; } }
 
+        // null : le jeu ne connait pas l'objet, ou rend un objet de remplacement.
+        internal static GameObject Make(string name)
+        {
+            ResourceKey key = new ResourceKey(ResourceUtils.HashString64("EmotionsTS3_Prop" + name), kObjd, 0);
+            if (!World.ResourceExists(key)) return null;
+            IGameObject made = GlobalFunctions.CreateObjectOutOfWorld(key);
+            if (made is Sims3.Gameplay.Objects.EmotionsTS3.HandProp) return (GameObject)made;
+            if (made != null) made.Destroy();
+            return null;
+        }
+
         // Un objet absent ou refuse par le jeu n'empeche jamais l'animation.
         public void Take(Sim sim, int id)
         {
@@ -75,15 +85,8 @@ namespace EmotionsTS3
                 GameObject o = null;
                 try
                 {
-                    ResourceKey key = new ResourceKey(ResourceUtils.HashString64("EmotionsTS3_Prop" + i.Name), kObjd, 0);
-                    if (!World.ResourceExists(key)) continue;
-                    IGameObject made = GlobalFunctions.CreateObjectOutOfWorld(key);
-                    o = made as GameObject;
-                    if (!(o is Sims3.Gameplay.Objects.EmotionsTS3.HandProp))
-                    {
-                        if (made != null) made.Destroy(); // le jeu rend un objet de remplacement quand il echoue
-                        continue;
-                    }
+                    o = Make(i.Name);
+                    if (o == null) continue;
                     if (!(i.Right ? sim.ParentToRightHand(o) : sim.ParentToLeftHand(o))) { o.Destroy(); continue; }
                     o.SetHiddenFlags(i.Shown(0) ? HiddenFlags.Nothing : HiddenFlags.Model);
                     o.AddToWorld();

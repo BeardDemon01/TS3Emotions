@@ -107,10 +107,14 @@ def pillow():
     return m
 
 
-def book():
-    c, r, up = lying(9, .30, 15, 20, lift=3.1); n = cross(r, up); m = Mesh()
-    m.box(c - n * .45, r, up, (15.4, 20.6, .18), E, (.5, .5, .75, 1), (.5, .5, .52, .52)); m.box(c, r, up, (14.8, 20, .7), (0, 0, .5, 1), (.5, 0, .6, .1), (.8, 0, .99, .2))
-    for i in range(9): m.lathe(c + up * (10.1) + r * (i - 4) * 1.6 - n * .05, r, [(.55, -.12), (.55, .12)], (.8, .5, .99, .6), 8)
+def book(state=2):
+    """0 : ferme ; 1 : la couverture se leve ; 2 : ouvert a plat. Les pages sous le stylo ne bougent jamais."""
+    c, r, up = lying(9, .30, 15, 20, lift=3.1); n = cross(r, up); m = Mesh(); red, edge, page, blank = (.52, .55, .74, .98), (.8, 0, .99, .2), (0, 0, .5, 1), (.76, .66, .99, .98); w = 14.4; hinge = c - r * (w / 2 + .3)
+    m.box(c - n * .55, r, up, (w + .6, 20.8, .22), red, red, red); m.box(c, r, up, (w, 20, .85), page, page, edge)
+    a = np.radians((3, 78, 168)[state]); d = r * np.cos(a) + n * np.sin(a); k = cross(d, up); o = hinge + n * (.55 if state == 0 else -.1)
+    if state == 0: m.box(o + d * (w / 2 + .3), d, up, (w + .6, 20.8, .22), red, red, red); m.box(hinge, r, up, (.3, 20.8, 1.3), red, red, red)
+    else:                                                                 # k regarde le Sim quand la couverture est a plat, a l'envers : les pages sont du cote -k
+        m.box(o + d * (w / 2 + .3) + k * .5 * (1 if state == 2 else .6), d, up, (w + .6, 20.8, .22), red, red, red); m.box(o + d * (w / 2 + .2), d, up, (w, 20, .7), blank, blank, edge)
     return m
 
 
@@ -140,13 +144,21 @@ def glass():
 
 
 def bubble():
-    x, y, z = np.array((-.55, -.53, .64)), np.array((.24, .63, .74)), np.array((.8, -.56, .22)); c = np.array([7.4, 8, 5.6]) + x * -1 * 1.2 - y * 8.5 * 1; m = Mesh()
-    return m.sheet(c, x, y, rect(21, 23), B, F, .25, 1.6)
+    c, r, up = lying(9, .22, 17, 19, c=(9.5, -1), lift=2.6); return Mesh().sheet(c, r, up, rect(17, 19), F, B, .3, 1.2)
 
 
-def choco():
-    c, r, up = lying(9, .22, 8, 16, c=(8.6, -.6), lift=2.3); n = cross(r, up); m = Mesh()
-    return m.box(c - up * 2.6, r, up, (8, 10.5, 1.0), (.5, 0, 1, .7), (.5, 0, 1, .7), (.52, .02, .6, .1)).box(c + up * 4.2, r, up, (7.4, 5, .75), (0, 0, .5, .4), (0, 0, .5, .4), (.02, .9, .08, .98)).box(c + up * 2.6, r, up, (8.1, 1.2, 1.05), (.5, .75, 1, .85), (.5, .75, 1, .85), (.5, .75, .6, .8))
+def choco(eaten=0):
+    """La tablette tenue a pleine main, le bout nu vers la bouche ; eaten : nombre de bouchees prises."""
+    x, y = np.array([1., 0, 0]), np.array([0, 0, 1.]); c = np.array([7.6, 2.7, 0]); m = Mesh(); W = 7.4; top = 11.5 - 2.6 * eaten
+    m.box(c + y * -2, x, y, (8, 12, 1.15), (.5, 0, 1, .7), (.5, 0, 1, .7), (.52, .02, .6, .1)); m.box(c + y * 4.3, x, y, (8.3, 1.3, 1.3), (.5, .75, 1, .85), (.5, .75, 1, .85), (.5, .75, 1, .85))
+    n = 12; xs = np.linspace(-W / 2, W / 2, n + 1); ys = [top - (1.5 * abs(np.sin(np.pi * (v / W * 2 + .5))) ** .6 if eaten else 0) for v in xs]; v0 = 3.5; uv = lambda a, b: ((a / W + .5) * .5, max(0, (11.5 - b) / 8 * .4))
+    for s in (1, -1):
+        P = [c + x * a + y * b - np.array([0, 1, 0]) * s * .45 for a, t in zip(xs, ys) for b in (v0, t)]; m.add(P, [np.array([0, -1., 0]) * s] * len(P), [uv(a, b) for a, t in zip(xs, ys) for b in (v0, t)], [q for i in range(n) for q in ((2 * i, 2 * i + 1, 2 * i + 3), (2 * i, 2 * i + 3, 2 * i + 2))])
+    for i in range(n):
+        e = np.array([0, .45, 0]); A, D = c + x * xs[i] + y * ys[i], c + x * xs[i + 1] + y * ys[i + 1]; m.add([A - e, D - e, D + e, A + e], [N([ys[i] - ys[i + 1], 0, xs[i + 1] - xs[i]])] * 4, [(.1, .08)] * 4, [(0, 1, 2), (0, 2, 3)])
+    for a in (-W / 2, W / 2):
+        e = np.array([0, .45, 0]); A, D = c + x * a + y * v0, c + x * a + y * ys[0]; m.add([A - e, D - e, D + e, A + e], [x * np.sign(a)] * 4, [(.1, .08)] * 4, [(0, 1, 2), (0, 2, 3)])
+    return m
 
 
 def sandwich():
@@ -157,15 +169,38 @@ def sandwich():
 
 
 def brush():
-    c = np.array([7.0, 3.6, 0]); m = Mesh(); a = (0, 0, 1)
-    m.lathe(c, a, [(0, -6), (1.1, -5.6), (1.25, -3), (1.05, 2), (1.15, 5), (.9, 6.5), (1.6, 7.6)], (0, 0, .5, .6), 12)
-    return m.lathe(c, a, [(1.6, 7.6), (2.7, 9), (2.9, 12), (2.6, 15), (1.5, 16.6), (0, 17)], (.5, 0, 1, 1), 14, squash=.7)
+    """Brosse plate : large palette rectangulaire, et des picots d'un seul cote."""
+    c = np.array([7.0, 3.6, 0]); m = Mesh(); a = np.array([0, 0, 1.]); x = np.array([1., 0, 0]); k = np.array([0, 1., 0]); pink, dark, tip = (.05, .1, .45, .55), (.55, .1, .95, .5), (.6, .6, .9, .9)
+    m.lathe(c, a, [(0, -7), (1.0, -6.6), (1.25, -3), (1.0, 2), (1.0, 6), (.8, 7.4)], (0, 0, .5, .6), 12)
+    m.box(c + a * 12.5, x, a, (7.4, 11, 1.3), pink, pink, pink); m.box(c + a * 12.5 + k * .8, x, a, (6.2, 9.8, .7), dark, dark, dark)
+    for i in range(5):
+        for j in range(7): q = c + a * (8.4 + j * 1.37) + x * (i - 2) * 1.3 + k * 1.1; m.lathe(q, k, [(.17, 0), (.17, 1.9), (0, 2.1)], tip, 4)
+    return m
 
 
 def lens():
-    c = np.array([5.6, 4.6, 0]); z = N([.96, -.24, -.1]); y = np.array([0, 0, 1.]); x = N(np.cross(y, z)); y = np.cross(z, x); o = c + y * 13.3; m = Mesh()
-    m.lathe(c, y, [(0, -5.5), (1.1, -5.2), (1.25, -2), (1.0, 4), (1.2, 6.6), (.7, 7), (.6, 9)], (0, 0, .5, 1), 10)
-    return m.grid(lambda s, t: o + (x * np.cos(6.2832 * s) + y * np.sin(6.2832 * s)) * (4.4 + .5 * np.cos(6.2832 * t)) + z * -.5 * np.sin(6.2832 * t), (.5, 0, 1, 1), 22, 6)
+    """Loupe : long manche fin, large cercle dore, et un verre bombe avec un reflet."""
+    c = np.array([5.6, 4.0, 0]); z = N([.96, -.24, -.1]); y = np.array([0, 0, 1.]); x = N(np.cross(y, z)); y = np.cross(z, x); R = 5.6; o = c + y * (9.2 + R); m = Mesh(); gold, glass_ = (.5, .25, 1, .4), (.5, .5, 1, 1)
+    m.lathe(c, y, [(0, -7), (1.0, -6.7), (1.15, -4), (.85, 3), (1.0, 5.6)], (0, .3, .5, 1), 10); m.lathe(c, y, [(1.05, 5.6), (1.05, 6.6), (.55, 7), (.5, 9.4)], (0, 0, .5, .2), 10)
+    m.grid(lambda s, t: o + (x * np.cos(6.2832 * s) + y * np.sin(6.2832 * s)) * (R + .6 * np.cos(6.2832 * t)) + z * -.75 * np.sin(6.2832 * t), gold, 26, 6)
+    for s in (1, -1):
+        n, k = 24, 4; P, Q, T, F_ = [o + z * s * .8], [z * s], [(.75, .75)], []
+        for j in range(1, k + 1):
+            for i in range(n): w = 6.2832 * i / n; u = x * np.cos(w) + y * np.sin(w); q = j / k; P.append(o + u * R * q + z * s * .8 * (1 - q * q)); Q.append(z * s + u * q * .3); T.append((.75 + .24 * q * np.cos(w), .75 - .24 * q * np.sin(w)))
+        for i in range(n):
+            h = (i + 1) % n; F_.append((0, 1 + i, 1 + h))
+            for j in range(k - 1): a, b = 1 + j * n + i, 1 + j * n + h; F_ += [(a, a + n, b + n), (a, b + n, b)]
+        m.add(P, Q, T, F_)
+    return m
+
+
+def board():
+    """Les ingredients sur la planche a decouper : a plat, dans le repere de la planche (x, hauteur, z)."""
+    m = Mesh(); x, z = np.array([1., 0, 0]), np.array([0, 0, -1.]); crumb, crust = (.0, 0, .5, .5), (.55, .05, .95, .15); col = lambda i: (i * .125, .6, i * .125 + .1, .7)
+    for a in (-8, 8): m.box((a, .7, 0), x, z, (11, 10.5, 1.3), crumb, crumb, crust)
+    m.box((-8, 1.5, .4), (1, 0, .1), z, (10.4, 9.6, .3), *[col(1)] * 3); m.box((-8, 1.85, 0), (1, 0, -.15), z, (9, 9, .35), *[col(3)] * 3)
+    for i in range(3): m.lathe((6 + i * 2.3, 1.35, -2.5 + i * 2.4), (0, 1, 0), [(0, 0), (2.1, 0), (2.1, .45), (0, .45)], col(2), 12)
+    return m
 
 
 def letter():
@@ -229,7 +264,9 @@ def t_book():
     for i in range(6): scribble(d, 44, r.uniform(150, 240), 53 + i * 27, (50, 55, 110), r)
     d.rectangle((256, 0, 300, 50), fill=(250, 248, 240)); d.rectangle((400, 0, 511, 110), fill=(238, 234, 222))
     for i in range(0, 110, 6): d.line((400, i, 511, i), fill=(214, 208, 194))
-    d.rectangle((400, 250, 511, 310), fill=(190, 194, 200)); d.rectangle((256, 0, 285, 30), fill=(120, 40, 44)); return noise(im, 2.5, soft=1)
+    d.rectangle((400, 250, 511, 310), fill=(190, 194, 200)); d.rectangle((256, 0, 285, 30), fill=(120, 40, 44)); d.rectangle((384, 330, 511, 511), fill=(250, 248, 238))
+    for i in range(6): d.line((384, 360 + i * 25, 511, 360 + i * 25), fill=(188, 205, 226), width=2)
+    return noise(im, 2.5, soft=1)
 
 
 def t_pen():
@@ -295,7 +332,7 @@ def t_brush():
 
 
 def t_lens():
-    im, d = canvas((198, 160, 84)); d.rectangle((0, 0, 255, 511), fill=(96, 56, 36)); d.rectangle((0, 0, 255, 130), fill=(210, 172, 92)); d.rectangle((50, 130, 80, 511), fill=(134, 84, 56)); d.rectangle((256, 120, 511, 200), fill=(240, 212, 140)); return noise(im, 3, soft=3)
+    im, d = canvas((198, 160, 84)); d.rectangle((0, 0, 255, 511), fill=(96, 56, 36)); d.rectangle((0, 0, 255, 130), fill=(210, 172, 92)); d.rectangle((50, 130, 80, 511), fill=(134, 84, 56)); d.rectangle((256, 120, 511, 200), fill=(232, 198, 112)); d.rectangle((256, 246, 511, 511), fill=(196, 226, 240)); d.ellipse((270, 262, 498, 500), fill=(212, 236, 246)); d.polygon([(300, 400), (400, 280), (432, 290), (320, 430)], fill=(250, 254, 255)); d.polygon([(352, 440), (452, 318), (462, 332), (366, 452)], fill=(240, 250, 254)); return noise(im, 2, soft=3)
 
 
 def t_pillow():
@@ -310,13 +347,13 @@ def halves(t, w, h, low): return {t + 'Left': ('l', lambda: half(w, h, low, True
 
 
 TEX = dict(Letter=t_letter, Photo=t_photo, Notebook=t_book, Pen=t_pen, Spoon=t_spoon, Tub=t_tub, Glass=t_glass, Bubble=t_bubble, Chocolate=t_choco, Sandwich=t_sandwich, Brush=t_brush, Lens=t_lens, Pillow=t_pillow)
-THINGS = {'Letter': ('l', letter, 'Letter'), **halves('Letter', 7, 20, 4), 'Ball': ('r', ball, 'Letter'), 'Photo': ('l', photo, 'Photo'), **halves('Photo', 6, 9, 2.5), 'Notebook': ('l', book, 'Notebook'), 'Pen': ('r', lambda: pen(0), 'Pen'),
-          'Spoon': ('r', spoon, 'Spoon'), 'Tub': ('l', tub, 'Tub'), 'Glass': ('r', glass, 'Glass'), 'Bubble': ('l', bubble, 'Bubble'), 'Chocolate': ('l', choco, 'Chocolate'), 'Sandwich': ('l', sandwich, 'Sandwich'),
-          'Brush': ('r', brush, 'Brush'), 'Lens': ('r', lens, 'Lens'), 'Pillow': ('r', pillow, 'Pillow')}
+THINGS = {'Letter': ('l', letter, 'Letter'), **halves('Letter', 7, 20, 4), 'Ball': ('r', ball, 'Letter'), 'Photo': ('l', photo, 'Photo'), **halves('Photo', 6, 9, 2.5), 'NotebookShut': ('l', lambda: book(0), 'Notebook'), 'NotebookHalf': ('l', lambda: book(1), 'Notebook'), 'Notebook': ('l', book, 'Notebook'), 'Pen': ('r', lambda: pen(0), 'Pen'),
+          'Spoon': ('r', spoon, 'Spoon'), 'Tub': ('l', tub, 'Tub'), 'Glass': ('r', glass, 'Glass'), 'Bubble': ('l', bubble, 'Bubble'), 'Chocolate': ('l', choco, 'Chocolate'), 'ChocolateBitten': ('l', lambda: choco(1), 'Chocolate'), 'ChocolateEnd': ('l', lambda: choco(2), 'Chocolate'), 'Sandwich': ('l', sandwich, 'Sandwich'),
+          'Brush': ('r', brush, 'Brush'), 'Lens': ('r', lens, 'Lens'), 'Pillow': ('r', pillow, 'Pillow'), 'Ingredients': ('', board, 'Sandwich')}
 # Activite : (objet, montre a, retire a) en secondes ; 0 : des le debut, None : jusqu'a la fin.
-PLAN = {1: [('Pillow', 0, None)], 2: [('Letter', 0, 4.4), ('Pen', 0, 4.1), ('LetterLeft', 4.4, 5.9), ('LetterRight', 4.4, 5.9), ('Ball', 5.9, 6.4)], 3: [('Tub', 0, None), ('Spoon', 0, None)], 7: [('Notebook', 0, None), ('Pen', 3.8, None)],
-        13: [('Brush', 0, None)], 14: [('Notebook', 0, None), ('Pen', 0, 5.6)], 19: [('Notebook', 0, None), ('Pen', 0, 6.2)], 22: [('Sandwich', 4.7, None)], 23: [('Glass', 0, None)], 25: [('Bubble', 0, None)],
-        30: [('Notebook', 0, None), ('Pen', 0, 5.0)], 33: [('Lens', 3.1, 6.1)], 34: [('Photo', 0, 3.1), ('PhotoLeft', 3.1, 4.9), ('PhotoRight', 3.1, 4.9)], 35: [('Chocolate', 0, None)]}
+PLAN = {1: [('Pillow', 0, None)], 2: [('Letter', 0, 4.4), ('Pen', 0, 4.1), ('LetterLeft', 4.4, 5.9), ('LetterRight', 4.4, 5.9), ('Ball', 5.9, 6.4)], 3: [('Tub', 0, None), ('Spoon', 0, None)], 7: [('NotebookShut', 0, 4.3), ('NotebookHalf', 4.3, 4.5), ('Notebook', 4.5, None), ('Pen', 3.8, None)],
+        13: [('Brush', 0, None)], 14: [('NotebookShut', 0, 1.2), ('NotebookHalf', 1.2, 1.4), ('Notebook', 1.4, None), ('Pen', 0, 5.6)], 19: [('NotebookShut', 0, 1.1), ('NotebookHalf', 1.1, 1.3), ('Notebook', 1.3, None), ('Pen', 0, 6.2)], 22: [('Sandwich', .6, None)], 23: [('Glass', 0, None)], 25: [('Bubble', 0, None)],
+        30: [('NotebookShut', 0, 2.7), ('NotebookHalf', 2.7, 2.9), ('Notebook', 2.9, None), ('Pen', 0, 5.0)], 33: [('Lens', 3.1, 6.1)], 34: [('Photo', 0, 3.1), ('PhotoLeft', 3.1, 4.9), ('PhotoRight', 3.1, 4.9)], 35: [('Chocolate', 0, 1.9), ('ChocolateBitten', 1.9, 5.3), ('ChocolateEnd', 5.3, None)]}
 _rig = []
 def RIGS():
     if not _rig: _rig.append(gestes.Rig('/tmp/TS3Renderer', '/mnt/project-files/animations-sims4/sources/reference-ts3.zip'))
@@ -325,7 +362,10 @@ def RIGS():
 
 def hand_mesh(name):
     """Sommets (m), normales, uv, triangles, dans le repere de la main."""
-    s, make, _ = THINGS[name]; g = RIGS(); HAND[0] = -1 if s == 'l' else 1; m = make(); f0, p0 = map(np.array, g.hand_axes(s)); c0 = np.cross(f0, p0) * (-1 if s == 'l' else 1); M = np.array([f0, p0, c0]).T; I = g.R0[g.b(s + '_hand')].inv()
+    s, make, _ = THINGS[name]; g = RIGS()
+    if not s: HAND[0] = 1; m = make(); I, M = gestes.Ro.identity(), np.eye(3)
+    else:
+        HAND[0] = -1 if s == 'l' else 1; m = make(); f0, p0 = map(np.array, g.hand_axes(s)); c0 = np.cross(f0, p0) * (-1 if s == 'l' else 1); M = np.array([f0, p0, c0]).T; I = g.R0[g.b(s + '_hand')].inv()
     V = I.apply((M @ np.array(m.v).T).T / 100); Nn = I.apply((M @ np.array(m.n).T).T); F_ = np.array(m.f)
     a, b, c = (V[F_[:, k]] for k in range(3)); x = np.cross(b - a, c - a); ok = np.linalg.norm(x, axis=1) > 1e-10; F_, x = F_[ok], x[ok]
     bad = (x * Nn[F_].sum(1)).sum(1) < 0; F_[bad] = F_[bad][:, ::-1]

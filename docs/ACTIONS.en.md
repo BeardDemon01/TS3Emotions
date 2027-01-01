@@ -53,7 +53,7 @@ The [Sims 4 animation](ANIMATIONS.en.md) tool uses reserved names, recognised wi
 ### Solo activities
 Each emotion also has one or two activities, each with its own effect and a small risk. The number is the minimum level. Each one can be used once a day (24 in-game hours), and only shows up if the Sim has what it takes nearby. Sims also do them on their own.
 
-Activities with a clip in [`animations/`](../animations/README.md) play their own animation, made for this mod, with the game's sounds. In fourteen of them the Sim holds a real object, also made for this mod: letter, photo, notebook, ice cream tub, pillow, bubble wrap... The object disappears at the end. The sandwich is first made at a counter, with the cutting board and the game's cooking gestures. The others play the game's gestures. Children always play the game's own gestures, because their skeleton is different.
+Activities with a clip in [`animations/`](../animations/README.md) play their own animation, made for this mod, with the game's sounds. In seventeen of them the Sim holds a real object, also made for this mod: letter, photo, notebook, ice cream tub, pillow, bubble wrap... The object disappears at the end. The sandwich is first made at a counter, with the cutting board and the game's cooking gestures. The others play the game's gestures. Children have their own animations, with child voices and objects sized for their hands.
 
 | Emotion | Activity | Needs | If all goes well | The risk |
 |---|---|---|---|---|

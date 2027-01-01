@@ -373,10 +373,11 @@ namespace EmotionsTS3
                 close.IgnoreMouse = false;
                 close.TooltipText = EmotionText.Get("PickClose");
                 close.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; Close(); };
-                if (d.CreatedSim != null)
+                string seen = d.CreatedSim == null ? "" : Tastes.LookText(d.CreatedSim);
+                if (seen.Length > 0)
                 {
                     Text look = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
-                    Rect size = TasteBoard.Fit(look, EmotionText.Get("CasLook", Tastes.LookText(d.CreatedSim)), kWidth - 24f);
+                    Rect size = TasteBoard.Fit(look, EmotionText.Get("CasLook", d.FirstName, seen), kWidth - 24f);
                     look.Area = EmotionHud.Box((float)Math.Round((kWidth - size.Width) / 2f), (float)Math.Round(height - 26f - size.Height / 2f), size.Width + 1f, size.Height);
                 }
                 sSim = d;

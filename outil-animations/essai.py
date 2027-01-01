@@ -79,7 +79,7 @@ def hands():
     assert .05 < most < .15, most
     for f in range(10, 20):
         R1, P1 = body.world(Q[f], T[f])
-        assert P1[5][2] > .105 + mains.MARGIN - .015 and abs(R1[5].q[3]) > .9999, (f, P1[5])
+        assert P1[5][2] > .144 + mains.MARGIN - .015 and abs(R1[5].q[3]) > .9999, (f, P1[5])
     assert (Q[:, [0, 1, 2, 6, 7, 8]] == before[:, [0, 1, 2, 6, 7, 8]]).all() and (Q[0] == before[0]).all()
     print('OK    outil : les mains restent devant le corps')
 

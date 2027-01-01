@@ -119,7 +119,7 @@ class Converter:
         c4 = cm.read(bytes(56) + data[data.index(cm.MAGIC):]); n = c4.frame_count; r3 = self.r3
         frames = [self.frame(c4, f) for f in range(n)]
         Q, T = (np.array([a[k] for a in frames]) for k in (0, 1))
-        arms = self.hands.clear(Q, T)                                             # apres cela, les bras ne sont plus ceux des Sims 4
+        arms = self.hands.clear(Q, T, '_F_' in name)                                             # apres cela, les bras ne sont plus ceux des Sims 4
         for f in range(1, n): Q[f][np.sum(Q[f] * Q[f - 1], 1) < 0] *= -1         # pas de changement de signe
         curves, F = {}, np.float32
         keyed = set(self.map) | {i for x, i in self.i3.items() if re.search(r'^b__.*(twist|untwist|wrist|skirt)__$', x)} | {0}

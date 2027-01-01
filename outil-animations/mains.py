@@ -1,14 +1,16 @@
 """Ecarte les mains du tronc : les vetements des Sims 3 sont plus epais que le corps sur lequel les gestes des Sims 4 sont faits.
 
-Le tronc est un cylindre ovale qui suit la colonne. Une main trop proche avance droit devant la surface ; l'epaule et le coude
-suivent, et la main garde son orientation.
+Le tronc est un tube aplati qui suit la colonne, aux mesures des hauts du jeu (85 % d'entre eux tiennent dedans). Une main trop
+proche avance droit devant la surface ; l'epaule et le coude suivent, et la main garde son orientation.
 """
 import math
 import numpy as np
 from rotation import Rot
-MARGIN = 0.032                                          # m, entre le milieu d'un doigt et cette surface
-HEIGHTS = (0.98, 1.13, 1.29, 1.40, 1.49, 1.52)          # au repos
-SIDE, FRONT, BACK = (.155, .14, .13, .145, .15, .15), (.145, .145, .125, .125, .08, .08), .09    # le bas d'un haut s'ecarte du ventre
+MARGIN = 0.022                                          # m, entre le milieu d'un doigt et le tissu
+HEIGHTS = (0.98, 1.13, 1.29, 1.40, 1.46, 1.52, 1.56)    # au repos
+SIDE, FRONT, BACK = (.170, .160, .155, .160, .143, .120, .10), (.145, .145, .144, .138, .127, .115, .10), .09
+SIDE_F, FRONT_F = (.170, .150, .130, .140, .140, .100, .08), (.130, .125, .124, .134, .120, .080, .06)     # animations reservees aux femmes
+ROUND = 2.5                                             # 2 : ovale ; plus : devant plus plat
 REACH = 0.995                                           # part de la longueur du bras qu'une main peut atteindre
 
 
@@ -53,13 +55,13 @@ class Hands:
                 low = HEIGHTS[0] if n == 0 else self.rest_P[k][1]
                 high = HEIGHTS[-1] if n == 2 else self.rest_P[self.spine[n + 1]][1]
                 if not low <= v[1] < high: continue
-                a = np.interp(v[1], HEIGHTS, SIDE); b = np.interp(v[1], HEIGHTS, FRONT) if v[2] > 0 else BACK
+                a = np.interp(v[1], HEIGHTS, self.side); b = np.interp(v[1], HEIGHTS, self.front) if v[2] > 0 else BACK
                 # la marge s'annule aux deux bouts du tronc
                 margin = MARGIN * min(1, (v[1] - HEIGHTS[0]) / .05, (HEIGHTS[-1] - v[1]) / .05)
-                r = math.hypot(v[0], v[2]); k_ = max(math.hypot(v[0] / a, v[2] / b), 1e-6)
+                r = math.hypot(v[0], v[2]); k_ = max((abs(v[0] / a) ** ROUND + abs(v[2] / b) ** ROUND) ** (1 / ROUND), 1e-6)
                 lack = margin - (k_ - 1) * r / k_
                 if lack > worst:
-                    g = np.array([v[0] / a ** 2, 0, v[2] / b ** 2]); g /= max(np.linalg.norm(g), 1e-9)
+                    g = np.array([math.copysign(abs(v[0] / a) ** (ROUND - 1) / a, v[0]), 0, math.copysign(abs(v[2] / b) ** (ROUND - 1) / b, v[2])]); g /= max(np.linalg.norm(g), 1e-9)
                     worst, out = lack, np.array(turns[n].inv().apply(g * lack))
         return out
 
@@ -78,8 +80,9 @@ class Hands:
         arc = Rot.from_rotvec(c / n * math.atan2(n, np.dot(x, y)) if n > 1e-9 else c)
         return arc * R[up], arc * elbow * R[fore], R[hand]
 
-    def clear(self, Q, T):
+    def clear(self, Q, T, female=False):
         """Corrige sur place les rotations locales Q (image, os) ; rend l'ecart le plus grand, en metres."""
+        self.side, self.front = (SIDE_F, FRONT_F) if female else (SIDE, FRONT)
         world = [self.world(q, t) for q, t in zip(Q, T)]; most = 0
         for s in 'lr':
             push = np.zeros((len(Q), 3))

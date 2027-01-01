@@ -13,7 +13,7 @@ Clique sur ton propre Sim. Le menu porte le nom de l'émotion en cours, par exem
 - Réglage : `kEmotionActions`.
 
 ### Animations supplémentaires
-Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'autres animations : le mod les reconnaît à leur nom et en choisit une au hasard. Sans ce package, rien ne change.
+Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'autres animations : le mod les reconnaît à leur nom. Il joue alors, une fois sur deux, une de ces animations ou un geste du jeu, au hasard et sans rejouer aussitôt le même. Sans ce package, rien ne change.
 
 - Nom du clip : `a_EmotionsTS3_<Émotion>_<numéro>_x`, par exemple `a_EmotionsTS3_Sad_1_x`. Les numéros commencent à 1, se suivent, et vont jusqu'à 9.
 - Pour un seul genre : `a_EmotionsTS3_Flirty_F_1_x` (femmes) ou `a_EmotionsTS3_Flirty_M_1_x` (hommes).

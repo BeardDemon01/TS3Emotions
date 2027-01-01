@@ -7,7 +7,7 @@ using Sims3.SimIFace;
 namespace EmotionsTS3
 {
     // Animations fournies par un package optionnel, reconnues a leur nom : a_EmotionsTS3_Sad_1_x, puis _2_x...
-    // Reservees a un genre : a_EmotionsTS3_Flirty_F_1_x ou a_EmotionsTS3_Flirty_M_1_x. Sans elles, le mod garde les gestes du jeu.
+    // Reservees a un genre : a_EmotionsTS3_Flirty_F_1_x ou a_EmotionsTS3_Flirty_M_1_x. Elles alternent au hasard avec les gestes du jeu.
     public static class Clips
     {
         private const int kMax = 9;
@@ -38,15 +38,31 @@ namespace EmotionsTS3
             return all;
         }
 
-        // Faux si rien ne convient : le mod joue alors un geste du jeu. Le squelette des enfants est different.
-        public static bool Play(Sim sim, Emotion e)
+        // Vide si rien ne convient : le mod joue alors un geste du jeu. Le squelette des enfants est different.
+        public static List<string> For(Sim sim, Emotion e)
         {
-            if (!sim.SimDescription.TeenOrAbove) return false;
-            List<string> all = For(e, sim.IsFemale);
-            if (all.Count == 0) return false;
+            return sim.SimDescription.TeenOrAbove ? For(e, sim.IsFemale) : new List<string>();
+        }
+
+        // Au hasard, mais ce que le Sim vient de jouer passe en dernier.
+        public static List<T> Shuffle<T>(IEnumerable<T> items, string last)
+        {
+            List<T> left = new List<T>(items), all = new List<T>();
+            while (left.Count > 0)
+            {
+                T item = RandomUtil.GetRandomObjectFromList(left);
+                left.Remove(item);
+                all.Add(item);
+            }
+            int i = all.FindIndex(delegate(T x) { return x.ToString() == last; });
+            if (i >= 0) { T item = all[i]; all.RemoveAt(i); all.Add(item); }
+            return all;
+        }
+
+        public static void Play(Sim sim, string clip)
+        {
             sim.LoopIdle();
-            sim.PlaySoloAnimation(RandomUtil.GetRandomObjectFromList(all), true, ProductVersion.BaseGame, true);
-            return true;
+            sim.PlaySoloAnimation(clip, true, ProductVersion.BaseGame, true);
         }
     }
 }

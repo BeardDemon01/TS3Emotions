@@ -10,10 +10,11 @@ using Sims3.SimIFace;
 namespace EmotionsTS3
 {
     // Un adulte en manque et sans partenaire, seul chez lui. REGLE : jeune adulte et plus, verifie a chaque etape.
-    // Tout est hors champ : le Sim va pres de son lit, disparait, puis revient. Ni animation, ni image.
+    // Le Sim se glisse sous la couette comme pour dormir, avec l'effet et la voix du crac-crac du jeu. Rien d'autre n'est montre.
     public static class PrivateTime
     {
         private const float kMinutes = 40f, kMinLibido = 50f;
+        private const string kVoice = "vo_bed_cuddler_woo_lpA"; // voix du jeu de base
 
         public static bool Wants(Sim sim)
         {
@@ -48,30 +49,64 @@ namespace EmotionsTS3
             return found;
         }
 
-        // Renvoie false si le Sim n'a pas pu aller au bout.
+        // Le jeu couche le Sim lui-meme : trajet, tenue de nuit, couette. Renvoie false si le Sim n'a pas pu aller au bout.
         public static bool Spend(Sim sim, SimState s, PrivateTimeAction action)
         {
             Bed bed = FindBed(sim);
-            if (bed == null || !sim.RouteToObjectRadius(bed, 1.2f) || bed.InUse || !Alone(sim, bed.RoomId)) return false;
-            float begin = EmotionEngine.Now();
-            bed.AddToUseList(sim);
-            s.OutOfSight = true;
+            if (bed == null) return false;
+            InteractionInstance enter = EnterSleeping.Singleton.CreateInstance(bed, sim, action.GetPriority(), false, true);
+            bool done = false, quiet = false;
             try
             {
-                sim.FadeOut(true);
+                // Annule pendant le coucher, le Sim peut etre deja au lit : il en ressort quand meme.
+                if (!enter.RunInteraction() || !InBed(sim, bed) || !Wants(sim) || !Alone(sim, bed.RoomId)) { GetUp(sim, bed); return false; }
+                float begin = EmotionEngine.Now();
+                UnderCovers(sim, bed, action);
+                done = EmotionEngine.Now() - begin >= kMinutes / 60f * 0.9f;
+                quiet = Alone(sim, bed.RoomId);
+            }
+            catch (ResetException) { throw; } // le jeu remet lui-meme le Sim debout
+            catch (Exception) { GetUp(sim, bed); throw; }
+            GetUp(sim, bed);
+            if (done) Complete(sim, s, quiet);
+            return done;
+        }
+
+        private static bool InBed(Sim sim, Bed bed) { return sim.Posture is SleepingPosture && sim.Posture.Container == bed; }
+
+        // La sortie du lit du jeu, juste apres cette action et avant celles que le joueur a prevues.
+        private static void GetUp(Sim sim, Bed bed)
+        {
+            if (!InBed(sim, bed)) { bed.RemoveFromUseList(sim); return; }
+            InteractionInstance exit = sim.Posture.GetStandingTransition();
+            if (exit != null) sim.InteractionQueue.AddNext(exit);
+        }
+
+        private static void UnderCovers(Sim sim, Bed bed, PrivateTimeAction action)
+        {
+            VisualEffect effect = null;
+            ObjectSound voice = null;
+            try
+            {
+                ((SleepingPosture)sim.Posture).StopZzz(); // il ne dort pas
+                string name = bed.TuningBed.WooHooEffectName;
+                if (!string.IsNullOrEmpty(name))
+                {
+                    effect = VisualEffect.Create(name);
+                    if (effect != null && effect.ParentTo(bed, Slots.Hash("_FX_0"))) effect.Start();
+                }
+                voice = new ObjectSound(sim.ObjectId, kVoice);
+                voice.StartLoop();
                 action.DoTimedLoop(kMinutes, ExitReason.Default);
             }
             finally
             {
-                bed.RemoveFromUseList(sim);
-                Return(sim, s);
+                if (effect != null) { effect.Stop(); effect.Dispose(); }
+                if (voice != null) { voice.Stop(); voice.Dispose(); }
             }
-            if (EmotionEngine.Now() - begin < kMinutes / 60f * 0.9f) return false;
-            Complete(sim, s, Alone(sim, sim.RoomId));
-            return true;
         }
 
-        // Aussi apres un chargement : une partie sauvegardee a ce moment-la ne doit pas garder un Sim invisible.
+        // Parties sauvegardees avant la 0.18 pendant ce moment : le Sim y etait invisible, il doit reapparaitre.
         public static void Return(Sim sim, SimState s)
         {
             if (!s.OutOfSight) return;

@@ -112,7 +112,7 @@ Les activités qui ont un clip dans [`animations/`](../animations/README.md) jou
 
 ### En plus, pour certains Sims
 - **Ados seulement :** « Rêvasser à son béguin », « Écrire dans son journal » et « Écouter de la musique pour se calmer », selon l'émotion.
-- **Jeunes adultes et plus seulement :** « S'accorder un moment d'intimité », pour un Sim en manque (ou en proie au désir) et sans partenaire. Il doit être chez lui, avec un lit libre dans une pièce vide. Tout se passe hors champ, pendant 40 minutes. Le manque et la pression retombent, mais si quelqu'un entre, c'est la gêne (`kPrivateTime`).
+- **Jeunes adultes et plus seulement :** « S'accorder un moment d'intimité », pour un Sim en manque (ou en proie au désir) et sans partenaire. Il doit être chez lui, avec un lit libre dans une pièce vide. Il se glisse sous la couette pendant 40 minutes, avec l'effet et la voix du crac-crac du jeu, puis sort du lit. Le manque et la pression retombent, mais si quelqu'un entre, c'est la gêne (`kPrivateTime`).
 
 ## Fier, Nostalgique, Curieux, Soulagé, Coupable et Seul
 Six émotions pour tous les âges. Le choix s'inspire du Mood Pack de Lumpinou (Sims 4). Aucun texte, image ou code n'en est repris.

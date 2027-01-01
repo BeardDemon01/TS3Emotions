@@ -6,9 +6,9 @@ suivent, et la main garde son orientation.
 import math
 import numpy as np
 from rotation import Rot
-MARGIN = 0.032                                          # m, entre le milieu d'un doigt et la peau
+MARGIN = 0.032                                          # m, entre le milieu d'un doigt et cette surface
 HEIGHTS = (0.98, 1.13, 1.29, 1.40, 1.49, 1.52)          # au repos
-SIDE, FRONT, BACK = (.155, .14, .13, .145, .15, .15), (.105, .105, .105, .12, .08, .08), .09
+SIDE, FRONT, BACK = (.155, .14, .13, .145, .15, .15), (.145, .145, .125, .125, .08, .08), .09    # le bas d'un haut s'ecarte du ventre
 REACH = 0.995                                           # part de la longueur du bras qu'une main peut atteindre
 
 

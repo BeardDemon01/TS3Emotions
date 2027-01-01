@@ -22,6 +22,7 @@ namespace EmotionsTS3
         {
             if (sim == null || sim.SimDescription == null || !sim.SimDescription.IsHuman) return;
             sim.AddInteraction(MoveAction.Singleton, true);
+            sim.AddInteraction(GroupAction.Singleton, true);
             sim.AddInteraction(MemoryTalkAction.Singleton, true);
             sim.AddInteraction(TasteTalkAction.Singleton, true);
             sim.AddInteraction(FamilyAction.Singleton, true);

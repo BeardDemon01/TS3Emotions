@@ -84,6 +84,7 @@ namespace EmotionsTS3
             Rumors.AddContributions(sim, state, list);
             HomeMood.AddContribution(sim, list);
             Auras.AddContributions(sim, list);
+            Climate.AddContributions(sim, now, list);
             Keepsakes.AddContributions(sim, state, now, list);
             Intimacy.AddContributions(sim, state, now, hours, list);
             Feelings.AddContributions(state, now, list);

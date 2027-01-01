@@ -179,6 +179,7 @@ Optional, without which the emotion exists but has no particular effect:
 |---|---|
 | Moodlets that cause it | `tools/make_map.py` |
 | Influence of traits (strength, duration), skills | `TraitFactor`, `LingerFactor` and `ApplySkills` in `src/EmotionEngine.cs` |
+| Weather and seasons | `src/ClimateCore.cs` (rules), `src/Climate.cs` |
 | Cost of a negative emotion | `IsHeavy` in `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Spontaneous actions | `Choose` in `src/Autonomy.cs` |
 | Own interactions, walk style | `src/Moves.cs`, and the `Move27` text |
@@ -211,7 +212,7 @@ GitHub also builds the package for every pull request and every update of `main`
 Emotion calculation, tables, actions, attraction, then French and English texts:
 
 ```bash
-mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs src/ClimateCore.cs && mono t.exe
 mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
 mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/AloneCore.cs src/EmotionCore.cs && mono t3.exe
 mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe

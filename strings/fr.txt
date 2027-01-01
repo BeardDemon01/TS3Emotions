@@ -1271,3 +1271,7 @@ LetterDone4=%1 n'a pas parlé de la lettre tout de suite. %2 a compris, et ça l
 LetterDone4Bad=%2 n'a pas apprécié que %1 lise sa lettre, même avec de bonnes intentions.
 LetterDone5=%1 a donné la lettre de %2 à %3. Elle ne devait jamais partir.
 LetterDone6=%1 a remis les morceaux à leur place. %2 n'en saura rien.
+FirstSnow=C'est la première neige de l'année ! Elle met du baume au cœur à tout le monde.
+RainLabel=La pluie qui n'en finit pas
+SnowLabel=La première neige de l'année
+SummerNightLabel=Une belle nuit d'été dehors

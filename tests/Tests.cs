@@ -77,6 +77,16 @@ static class T {
     Ok(EmotionResolver.ReliefWeight(Emotion.Scared, 1) == 0 && EmotionResolver.ReliefWeight(Emotion.Scared, 3) > EmotionResolver.ReliefWeight(Emotion.Scared, 2) && EmotionResolver.ReliefWeight(Emotion.Uncomfortable, 2) == 0 && EmotionResolver.ReliefWeight(Emotion.Sad, 3) == 0, "soulagement : apres une forte peur, pas apres un chagrin");
     Ok(EmotionResolver.Aged(Emotion.Happy, false, 12, false) == Emotion.Nostalgic && EmotionResolver.Aged(Emotion.Happy, false, 7, false) == Emotion.Happy && EmotionResolver.Aged(Emotion.Happy, false, 7, true) == Emotion.Nostalgic
       && EmotionResolver.Aged(Emotion.Angry, true, 50, true) == Emotion.Angry && EmotionResolver.Aged(Emotion.InLove, false, 50, true) == Emotion.InLove, "nostalgie : bons souvenirs anciens seulement, plus tot chez un aine");
+    // Meteo et saisons
+    Func<Sky,int,float,float> wet = (sky, h, from) => { for (int i = 0; i < h * 6; i++) from = ClimateRules.Wet(from, 1f/6, sky, 6); return from; };
+    Ok(ClimateRules.RainWeight(wet(Sky.Rain,5,0), 6) == 0 && ClimateRules.RainWeight(wet(Sky.Rain,7,0), 6) > 0, "pluie : une averse de 5 h ne pese pas, 7 h si");
+    float storm = ClimateRules.RainWeight(wet(Sky.Rain,100,0), 6);
+    Ok(R(L(Emotion.Sad,ClimateRules.RainWeight(10, 6),false), Emotion.Fine,0,0).Level == 0 && R(L(Emotion.Sad,storm*1.3f*1.3f,false), Emotion.Fine,0,0).Level == 1, "pluie : d'abord rien de visible, puis le niveau 1 au plus, meme chez un hypersensible");
+    Ok(ClimateRules.RainWeight(wet(Sky.Clear,7,18), 6) == 0 && ClimateRules.RainWeight(13, 6) >= 1, "pluie : visible apres 13 h, oubliee apres 7 h sans pluie");
+    Ok(R(L(Emotion.Sad,storm,false, Emotion.Happy,3,false), Emotion.Fine,0,0).Primary == Emotion.Happy, "pluie : elle n'efface pas une vraie joie");
+    Ok(ClimateRules.SnowWeight(-5) == 0 && ClimateRules.SnowWeight(0) >= 1 && ClimateRules.SnowWeight(8) >= 1 && ClimateRules.SnowWeight(15) < 1 && ClimateRules.SnowWeight(16) == 0, "premiere neige : encore la au reveil, finie le lendemain");
+    Ok(R(L(Emotion.Happy,ClimateRules.NightWeight,false), Emotion.Fine,0,0).Level == 1 && R(L(Emotion.Happy,ClimateRules.NightWeight*1.4f*1.2f,false, Emotion.Happy,3,true), Emotion.Fine,0,0).Level == 1, "nuit d'ete : niveau 1, meme avec du confort");
+    Ok(ClimateRules.SnowEmotion(true,false,false) == Emotion.Playful && ClimateRules.SnowEmotion(false,false,true) == Emotion.Nostalgic && ClimateRules.RainEmotion(true) == Emotion.Bored, "meteo : chaque age la vit a sa facon");
     return fail;
   }
 }

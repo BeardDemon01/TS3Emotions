@@ -59,6 +59,8 @@
     <!-- Chaque maison garde une ambiance -->
     <kHomeMood value="True" />
     <!-- Sims du reste de la ville recalcules toutes les 10 minutes de jeu (0 = aucun) -->
+    <kWeather value="True" />
+    <kLongRainHours value="6" />
     <kTownSimsPerTick value="4" />
     <kMaxMemories value="20" />
     <!-- Souvenirs du mod dans le livre "Souvenirs" du jeu, et leur nombre maximum par Sim -->

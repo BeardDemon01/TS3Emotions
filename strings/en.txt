@@ -1271,3 +1271,7 @@ LetterDone4=%1 didn't mention the letter right away. %2 understood, and it helpe
 LetterDone4Bad=%2 did not appreciate %1 reading that letter, good intentions or not.
 LetterDone5=%1 gave the letter %2 wrote to %3. It was never meant to be sent.
 LetterDone6=%1 put the pieces back where they were. %2 will never know.
+FirstSnow=It's the first snow of the year! It lifts everyone's spirits.
+RainLabel=The rain that won't stop
+SnowLabel=The first snow of the year
+SummerNightLabel=A lovely summer night outside

@@ -43,6 +43,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kHiddenEmotions = true;
         [Tunable] public static bool kHoverHints = true;
         [Tunable] public static bool kHomeMood = true;
+        [Tunable] public static bool kWeather = true;
+        [Tunable] public static float kLongRainHours = 6f;
         [Tunable] public static int kTownSimsPerTick = 4;
         [Tunable] public static bool kAttraction = true;
         [Tunable] public static bool kLibido = true;
@@ -128,6 +130,7 @@ namespace EmotionsTS3
                 sNext = 0;
                 sTownIndex = 0;
                 sRound.Clear();
+                Climate.Reset();
                 Travels.Tick();
                 Intimacy.Reset();
                 TasteTalks.Reset();
@@ -294,6 +297,8 @@ namespace EmotionsTS3
             sRound.Clear();
             Keepsakes.Reset();
             Daily();
+            try { Climate.Tick(); }
+            catch (Exception ex) { Error(ex); } // la meteo ne doit jamais arreter un tour
             sRound.AddRange(Relevant());
             sRelevantCount = sRound.Count;
             AddTown(sRound);

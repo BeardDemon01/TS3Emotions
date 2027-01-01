@@ -382,6 +382,20 @@ static class B {
         for(int k=0;k<40;k++) Hardship.Apply(sim,z,1f); Ok(ms.GetValue(Sims3.Gameplay.Autonomy.CommodityKind.Hunger)==-20f,"colere : jamais affame a cause du mod"); z.Emotion=(int)Emotion.Sad; Hardship.Apply(sim,z,1f); Ok(true,"tristesse : un besoin absent ne pose pas de probleme");
         float u=z.Feelings[0].Until; Store.sNoHardship=true; Hardship.Apply(sim,z,1f); Ok(z.Feelings[0].Until==u,"reglage coupe : aucune consequence"); Store.sNoHardship=false;
         Set(sim,"mAutonomy",oldAutonomy); z.Feelings=was; z.Level=level; z.Emotion=emo; }
+      { // Meteo : Climate.Note recoit ce que Tick lit dans le jeu
+        var l=new List<Contribution>(); Func<float,bool,List<Contribution>> feel=(n,o)=>{ l.Clear(); Climate.Add(sim,n,l,o); return l; }; Action wipe=()=>{ Store.sClimateHour=Store.sWetHours=Store.sFirstSnow=Store.sLastSnow=0f; Store.sSnowSeen=false; Climate.Reset(); };
+        Action<bool,Sky,float,float> pass=(mild,sky,from,to)=>{ for(float t=from;t<to;t+=0.5f) Climate.Note(false,mild,sky,false,sky==Sky.Snow,t); };
+        wipe(); Climate.AddContributions(sim,1f,l); Ok(l.Count==0,"meteo : sans Saisons, rien ne change"); Ok(feel(1f,false).Count==0,"meteo : rien par beau temps");
+        pass(true,Sky.Rain,100f,112f); Ok(feel(112f,false).Count==1&&l[0].Emotion==Emotion.Sad&&l[0].Label.Contains("pluie"),"meteo : une longue pluie attriste");
+        Climate.Note(false,false,Sky.Rain,false,false,500f); float w=Store.sWetHours; Climate.Note(false,false,Sky.Rain,false,false,5f); Ok(Store.sWetHours==w,"meteo : un saut d'horloge ne compte pas comme de la pluie");
+        wipe(); pass(false,Sky.Clear,100f,101f); pass(false,Sky.Snow,101f,104f); Ok(Store.sFirstSnow==101f&&feel(104f,false).Count==1&&l[0].Emotion==Emotion.Happy,"meteo : la premiere neige rejouit");
+        pass(false,Sky.Clear,104f,300f); pass(false,Sky.Snow,300f,310f); Ok(Store.sFirstSnow==101f&&feel(310f,false).Count==0,"meteo : une seule premiere neige par hiver");
+        pass(true,Sky.Clear,310f,500f); pass(false,Sky.Snow,500f,501f); Ok(Store.sFirstSnow==500f,"meteo : elle revient l'hiver suivant");
+        wipe(); pass(true,Sky.Clear,100f,101f); pass(false,Sky.Snow,101f,102f); pass(false,Sky.Clear,102f,222f); pass(false,Sky.Snow,222f,223f); Ok(Store.sFirstSnow==101f,"meteo : neige d'automne puis d'hiver, une seule premiere");
+        wipe(); Climate.Note(false,false,Sky.Clear,false,true,900f); pass(false,Sky.Clear,900.5f,1000f); pass(false,Sky.Snow,1000f,1001f); Ok(Store.sFirstSnow==0f,"meteo : mod installe en plein hiver, pas de fausse premiere neige");
+        Ok(feel(100f,true).Count==1&&l[0].Emotion==Emotion.Happy,"meteo : une nuit d'ete dehors fait du bien");
+        sim.TraitManager.mValues[(ulong)TraitNames.HatesOutdoors]=null; Ok(feel(100f,true).Count==0,"meteo : pas a qui deteste la nature"); sim.TraitManager.mValues.Remove((ulong)TraitNames.HatesOutdoors);
+        foreach(string lg in new[]{"fr","en","sp"}){ Use(lg); foreach(var k in new[]{"FirstSnow","RainLabel","SnowLabel","SummerNightLabel"}) EmotionText.Get(k); } Use("fr"); wipe(); }
       if(seen().Count==1){ var e=seen()[0]; Ok(e.GetLocalizedName(desc)=="Dispute avec Marc"&&e.GetLocalizedDescription(desc).Contains("Émotion ressentie")&&e.Nature==Sims3.UI.Hud.LifeEventNature.Negative&&!e.HasSnapshot,"livre : titre, emotion et ton, sans image : "+e.GetLocalizedDescription(desc).Replace("\n"," / ")); }
       MemoryBook.Sync(sim,bs); bs.Memories[0].Booked=false; MemoryBook.Sync(sim,bs); Ok(seen().Count==1&&bs.Memories[0].Booked,"livre : jamais deux fois, meme ecrit par la 0.10.0");
       bs.Memories.Add(new MemoryEntry{Kind=1,OtherName="Zoe",Emotion=(int)Emotion.Angry,Strength=10f,Hour=EmotionEngine.Now()-50f}); MemoryBook.Sync(sim,bs);

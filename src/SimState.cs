@@ -298,6 +298,22 @@ namespace EmotionsTS3
         [PersistableStatic]
         public static float sLastDaily;
 
+        // Meteo (Climate). Tout a zero : rien n'a encore ete observe.
+        [PersistableStatic]
+        public static float sClimateHour;   // dernier releve
+
+        [PersistableStatic]
+        public static float sWetHours;      // heures de pluie accumulees
+
+        [PersistableStatic]
+        public static float sFirstSnow;     // heure des premiers flocons
+
+        [PersistableStatic]
+        public static float sLastSnow;
+
+        [PersistableStatic]
+        public static bool sSnowSeen;       // la neige est deja tombee cet hiver
+
         [PersistableStatic]
         private static List<AuraEntry> sAuras;
 
@@ -360,6 +376,7 @@ namespace EmotionsTS3
             return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
         }
 
-        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0; }
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0;
+            sClimateHour = 0f; sWetHours = 0f; sFirstSnow = 0f; sLastSnow = 0f; sSnowSeen = false; }
     }
 }

@@ -1271,3 +1271,7 @@ LetterDone4=%1 no habló de la carta enseguida. %2 lo entendió, y le hizo bien.
 LetterDone4Bad=A %2 no le gustó que %1 leyera su carta, ni siquiera con buena intención.
 LetterDone5=%1 le dio a %3 la carta de %2. Nunca debía enviarse.
 LetterDone6=%1 dejó los trozos en su sitio. %2 nunca lo sabrá.
+FirstSnow=¡Es la primera nevada del año! Alegra a todo el mundo.
+RainLabel=La lluvia que no para
+SnowLabel=La primera nevada del año
+SummerNightLabel=Una hermosa noche de verano al aire libre

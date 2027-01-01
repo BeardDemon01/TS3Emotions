@@ -31,3 +31,6 @@ jobs:
       - name: Liens parent-enfant et crise d'adolescence
         if: ${{ !cancelled() }}
         run: mcs -out:t5.exe tests/FamilyTests.cs src/FamilyCore.cs src/EmotionCore.cs && mono t5.exe
+      - name: Caractère et questions au parent
+        if: ${{ !cancelled() }}
+        run: mcs -out:t6.exe tests/GrowthTests.cs src/GrowthCore.cs src/FamilyCore.cs src/EmotionCore.cs && mono t6.exe

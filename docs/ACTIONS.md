@@ -257,7 +257,30 @@ Faire la paix met fin à la crise et renforce le lien. Si personne ne fait le pr
 
 **À l'âge adulte**, la façon dont le Sim a été élevé (tendre, stricte, à l'écoute avec des limites, absente) laisse une trace légère et durable sur certaines émotions, et une ligne dans sa frise de vie.
 
-Il n'y a ni romance ni violence physique dans ces interactions. Les règles exactes sont dans [`src/FamilyCore.cs`](../src/FamilyCore.cs).
+### Le caractère, point par point
+Réglage : `kGrowth`. Un bambin, un enfant ou un ado construit cinq valeurs, de -100 à +100. Un clic sur la plaque du Sim les montre. Celles d'un bambin se lisent sur la plaque de ses parents.
+
+| Valeur | Monte avec | Baisse avec | Ce qu'elle change |
+|---|---|---|---|
+| Manières | Remercier, ranger | Répondre, faire des farces | L'accueil fait à ce qu'il dit, la confiance en soi |
+| Responsabilité | Devoirs, ménage, liberté bien vécue | Devoirs copiés, couvre-feu manqué, mensonge | La liberté s'obtient mieux, plus de concentration, moins d'ennui |
+| Empathie | Se confier, s'excuser, faire la paix | Blesser, se battre | La culpabilité, et l'effet des émotions des autres |
+| Maîtrise de soi | Prendre l'air, être écouté | Exploser, claquer la porte | Moins de colère et de tension, moins de crises |
+| Gestion des conflits | Faire la paix, s'excuser | Se battre, bouder | Les discussions passent mieux, moins de tension, moins de crises |
+
+- Un bambin progresse aussi en apprenant à marcher, à parler et à aller au pot, et avec les câlins, chatouilles et bavardages.
+- Plus une valeur est loin de zéro, plus elle avance lentement. Elle peut toujours redescendre.
+- À l'âge adulte, seules les valeurs à 50 ou plus (en bien ou en mal) continuent d'agir. La plus marquée, à partir de 65, peut devenir un trait du jeu : tu acceptes ou non (`kEvolution`).
+
+### Les questions de la journée
+Réglage : `kParentQuestions`, 2 par jour environ pour tout le foyer, 0 pour les couper. Entre 7 h et 22 h, un enfant ou un ado du foyer joué vient demander quelque chose à son parent. Un ado peut appeler si aucun parent n'est là. Un bambin ne demande pas encore : c'est la situation qui pose la question (caprice, partage, mur colorié, coucher...).
+
+- Il y a 26 situations, avec trois réponses chacune. Chaque réponse change des points, le lien et l'émotion, et compte dans la façon dont le parent élève.
+- Une réponse n'est pas bonne ou mauvaise en soi : dire oui rend heureux, mais n'apprend pas toujours quelque chose.
+- Selon la confiance, l'humeur de chacun et le ton choisi, une réponse peut être mal reçue. Elle apprend alors moitié moins, et froisse un peu.
+- Certaines questions viennent d'un moment précis : en pleine révolte, pendant le repli, ou quand le parent va mal.
+
+Il n'y a ni romance ni violence physique dans ces interactions. Les règles exactes sont dans [`src/FamilyCore.cs`](../src/FamilyCore.cs) et [`src/GrowthCore.cs`](../src/GrowthCore.cs).
 
 ## Activités qui agissent sur l'émotion
 Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne. Tant que la cause de l'émotion est là, apaiser ne fait perdre qu'un niveau.

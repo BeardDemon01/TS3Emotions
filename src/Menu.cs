@@ -69,6 +69,7 @@ namespace EmotionsTS3
             if (s.Wish != 0) text += "\n" + EmotionText.Get("WishNow", Wishes.Name(s.Wish));
             text += Intimacy.Journal(sim, s);
             text += Family.Journal(sim, s);
+            text += Growth.Journal(sim, s);
             if (HomeMood.Applies(sim.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(sim.LotCurrent.LotId))));
             // Les souvenirs sont dans le livre du jeu ; ici seulement si ce livre est coupe.
             return text + "\n" + (MemoryBook.Active ? "" : "\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)

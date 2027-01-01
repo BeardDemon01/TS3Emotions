@@ -40,6 +40,13 @@ namespace EmotionsTS3
 
         private static bool IsParent(Sim parent, Sim kid) { return Main.kFamilyBonds && EmotionEngine.CanFeel(parent) && EmotionEngine.CanFeel(kid) && IsParent(parent.SimDescription, kid.SimDescription); }
 
+        // Comme IsParent, mais le bambin compte aussi : il n'a pas de menu, seulement son caractere et les questions.
+        public static bool Raises(Sim parent, Sim kid)
+        {
+            return Growth.Young(kid) && EmotionEngine.CanFeel(parent) && parent.SimDescription.YoungAdultOrAbove && parent != kid && parent.SimDescription.Genealogy != null
+                && kid.SimDescription.Genealogy != null && kid.SimDescription.Genealogy.IsParentOrStepParent(parent.SimDescription.Genealogy);
+        }
+
         public static FamilyBond Find(SimState s, ulong other, bool asChild)
         {
             return s == null ? null : s.Bonds.Find(delegate(FamilyBond b) { return b.OtherId == other && b.AsChild == asChild; });
@@ -69,7 +76,7 @@ namespace EmotionsTS3
 
         private static Emotion MoodOf(SimState s) { return s == null || s.Level == 0 ? Emotion.Fine : Emotions.Base((Emotion)s.Emotion); }
 
-        private static FamilyView View(Sim parent, Sim kid)
+        public static FamilyView View(Sim parent, Sim kid)
         {
             SimState k = Store.Get(IdOf(kid)), p = Store.Get(IdOf(parent));
             FamilyBond mine = OfKid(kid, parent), theirs = OfParent(parent, kid);
@@ -132,10 +139,12 @@ namespace EmotionsTS3
             FamilyView v = rule.FromParent ? View(actor, target) : View(target, actor);
             if (!FamilyRules.Fits(rule, v)) return false; // tout a pu changer entre-temps
             // Une dispute ou une punition n'est jamais "acceptee" : seule la chance decide.
-            bool well = (accepted || rule.Tone == FamilyTone.Firm || rule.Tone == FamilyTone.Defy) && RandomUtil.RandomChance(FamilyRules.Chance(rule, v, Nature(target, rule)));
+            bool well = (accepted || rule.Tone == FamilyTone.Firm || rule.Tone == FamilyTone.Defy) && RandomUtil.RandomChance(FamilyRules.Chance(rule, v, Nature(target, rule) + Talent(rule.FromParent ? target : actor, rule)));
             Apply(actor, target, rule, well);
             return true;
         }
+
+        private static float Talent(Sim kid, FamilyRule r) { return Growth.On ? GrowthRules.Talk(Store.Get(IdOf(kid)).Growth, r) : 0f; }
 
         private static float Nature(Sim target, FamilyRule r)
         {
@@ -182,19 +191,51 @@ namespace EmotionsTS3
             Relationship rel = Relationship.Get(actor, target, true);
             if (rel != null && m.Liking != 0f) rel.LTR.UpdateLiking(m.Liking);
 
+            string learned = Growth.Add(kid, GrowthRules.OfTalk(r.Id, well));
             bool mended = well && r.Tone == FamilyTone.Mend;
             if (mended) HomeMood.Change(kid, 10f);
             if (actor.IsSelectable || target.IsSelectable)
-                Main.Notify(actor, EmotionText.Get((well ? "FamGood" : "FamBad") + r.Id, actor.FirstName, target.FirstName), EmotionStyle.Icon(well ? Emotion.Happy : Emotion.Tense, 1));
+                Main.Notify(actor, EmotionText.Get((well ? "FamGood" : "FamBad") + r.Id, actor.FirstName, target.FirstName) + (learned.Length > 0 ? "\n" + learned : ""), EmotionStyle.Icon(well ? Emotion.Happy : Emotion.Tense, 1));
             if (mended && k.Crisis != 0) End(kid.SimDescription, k, now, parent);
             if (r.Id == FamilyRules.Punish) Later.Do(delegate { PunishInGame(kid, parent); });
         }
+
+        // Le parent a repondu a une question. index : 0 a 2.
+        public static void Answer(Sim kid, Sim parent, Question q, int index)
+        {
+            Answer a = q.Answers[index];
+            FamilyRule r = new FamilyRule();    // seulement pour le calcul des chances
+            r.FromParent = true; r.Tone = a.Tone;
+            Answer(kid, parent, q, index, RandomUtil.RandomChance(FamilyRules.Chance(r, View(parent, kid), Nature(kid, r) + Talent(kid, r) + 15f))); // il a demande : il ecoute mieux
+        }
+
+        public static void Answer(Sim kid, Sim parent, Question q, int index, bool well)
+        {
+            Answer a = q.Answers[index];
+            SimState k = Store.Get(IdOf(kid));
+            FamilyBond mine = OfKid(kid, parent), theirs = OfParent(parent, kid);
+            FamilyMark m = QuestionRules.Felt(a, well);
+            Mark(mine, theirs, k, m);
+            if (a.Tone == FamilyTone.Firm) mine.Strict += 0.7f; else if (a.Tone == FamilyTone.Tender) mine.Tender += 0.7f; else mine.Listen += 0.7f;
+            if (well && a.Trust > 0f) mine.LastCare = theirs.LastCare = Math.Max(0.01f, EmotionEngine.Now());
+            bool toddler = kid.SimDescription.Toddler;
+            if (!toddler && m.Kid != Emotion.Fine) Feelings.Add(k, m.Kid, 2f, 4f, EmotionText.Get("FamLabel", parent.FirstName));
+            string learned = Growth.Add(kid, QuestionRules.Learned(a, well));
+            string text = EmotionText.Get(well ? "KidAskDone" + q.Id + "ABC"[index] : toddler ? "KidAskBadSmall" : "KidAskBad" + (int)a.Tone, kid.FirstName, parent.FirstName);
+            Main.Notify(kid, text + (learned.Length > 0 ? "\n" + learned : ""), EmotionStyle.Icon(well ? Emotion.Happy : Emotion.Tense, 1));
+            Relationship rel = Relationship.Get(parent, kid, true);
+            if (rel != null && m.Liking != 0f) rel.LTR.UpdateLiking(m.Liking);
+            if (!toddler) EmotionEngine.Update(kid);
+        }
+
+        // Un bon moment avec un bambin nourrit deja le lien.
+        public static void WithToddler(Sim parent, Sim kid) { if (Raises(parent, kid)) Shared(parent, kid, 3f, true); }
 
         private static void Mark(FamilyBond mine, FamilyBond theirs, SimState k, FamilyMark m)
         {
             mine.Trust = FamilyRules.Clamp(mine.Trust + m.Trust);
             mine.Resent = FamilyRules.Clamp(mine.Resent + m.Resent);
-            mine.Guilt = FamilyRules.Clamp(mine.Guilt + m.Guilt);
+            mine.Guilt = FamilyRules.Clamp(mine.Guilt + (m.Guilt > 0f && Growth.On ? m.Guilt * GrowthRules.Guilt(k.Growth) : m.Guilt));
             theirs.Trust = FamilyRules.Clamp(theirs.Trust + m.ParentTrust);
             theirs.Resent = FamilyRules.Clamp(theirs.Resent + m.ParentResent);
             theirs.Guilt = FamilyRules.Clamp(theirs.Guilt + m.ParentGuilt);
@@ -335,7 +376,7 @@ namespace EmotionsTS3
         {
             if (!Main.kFamilyBonds) return;
             SimDescription d = sim.SimDescription;
-            if (d.YoungAdultOrAbove && (s.Crisis != 0 || s.Bonds.Exists(delegate(FamilyBond b) { return b.AsChild; }))) GrowUp(sim, s);
+            if (d.YoungAdultOrAbove && (s.Crisis != 0 || s.Growing || s.Bonds.Exists(delegate(FamilyBond b) { return b.AsChild; }))) GrowUp(sim, s);
             if (d.Teen && s.Crisis != 0 && Main.kTeenCrisis)
             {
                 CrisisPhase phase = (CrisisPhase)s.Crisis;
@@ -370,6 +411,7 @@ namespace EmotionsTS3
                 if (s.Raised != 0 && sim.IsSelectable) Main.Notify(sim, EmotionText.Get("RaisedNow" + s.Raised, sim.FirstName, first.OtherName), EmotionStyle.Icon(Emotion.Confident, 1));
             }
             s.Bonds.RemoveAll(delegate(FamilyBond b) { return b.AsChild; });
+            Growth.GrowUp(sim, s);
         }
 
         // ----- Une fois par jour -----
@@ -388,6 +430,7 @@ namespace EmotionsTS3
                 b.Worry *= 0.8f;
                 b.Tender *= 0.97f; b.Strict *= 0.97f; b.Listen *= 0.97f;
             }
+            if (d.Toddler) foreach (FamilyBond b in s.Bonds) b.LastCare = Math.Max(0.01f, now); // l'absence ne se compte qu'a partir de l'enfance
             if (!d.Child && !d.Teen) return;
 
             FamilyBond closest = null, worst = null;
@@ -421,7 +464,7 @@ namespace EmotionsTS3
                 return;
             }
             if (worst == null || now < s.CrisisRest) return; // pas de parent, ou crise recente
-            if (!RandomUtil.RandomChance(FamilyRules.CrisisChance(Main.kCrisisChance, closest.Trust, worst.Resent, Style(worst), Temper(d)))) return;
+            if (!RandomUtil.RandomChance(FamilyRules.CrisisChance(Main.kCrisisChance, closest.Trust, worst.Resent, Style(worst), Temper(d) + (Growth.On ? GrowthRules.Crisis(s.Growth) : 0f)))) return;
             s.CrisisStart = Math.Max(0.01f, now);
             s.CrisisTension = FamilyRules.Clamp(45f + worst.Resent * 0.3f);
             Enter(d, s, CrisisPhase.Brewing, now);
@@ -646,11 +689,13 @@ namespace EmotionsTS3
                     Drama.AddPressure(s, -20f);
                     s.CrisisTension = FamilyRules.Clamp(s.CrisisTension + 3f);
                     HomeMood.Change(sim, -4f);
+                    Growth.Did(sim, Deed.Slam, 6f);
                     worry = 5f; hurt = 5f; guilt = 5f;
                     break;
                 case FamilyRules.Sulk:
                     s.CrisisTension = FamilyRules.Clamp(s.CrisisTension - 3f);
                     Feelings.Add(s, shown = Emotion.Sad, 1.8f, 4f, label);
+                    Growth.Did(sim, Deed.Sulk, 6f);
                     worry = 7f;
                     break;
                 case FamilyRules.DreamAway:

@@ -106,7 +106,8 @@ namespace EmotionsTS3
 
         public static bool IsDown(Emotion e)
         {
-            return e == Emotion.Sad || e == Emotion.Angry || e == Emotion.Tense || e == Emotion.Scared || e == Emotion.Embarrassed || e == Emotion.Uncomfortable || e == Emotion.Bored || e == Emotion.Dazed;
+            return e == Emotion.Sad || e == Emotion.Angry || e == Emotion.Tense || e == Emotion.Scared || e == Emotion.Embarrassed || e == Emotion.Uncomfortable || e == Emotion.Bored || e == Emotion.Dazed
+                || e == Emotion.Guilty || e == Emotion.Lonely;
         }
 
         // L'interaction a-t-elle un sens maintenant ? Le menu ne montre que celles-la.
@@ -132,7 +133,7 @@ namespace EmotionsTS3
                 case Reproach: return v.Resent >= 20f;
                 case TalkBack: return v.Phase == CrisisPhase.Brewing || v.Phase == CrisisPhase.Revolt || v.KidMood == Emotion.Angry;
                 case AskFreedom: return true;
-                case AskAttention: return v.Absent || v.Trust < 40f || v.KidMood == Emotion.Sad || v.KidMood == Emotion.Bored;
+                case AskAttention: return v.Absent || v.Trust < 40f || v.KidMood == Emotion.Sad || v.KidMood == Emotion.Lonely || v.KidMood == Emotion.Bored;
                 case Thank: return v.Trust >= 55f && v.Resent < 30f;
                 case Lie: return crisis || v.ParentTrust < 45f;
                 case LoveAnyway: return v.Resent >= 25f && v.Liking >= 30f;
@@ -157,10 +158,14 @@ namespace EmotionsTS3
             switch (other)
             {
                 case Emotion.Happy:
+                case Emotion.Proud:
+                case Emotion.Relieved:
                 case Emotion.Playful: c += 10f; break;
                 case Emotion.Angry: c -= r.Tone == FamilyTone.Firm || r.Tone == FamilyTone.Defy ? 25f : 12f; break;
                 case Emotion.Tense: c -= 10f; break;
                 case Emotion.Sad:
+                case Emotion.Lonely:
+                case Emotion.Guilty:
                 case Emotion.Scared:
                     // Triste, on a besoin de quelqu'un : ni d'une lecon, ni qu'on nous laisse seul.
                     c += r.Tone == FamilyTone.Tender || r.Tone == FamilyTone.Listen || r.Tone == FamilyTone.Mend ? 12f : r.Tone == FamilyTone.Space ? -30f : -15f;

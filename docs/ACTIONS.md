@@ -52,7 +52,7 @@ Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'aut
 ### Activités en solo
 Chaque émotion a aussi une ou deux activités, avec un effet propre et un petit risque. Le chiffre est le niveau minimum. Chacune sert une fois par jour (24 heures de jeu), et n'apparaît que si le Sim a ce qu'il faut autour de lui. Les Sims les font aussi d'eux-mêmes.
 
-Les activités qui ont un clip dans [`animations/`](../animations/README.md) jouent leur propre animation, créée pour ce mod, avec des sons du jeu. Pour quatorze d'entre elles, le Sim tient un vrai objet, lui aussi créé pour ce mod : lettre, photo, carnet, pot de glace, oreiller, papier bulle... L'objet disparaît à la fin. Les autres jouent des gestes du jeu. Les enfants jouent toujours des gestes du jeu, car leur squelette est différent.
+Les activités qui ont un clip dans [`animations/`](../animations/README.md) jouent leur propre animation, créée pour ce mod, avec des sons du jeu. Pour quatorze d'entre elles, le Sim tient un vrai objet, lui aussi créé pour ce mod : lettre, photo, carnet, pot de glace, oreiller, papier bulle... L'objet disparaît à la fin. Le sandwich se prépare d'abord au plan de travail, avec la planche à découper et les gestes de cuisine du jeu. Les autres jouent des gestes du jeu. Les enfants jouent toujours des gestes du jeu, car leur squelette est différent.
 
 | Émotion | Activité | Il faut | Si tout va bien | Le risque |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ Les activités qui ont un clip dans [`animations/`](../animations/README.md) jou
 | En colère (1) | Crier dans un oreiller | un lit libre, chez soi | apaise | 20 % : Étourdi |
 | En colère (2) | Écrire une lettre qui ne partira jamais | - | apaise | 20 % : Triste |
 | Ennuyé (1) | Compter les taches au plafond | - | apaise, Concentré | 30 % : Étourdi |
-| Ennuyé (1) | Inventer un sandwich impossible | un frigo, chez soi | apaise, Inspiré | 35 % : Mal à l'aise |
+| Ennuyé (1) | Inventer un sandwich impossible | un plan de travail libre, chez soi (un frigo pour un enfant) | apaise, Inspiré | 35 % : Mal à l'aise |
 | Étourdi (1) | Boire un grand verre d'eau glacée | un frigo, chez soi | apaise, Énergique | 25 % : Mal à l'aise |
 | Étourdi (2) | Marcher sur une ligne imaginaire | - | apaise, Enjoué | 35 % : Gêné |
 | Gêné (1) | Rejouer la scène devant le miroir | un miroir | apaise, Confiant | 30 % : Gêné |

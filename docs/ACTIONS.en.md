@@ -52,7 +52,7 @@ By default the Sim plays one of the game's gestures. A separate package can supp
 ### Solo activities
 Each emotion also has one or two activities, each with its own effect and a small risk. The number is the minimum level. Each one can be used once a day (24 in-game hours), and only shows up if the Sim has what it takes nearby. Sims also do them on their own.
 
-Activities with a clip in [`animations/`](../animations/README.md) play their own animation, made for this mod, with the game's sounds. In fourteen of them the Sim holds a real object, also made for this mod: letter, photo, notebook, ice cream tub, pillow, bubble wrap... The object disappears at the end. The others play the game's gestures. Children always play the game's own gestures, because their skeleton is different.
+Activities with a clip in [`animations/`](../animations/README.md) play their own animation, made for this mod, with the game's sounds. In fourteen of them the Sim holds a real object, also made for this mod: letter, photo, notebook, ice cream tub, pillow, bubble wrap... The object disappears at the end. The sandwich is first made at a counter, with the cutting board and the game's cooking gestures. The others play the game's gestures. Children always play the game's own gestures, because their skeleton is different.
 
 | Emotion | Activity | Needs | If all goes well | The risk |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ Activities with a clip in [`animations/`](../animations/README.md) play their ow
 | Angry (1) | Scream Into a Pillow | a free bed, at home | soothes | 20%: Dazed |
 | Angry (2) | Write a Letter That Will Never Be Sent | - | soothes | 20%: Sad |
 | Bored (1) | Count the Spots on the Ceiling | - | soothes, Focused | 30%: Dazed |
-| Bored (1) | Invent an Impossible Sandwich | a fridge, at home | soothes, Inspired | 35%: Uncomfortable |
+| Bored (1) | Invent an Impossible Sandwich | a free counter, at home (a fridge for a child) | soothes, Inspired | 35%: Uncomfortable |
 | Dazed (1) | Drink a Big Glass of Ice Water | a fridge, at home | soothes, Energized | 25%: Uncomfortable |
 | Dazed (2) | Walk an Imaginary Line | - | soothes, Playful | 35%: Embarrassed |
 | Embarrassed (1) | Replay the Scene in the Mirror | a mirror | soothes, Confident | 30%: Embarrassed |

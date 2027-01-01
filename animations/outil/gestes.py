@@ -100,7 +100,7 @@ class Rig:
             pole = np.array([x * k['elbow'][0], k['elbow'][1], k['elbow'][2]])
             if k.get('swing'):                                             # le coude suit le bras sans jamais basculer d'un coup
                 B = W[self.b('spine2')]; d = B.inv().apply(unit(T - P[a])); c0 = np.cross([0, 0, 1.], d)
-                pole = B.apply((Ro.from_rotvec(unit(c0) * np.arccos(np.clip(d[2], -1, 1))) if np.linalg.norm(c0) > 1e-6 else Ro.identity()).apply([x * .6, -.8, 0]) + np.array([x * 1.3, 0, 0]) * max(0, d[1]))
+                pole = B.apply((Ro.from_rotvec(unit(c0) * np.arccos(np.clip(d[2], -1, 1))) if np.linalg.norm(c0) > 1e-6 else Ro.identity()).apply([x * .6, -.8, 0]) + np.array([x * 1.3, 0, 0]) * max(0, d[1]) + np.array(k.get('pole_' + s, (0, 0, 0))) * [x, 1, 1])
             u, v = self.limb(P[a], T, la, lb, pole); u0, v0 = P0[b] - P0[a], P0[c] - P0[b]
             n0, n = np.cross(u0, v0), np.cross(u, v)
             W[a] = frame(u, n) * frame(u0, n0).inv(); W[b] = frame(v, n) * frame(v0, n0).inv(); W[c] = H
@@ -121,6 +121,8 @@ class Rig:
             for m in range(3):
                 g = self.b('%s_thumb%d' % (s, m)); ax = unit(np.cross(self.R0[g].apply([0, 1, 0]), palm))
                 v = ax * max(0, cv[1] - 25) * .45
+                if k.get('bun_' + s, 0) > 0:
+                    bun = float(k['bun_' + s]); m0 = np.array(BUN[:3]) * ([1, 1, 1] if s == 'r' else [1, -1, -1]); v = v * (1 - bun) + (m0 if m == 0 else ax * BUN[2 + m]) * bun
                 if pinch > 0: v = v * (1 - pinch) + (np.array(PINCH[3:6]) if m == 0 else ax * PINCH[5 + m]) * pinch
                 q[g] = self.q0[g] * Ro.from_rotvec(self.R0[g].inv().apply(np.radians(v)))
         for s in ('left', 'right'):
@@ -175,8 +177,9 @@ def keys(times, **tracks):
 # La pince, calculee par pince.py : angles (index 1 a 3, base du pouce, pouce 2 et 3), puis l'axe du stylo et le point pince (cm, repere f p c de la paume).
 PINCH = (42.1, 39.9, 21.9, 19.7, 10.0, -.8, 17.9, 14.8)
 AXIS, GRIP = np.array([.418, .901, -.115]), np.array([9.25, 8.07, 4.89])
+BUN = (-7.6, 16.7, -27.6, 3.2, 26.3)                                     # le pouce par-dessus un sandwich (pain.py)
 # Le bout utile de chaque objet de la main droite : une cle 'f', 'u' ou 'b' place ce bout, pas le poignet.
-TIPS = {'pen': GRIP + AXIS * 3.6, 'spoon': GRIP + AXIS * 6.2, 'brush': np.array([7.0, 3.6, 18.0])}
+TIPS = {'pen': GRIP + AXIS * 3.6, 'spoon': GRIP + AXIS * 4.2, 'brush': np.array([7.0, 3.6, 18.0])}
 
 
 def palm_frame(g, s):
@@ -250,7 +253,7 @@ def build(g, pose, length):
 # --- Les autres gestes (choregraphies.py) -----------------------------------------------------------------------------
 def choreography(c):
     import choregraphies as ch
-    L = c['length']; flat = dict(root=(0, 0, 0), hips=(0, 0, 0), spine=(0, 0, 0), head=(0, 0, 0), fl=(0, 0, 0), fr=(0, 0, 0), tl=0, tr=0, shrug=0, lids=.1, frown=0, jaw=0, smile=0, wink=0)
+    L = c['length']; flat = dict(root=(0, 0, 0), hips=(0, 0, 0), spine=(0, 0, 0), head=(0, 0, 0), fl=(0, 0, 0), fr=(0, 0, 0), tl=0, tr=0, shrug=0, lids=.1, frown=0, jaw=0, smile=0, wink=0, polel=(0, 0, 0), poler=(0, 0, 0))
     F = keys(None, **{n: c['body'].get(n, {0: v}) for n, v in flat.items()})
     bad = set(c['body']) - set(flat)
     if bad: raise KeyError(bad)
@@ -308,9 +311,9 @@ def choreography(c):
                 f, p = ch.O[o]; H = B * rig.hand_rot(s, np.array(f) * [x, 1, 1], np.array(p, float) * [x, 1, 1])
                 if at == 'b': A = (P[rig.b('uplip')] + P[rig.b('lolip')]) / 2 + B.apply([x * dx * .01, dy * .01, dz * .01])
                 else:
-                    Lp, Lr = k['hand']('l', R, P, rig); o_, r_, u_, n_ = page() if at == 'f' else (np.array([8.5, 9.9, 0]), np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, 1., 0]))
+                    Lp, Lr = k['hand']('l', R, P, rig); o_, r_, u_, n_ = page() if at == 'f' else (np.array([7.2, 9.9, 0]), np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, 1., 0]))
                     A = Lp + Lr.apply(palm_frame(rig, 'l') @ (o_ + r_ * dx + u_ * dy + n_ * dz) / 100)
-                return A - H.apply(palm_frame(rig, s) @ TIPS[c['tip']] / 100), H
+                return A - H.apply(palm_frame(rig, s) @ TIPS.get(c['tip'], np.zeros(3)) / 100), H
             f, p = ch.O[o]; f = np.array(f) * [x, 1, 1]; p = np.array(p, float) * [x, 1, 1]
             return O0 + W.apply([x * dx * .01, dy * .01, dz * .01]), W * rig.hand_rot(s, f, p)
 
@@ -318,8 +321,8 @@ def choreography(c):
             h = hands[s]; n = max(i for i in range(len(h)) if h[i][0] <= t + 1e-9); a = h[n]; b = h[min(n + 1, len(h) - 1)]
             return a, b, ease(np.clip((t - a[0]) / max(b[0] - a[0], 1e-6), 0, 1))
         for s in 'lr':
-            a, b, w = span(s); two = lambda v: np.array((tuple(v) + (0,))[:3] if isinstance(v, tuple) else (v, v, 0), float)
-            v = two(a[6]) * (1 - w) + two(b[6]) * w; k['curl_' + s], k['pinch_' + s] = v[:2], v[2]
+            a, b, w = span(s); two = lambda v: np.array((tuple(v) + (0, 0))[:4] if isinstance(v, tuple) else (v, v, 0, 0), float)
+            v = two(a[6]) * (1 - w) + two(b[6]) * w; k['curl_' + s], k['pinch_' + s], k['bun_' + s] = v[:2], v[2], v[3]
 
         def hand(s, R, P, rig):
             a, b, w = span(s); pa, ra = key(s, a, R, P, rig); pb, rb = key(s, b, R, P, rig)
@@ -334,6 +337,7 @@ def choreography(c):
             if s == 'r' and a[1] == b[1] == 'f':                           # l'ecriture suit la page : droite, haut, face
                 _, r_, u_, n_ = page(); return at + k['hand']('l', R, P, rig)[1].apply(palm_frame(rig, 'l') @ (r_ * extra[0] + u_ * extra[1] + n_ * extra[2]) / 100), Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
             return at + extra * [x * .01, .01, .01], Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
+        for s in 'lr': k['pole_' + s] = F['pole' + s](t)
         k['hand'] = hand; k['elbow'] = (.6, -.8, -.35); k['swing'] = 1
         return k
     return pose

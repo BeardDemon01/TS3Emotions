@@ -150,7 +150,7 @@ namespace EmotionsTS3
 
         public static void Play(Sim sim, Emotion e)
         {
-            if (sim.IdleManager == null) return;
+            if (sim.IdleManager == null || Clips.Play(sim, e)) return;
             foreach (ReactionTypes gesture in Gestures(e))
             {
                 if (!sim.IdleManager.TestReactionAnimation(gesture, false, false)) continue;

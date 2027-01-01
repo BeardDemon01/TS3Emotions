@@ -12,6 +12,14 @@ Clique sur ton propre Sim. Le menu porte le nom de l'émotion en cours, par exem
 - Un Sim qui n'a personne vers qui aller peut aussi la faire de lui-même.
 - Réglage : `kEmotionActions`.
 
+### Animations supplémentaires
+Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'autres animations : le mod les reconnaît à leur nom et en choisit une au hasard. Sans ce package, rien ne change.
+
+- Nom du clip : `a_EmotionsTS3_<Émotion>_<numéro>_x`, par exemple `a_EmotionsTS3_Sad_1_x`. Les numéros commencent à 1, se suivent, et vont jusqu'à 9.
+- Pour un seul genre : `a_EmotionsTS3_Flirty_F_1_x` (femmes) ou `a_EmotionsTS3_Flirty_M_1_x` (hommes).
+- L'émotion porte son nom anglais du code (`Happy`, `Sad`, `Angry`...). Ressource de type `0x6B20C4F3`, groupe 0, instance FNV64 du nom.
+- Seuls les ados et les adultes les jouent.
+
 | Émotion | Action | Effet sur l'émotion |
 |---|---|---|
 | Joyeux | Savourer l'instant | La prolonge, libère un peu ce qui est refoulé |

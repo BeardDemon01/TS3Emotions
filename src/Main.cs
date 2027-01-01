@@ -83,6 +83,9 @@ namespace EmotionsTS3
         [Tunable] public static float kHaloOffsetY = 0f;
         [Tunable] public static bool kTintPlumbBob = true;
         [Tunable] public static bool kTintHousehold = true;
+        [Tunable] public static bool kActionCorners = true;
+        [Tunable] public static float kCornerOffsetX = 0f;
+        [Tunable] public static float kCornerOffsetY = 0f;
         [Tunable] public static bool kLiftPortrait = true;
         [Tunable] public static float kPlateWidth = 96f;
         [Tunable] public static float kPlateHeight = 30f;

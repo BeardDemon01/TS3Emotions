@@ -39,6 +39,10 @@
     <kTintPlumbBob value="True" />
     <!-- Le fond des portraits du foyer prend la couleur de l'emotion de chaque Sim -->
     <kTintHousehold value="True" />
+    <!-- Coin de la couleur de l'emotion sur ses actions, dans le menu des interactions. Decalage en pixels : X positif = vers l'exterieur du bouton, Y positif = bas -->
+    <kActionCorners value="True" />
+    <kCornerOffsetX value="0" />
+    <kCornerOffsetY value="0" />
     <!-- Les emotions fortes se transmettent dans une piece -->
     <kContagion value="True" />
     <!-- Question posee au joueur quand une emotion difficile atteint le niveau 3 -->

@@ -33,6 +33,13 @@ namespace EmotionsTS3
         // Le nom du menu : celui de l'emotion du Sim.
         public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
 
+        // L'emotion du moment, pour la couleur de ses actions.
+        public static Emotion FeelingOf(Sim sim)
+        {
+            SimState s = sim == null || sim.SimDescription == null ? null : Store.Find(sim.SimDescription.SimDescriptionId);
+            return s == null || s.Level == 0 ? Emotion.Fine : (Emotion)s.Emotion;
+        }
+
         // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
         // Pour un adulte, deux lignes : son etat, ou ses attirances et son orientation (a voir seulement). Les autres n'ont que leur etat.
         public static void OpenPlate()

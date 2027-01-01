@@ -290,13 +290,16 @@ namespace EmotionsTS3
         public static readonly InteractionDefinition Singleton = new Definition();
 
         [DoesntRequireTuning]
-        private sealed class Definition : ImmediateInteractionDefinition<Sim, Sim, MoveAction>
+        private sealed class Definition : ImmediateInteractionDefinition<Sim, Sim, MoveAction>, IFeltAction
         {
             public readonly int Id;
             private readonly string mMenu = "", mName = "";
+            private readonly Emotion mFeeling = Emotion.Fine;
 
             public Definition() { }
-            private Definition(int id, string menu, string name) { Id = id; mMenu = menu; mName = name; }
+            private Definition(int id, string menu, string name, Emotion feeling) { Id = id; mMenu = menu; mName = name; mFeeling = feeling; }
+
+            public Emotion Feeling { get { return mFeeling; } }
 
             // Au clic : ce que l'humeur permet, sous le nom de l'emotion. Un geste pour l'autre est a part, sans sous-menu.
             public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
@@ -304,7 +307,8 @@ namespace EmotionsTS3
                 foreach (MoveRule r in Moves.Find(a, target))
                 {
                     string menu = r.Tone == MoveTone.Comfort ? "" : EmotionMenu.Path(a, Store.Get(a.SimDescription.SimDescriptionId));
-                    results.Add(new InteractionObjectPair(new Definition(r.Id, menu, EmotionText.Get("Move" + r.Id, target.FirstName)), target, iop.Tuning));
+                    Emotion feeling = EmotionMenu.FeelingOf(r.Tone == MoveTone.Comfort ? target : a); // un geste pour l'autre porte la couleur de l'autre
+                    results.Add(new InteractionObjectPair(new Definition(r.Id, menu, EmotionText.Get("Move" + r.Id, target.FirstName), feeling), target, iop.Tuning));
                 }
             }
 

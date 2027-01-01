@@ -345,12 +345,12 @@ namespace EmotionsTS3
 
             public Emotion Feeling { get { return mFeeling; } }
 
-            // Au clic : ce que l'humeur permet, sous le nom de l'emotion. Un geste pour l'autre est a part, sans sous-menu.
+            // Au clic : ce que l'humeur permet, range dans les categories du jeu (Amical, Drole, Romantique, Mechant).
             public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
             {
                 foreach (MoveRule r in Moves.Find(a, target))
                 {
-                    string menu = r.Tone == MoveTone.Comfort ? "" : EmotionMenu.Path(a, Store.Get(a.SimDescription.SimDescriptionId));
+                    string menu = EmotionMenu.Category(MoveRules.MenuOf(r)) ?? EmotionMenu.Path(a, Store.Get(a.SimDescription.SimDescriptionId));
                     Emotion feeling = EmotionMenu.FeelingOf(r.Tone == MoveTone.Comfort ? target : a); // un geste pour l'autre porte la couleur de l'autre
                     results.Add(new InteractionObjectPair(new Definition(r.Id, menu, EmotionText.Get("Move" + r.Id, target.FirstName), feeling), target, iop.Tuning));
                 }

@@ -137,8 +137,8 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 
 ## Menus
-- On a Sim: only the menu for the current emotion ("Sadness...", "Anger..."). If there is nothing to do with that emotion, there is no menu.
-- On another Sim: "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
+- On your own Sim: only the menu for the current emotion ("Sadness...", "Anger..."). If there is nothing to do with that emotion, there is no menu.
+- On another Sim: the emotion's actions are in the game's own categories (Friendly, Funny, Romantic, Mean), with a corner in its color. There is also "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline. For an adult, it also offers their turn-ons and orientation.
 - Memories: in the game's memory book.
 - The game's "..." button > "EmotionsTS3...": a window to choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), turn off the cost of negative emotions, prepare to uninstall, or turn the mod back on. Nothing changes until you click the check mark.

@@ -44,6 +44,18 @@ static class ActionTests {
     Ok(safe, "interactions : rien d'adulte ni de seducteur hors du ton romantique");
     Ok(MoveRules.Chance(MoveTone.Share, 50, Emotion.Happy, 0) > MoveRules.Chance(MoveTone.Share, 50, Emotion.Angry, 0) && MoveRules.Chance(MoveTone.Open, 80, Emotion.Fine, 0) > MoveRules.Chance(MoveTone.Open, -20, Emotion.Fine, 0)
       && MoveRules.Chance(MoveTone.Tease, -100, Emotion.Angry, -50) == 10f, "interactions : l'humeur de l'autre et la relation comptent");
+    string wrong = "";
+    foreach (MoveRule r in MoveRules.All) {
+      MoveMenu m = MoveRules.MenuOf(r);
+      if ((r.Tone == MoveTone.Heat) != (m == MoveMenu.Romantic) || r.Mood == Emotion.Angry && r.Tone != MoveTone.Comfort && m != MoveMenu.Mean
+        || (r.Tone == MoveTone.Comfort || r.Id == MoveRules.Pardon) && m != MoveMenu.Friendly) wrong += " " + r.Id;
+    }
+    foreach (Emotion e in Enum.GetValues(typeof(Emotion))) {
+      if (e == Emotion.Fine) continue;
+      MoveRule basic = new MoveRule(); basic.Id = (int)e; basic.Mood = e;
+      if ((MoveRules.MenuOf(basic) == MoveMenu.Romantic) != (e == Emotion.Flirty || Adult(e) && e != Emotion.Jealous)) wrong += " " + e;
+    }
+    Ok(wrong == "" && MoveRules.MenuOf(MoveRules.Of(44)) == MoveMenu.Funny && MoveRules.MenuOf(MoveRules.Of(66)) == MoveMenu.Mean, "interactions : rangees dans la bonne categorie du jeu" + wrong);
     bool innocent = true;
     foreach (TeenRule r in ActionRules.Teens) { if (Adult(r.Gives) || r.Gives == Emotion.Flirty) innocent = false; foreach (Emotion e in r.Moods) if (Adult(e)) innocent = false; }
     Ok(MoveRules.All.TrueForAll(delegate(MoveRule r) { return r.Id < 100; }) && MoveRules.Of(MoveRules.Pardon).Mood == Emotion.Guilty, "interactions : numeros sous 100, le pardon part de la culpabilite");

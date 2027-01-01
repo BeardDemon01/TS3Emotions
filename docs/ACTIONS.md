@@ -8,7 +8,7 @@ Deux façons d'agir sur les émotions, ajoutées dans la 0.8.0. Une émotion ajo
 Clique sur ton propre Sim. Le menu porte le nom de l'émotion en cours, par exemple « Tristesse... ».
 
 - Le menu n'apparaît pas si l'émotion est trop faible, ou si l'action a servi il y a moins de 12 heures.
-- Sur un autre Sim, le même menu propose [ce que l'émotion permet de faire avec lui](#interactions-selon-lhumeur).
+- Sur un autre Sim, [ce que l'émotion permet de faire avec lui](#interactions-selon-lhumeur) est rangé dans les catégories du jeu.
 - Un Sim qui n'a personne vers qui aller peut aussi la faire de lui-même.
 - Réglage : `kEmotionActions`.
 
@@ -133,6 +133,15 @@ Six émotions pour tous les âges. Le choix s'inspire du Mood Pack de Lumpinou (
 ## Interactions selon l'humeur
 Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de Lumpinou. Aucun texte, image ou code n'en est repris.
 
+Chaque interaction est rangée dans la catégorie du jeu qui lui va, avec un coin à la couleur de l'émotion :
+
+| Catégorie du jeu | Ce qu'on y trouve |
+|---|---|
+| Méchant | La colère (Vider son sac, Râler contre tout, Provoquer) et les reproches de la jalousie (Demander des comptes, Faire une remarque amère) |
+| Drôle | Ce qui fait rire : Déclencher un fou rire, Taquiner gentiment, Faire une blague douteuse, Raconter n'importe quoi, En rire ensemble |
+| Romantique | Tout ce qui vient de Séducteur, Désir, Amour, Manque et Comblé |
+| Amical | Tout le reste, y compris demander pardon et réconforter |
+
 | Émotion de ton Sim | D'origine (niveau 2) | Dès le niveau 1 | Niveau 2 |
 |---|---|---|---|
 | Joyeux | Partager sa joie | Remercier d'être là | Raconter une bonne nouvelle |
@@ -162,7 +171,7 @@ Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de 
 | Coupable | Avouer ce qui pèse | Demander si on lui en veut. Et aussi : Demander pardon à Paul | - |
 | Seul | Demander un peu de compagnie | Demander de ses nouvelles | Proposer de passer du temps ensemble |
 
-Si l'autre Sim va mal et que les deux se connaissent, une interaction apparaît directement, sans sous-menu :
+Si l'autre Sim va mal et que les deux se connaissent, une interaction apparaît dans la catégorie Amical :
 
 | Émotion de l'autre | Interaction |
 |---|---|

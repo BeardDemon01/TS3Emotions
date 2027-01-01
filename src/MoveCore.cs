@@ -7,6 +7,9 @@ namespace EmotionsTS3
     // La facon dont l'autre recoit l'interaction. Textes : MoveGood + numero, MoveBad + numero.
     public enum MoveTone { Share = 0, Open, Vent, Heat, Comfort, Tease }
 
+    // La categorie du menu social du jeu ou l'interaction se range (Moves.cs la traduit dans la langue du jeu).
+    public enum MoveMenu { Friendly, Funny, Romantic, Mean }
+
     // Texte du menu : Move + Id. Jusqu'a Count, l'interaction d'origine de chaque emotion ; ensuite, toutes les autres.
     public class MoveRule
     {
@@ -121,6 +124,32 @@ namespace EmotionsTS3
         public static MoveRule ComfortFor(Emotion mood)
         {
             return sAll.Find(delegate(MoveRule r) { return r.Tone == MoveTone.Comfort && r.Mood == mood; });
+        }
+
+        // La ou le jeu rangerait cette interaction : selon ce qu'elle fait, pas selon l'emotion.
+        public static MoveMenu MenuOf(MoveRule r)
+        {
+            if (r.Basic)
+                switch (r.Mood)
+                {
+                    case Emotion.Angry:
+                    case Emotion.Jealous: return MoveMenu.Mean;      // vider son sac, demander des comptes
+                    case Emotion.Playful: return MoveMenu.Funny;
+                    case Emotion.Flirty:
+                    case Emotion.Desire:
+                    case Emotion.InLove:
+                    case Emotion.Craving:
+                    case Emotion.Fulfilled: return MoveMenu.Romantic;
+                    default: return MoveMenu.Friendly;
+                }
+            switch (r.Id)
+            {
+                case 35:                                             // lancer un defi
+                case 76: return MoveMenu.Friendly;                   // poser une question indiscrete
+                case 51: return MoveMenu.Funny;                      // en rire ensemble
+            }
+            return r.Tone == MoveTone.Heat ? MoveMenu.Romantic : r.Tone == MoveTone.Vent ? MoveMenu.Mean
+                : r.Tone == MoveTone.Tease ? MoveMenu.Funny : MoveMenu.Friendly;
         }
 
         // Chances que l'autre le prenne bien. other : son humeur ; nature : son caractere, en points.

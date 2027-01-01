@@ -5,12 +5,14 @@ using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Core;
 using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.Interactions;
+using Sims3.Gameplay.Socializing;
 using Sims3.SimIFace;
 using Sims3.UI;
 
 namespace EmotionsTS3
 {
-    // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
+    // Clic sur son propre Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
+    // Clic sur un autre Sim : les actions de l'humeur sont dans les categories du jeu (Amical, Drole, Romantique, Mechant).
     // Souvenirs... seulement si ces deux Sims ont un souvenir dont parler (MemoryTalks.cs).
     // Attirances... seulement entre adultes qui ont quelque chose a s'en dire (TasteTalks.cs).
     // L'etat du Sim s'ouvre d'un clic sur la plaque ; les reglages et la desinstallation sont dans la fenetre du mod, par le menu "..." (OptionsWindow.cs).
@@ -32,6 +34,16 @@ namespace EmotionsTS3
 
         // Le nom du menu : celui de l'emotion du Sim.
         public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
+
+        // Le nom exact d'une categorie sociale du jeu, dans sa langue : avec le meme texte, le jeu n'en fait qu'un sous-menu.
+        // null si le jeu ne la connait pas.
+        public static string Category(MoveMenu menu)
+        {
+            CommodityData data = CommodityData.Get(menu == MoveMenu.Mean ? CommodityTypes.Insulting : menu == MoveMenu.Romantic ? CommodityTypes.Amorous
+                : menu == MoveMenu.Funny ? CommodityTypes.Funny : CommodityTypes.Friendly);
+            string text = data == null ? null : data.GetChangeToneText();
+            return string.IsNullOrEmpty(text) ? null : text;
+        }
 
         // L'emotion du moment, pour la couleur de ses actions.
         public static Emotion FeelingOf(Sim sim)

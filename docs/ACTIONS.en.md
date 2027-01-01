@@ -8,7 +8,7 @@ Two ways to act on emotions, added in 0.8.0. Emotions added by other mods follow
 Click your own Sim. The menu is named after the current emotion, such as "Sadness...".
 
 - The menu does not appear if the emotion is too weak, or if the action was used less than 12 hours ago.
-- On another Sim, the same menu offers [what the emotion lets you do with them](#interactions-based-on-mood).
+- On another Sim, [what the emotion lets you do with them](#interactions-based-on-mood) is sorted into the game's own categories.
 - A Sim with nobody to turn to may also do it on their own.
 - Setting: `kEmotionActions`.
 
@@ -133,6 +133,15 @@ Six emotions for all ages. The choice is inspired by Lumpinou's Mood Pack (Sims 
 ## Interactions based on mood
 Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood Pack. None of its text, images or code is used.
 
+Each interaction sits in the game category that suits it, with a corner in the color of the emotion:
+
+| Game category | What you find there |
+|---|---|
+| Mean | Anger (Let It All Out, Rant About Everything, Provoke) and jealous reproaches (Demand Answers, Make a Bitter Remark) |
+| Funny | Whatever gets a laugh: Set Off a Laughing Fit, Tease Gently, Tell a Risky Joke, Talk Nonsense, Laugh About It Together |
+| Romantic | Everything that comes from Flirty, Desire, In love, Craving and Fulfilled |
+| Friendly | Everything else, including asking for forgiveness and comforting |
+
 | Your Sim's emotion | Original (level 2) | From level 1 | Level 2 |
 |---|---|---|---|
 | Happy | Share the Joy | Thank for Being There | Share Good News |
@@ -162,7 +171,7 @@ Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood
 | Guilty | Admit What Weighs on the Mind | Ask About Hard Feelings. Also: Ask Paul for Forgiveness | - |
 | Lonely | Ask for Some Company | Ask How Things Are Going | Suggest Spending Time Together |
 
-If the other Sim is feeling bad and the two know each other, one interaction appears directly, without a submenu:
+If the other Sim is feeling bad and the two know each other, one interaction appears in the Friendly category:
 
 | The other Sim's emotion | Interaction |
 |---|---|

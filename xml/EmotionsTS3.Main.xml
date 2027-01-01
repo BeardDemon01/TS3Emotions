@@ -90,6 +90,10 @@
     <!-- Crise d'adolescence, et chance de depart (en % par jour, avant les liens et le caractere) -->
     <kTeenCrisis value="True" />
     <kCrisisChance value="12" />
+    <!-- Caractere des bambins, enfants et ados : manieres, responsabilite, empathie, maitrise de soi, conflits -->
+    <kGrowth value="True" />
+    <!-- Questions posees au parent, par jour environ et pour tout le foyer (0 = aucune) -->
+    <kParentQuestions value="2" />
     <!-- Souvenirs gardes par un Sim non joue -->
     <kMaxTownMemories value="8" />
     <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->

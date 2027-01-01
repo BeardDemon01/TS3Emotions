@@ -190,6 +190,10 @@ namespace EmotionsTS3
         public List<FamilyBond> Bonds = new List<FamilyBond>();
         public int Crisis;              // CrisisPhase, 0 = aucune
         public float CrisisTension, CrisisStart, CrisisPhaseStart, CrisisRest; // Rest : pas de nouvelle crise avant cette heure
+        public List<float> Growth = new List<float>();  // GrowthValue, de -100 a 100
+        public bool Growing;            // un enfant dont le caractere se construit
+        public List<int> Asked = new List<int>();       // dernieres questions posees au parent
+        public float LastQuestion;
         public int Raised;              // ParentStyle recu, connu a l'age adulte
         public string FamilySocial;     // interaction en attente
         public ulong FamilyTarget;
@@ -217,6 +221,7 @@ namespace EmotionsTS3
             FamilyUntil += gap;
             // Ici, 0 ou moins veut dire "jamais".
             foreach (FamilyBond b in Bonds) b.LastCare = Moved(b.LastCare, gap);
+            LastQuestion = Moved(LastQuestion, gap);
             CrisisStart = Moved(CrisisStart, gap);
             CrisisPhaseStart = Moved(CrisisPhaseStart, gap);
             CrisisRest = Moved(CrisisRest, gap);
@@ -243,6 +248,9 @@ namespace EmotionsTS3
             if (KnownTastes == null) KnownTastes = new List<ulong>();
             if (KnownOrientation == null) KnownOrientation = new List<ulong>();
             if (Bonds == null) Bonds = new List<FamilyBond>();
+            if (Growth == null) Growth = new List<float>();
+            while (Growth.Count < GrowthRules.Count) Growth.Add(0f);
+            if (Asked == null) Asked = new List<int>();
             if (Life == null) Life = new List<LifeEntry>();
             if (Cause == null) Cause = "";
             return this;

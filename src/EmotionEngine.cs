@@ -166,6 +166,7 @@ namespace EmotionsTS3
             if (t == null) return 1f;
             SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
             float f = state == null ? 1f : FamilyRules.Trace((ParentStyle)state.Raised, Emotions.Base(e)); // facon dont il a ete eleve
+            f *= Growth.Feel(sim, state, Emotions.Base(e));
             if (t.HasElement(TraitNames.OverEmotional)) f *= 1.3f;
             switch (Emotions.Base(e))
             {

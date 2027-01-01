@@ -59,6 +59,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kFamilyBonds = true;
         [Tunable] public static bool kTeenCrisis = true;
         [Tunable] public static float kCrisisChance = 12f;
+        [Tunable] public static bool kGrowth = true;
+        [Tunable] public static int kParentQuestions = 2;
         [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kTasteTalks = true;
         [Tunable] public static bool kCasButton = true;
@@ -124,7 +126,7 @@ namespace EmotionsTS3
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
-                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -162,6 +164,7 @@ namespace EmotionsTS3
                 Later.Listen(EventTypeId.kMarriage, new ProcessEventDelegate(OnMarriage));
                 ActionEffects.Listen();
                 Family.Listen();
+                Growth.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
                 EmotionHud.Start();
@@ -192,7 +195,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
-            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -253,6 +256,7 @@ namespace EmotionsTS3
                 try
                 {
                     EmotionEngine.Update(sim);
+                    if (sNext < sRelevantCount) Questions.Consider(sim);
                     // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
                     if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
                 }
@@ -396,6 +400,7 @@ namespace EmotionsTS3
                     return ListenerAction.Keep;
                 }
 
+                if (!social.WasRecipient && social.SocialName == "Apologize") Growth.Did(sim, Deed.Apology, 3f);
                 if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
                 {
                     if (Memories.Forgive(state, other.SimDescription.SimDescriptionId, EmotionEngine.Now())

@@ -61,6 +61,7 @@ namespace EmotionsTS3
                 TraitManager from = other.TraitManager, to = sim.TraitManager;
                 if (from != null && (from.HasElement(TraitNames.MeanSpirited) || from.HasElement(TraitNames.Charismatic))) w *= 1.2f;
                 if (to != null && to.HasElement(TraitNames.Loner)) w *= 0.5f;
+                w *= Growth.Contagion(sim);
                 w = Math.Min(w, 1.6f);
                 if (caught != Emotion.Fine && w > 0.2f) found.Add(new Contribution(EmotionText.Get("ContagionLabel", other.FirstName), caught, w, false));
             }
@@ -92,6 +93,7 @@ namespace EmotionsTS3
             float now = EmotionEngine.Now();
             state.DampEmotion = (int)e;
             e = Emotions.Base(e);
+            Growth.Did(sim, choice == ThreeButtonDialog.ButtonPressed.FirstButton ? Deed.Vent : choice == ThreeButtonDialog.ButtonPressed.SecondButton ? Deed.Hold : Deed.Pause, 3f);
             switch (choice)
             {
                 case ThreeButtonDialog.ButtonPressed.FirstButton:
@@ -170,6 +172,7 @@ namespace EmotionsTS3
         {
             state.Pressure = 15f;
             state.Bursts++;
+            Growth.Did(sim, Deed.Burst, 3f);
             Timeline.Add(sim, "LifeBurst", victim.FirstName, victim.SimDescription.SimDescriptionId);
             state.BurstUntil = EmotionEngine.Now() + 2f;
             state.DampUntil = 0f;

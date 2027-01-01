@@ -216,7 +216,30 @@ Making peace ends the crisis and strengthens the bond. If nobody makes the first
 
 **As an adult**, the way the Sim was raised (gentle, strict, attentive with boundaries, absent) leaves a light, lasting mark on some emotions, and a line in their life timeline.
 
-There is no romance and no physical violence in these interactions. The exact rules are in [`src/FamilyCore.cs`](../src/FamilyCore.cs).
+### Character, point by point
+Setting: `kGrowth`. A toddler, child or teen builds five values, from -100 to +100. Click the Sim's plate to see them. A toddler's values are shown on their parents' plate.
+
+| Value | Goes up with | Goes down with | What it changes |
+|---|---|---|---|
+| Manners | Saying thanks, tidying up | Talking back, pranks | How well their words are received, confidence |
+| Responsibility | Homework, chores, freedom used well | Copied homework, missed curfew, lies | Freedom is easier to get, more focus, less boredom |
+| Empathy | Confiding, apologizing, making peace | Hurting others, fighting | Guilt, and the effect of other Sims' emotions |
+| Self-control | Taking a breather, being listened to | Bursting out, slamming doors | Less anger and tension, fewer crises |
+| Conflict resolution | Making peace, apologizing | Fighting, sulking | Talks go better, less tension, fewer crises |
+
+- A toddler also progresses by learning to walk, talk and use the potty, and with cuddles, tickles and chats.
+- The further a value is from zero, the slower it moves. It can always come back down.
+- As an adult, only values at 50 or more (good or bad) keep having an effect. The strongest, from 65, can become a game trait: you accept it or not (`kEvolution`).
+
+### Questions during the day
+Setting: `kParentQuestions`, about 2 a day for the whole household, 0 to turn them off. Between 7 am and 10 pm, a child or teen of the played household comes to ask their parent something. A teen can call if no parent is around. A toddler doesn't ask yet: the situation does (tantrum, sharing, drawing on the wall, bedtime...).
+
+- There are 26 situations, with three answers each. Every answer changes points, the bond and the emotion, and counts toward the parent's style.
+- No answer is simply right or wrong: saying yes makes them happy, but doesn't always teach something.
+- Depending on trust, both moods and the tone you pick, an answer can be badly received. It then teaches half as much, and hurts a little.
+- Some questions come from a specific moment: in the middle of a revolt, during withdrawal, or when the parent is feeling down.
+
+There is no romance and no physical violence in these interactions. The exact rules are in [`src/FamilyCore.cs`](../src/FamilyCore.cs) and [`src/GrowthCore.cs`](../src/GrowthCore.cs).
 
 ## Activities that affect emotions
 An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion.

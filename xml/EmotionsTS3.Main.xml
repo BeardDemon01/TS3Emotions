@@ -100,6 +100,8 @@
     <kCrisisChance value="12" />
     <!-- Caractere des bambins, enfants et ados : manieres, responsabilite, empathie, maitrise de soi, conflits -->
     <kGrowth value="True" />
+    <!-- Avec Animaux &amp; Cie : chiens et chats viennent consoler un proche triste, et se cachent quand on crie -->
+    <kPets value="True" />
     <!-- Questions posees au parent : une tous les tant de jours environ, pour tout le foyer (0 = aucune) -->
     <kQuestionDays value="2" />
     <!-- Souvenirs gardes par un Sim non joue -->

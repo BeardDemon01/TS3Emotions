@@ -417,6 +417,17 @@ static class B {
       Func<Sim,int> kiss=a=>{ var l=new List<Contribution>(); room(una,a); us.Memories[0].OtherId=a.SimDescription.SimDescriptionId; Memories.AddContributions(una,us,EmotionEngine.Now(),l); return l.FindAll(c=>c.Emotion==Emotion.Flirty).Count; };
       int young=kiss(tom), grown=kiss(ivo); Ok(young==0&&grown==1,"premier baiser : rien entre un ado et un jeune adulte, toujours entre adultes ("+young+", "+grown+")");
       Func<Sim,int> talk=a=>{ us.Memories[0].OtherId=a.SimDescription.SimDescriptionId; return MemoryTalks.Find(una,a,80f).Count; }; Ok(talk(tom)==0&&talk(ivo)==1,"premier baiser : pas non plus dans les conversations"); us.Memories.Clear();
+      { // Animaux : rien sans l'extension, et l'effet d'une visite
+        var flags=typeof(GameUtils).GetField("sProductFlags",A); object had=flags.GetValue(null); var su=Store.Get(801); su.Feelings.Clear(); su.Emotion=(int)Emotion.Sad; su.Level=3; su.Score=8f; su.Pressure=40f; su.DampUntil=0;
+        var rex=mk(811,"Rex",Sims3.SimIFace.CAS.CASAgeGenderFlags.Adult|Sims3.SimIFace.CAS.CASAgeGenderFlags.Dog|MA); rex.mInteractionQueue=(InteractionQueue)Raw(typeof(InteractionQueue)); GC.SuppressFinalize(rex.mInteractionQueue); rex.mInteractionQueue.mInteractionList=new List<Sims3.Gameplay.Interactions.InteractionInstance>();
+        object animals=lot.mAnimals; lot.mAnimals=null; // y toucher sans l'extension ferait echouer le banc
+        flags.SetValue(null,ProductVersion.BaseGame); bool off=!Pets.Active; Pets.Consider(una); Pets.OnNoise(una,100f);
+        flags.SetValue(null,had); bool on=Pets.Active; bool reached=false; try{ Pets.OnNoise(una,100f); }catch(ArgumentNullException){ reached=true; }
+        Ok(off&&on&&reached,"animaux : sans Animaux & Cie, rien ne s'execute"); EmotionsTS3.Main.kPets=false; Pets.Consider(una); Pets.OnNoise(una,100f); EmotionsTS3.Main.kPets=true; Ok(true,"animaux : kPets coupe tout aussi");
+        lot.mAnimals=new List<Sim>{rex}; var tuto=rex.SimDescription; bool dog=tuto.IsADogSpecies&&!EmotionEngine.CanFeel(rex);
+        float was=su.Score; try{ Pets.Complete(rex,una); }catch(NullReferenceException){ /* relation ou affichage absents du banc */ } Ok(dog&&su.Pressure==30f&&su.Feelings.Exists(f=>f.Label=="La présence de Rex"&&f.Emotion==(int)Emotion.Happy)&&su.DampFactor<1f,"animaux : la visite apaise la tristesse ("+was+" -> "+su.Score+")");
+        su.Feelings.Clear(); su.DampUntil=0; su.Pressure=0; su.Level=0; su.Emotion=0; su.Score=0; lot.mAnimals=(List<Sim>)animals; Pets.Reset();
+        foreach(string lg in new[]{"fr","en","sp"}){ Use(lg); foreach(string k in new[]{"PetComfort","PetLabel","PetComforts","PetHides"}) EmotionText.Get(k,"a","b"); } Use("fr"); }
       // 10 : personne ne s'en prend a un dormeur
       room(una,ivo); Set(ivo,"mIsSleeping",true); us.Pressure=100; for(int i=0;i<300;i++) Drama.CheckBurst(una,us); bool spared=us.Pressure==100; Set(ivo,"mIsSleeping",false); try { for(int i=0;i<300&&us.Pressure==100;i++) Drama.CheckBurst(una,us); } catch(NullReferenceException) { /* la vraie relation du jeu manque au banc */ } Ok(spared&&us.Pressure==15,"exploser : jamais contre un Sim endormi"); us.BurstUntil=0; Drama.EndRoom();
       // 12 : le souhait de creer ne depend pas des oeuvres marquees

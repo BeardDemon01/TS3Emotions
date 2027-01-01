@@ -1244,3 +1244,7 @@ KidAsk110C=Sneak out
 KidAskDone110A=A wave through the window, as promised. %1 waits for %2's return, and believes in it.
 KidAskDone110B=The hug lasts, and %2's leaving is only harder for %1.
 KidAskDone110C=%1 looks for %2 in every room. Next time, that door will need watching.
+PetComfort=Comfort %1
+PetLabel=%1's company
+PetComforts=%1 noticed that %2 is feeling low, and comes to stay close.
+PetHides=%2 is shouting. %1 runs off to hide.

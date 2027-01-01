@@ -1244,3 +1244,7 @@ KidAsk110C=Partir en douce
 KidAskDone110A=Un signe par la fenêtre, comme promis. %1 attend le retour de %2, et y croit.
 KidAskDone110B=Le câlin dure, et le départ de %2 n'en est que plus dur pour %1.
 KidAskDone110C=%1 cherche %2 dans toutes les pièces. La prochaine fois, il faudra surveiller la porte.
+PetComfort=Consoler %1
+PetLabel=La présence de %1
+PetComforts=%1 a senti que %2 allait mal, et vient se coller à ses jambes.
+PetHides=%2 crie. %1 file se cacher.

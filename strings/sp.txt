@@ -1244,3 +1244,7 @@ KidAsk110C=Irse a escondidas
 KidAskDone110A=Un saludo por la ventana, como prometió. %1 espera la vuelta de %2, y cree en ella.
 KidAskDone110B=El abrazo dura, y la marcha de %2 es aún más dura para %1.
 KidAskDone110C=%1 busca a %2 por todas las habitaciones. La próxima vez, habrá que vigilar la puerta.
+PetComfort=Consolar a %1
+PetLabel=La compañía de %1
+PetComforts=%1 ha notado que %2 lo está pasando mal y viene a quedarse a su lado.
+PetHides=%2 está gritando. %1 corre a esconderse.

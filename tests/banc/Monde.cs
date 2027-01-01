@@ -43,7 +43,7 @@ public static class Monde {
   static void Hour(float h) { typeof(SimClock).GetField("sSimTickCnt", A).SetValue(null, SimClock.ConvertToTicks(h, TimeUnit.Hours)); }
   public static void Wait(float h) { var f = typeof(SimClock).GetField("sSimTickCnt", A); f.SetValue(null, (long)f.GetValue(null) + SimClock.ConvertToTicks(h, TimeUnit.Hours)); }
 
-  public static Lot NewLot(ulong id) { var lot = Raw<Lot>(); Set(lot, "mLotId", id); Set(lot, "mSims", new List<Sim>()); Set(lot, "mLotType", LotType.Residential); return lot; }
+  public static Lot NewLot(ulong id) { var lot = Raw<Lot>(); Set(lot, "mLotId", id); Set(lot, "mSims", new List<Sim>()); Set(lot, "mAnimals", new List<Sim>()); Set(lot, "mLotType", LotType.Residential); return lot; }
 
   public static Sim NewSim(Lot lot, CASAgeGenderFlags age) {
     ulong id = sId++; var a = Raw<Sim>(); var d = Raw<SimDescription>();

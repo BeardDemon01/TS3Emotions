@@ -274,7 +274,6 @@ namespace EmotionsTS3
             string text = "";
             if (Main.kAttraction)
             {
-                text += "\n" + EmotionText.Get("Tastes", Tastes.LikesText(sim.SimDescription), Tastes.OffText(sim.SimDescription));
                 if (Orientation.Chosen(state)) text += "\n" + EmotionText.Get("OrientationNow", Orientation.Describe(state));
                 Sim best = null;
                 float strongest = 0f;

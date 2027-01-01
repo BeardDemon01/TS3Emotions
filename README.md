@@ -11,7 +11,7 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 ## What the mod adds
 - **[20 emotions](#emotions)** with three levels each, which change how Sims learn and behave, and spread through a room.
 - **[Memories](#memories)** in the game's own memory book, that come back on their own as in The Sims 2, and that Sims can talk about.
-- **[Turn-ons, turn-offs and orientation](#turn-ons-turn-offs-and-orientation)** for adults, chosen from icons in CAS or in game.
+- **[Turn-ons, turn-offs and orientation](#turn-ons-turn-offs-and-orientation)** for adults, chosen from icons in CAS.
 - **[Desire and jealousy](#desire-and-jealousy)** between adults.
 - **[Rumors, the mood at home and hidden emotions](#society)**.
 - **[Dreams, wishes, artwork, work, therapy and changing traits](#inner-life)**.
@@ -103,7 +103,7 @@ Only for young adults and older, and never between blood relatives.
 **Where to choose**
 - In CAS: the fourth tab of the Personality panel, the magnet (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`). Click a square under Turn on, Turn off or Orientation, then an icon. The five categories are icons too, and every choice has its name under it.
 - Also in CAS: the "..." button.
-- In game: the emotion plate > "Attraction and Orientation" opens the same page.
+- In game: the emotion plate > "Attraction and Orientation" shows the choices, without changing them.
 
 **"Attraction..." conversations** (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.
 

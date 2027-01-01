@@ -29,7 +29,7 @@ namespace EmotionsTS3
         public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
 
         // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
-        // Pour un adulte, deux lignes : son etat, ou ses attirances. Les autres n'ont que leur etat.
+        // Pour un adulte, deux lignes : son etat, ou ses attirances et son orientation (a voir seulement). Les autres n'ont que leur etat.
         public static void OpenPlate()
         {
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate

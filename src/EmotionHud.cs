@@ -100,6 +100,14 @@ namespace EmotionsTS3
             return text;
         }
 
+        // Pour un morceau de nos fenetres : la disposition de l'infobulle du jeu peut arriver cachee, le montrer.
+        public static Text CreateShown(WindowBase parent)
+        {
+            Text text = Create(parent);
+            if (text != null) text.Visible = true;
+            return text;
+        }
+
         private static void OnPlateClick(WindowBase sender, UIMouseEventArgs args)
         {
             try

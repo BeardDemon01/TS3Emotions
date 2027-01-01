@@ -113,7 +113,7 @@ namespace EmotionsTS3
 
         private static void Button(string png, float x, float y, float size, string tip, Clicked action)
         {
-            Text t = EmotionHud.Create(sRoot);
+            Text t = EmotionHud.CreateShown(sRoot);
             t.Caption = "";
             EmotionHud.SetBackground(t, png);
             t.Area = EmotionHud.Box(x, y, size, size);
@@ -123,7 +123,7 @@ namespace EmotionsTS3
 
         private static Text Label(string caption, float x, float middle, float width)
         {
-            Text t = TasteBoard.Style(EmotionHud.Create(sRoot), false);
+            Text t = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
             t.TextColor = new Color(0xFF0B236D); // celle des options du jeu
             Rect box = TasteBoard.Fit(t, caption, width);
             t.Area = EmotionHud.Box(kLeft + x, (float)Math.Round(middle - box.Height / 2f), box.Width + 1f, box.Height);
@@ -140,7 +140,7 @@ namespace EmotionsTS3
         private static void Heading(string key, float middle)
         {
             Label(EmotionText.Get(key), 0f, middle, kWidth);
-            Text line = EmotionHud.Create(sRoot);
+            Text line = EmotionHud.CreateShown(sRoot);
             line.Caption = "";
             EmotionHud.SetBackground(line, "emotionsts3_opt_line");
             line.Area = EmotionHud.Box(kLeft, middle + 11f, kWidth, 3f);
@@ -152,7 +152,7 @@ namespace EmotionsTS3
             Mark m = new Mark();
             m.Off = png;
             m.On = png + "_on";
-            m.Box = EmotionHud.Create(sRoot);
+            m.Box = EmotionHud.CreateShown(sRoot);
             m.Box.Caption = "";
             EmotionHud.SetBackground(m.Box, m.Off);
             m.Box.Area = EmotionHud.Box(kLeft + x, middle - 13f, 26f, 26f);

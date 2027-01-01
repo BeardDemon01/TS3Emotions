@@ -202,6 +202,17 @@ namespace EmotionsTS3
         public int FamilyRule;
         public float FamilyUntil;
 
+        // La lettre jamais envoyee (Letters.cs). L'auteur : a qui (0 = personne), quand (0 = aucune lettre a trouver), pourquoi (MemoryKind + 1).
+        public ulong LetterTo;
+        public float LetterHour;
+        public int LetterCause;
+        public bool LetterTorn;
+        // Celui qui l'a lue, et ce qu'il a decide (LetterChoice).
+        public ulong ReadFrom, ReadTo;
+        public int ReadCause, ReadChoice;
+        public string ReadSocial;
+        public float ReadUntil;
+
         public SimState() { }
 
         // Change toutes les heures notees quand le Sim passe dans un monde dont l'horloge differe.
@@ -220,10 +231,11 @@ namespace EmotionsTS3
             BurstUntil += gap; DampUntil += gap; WishUntil += gap; LastWish += gap;
             LastDoubtTalk += gap; LastRecall += gap; LastNight += gap;
             MoveUntil += gap; TalkHour += gap; TalkUntil += gap; TasteUntil += gap;
-            FamilyUntil += gap;
+            FamilyUntil += gap; ReadUntil += gap;
             // Ici, 0 ou moins veut dire "jamais".
             foreach (FamilyBond b in Bonds) b.LastCare = Moved(b.LastCare, gap);
             LastQuestion = Moved(LastQuestion, gap);
+            LetterHour = Moved(LetterHour, gap);
             CrisisStart = Moved(CrisisStart, gap);
             CrisisPhaseStart = Moved(CrisisPhaseStart, gap);
             CrisisRest = Moved(CrisisRest, gap);

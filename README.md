@@ -131,7 +131,7 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
-- Actions reserved for an emotion (`kEmotionActions`): click your own Sim. The menu is named after the current emotion, such as "Sadness...", and only appears when an action is possible. Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply.
+- Actions reserved for an emotion (`kEmotionActions`): click your own Sim. The menu is named after the current emotion, such as "Sadness...", and only appears when an action is possible. Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply. A letter written in anger may be [found by someone at home](docs/ACTIONS.en.md#the-letter-that-was-found) (`kLetterChance`).
 - Activities that affect emotions (`kActionEffects`): sport, music, baths, fishing, hugs, compliments... An activity first soothes what it can soothe; otherwise, it gives its own emotion.
 
 Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).

@@ -71,7 +71,7 @@ Activities with a clip in [`animations/`](../animations/README.md) play their ow
 | Playful (1) | Make Faces in the Mirror | a mirror | Happy | if someone is there: Embarrassed |
 | Playful (2) | Dance Like Nobody's Watching | - | Energized | if someone is there: Embarrassed |
 | Angry (1) | Scream Into a Pillow | a free bed, at home | soothes | 20%: Dazed |
-| Angry (2) | Write a Letter That Will Never Be Sent | - | soothes | 20%: Sad |
+| Angry (2) | Write a Letter That Will Never Be Sent | - | soothes, but [someone at home may find it](#the-letter-that-was-found) | 20%: Sad |
 | Bored (1) | Count the Spots on the Ceiling | - | soothes, Focused | 30%: Dazed |
 | Bored (1) | Invent an Impossible Sandwich | a free counter, at home (a fridge for a child) | soothes, Inspired | 35%: Uncomfortable |
 | Dazed (1) | Drink a Big Glass of Ice Water | a fridge, at home | soothes, Energized | 25%: Uncomfortable |
@@ -110,6 +110,25 @@ Activities with a clip in [`animations/`](../animations/README.md) play their ow
 - If it goes wrong, the emotion is only half soothed.
 - "Run a Little Investigation" calms jealousy, or feeds it.
 - Flirty, Desire, In love, Jealous, Craving and Fulfilled: young adults and older only.
+
+### The letter that was found
+An angry Sim wrote a letter that will never be sent. It is meant for whoever they resent the most, or for no one. Even torn up, its pieces can be found by another Sim in the home, child or older.
+
+- They find it at home, when they are free and the writer is not in the room, between 3 hours and 3 days later. A letter that was read again instead of soothing its writer is easier to find. An absent-minded or sloppy writer leaves it lying around, a neat or perfectionist one hides it better.
+- A Sim you play asks you what to do (`kChoices`). The others follow their personality and their relationship with the writer.
+
+| The letter is about | Choice | If the writer takes it well | If not |
+|---|---|---|---|
+| the one who finds it | Talk it over | both are relieved, the writer partly forgives, the relationship improves | one is sad, the other embarrassed |
+| the one who finds it | Demand answers | the writer feels guilty | a real argument |
+| the one who finds it | Say nothing | sad, and it all stays bottled up | - |
+| someone else, or no one | Comfort the writer | the writer is relieved | the writer is embarrassed |
+| someone else they know | Give it to that Sim | the writer resents it, and that Sim then makes their own choice | - |
+| someone else, or no one | Keep the secret | a little tense | - |
+
+- To talk, they wait until they are free and on the same lot as the other Sim, who must be awake too. After 24 hours without a chance, they keep it to themselves.
+- Teens and older play an animation made for this mod: they hold the two halves together to read.
+- Setting: `kLetterChance`, 4 by default. It is the chance, in percent, of finding it at each free moment (half if the letter was torn up right away). 0 so that nobody finds it.
 
 ### Extra actions for some Sims
 - **Teens only:** "Daydream About a Crush", "Write in a Diary" and "Listen to Music to Calm Down", depending on the emotion.

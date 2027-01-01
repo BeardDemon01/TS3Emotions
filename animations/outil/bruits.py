@@ -36,5 +36,6 @@ SONS = {
  33: [(.8, 'vo_react_paranoidA'), (5.5, 'vo_comp_type_ahaA'), (7.2, 'vo_comp_type_chinrubA')],
  34: [(.6, 'vo_react_hbrokenA'), (3.05, 'npaper_clip_coupon'), (3.3, 'vo_idle_ins_pissedA'), (3.95, 'npaper_clip_coupon'), (4.9, 'mail_carrier_throw'), (6.0, 'vo_react_sigh_standA')],
  35: [(.5, 'npaper_clip_coupon'), (1.85, 'dominoes_fingers_rap'), (5.25, 'dominoes_fingers_rap'), (2.4, 'vo_food_eat_neat_handA'), (6.2, 'vo_react_yum_standA')],
+ 60: [(.4, 'npaper_clip_coupon'), (1.4, 'npaper_clip_coupon'), (6.3, 'vo_react_sigh_standA')],
  36: [(.8, 'vo_phone_talk_chat_hiA'), (5.4, 'vo_trait_view_loveA'), (6.9, 'vo_idle_neu_chuckleA')],
 }

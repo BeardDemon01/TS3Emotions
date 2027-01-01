@@ -131,7 +131,7 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions
-- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim. Le menu porte le nom de l'émotion du moment, par exemple « Tristesse... », et n'apparaît que si une action est possible. Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément.
+- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim. Le menu porte le nom de l'émotion du moment, par exemple « Tristesse... », et n'apparaît que si une action est possible. Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément. Une lettre écrite sous la colère peut être [retrouvée par un proche](docs/ACTIONS.md#la-lettre-retrouvée) (`kLetterChance`).
 - Activités qui agissent sur l'émotion (`kActionEffects`) : sport, musique, bain, pêche, câlins, compliments... Une activité apaise d'abord ce qu'elle sait apaiser ; sinon, elle donne sa propre émotion.
 
 Liste complète : [ACTIONS.md](docs/ACTIONS.md).

@@ -69,6 +69,7 @@ namespace EmotionsTS3
         [Tunable] public static float kCasButtonOffsetX = 0f;
         [Tunable] public static float kCasButtonOffsetY = 0f;
         [Tunable] public static bool kEmotionActions = true;
+        [Tunable] public static float kLetterChance = 4f;
         [Tunable] public static bool kActionEffects = true;
         [Tunable] public static bool kTherapy = true;
         [Tunable] public static int kTherapyCost = 150;
@@ -132,7 +133,7 @@ namespace EmotionsTS3
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
-                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -213,7 +214,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
-            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -277,6 +278,7 @@ namespace EmotionsTS3
                 try
                 {
                     EmotionEngine.Update(sim);
+                    Letters.Follow(sim);
                     if (sNext < sRelevantCount) Questions.Consider(sim);
                     // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
                     if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
@@ -407,7 +409,8 @@ namespace EmotionsTS3
                 if (state == null || other == null || other.SimDescription == null) return ListenerAction.Keep;
 
                 // Une conversation sur un souvenir : l'autre peut aussi la refuser.
-                bool talked = !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                bool lettered = !social.WasRecipient && EmotionEngine.CanFeel(other) && Letters.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                bool talked = !lettered && !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
                 if (talked)
                 {
                     sTalkFrom = sim.SimDescription.SimDescriptionId;
@@ -431,7 +434,7 @@ namespace EmotionsTS3
                         Notify(sim, EmotionText.Get("Forgiven", sim.FirstName, other.FirstName), EmotionStyle.Icon(Emotion.Happy, 1));
                     }
                 }
-                else if (!talked && !social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
+                else if (!talked && !lettered && !social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
                 {
                     Rumors.Tell(sim, other);
                 }

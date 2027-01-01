@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. Nor have animations from other mods. The C# examples compile against the game's DLLs.
+**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. Adding animations from another mod has been tried in game. The C# examples compile against the game's DLLs.
 
 ## What another mod can do
 

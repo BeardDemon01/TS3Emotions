@@ -272,8 +272,8 @@ Réglage : `kGrowth`. Un bambin, un enfant ou un ado construit cinq valeurs, de 
 - Plus une valeur est loin de zéro, plus elle avance lentement. Elle peut toujours redescendre.
 - À l'âge adulte, seules les valeurs à 50 ou plus (en bien ou en mal) continuent d'agir. La plus marquée, à partir de 65, peut devenir un trait du jeu : tu acceptes ou non (`kEvolution`).
 
-### Les questions de la journée
-Réglage : `kParentQuestions`, 2 par jour environ pour tout le foyer, 0 pour les couper. Entre 7 h et 22 h, un enfant ou un ado du foyer joué vient demander quelque chose à son parent. Un ado peut appeler si aucun parent n'est là. Un bambin ne demande pas encore : c'est la situation qui pose la question (caprice, partage, mur colorié, coucher...).
+### Les questions au parent
+Réglage : `kQuestionDays`, 2 par défaut : une question tous les deux jours environ pour tout le foyer, 0 pour les couper. Entre 7 h et 22 h, un enfant ou un ado du foyer joué vient demander quelque chose à son parent. Un ado peut appeler si aucun parent n'est là. Un bambin ne demande pas encore : c'est la situation qui pose la question (caprice, partage, mur colorié, coucher...).
 
 - Il y a 26 situations, avec trois réponses chacune. Chaque réponse change des points, le lien et l'émotion, et compte dans la façon dont le parent élève.
 - Une réponse n'est pas bonne ou mauvaise en soi : dire oui rend heureux, mais n'apprend pas toujours quelque chose.

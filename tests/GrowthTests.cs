@@ -57,7 +57,9 @@ static class GrowthTests {
     bool left = true; foreach (int age in new[] { 0, 1, 2 }) { var w = new QuestionView(); w.Hour = 12; w.Trust = 80; w.Toddler = age == 0; w.Teen = age == 2; var seen = new List<int>(); for (int n = 0; n < 60; n++) { var f = QuestionRules.Find(w, seen); if (f.Count == 0) { left = false; break; } seen.Add(f[0].Id); while (seen.Count > QuestionRules.Memory) seen.RemoveAt(0); } } Ok(left, "toujours de quoi demander");
     Answer best = QuestionRules.Of(3).Answers[0]; Ok(QuestionRules.Learned(best, false).By[2] == best.Growth.By[2] / 2 && QuestionRules.Learned(best, true).By[2] == best.Growth.By[2], "mal recue : on apprend moitie moins");
     Ok(QuestionRules.Felt(best, false).Trust < 0 && QuestionRules.Felt(best, false).Resent > 0 && QuestionRules.Felt(best, true).Trust > 0, "mal recue : elle froisse");
-    Ok(QuestionRules.Gap(1) > QuestionRules.Gap(2) && QuestionRules.Gap(50) >= 1, "moins de questions demandees, plus d'attente");
+    // 600 jours de jeu, un passage toutes les dix minutes entre 7 h et 22 h, 2 % de chance a chaque enfant.
+    Func<float, int, double> every = (days, kids) => { var rnd = new Random(7); double last = -1000; int n = 0; for (int t = 0; t < 600 * 144; t++) { double h = t / 6.0; if (h % 24 < 7 || h % 24 >= 22 || h - last < QuestionRules.Gap(days)) continue; for (int k = 0; k < kids; k++) if (rnd.NextDouble() < 0.02) { last = h; n++; break; } } return 600.0 / n; };
+    double one = every(2, 1), three = every(2, 3); Ok(one > 1.8 && one < 2.4 && three > 1.5 && three < 2.2 && every(5, 1) > 4, "une question tous les deux jours environ : " + one.ToString("0.0") + " avec un enfant, " + three.ToString("0.0") + " avec trois");
 
     // ----- Textes -----
     string missing = "";

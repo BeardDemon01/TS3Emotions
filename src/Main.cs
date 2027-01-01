@@ -62,7 +62,7 @@ namespace EmotionsTS3
         [Tunable] public static bool kTeenCrisis = true;
         [Tunable] public static float kCrisisChance = 12f;
         [Tunable] public static bool kGrowth = true;
-        [Tunable] public static int kParentQuestions = 2;
+        [Tunable] public static float kQuestionDays = 2f;
         [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kTasteTalks = true;
         [Tunable] public static bool kCasButton = true;

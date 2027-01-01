@@ -356,6 +356,16 @@ Setting: `kQuestionDays`, 2 by default: about one question every two days for th
 
 There is no romance and no physical violence in these interactions. The exact rules are in [`src/FamilyCore.cs`](../src/FamilyCore.cs) and [`src/GrowthCore.cs`](../src/GrowthCore.cs).
 
+## Dogs and cats
+Setting: `kPets`. Needs the Pets expansion; without it, nothing changes. Adult dogs and cats react on their own, with the game's own gestures. There is nothing to click.
+
+- **Comforting**: when a Sim is sad, lonely or scared at level 2 or above, a free dog or cat on the same lot can come over, if their relationship is at least 20. The emotion eases, and the two get a little closer. A teen or adult with nothing to do talks to the pet; otherwise, it stays close for a while. At most once every 4 hours per Sim and per pet.
+- **Hiding**: when a Sim argues, fights or bursts out, pets in the room can run under the nearest bed or sofa. If there is none, or if the pet is outside, it is startled and runs off. At most once every 3 hours per pet.
+- **Personality**: friendly, loyal or gentle pets comfort more often; independent, mean or clueless ones less. Skittish, shy or nervous pets scare more easily. Aggressive or brave ones scare less, and growl or hiss instead of hiding.
+- A pet busy with something you asked for is never interrupted. With free will off for pets, they don't come to comfort or hide; they can still be startled.
+
+The exact rules are in [`src/PetCore.cs`](../src/PetCore.cs).
+
 ## Activities that affect emotions
 An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion. While the emotion's cause is still there, soothing only takes away one level.
 

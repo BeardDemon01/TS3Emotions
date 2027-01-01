@@ -356,6 +356,16 @@ Réglage : `kQuestionDays`, 2 par défaut : une question tous les deux jours env
 
 Il n'y a ni romance ni violence physique dans ces interactions. Les règles exactes sont dans [`src/FamilyCore.cs`](../src/FamilyCore.cs) et [`src/GrowthCore.cs`](../src/GrowthCore.cs).
 
+## Chiens et chats
+Réglage : `kPets`. Demande Animaux & Cie ; sans cette extension, rien ne change. Les chiens et chats adultes réagissent d'eux-mêmes, avec les gestes du jeu. Il n'y a rien à cliquer.
+
+- **Consoler** : quand un Sim est triste, seul ou effrayé au niveau 2 ou plus, un chien ou un chat libre sur le même terrain peut venir le voir, si leur relation est d'au moins 20. L'émotion s'apaise, et les deux se rapprochent un peu. Un ado ou un adulte inoccupé parle à l'animal ; sinon, l'animal reste près de lui un moment. Au plus une fois toutes les 4 heures par Sim et par animal.
+- **Se cacher** : quand un Sim se dispute, se bat ou craque, les animaux de la pièce peuvent filer sous le lit ou le canapé le plus proche. S'il n'y en a pas, ou si l'animal est dehors, il sursaute et s'enfuit. Au plus une fois toutes les 3 heures par animal.
+- **Caractère** : un animal amical, loyal ou doux console plus souvent ; un animal indépendant, méchant ou tête en l'air, moins. Un animal craintif, timide ou nerveux prend peur plus facilement. Un animal agressif ou courageux, moins, et il gronde ou crache au lieu de se cacher.
+- Un animal occupé à ce que tu lui as demandé n'est jamais interrompu. Si le libre arbitre des animaux est coupé, ils ne viennent pas consoler et ne se cachent pas ; ils peuvent encore sursauter.
+
+Les règles exactes sont dans [`src/PetCore.cs`](../src/PetCore.cs).
+
 ## Activités qui agissent sur l'émotion
 Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne. Tant que la cause de l'émotion est là, apaiser ne fait perdre qu'un niveau.
 

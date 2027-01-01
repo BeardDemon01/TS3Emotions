@@ -65,6 +65,7 @@ namespace EmotionsTS3
         [Tunable] public static float kCrisisChance = 12f;
         [Tunable] public static bool kFeuds = true;
         [Tunable] public static int kPeaceGiftCost = 50;
+        [Tunable] public static bool kPets = true;
         [Tunable] public static bool kGrowth = true;
         [Tunable] public static bool kGriefStages = true;
         [Tunable] public static float kGriefLength = 1f;
@@ -141,6 +142,7 @@ namespace EmotionsTS3
                 Keepsakes.Reset();
                 SoloActs.Reset();
                 Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -223,6 +225,7 @@ namespace EmotionsTS3
             Keepsakes.Reset();
             SoloActs.Reset();
             Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -288,6 +291,7 @@ namespace EmotionsTS3
                     EmotionEngine.Update(sim);
                     Letters.Follow(sim);
                     if (sNext < sRelevantCount) Questions.Consider(sim);
+                    if (sNext < sRelevantCount) { Questions.Consider(sim); Pets.Consider(sim); }
                     // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
                     if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
                 }
@@ -511,10 +515,12 @@ namespace EmotionsTS3
                 {
                     case MemoryKind.Dispute:
                         HomeMood.Change(sim, -4f);
+                        Pets.OnNoise(other, Pets.Quarrel);
                         if (RandomUtil.RandomChance(35f)) Rumors.Witnessed(other, sim, RumorKind.Dispute, 3f); // une pique n'en fait pas toujours une histoire
                         break;
                     case MemoryKind.Fight:
                         HomeMood.Change(sim, -10f);
+                        Pets.OnNoise(other, Pets.Fight);
                         if (RandomUtil.RandomChance(50f)) Rumors.Witnessed(other, sim, RumorKind.Fight, 6f);
                         break;
                     case MemoryKind.Betrayal:

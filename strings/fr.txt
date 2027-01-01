@@ -1313,3 +1313,7 @@ GriefStep4=%1 peut penser à %2 sans avoir mal. Les bons moments reviennent.
 GriefReliefLabel=En paix avec la perte de %1
 GriefBack=%2 est de retour ! %1 n'ose pas y croire.
 GriefBackLabel=Le retour de %1
+PetComfort=Consoler %1
+PetLabel=La présence de %1
+PetComforts=%1 a senti que %2 allait mal, et vient se coller à ses jambes.
+PetHides=%2 crie. %1 file se cacher.

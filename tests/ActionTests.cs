@@ -106,6 +106,14 @@ static class ActionTests {
 
     c.Reset(); Ok(c.Tick(5, (int)ActionKind.Read, 100, ActionRules.Of(ActionKind.Read).Minutes, 6), "lecture : le jeu ne la signale qu'une fois, cela suffit");
 
+    // Animaux
+    Func<Emotion, int, float, PetNature, float> come = PetRules.ComfortChance;
+    Ok(come(Emotion.Sad, 2, 50, 0) > 0 && come(Emotion.Lonely, 3, 50, 0) > come(Emotion.Lonely, 2, 50, 0) && come(Emotion.Sad, 2, 90, 0) > come(Emotion.Sad, 2, 50, 0), "animal : console plus souvent un Sim tres triste, ou tres aime");
+    Ok(come(Emotion.Sad, 1, 100, PetNature.Warm) == 0 && come(Emotion.Sad, 3, 19, PetNature.Warm) == 0 && come(Emotion.Angry, 3, 100, PetNature.Warm) == 0 && come(Emotion.Happy, 3, 100, PetNature.Warm) == 0, "animal : ni pour une petite tristesse, ni pour un inconnu, ni pour un Sim en colere ou joyeux");
+    Ok(come(Emotion.Sad, 3, 50, PetNature.Warm) > come(Emotion.Sad, 3, 50, 0) && come(Emotion.Sad, 3, 50, PetNature.Distant) < come(Emotion.Sad, 3, 50, 0) && come(Emotion.Sad, 3, 100, PetNature.Warm) < 50, "animal : le caractere compte");
+    Ok(PetRules.FrightChance(60, PetNature.Timid) == 95f && PetRules.FrightChance(60, 0) == 60f && PetRules.FrightChance(60, PetNature.Bold) == 30f, "animal : un craintif a peur plus facilement qu'un hardi");
+    Ok(PetRules.Fright(60, 0, 59) == PetFright.Hide && PetRules.Fright(60, 0, 60) == PetFright.None && PetRules.Fright(60, PetNature.Bold, 10) == PetFright.Stand && PetRules.Fright(60, PetNature.Bold | PetNature.Timid, 10) == PetFright.Hide, "animal : se cache, fait face ou ne reagit pas");
+
     ActionKind g;
     Ok(ActionRules.FromSocial("Friendly Hug", out g) && g == ActionKind.Hug && ActionRules.FromSocial("Tell Joke", out g) && g == ActionKind.Joke && !ActionRules.FromSocial("Chat", out g) && !ActionRules.FromSocial("", out g), "gestes reconnus");
     return fail;

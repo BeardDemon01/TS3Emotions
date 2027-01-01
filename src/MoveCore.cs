@@ -7,7 +7,7 @@ namespace EmotionsTS3
     // La facon dont l'autre recoit l'interaction. Textes : MoveGood + numero, MoveBad + numero.
     public enum MoveTone { Share = 0, Open, Vent, Heat, Comfort, Tease }
 
-    // Texte du menu : Move + Id. De 1 a 20, l'interaction d'origine de chaque emotion ; ensuite, toutes les autres.
+    // Texte du menu : Move + Id. Jusqu'a Count, l'interaction d'origine de chaque emotion ; ensuite, toutes les autres.
     public class MoveRule
     {
         public int Id;
@@ -26,6 +26,7 @@ namespace EmotionsTS3
     public static class MoveRules
     {
         public const float Cooldown = 4f;       // la meme interaction avec le meme Sim
+        public const int Pardon = 90;           // seulement envers quelqu'un a qui on a fait du tort
 
         private static readonly List<MoveRule> sAll = new List<MoveRule>();
 
@@ -37,7 +38,7 @@ namespace EmotionsTS3
             return r;
         }
 
-        // Ne pas changer les numeros : une interaction en attente est ecrite dans la sauvegarde.
+        // Ne pas changer les numeros : une interaction en attente est ecrite dans la sauvegarde. Moins de 100 (Moves.Key).
         static MoveRules()
         {
             const Emotion none = Emotion.Fine;
@@ -81,6 +82,18 @@ namespace EmotionsTS3
             Add(68, Emotion.Craving, 2, MoveTone.Heat, Emotion.Desire, none, "Flirt");
             Add(69, Emotion.Fulfilled, 1, MoveTone.Heat, Emotion.InLove, none, "Gaze Into Eyes", "Flirt");
             Add(70, Emotion.Fulfilled, 2, MoveTone.Heat, Emotion.Happy, none, "Whisper in Ear", "Flirt");
+            Add(71, Emotion.Proud, 1, MoveTone.Share, Emotion.Happy, none, "Compliment", "Chat");
+            Add(72, Emotion.Proud, 2, MoveTone.Share, Emotion.Inspired, Emotion.Tense, "Brag", "Chat");
+            Add(73, Emotion.Nostalgic, 1, MoveTone.Share, Emotion.Nostalgic, Emotion.Bored, "Chat");
+            Add(74, Emotion.Nostalgic, 2, MoveTone.Open, Emotion.Happy, none, "Reveal Secret", "Chat");
+            Add(75, Emotion.Curious, 1, MoveTone.Share, Emotion.Curious, Emotion.Bored, "Chat");
+            Add(76, Emotion.Curious, 2, MoveTone.Tease, Emotion.Playful, Emotion.Embarrassed, "Gossip", "Chat");
+            Add(77, Emotion.Relieved, 1, MoveTone.Share, Emotion.Happy, none, "Chat");
+            Add(78, Emotion.Relieved, 2, MoveTone.Share, Emotion.Proud, none, "Friendly Hug", "Chat");
+            Add(79, Emotion.Guilty, 1, MoveTone.Open, none, none, "Reveal Secret", "Chat");
+            Add(Pardon, Emotion.Guilty, 1, MoveTone.Open, Emotion.Relieved, Emotion.Angry, "Apologize");
+            Add(91, Emotion.Lonely, 1, MoveTone.Open, Emotion.Happy, none, "Chat");
+            Add(92, Emotion.Lonely, 2, MoveTone.Open, none, Emotion.Tense, "Friendly Hug", "Chat");
             // Selon l'humeur de l'autre.
             Add(80, Emotion.Sad, 1, MoveTone.Comfort, none, none, "Friendly Hug", "Cheer Up", "Chat");
             Add(81, Emotion.Angry, 1, MoveTone.Comfort, none, Emotion.Angry, "Calm Down", "Chat");
@@ -90,6 +103,8 @@ namespace EmotionsTS3
             Add(85, Emotion.Bored, 1, MoveTone.Comfort, Emotion.Playful, Emotion.Bored, "Tell Joke", "Chat");
             Add(86, Emotion.Dazed, 1, MoveTone.Comfort, none, none, "Chat");
             Add(87, Emotion.Uncomfortable, 1, MoveTone.Comfort, none, none, "Chat");
+            Add(88, Emotion.Guilty, 1, MoveTone.Comfort, Emotion.Relieved, none, "Cheer Up", "Chat");
+            Add(89, Emotion.Lonely, 1, MoveTone.Comfort, Emotion.Happy, none, "Friendly Hug", "Chat");
         }
 
         public static List<MoveRule> All { get { return sAll; } }
@@ -116,7 +131,9 @@ namespace EmotionsTS3
             switch (other)
             {
                 case Emotion.Happy:
+                case Emotion.Relieved:
                 case Emotion.Playful: c += 15f; break;
+                case Emotion.Lonely: if (tone != MoveTone.Heat) c += 15f; break; // trop content qu'on lui parle
                 case Emotion.Angry: c -= tone == MoveTone.Comfort ? 10f : 30f; break;
                 case Emotion.Tense:
                 case Emotion.Jealous:

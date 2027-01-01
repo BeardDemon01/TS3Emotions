@@ -106,6 +106,7 @@ namespace EmotionsTS3
             // De bouche a oreille, l'histoire empire parfois.
             if (told.Hops >= 2 && told.Kind != (int)RumorKind.Betrayal && RandomUtil.RandomChance(20f)) told.Kind = (int)RumorKind.Betrayal;
             if (!Learn(listener, told, false)) return false;
+            Echoes.Heard(listener, to, told);
             Announce(listener, told);
             return true;
         }
@@ -200,6 +201,8 @@ namespace EmotionsTS3
             switch (Emotions.Base((Emotion)state.Emotion))
             {
                 case Emotion.Happy:
+                case Emotion.Proud:
+                case Emotion.Relieved:
                 case Emotion.Playful:
                 case Emotion.InLove:
                 case Emotion.Fulfilled:

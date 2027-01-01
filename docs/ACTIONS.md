@@ -42,6 +42,12 @@ Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'aut
 | Jalousie | Se faire une raison | L'apaise et calme le doute, mais refoule un peu |
 | Manque | Penser à autre chose | L'apaise, mais refoule un peu |
 | Comblé | Se prélasser | La prolonge et réchauffe l'ambiance du foyer |
+| Fier | S'applaudir en silence | La prolonge |
+| Nostalgique | Se repasser le film du passé | La prolonge |
+| Curieux | Se demander pourquoi | Donne de l'inspiration |
+| Soulagé | Souffler enfin | La prolonge, libère ce qui est refoulé |
+| Coupable | Se promettre de faire mieux | L'apaise, libère un peu ce qui est refoulé |
+| Seul | Se tenir compagnie | L'apaise |
 
 ### Activités en solo
 Chaque émotion a aussi une ou deux activités, avec un effet propre et un petit risque. Le chiffre est le niveau minimum. Chacune sert une fois par jour (24 heures de jeu), et n'apparaît que si le Sim a ce qu'il faut autour de lui. Les Sims les font aussi d'eux-mêmes.
@@ -84,6 +90,18 @@ Chaque émotion a aussi une ou deux activités, avec un effet propre et un petit
 | Jalousie (2) | Déchirer une vieille photo | - | apaise, Confiant | 30 % : Triste |
 | Manque (1) | Se consoler avec du chocolat | un frigo, chez soi | apaise, Joyeux | 30 % : Mal à l'aise |
 | Comblé (1) | Raconter son bonheur aux plantes | - | Joyeux | si quelqu'un est là : Gêné |
+| Fier (1) | Accrocher ses exploits au frigo | un frigo, chez soi | Joyeux | 25 % : Gêné |
+| Fier (2) | Imaginer sa biographie | - | Inspiré | 30 % : Étourdi |
+| Nostalgique (1) | Fredonner une vieille chanson | - | Joyeux | 25 % : Triste |
+| Nostalgique (1) | Refaire un goûter d'enfance | un frigo, chez soi | Joyeux | 30 % : Triste |
+| Curieux (1) | Observer un insecte de très près | - | Concentré | 30 % : Effrayé |
+| Curieux (1) | Élucider le mystère du fond du frigo | un frigo, chez soi | Enjoué | 35 % : Mal à l'aise |
+| Soulagé (1) | Faire une petite danse de la victoire | - | Enjoué | si quelqu'un est là : Gêné |
+| Soulagé (2) | Rire de sa propre frayeur | - | Confiant | 20 % : Tendu |
+| Coupable (1) | Répéter ses excuses au miroir | un miroir | apaise, Confiant | 30 % : Tendu |
+| Coupable (2) | Faire son examen de conscience | - | apaise, Concentré | 35 % : Triste |
+| Seul (1) | Discuter avec son reflet | un miroir | apaise, Enjoué | si quelqu'un est là : Gêné |
+| Seul (1) | S'inventer un compagnon de route | - | apaise, Joyeux | 30 % : Triste |
 
 - Certaines changent aussi les besoins : la glace nourrit, danser amuse mais fatigue.
 - Si ça tourne mal, l'émotion ne s'apaise qu'à moitié.
@@ -93,6 +111,21 @@ Chaque émotion a aussi une ou deux activités, avec un effet propre et un petit
 ### En plus, pour certains Sims
 - **Ados seulement :** « Rêvasser à son béguin », « Écrire dans son journal » et « Écouter de la musique pour se calmer », selon l'émotion.
 - **Jeunes adultes et plus seulement :** « S'accorder un moment d'intimité », pour un Sim en manque (ou en proie au désir) et sans partenaire. Il doit être chez lui, avec un lit libre dans une pièce vide. Tout se passe hors champ, pendant 40 minutes. Le manque et la pression retombent, mais si quelqu'un entre, c'est la gêne (`kPrivateTime`).
+
+## Fier, Nostalgique, Curieux, Soulagé, Coupable et Seul
+Six émotions pour tous les âges. Le choix s'inspire du Mood Pack de Lumpinou (Sims 4). Aucun texte, image ou code n'en est repris.
+
+| Émotion | D'où elle vient |
+|---|---|
+| Fier | Un diplôme, une promotion, le diplôme d'un proche, un niveau de compétence, une bonne journée de travail, une œuvre faite sous une émotion forte |
+| Nostalgique | Un bon souvenir d'au moins dix jours qui revient, en y repensant, en rêve ou sur les lieux. Cinq jours suffisent pour un aîné. Les mauvais souvenirs et les histoires d'amour gardent leur émotion |
+| Curieux | Une rumeur toute fraîche, une découverte, une conférence intrigante, une aventure |
+| Soulagé | La cause d'une émotion pénible disparaît. Il faut avoir été au moins « Très effrayé », « Très tendu » ou « Très coupable », ou au niveau 3 de « Mal à l'aise ». Un chagrin ne soulage pas |
+| Coupable | S'être disputé ou battu avec quelqu'un qu'on aime bien ou de son foyer, ou l'avoir trompé. Elle apparaît une fois la colère passée. Les Sims mesquins ou diaboliques n'en ont pas pour une dispute |
+| Seul | Le manque de contact du jeu, ou être ignoré |
+
+- « Demander pardon » n'apparaît qu'envers un Sim qui se souvient encore du tort. Des excuses acceptées, même celles du jeu, effacent la culpabilité envers ce Sim.
+- Entre un parent et son enfant, les disputes ne donnent pas cette émotion : le lien a déjà sa propre [jauge de culpabilité](#parents-enfants-et-crise-dadolescence).
 
 ## Interactions selon l'humeur
 Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de Lumpinou. Aucun texte, image ou code n'en est repris.
@@ -119,6 +152,12 @@ Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de 
 | Jalousie | Demander des comptes | Demander à se faire rassurer | Faire une remarque amère |
 | Manque | Avouer son désir | Demander de la tendresse | Laisser deviner son envie |
 | Comblé | Se blottir tendrement | Remercier tendrement | Partager un secret complice |
+| Fier | Dire sa fierté | Partager le mérite | Montrer ce qu'on a accompli |
+| Nostalgique | Raconter le bon vieux temps | Demander si Paul se souvient | Avouer ce qui manque d'avant |
+| Curieux | Poser mille questions | Demander l'histoire de sa vie | Poser une question indiscrète |
+| Soulagé | Tomber dans ses bras | Raconter comment ça s'est fini | Remercier de son soutien |
+| Coupable | Avouer ce qui pèse | Demander si on lui en veut. Et aussi : Demander pardon à Paul | - |
+| Seul | Demander un peu de compagnie | Demander de ses nouvelles | Proposer de passer du temps ensemble |
 
 Si l'autre Sim va mal et que les deux se connaissent, une interaction apparaît directement, sans sous-menu :
 
@@ -132,6 +171,8 @@ Si l'autre Sim va mal et que les deux se connaissent, une interaction apparaît 
 | Effrayé | Rassurer Paul |
 | Tendu | Aider Paul à décompresser |
 | Mal à l'aise | Prendre soin de Paul |
+| Coupable | Alléger la conscience de Paul |
+| Seul | Tenir compagnie à Paul |
 
 - L'autre peut bien ou mal le prendre, selon votre relation, son humeur et son caractère. Un Sim en colère apprécie rarement une blague. Sa réaction change ses émotions, celles de ton Sim et la relation.
 - La même interaction avec le même Sim revient au bout de 4 heures.
@@ -228,15 +269,15 @@ Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle d
 | Activité | Minimum | Apaise | Sinon, donne |
 |---|---|---|---|
 | Faire du sport | 30 min | En colère, Tendu, Jalousie, Manque | Énergique |
-| Méditer | 30 min | En colère, Tendu, Effrayé, Triste, Jalousie, Étourdi | Concentré |
+| Méditer | 30 min | En colère, Tendu, Effrayé, Triste, Jalousie, Étourdi, Coupable | Concentré |
 | Nager | 20 min | Tendu, En colère, Ennuyé | Énergique |
 | Danser | 20 min | Triste, Ennuyé, Tendu | Enjoué |
-| Danser un slow | - | Triste, Tendu | Joyeux |
+| Danser un slow | - | Triste, Tendu, Seul | Joyeux |
 | Bain ou douche | 8 min | Mal à l'aise, Étourdi, Tendu, Désir | - |
 | Lire | - | Ennuyé, Tendu | Concentré |
 | Peindre | 45 min | Triste, Ennuyé | Inspiré |
 | Jouer d'un instrument | 30 min | Triste, En colère, Ennuyé, Manque | Inspiré |
-| Jardiner | - | Tendu, En colère, Triste | Joyeux |
+| Jardiner | - | Tendu, En colère, Triste, Coupable | Joyeux |
 | Pêcher | 45 min | Tendu, En colère, Effrayé | Concentré |
 | Gagner une partie | - | Gêné, Ennuyé | Confiant |
 | Perdre une partie | - | - | Tendu |
@@ -245,14 +286,15 @@ Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle d
 | Jeux vidéo ou ordinateur | 45 min | Ennuyé, Triste | Enjoué |
 | Regarder la télé | 60 min | Ennuyé, Tendu | - |
 | Observer les étoiles | - | Tendu, Effrayé, Ennuyé | Inspiré |
-| Nettoyer | - | En colère, Tendu | - |
-| Gagner un niveau de compétence | - | Ennuyé, Gêné | Confiant |
+| Nettoyer | - | En colère, Tendu, Coupable | - |
+| Gagner un niveau de compétence | - | Ennuyé, Gêné | Fier |
+| Explorer ou découvrir : pierre, métal, insecte ou coquillage ramassé, étoile, tombeau, grotte... | - | Ennuyé | Curieux |
 | Répéter un discours | - | Gêné, Effrayé | Confiant |
 | Jouer avec un jouet | 20 min | Ennuyé, Triste, Effrayé | Enjoué |
 | Se recueillir | - | Triste | - |
-| Recevoir un câlin amical | - | Triste, Effrayé, Tendu, Gêné | Joyeux |
-| Se faire remonter le moral | - | Triste, Tendu, Ennuyé, Effrayé | Joyeux |
+| Recevoir un câlin amical | - | Triste, Effrayé, Tendu, Gêné, Coupable, Seul | Joyeux |
+| Se faire remonter le moral | - | Triste, Tendu, Ennuyé, Effrayé, Coupable, Seul | Joyeux |
 | Recevoir un compliment | - | Gêné | Confiant |
-| Entendre une blague | - | Ennuyé, Tendu | Enjoué |
+| Entendre une blague | - | Ennuyé, Tendu, Seul | Enjoué |
 
 Les dosages et durées exacts sont dans [`src/ActionCore.cs`](../src/ActionCore.cs). Pour les changer, voir la [documentation pour développeurs](DEVELOPPEURS.md).

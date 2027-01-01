@@ -135,6 +135,7 @@ namespace EmotionsTS3
         public Dictionary<ulong, float> Skills = new Dictionary<ulong, float>();
 
         public bool Asleep;             // emotion suspendue
+        public int Peak;                // niveau le plus haut de l'emotion en cours, tant que sa cause est la (Echoes.Relief)
         public int MissingDays;         // jours de suite ou le jeu ne trouve plus ce Sim
         public List<RumorEntry> Rumors = new List<RumorEntry>();
 

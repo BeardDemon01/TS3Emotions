@@ -53,6 +53,7 @@ namespace EmotionsTS3
                 if (state.Asleep && state.Level == 0) return;
                 if (!state.Asleep) state.SleepStart = now;
                 state.Asleep = true;
+                state.Peak = 0;
                 state.Level = 0;
                 state.Secondary = 0;
                 Show(sim, state, false);
@@ -106,6 +107,7 @@ namespace EmotionsTS3
             if (r.Cause.Length > 0) state.Cause = r.Cause;
             else if (oldEmotion != state.Emotion) state.Cause = "";
 
+            Echoes.Relief(state, (Emotion)oldEmotion, list);
             bool changed = oldEmotion != state.Emotion || oldLevel != state.Level;
             Show(sim, state, r.Lingering);
             HomeMood.Radiate(sim, state);
@@ -215,6 +217,27 @@ namespace EmotionsTS3
                     if (t.HasElement(TraitNames.Athletic)) f *= 1.4f;
                     if (t.HasElement(TraitNames.CouchPotato)) f *= 0.7f;
                     break;
+                case Emotion.Proud:
+                    if (t.HasElement(TraitNames.Ambitious) || t.HasElement(TraitNames.Snob)) f *= 1.4f;
+                    break;
+                case Emotion.Nostalgic:
+                    if (t.HasElement(TraitNames.FamilyOriented)) f *= 1.4f;
+                    break;
+                case Emotion.Curious:
+                    if (t.HasElement(TraitNames.Adventurous) || t.HasElement(TraitNames.BookWorm) || t.HasElement(TraitNames.Genius)) f *= 1.4f;
+                    if (t.HasElement(TraitNames.CouchPotato)) f *= 0.7f;
+                    break;
+                case Emotion.Relieved:
+                    if (t.HasElement(TraitNames.Neurotic)) f *= 1.3f;
+                    break;
+                case Emotion.Guilty:
+                    if (t.HasElement(TraitNames.Good)) f *= 1.5f;
+                    if (t.HasElement(TraitNames.MeanSpirited) || t.HasElement(TraitNames.Evil)) f *= 0.3f;
+                    break;
+                case Emotion.Lonely:
+                    if (t.HasElement(TraitNames.Friendly) || t.HasElement(TraitNames.PartyAnimal) || t.HasElement(TraitNames.SocialButterfly)) f *= 1.4f;
+                    if (t.HasElement(TraitNames.Loner)) f *= 0.3f;
+                    break;
             }
             return f;
         }
@@ -267,6 +290,12 @@ namespace EmotionsTS3
                 case Emotion.Focused:
                     if (t.HasElement(TraitNames.Genius)) f *= 1.5f;
                     if (t.HasElement(TraitNames.AbsentMinded)) f *= 0.5f;
+                    break;
+                case Emotion.Curious:
+                    if (t.HasElement(TraitNames.AbsentMinded)) f *= 0.5f;
+                    break;
+                case Emotion.Guilty:
+                    if (t.HasElement(TraitNames.Good) || t.HasElement(TraitNames.Neurotic)) f *= 1.5f;
                     break;
             }
             return f;
@@ -353,6 +382,8 @@ namespace EmotionsTS3
                 case Emotion.Confident:
                 case Emotion.Playful:
                 case Emotion.Flirty:
+                case Emotion.Proud:
+                case Emotion.Relieved:
                     Bonus(state, sm, a, SkillNames.Charisma); break;
                 case Emotion.Fulfilled:
                     Bonus(state, sm, a, SkillNames.Charisma, SkillNames.Athletic); break;
@@ -371,6 +402,15 @@ namespace EmotionsTS3
                     Bonus(state, sm, a * 0.5f, SkillNames.Writing, SkillNames.Painting);
                     Bonus(state, sm, -a, SkillNames.Charisma); break;
                 case Emotion.Embarrassed:
+                    Bonus(state, sm, -a, SkillNames.Charisma); break;
+                case Emotion.Nostalgic:
+                    Bonus(state, sm, a, SkillNames.Writing, SkillNames.Painting, SkillNames.Cooking); break;
+                case Emotion.Curious:
+                    Bonus(state, sm, a, SkillNames.Logic, SkillNames.Gardening, SkillNames.Fishing, SkillNames.Writing); break;
+                case Emotion.Guilty:
+                    Bonus(state, sm, -a, SkillNames.Charisma, SkillNames.Logic); break;
+                case Emotion.Lonely:
+                    Bonus(state, sm, a * 0.5f, SkillNames.Writing, SkillNames.Guitar);
                     Bonus(state, sm, -a, SkillNames.Charisma); break;
                 case Emotion.Bored:
                     if (Hardship.Active) Bonus(state, sm, -a, SkillNames.Logic, SkillNames.Handiness, SkillNames.Painting, SkillNames.Writing); break;

@@ -46,6 +46,9 @@ namespace EmotionsTS3
             Map(ActionKind.Speech, EventTypeId.kPracticedSpeech);
             Map(ActionKind.Toy, EventTypeId.kPlayedWithToy);
             Map(ActionKind.Mourn, EventTypeId.kMournedSim);
+            Map(ActionKind.Explore, EventTypeId.kDiscoveredStar, EventTypeId.kSimEnteredTomb, EventTypeId.kFoundHiddenDoor, EventTypeId.kExploredTheMausoleum,
+                EventTypeId.kExploredDiveWell, EventTypeId.kExploredUnderwaterCave, EventTypeId.kDiscoveredUnchartedIsland, EventTypeId.kFoundMapFrag, EventTypeId.kDiscoveredAPotion,
+                EventTypeId.kCollectedRock, EventTypeId.kCollectedGem, EventTypeId.kCollectedMetal, EventTypeId.kCollectedRelic, EventTypeId.kCaughtBug, EventTypeId.kShellCollected);
         }
 
         public static void Reset() { sClock.Reset(); }
@@ -147,6 +150,12 @@ namespace EmotionsTS3
                 case Emotion.Craving: return new ReactionTypes[] { ReactionTypes.Shrug, ReactionTypes.Think, ReactionTypes.Annoyed };
                 case Emotion.Desire: return new ReactionTypes[] { ReactionTypes.WipeBrow, ReactionTypes.Think };
                 case Emotion.Fulfilled: return new ReactionTypes[] { ReactionTypes.Stretch, ReactionTypes.Smile };
+                case Emotion.Proud: return new ReactionTypes[] { ReactionTypes.PumpFist, ReactionTypes.Bow, ReactionTypes.Smile };
+                case Emotion.Nostalgic: return new ReactionTypes[] { ReactionTypes.Pining, ReactionTypes.Think, ReactionTypes.Smile };
+                case Emotion.Curious: return new ReactionTypes[] { ReactionTypes.WhatisThis, ReactionTypes.Fascinated, ReactionTypes.Think };
+                case Emotion.Relieved: return new ReactionTypes[] { ReactionTypes.WipeBrow, ReactionTypes.Stretch, ReactionTypes.Smile };
+                case Emotion.Guilty: return new ReactionTypes[] { ReactionTypes.WhyMe, ReactionTypes.Think, ReactionTypes.Shrug };
+                case Emotion.Lonely: return new ReactionTypes[] { ReactionTypes.Gloomy, ReactionTypes.Pining, ReactionTypes.Think };
             }
             return new ReactionTypes[] { ReactionTypes.Stretch, ReactionTypes.WipeBrow, ReactionTypes.Think };
         }

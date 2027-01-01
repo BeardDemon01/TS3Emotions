@@ -14,7 +14,7 @@ static class ActionTests {
       if (r.Calm >= 1f && r.Gives == Emotion.Fine || r.Gives != Emotion.Fine && (r.Weight <= 0 || r.Hours <= 0)) honest = false;
       if (!Adult(e) && (Adult(r.Gives) || Adult(r.Room)) || Adult(r.Room)) suited = false;
     }
-    Ok(all, "une action en solo pour chacune des 20 emotions, aucune pour Fine");
+    Ok(all, "une action en solo pour chacune des 26 emotions, aucune pour Fine");
     Ok(honest, "chaque action en solo a un effet");
     Ok(suited, "une emotion tout public ne donne jamais une emotion d'adulte");
     foreach (ActionKind k in Enum.GetValues(typeof(ActionKind))) {
@@ -39,13 +39,14 @@ static class ActionTests {
       if (r.Tone != MoveTone.Heat && (Adult(r.Gives) || Adult(r.Hurts) || r.Gives == Emotion.Flirty)) safe = false;
       if (r.Tone == MoveTone.Comfort && Adult(r.Mood)) safe = false;
     }
-    Ok(enough, "interactions : au moins deux de plus pour chacune des 20 emotions, la premiere des le niveau 1");
+    Ok(enough, "interactions : au moins deux de plus pour chacune des 26 emotions, la premiere des le niveau 1");
     Ok(kind, "interactions : numeros uniques, avec un geste du jeu");
     Ok(safe, "interactions : rien d'adulte ni de seducteur hors du ton romantique");
     Ok(MoveRules.Chance(MoveTone.Share, 50, Emotion.Happy, 0) > MoveRules.Chance(MoveTone.Share, 50, Emotion.Angry, 0) && MoveRules.Chance(MoveTone.Open, 80, Emotion.Fine, 0) > MoveRules.Chance(MoveTone.Open, -20, Emotion.Fine, 0)
       && MoveRules.Chance(MoveTone.Tease, -100, Emotion.Angry, -50) == 10f, "interactions : l'humeur de l'autre et la relation comptent");
     bool innocent = true;
     foreach (TeenRule r in ActionRules.Teens) { if (Adult(r.Gives) || r.Gives == Emotion.Flirty) innocent = false; foreach (Emotion e in r.Moods) if (Adult(e)) innocent = false; }
+    Ok(MoveRules.All.TrueForAll(delegate(MoveRule r) { return r.Id < 100; }) && MoveRules.Of(MoveRules.Pardon).Mood == Emotion.Guilty, "interactions : numeros sous 100, le pardon part de la culpabilite");
     Ok(innocent, "ados : aucune action liee a une emotion d'adulte");
 
     // Activites en solo de l'humeur.

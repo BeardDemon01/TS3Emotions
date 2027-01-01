@@ -89,6 +89,19 @@ namespace EmotionsTS3
             Add(34, Emotion.Jealous, 2, AlonePlace.Anywhere, Emotion.Confident, "JealousMild", "Annoyed").Soothe(0.4f, -20f).Chance(30, Emotion.Sad);
             Add(35, Emotion.Craving, 1, AlonePlace.Fridge, Emotion.Happy, "RubTummy", "SmellYummy", "Smile").Soothe(0.5f, 0f).Fill(AloneNeed.Hunger, 20f).Chance(30, Emotion.Uncomfortable);
             Add(36, Emotion.Fulfilled, 1, AlonePlace.Anywhere, Emotion.Happy, "Talk", "Smile").Soothe(1f, -15f).Seen();
+            // De nouveau pour tous.
+            Add(37, Emotion.Proud, 1, AlonePlace.Fridge, Emotion.Happy, "PumpFist", "HonorClap", "Smile").Chance(25, Emotion.Embarrassed);
+            Add(38, Emotion.Proud, 2, AlonePlace.Anywhere, Emotion.Inspired, "Think", "Bow", "PumpFist").Chance(30, Emotion.Dazed);
+            Add(39, Emotion.Nostalgic, 1, AlonePlace.Anywhere, Emotion.Happy, "Sing", "Pining", "Smile").Soothe(1f, -10f).Chance(25, Emotion.Sad);
+            Add(40, Emotion.Nostalgic, 1, AlonePlace.Fridge, Emotion.Happy, "SmellYummy", "RubTummy", "Smile").Fill(AloneNeed.Hunger, 25f).Chance(30, Emotion.Sad);
+            Add(41, Emotion.Curious, 1, AlonePlace.Anywhere, Emotion.Focused, "InspectPastObject", "Fascinated", "Think").Fill(AloneNeed.Fun, 15f).Chance(30, Emotion.Scared);
+            Add(42, Emotion.Curious, 1, AlonePlace.Fridge, Emotion.Playful, "WhatisThis", "SmellsBad", "InspectPastObject", "Think").Chance(35, Emotion.Uncomfortable);
+            Add(43, Emotion.Relieved, 1, AlonePlace.Anywhere, Emotion.Playful, "Groove", "Cheer", "Smile").Soothe(1f, -10f).Fill(AloneNeed.Fun, 15f).Seen();
+            Add(44, Emotion.Relieved, 2, AlonePlace.Anywhere, Emotion.Confident, "WipeBrow", "Giggle", "Smile").Soothe(1f, -20f).Chance(20, Emotion.Tense);
+            Add(45, Emotion.Guilty, 1, AlonePlace.Mirror, Emotion.Confident, "WhyMe", "Think", "Shrug").Soothe(0.5f, -5f).Chance(30, Emotion.Tense);
+            Add(46, Emotion.Guilty, 2, AlonePlace.Anywhere, Emotion.Focused, "Think", "Shrug", "WhyMe").Soothe(0.5f, -15f).Chance(35, Emotion.Sad);
+            Add(47, Emotion.Lonely, 1, AlonePlace.Mirror, Emotion.Playful, "Talk", "Wave", "Smile").Soothe(0.6f, 0f).Seen();
+            Add(48, Emotion.Lonely, 1, AlonePlace.Anywhere, Emotion.Happy, "Talk", "Giggle", "Think").Soothe(0.5f, 0f).Chance(30, Emotion.Sad);
         }
 
         public static IList<AloneRule> All { get { return sAll.AsReadOnly(); } }

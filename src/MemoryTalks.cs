@@ -242,7 +242,7 @@ namespace EmotionsTS3
             List<MemoryEntry> alive = s.Memories.FindAll(delegate(MemoryEntry x) { return x.Current(now) >= 2f && now - x.Hour >= 12f && Memories.Fits(sim, x); });
             if (alive.Count == 0) return false;
             MemoryEntry m = RandomUtil.GetRandomObjectFromList(alive);
-            Feelings.Add(s, (Emotion)m.Emotion, 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory(m)));
+            Feelings.Add(s, Echoes.Felt(sim, m, now), 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory(m)));
             SimDescription d = m.OtherId == 0 ? null : SimDescription.Find(m.OtherId);
             Sim about = d == null ? null : d.CreatedSim;
             // La bulle du jeu, avec le visage du Sim auquel il pense : rien n'est garde.

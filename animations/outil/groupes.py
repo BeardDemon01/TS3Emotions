@@ -6,7 +6,7 @@ from PIL import ImageFont
 import textwrap
 W,H,T=300,350,44
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',14)
-E=gestes.every(); CL={n:load(n) for n in ids}; PR={n:PROPS[E[n]['prop']] for n in ids}
+E=gestes.every(); CL={n:load(n) for n in ids}; PR={n:things(n) for n in ids}
 def one(a):
     n,t=a; c=CL[n]; f=min(int(round(t*30)),c.frame_count-1)
     im=Image.new('RGB',(W,H+T),(244,246,249)); im.paste(draw(body(c,f,PR[n]),32,W,H,2,(0,1.02,.05),2.3),(0,T)); d=ImageDraw.Draw(im)

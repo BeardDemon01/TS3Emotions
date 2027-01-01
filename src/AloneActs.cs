@@ -8,6 +8,7 @@ using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Objects.Appliances;
 using Sims3.Gameplay.Objects.Beds;
+using Sims3.Gameplay.Objects.Counters;
 using Sims3.Gameplay.Objects.Decorations;
 using Sims3.Gameplay.Seasons;
 using Sims3.Gameplay.Utilities;
@@ -49,6 +50,7 @@ namespace EmotionsTS3
             {
                 case AlonePlace.Anywhere: return true;
                 case AlonePlace.Night: return SimClock.IsNightTime();
+                case AlonePlace.Counter: return Kitchen.Usable(sim) || !sim.SimDescription.TeenOrAbove && Near(sim, AlonePlace.Fridge).Count > 0; // un enfant ne cuisine pas
                 case AlonePlace.Rain: return SeasonsManager.Enabled && SeasonsManager.CurrentWeather == Weather.Rain;
             }
             return Near(sim, place).Count > 0;
@@ -92,7 +94,7 @@ namespace EmotionsTS3
         private static void Play(Sim sim, AloneRule r)
         {
             string clip = Clips.Alone(sim, r.Id);
-            if (clip != null) { Clips.Play(sim, clip); return; }
+            if (clip != null) { HandProps.Play(sim, clip, r.Id); return; }
             if (sim.IdleManager == null) return;
             int played = 0;
             foreach (string name in r.Gestures)
@@ -108,9 +110,20 @@ namespace EmotionsTS3
         public static bool Perform(Sim sim, AloneAction action, int id)
         {
             AloneRule r = Get(sim, id);
-            if (r == null || !Go(sim, action, r.Place)) return false;
+            if (r == null) return false;
+            Counter counter = null;
+            if (r.Place == AlonePlace.Counter && sim.SimDescription.TeenOrAbove)
+            {
+                counter = Kitchen.Reach(sim);
+                if (counter == null) return false;
+            }
+            else if (!Go(sim, action, r.Place == AlonePlace.Counter ? AlonePlace.Fridge : r.Place)) return false;
             action.StandardEntry();
-            try { Play(sim, r); }
+            try
+            {
+                if (counter != null) Kitchen.Prepare(sim, counter);
+                if (!sim.HasExitReason(ExitReason.UserCanceled)) Play(sim, r);
+            }
             finally { action.StandardExit(); }
             if (sim.HasExitReason(ExitReason.UserCanceled)) return false;
             bool watched = Drama.RoomMates(sim).Exists(delegate(Sim other) { return !other.IsSleeping; });

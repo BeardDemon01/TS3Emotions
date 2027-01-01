@@ -10,6 +10,13 @@ def sizes(t, d):
     """(taille reelle, compression)"""
     if t == CLIP and d[:2] == b'\x10\xfb': return int.from_bytes(d[2:5], 'big'), 0xFFFF
     return len(d), 0
+def read_package(path):
+    """Les ressources d'un package ecrit par write_package : (type, groupe, instance, contenu)."""
+    with open(path, 'rb') as f: b = f.read()
+    n, p = struct.unpack_from('<I', b, 36)[0], struct.unpack_from('<I', b, 64)[0] + 4
+    for k in range(n):
+        t, g, hi, lo, at, size = struct.unpack_from('<6I', b, p + 32 * k)
+        yield t, g, hi << 32 | lo, b[at:at + (size & 0x7FFFFFFF)]
 def write_package(path, resources):
     """resources : liste de (type, groupe, instance, contenu) ; un clip peut etre deja compresse (RefPack)."""
     body, index = b'', struct.pack('<I', 0)

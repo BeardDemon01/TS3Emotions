@@ -87,3 +87,6 @@ jobs:
       - name: Caractère et questions au parent
         if: ${{ !cancelled() }}
         run: mcs -out:t6.exe tests/GrowthTests.cs src/GrowthCore.cs src/FamilyCore.cs src/EmotionCore.cs && mono t6.exe
+      - name: Deuil en étapes
+        if: ${{ !cancelled() }}
+        run: mcs -out:t7.exe tests/GriefTests.cs src/GriefCore.cs src/EmotionCore.cs && mono t7.exe

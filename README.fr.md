@@ -54,6 +54,7 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 - Chaque émotion fait monter ou baisser certaines compétences tant qu'elle dure (`kSkillBonusPerLevel`), et donne aux Sims inoccupés des idées qui lui ressemblent (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
 - La joie se mérite (`kComfortCap`) : le confort seul, comme un beau décor, un repas ou un bon lit, laisse un Sim serein. Il renforce seulement une vraie joie.
 - Un gros chagrin dure : tant que la cause est là, se calmer ne fait perdre qu'un niveau.
+- Le deuil passe par des étapes (`kGriefStages`, `kGriefLength`) : déni, colère, tristesse, puis paix. Environ six jours et demi pour un proche, plus ou moins selon les traits et l'âge. Être entouré aide à avancer. Détails : [ACTIONS.md](docs/ACTIONS.md#deuil).
 - Chaque Sim réagit à sa façon : les traits changent la force d'une émotion et le temps qu'elle s'attarde. Une tête brûlée reste fâchée plus longtemps, un insouciant se détend plus vite. L'humeur des enfants et des ados change plus vite que celle des aînés.
 - Les émotions négatives coûtent (`kHardship`, et un réglage en jeu) : dès le niveau 2, la colère donne faim, la tristesse fatigue et les bons moments durent moins longtemps. L'ennui freine l'apprentissage dès le niveau 1. Ces effets s'arrêtent quand le besoin passe un peu sous la moitié.
 - Transmission des émotions fortes dans une pièce (`kContagion`).

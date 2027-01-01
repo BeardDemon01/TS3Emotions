@@ -88,6 +88,20 @@ namespace EmotionsTS3
         public FamilyBond() { }
     }
 
+    // Le deuil d'un Sim (Grief.cs).
+    [Persistable]
+    public class GriefEntry
+    {
+        public ulong OtherId;
+        public string OtherName;
+        public int Stage;               // GriefStage
+        public int Bond;                // GriefRules.Distant, Close ou Partner
+        public float Since, Until;      // debut et fin de l'etape en cours
+        public float LastHelp = -1000f;
+        public bool Consoled;           // le reconfort du jeu a deja compte
+        public GriefEntry() { }
+    }
+
     // Une ligne de la frise de vie.
     [Persistable]
     public class LifeEntry
@@ -202,6 +216,10 @@ namespace EmotionsTS3
         public int FamilyRule;
         public float FamilyUntil;
 
+        // Deuils en cours (Grief.cs)
+        public List<GriefEntry> Griefs = new List<GriefEntry>();
+        public bool GriefKnown;         // faux : sauvegarde d'avant les etapes, un deuil peut deja etre en cours
+
         public SimState() { }
 
         // Change toutes les heures notees quand le Sim passe dans un monde dont l'horloge differe.
@@ -214,6 +232,7 @@ namespace EmotionsTS3
             foreach (RumorEntry r in Rumors) r.Hour += gap;
             foreach (Feeling f in Feelings) f.Until += gap;
             foreach (LifeEntry e in Life) e.Hour += gap;
+            foreach (GriefEntry g in Griefs) { g.Since += gap; g.Until += gap; g.LastHelp += gap; }
             foreach (ulong key in new List<ulong>(ExposureHour.Keys)) ExposureHour[key] += gap;
             // Des durees comparees a l'heure actuelle : une valeur negative y est permise.
             LastNudge += gap; LastChoice += gap; LastRelief += gap;
@@ -253,6 +272,7 @@ namespace EmotionsTS3
             if (Growth == null) Growth = new List<float>();
             while (Growth.Count < GrowthRules.Count) Growth.Add(0f);
             if (Asked == null) Asked = new List<int>();
+            if (Griefs == null) Griefs = new List<GriefEntry>();
             if (Life == null) Life = new List<LifeEntry>();
             if (Cause == null) Cause = "";
             return this;

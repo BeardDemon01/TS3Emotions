@@ -1,7 +1,7 @@
 #!/bin/bash
 # Banc d'essai : execute le mod avec les vraies classes du jeu, sans le jeu. Tout se passe dans build/banc.
 # Usage : tests/banc/lancer.sh <cas> [dossier des DLL du jeu, sinon telechargees dans build/dll]
-#   regles      Bench.cs et Extensions.cs
+#   regles      Bench.cs, Extensions.cs et Deuil.cs
 #   sauvegardes une partie de chaque release publiee se recharge avec le code actuel (il faut les tags git)
 #   extremes    cas absurdes. TAILLE=1 par defaut ; BASE=origin/main compare temps et memoire avec cette version
 # Demande mono-mcs, mono-runtime et libmono-cecil-private-cil.
@@ -32,8 +32,8 @@ case "$CASE" in
     prepare
     python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Souvenir.xml" Exemple_Souvenir.xml
     python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Animation.xml" Exemple_Animation.xml
-    build Bench.exe B "$ROOT/src" Bench.cs Extensions.cs; build Extensions.exe ExtensionBench "$ROOT/src" Bench.cs Extensions.cs
-    status=0; mono --debug Bench.exe || status=1; mono --debug Extensions.exe || status=1; exit $status ;;
+    build Bench.exe B "$ROOT/src" Bench.cs Extensions.cs; build Extensions.exe ExtensionBench "$ROOT/src" Bench.cs Extensions.cs; build Deuil.exe GriefBench "$ROOT/src" Monde.cs Sauvegarde.cs Deuil.cs
+    status=0; mono --debug Bench.exe || status=1; mono --debug Extensions.exe || status=1; mono --debug Deuil.exe || status=1; exit $status ;;
   sauvegardes)
     prepare -simple
     tags=$(git -C "$ROOT" tag -l 'v*' | sort -V); [ -n "$tags" ] || { echo "ECHEC aucun tag git : recuperer l'historique complet"; exit 1; }

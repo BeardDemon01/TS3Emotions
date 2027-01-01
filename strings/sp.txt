@@ -1244,3 +1244,17 @@ KidAsk110C=Irse a escondidas
 KidAskDone110A=Un saludo por la ventana, como prometió. %1 espera la vuelta de %2, y cree en ella.
 KidAskDone110B=El abrazo dura, y la marcha de %2 es aún más dura para %1.
 KidAskDone110C=%1 busca a %2 por todas las habitaciones. La próxima vez, habrá que vigilar la puerta.
+
+# Deuil en etapes : 1 deni, 2 colere, 3 tristesse, 4 paix
+GriefStage1=la negación
+GriefStage2=la ira
+GriefStage3=la tristeza
+GriefStage4=la paz
+GriefLabel=Duelo por %1: %2
+GriefStep1=%1 todavía no lo asimila. Seguro que %2 va a volver, ¿no?
+GriefStep2=¿Por qué %2? ¿Por qué ahora? %1 siente rabia contra el mundo entero.
+GriefStep3=La rabia se ha ido. A %1 solo le queda la ausencia de %2.
+GriefStep4=%1 puede pensar en %2 sin que duela. Vuelven los buenos momentos.
+GriefReliefLabel=En paz con la pérdida de %1
+GriefBack=¡%2 ha vuelto! %1 casi no se lo cree.
+GriefBackLabel=El regreso de %1

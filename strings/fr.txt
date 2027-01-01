@@ -1244,3 +1244,17 @@ KidAsk110C=Partir en douce
 KidAskDone110A=Un signe par la fenêtre, comme promis. %1 attend le retour de %2, et y croit.
 KidAskDone110B=Le câlin dure, et le départ de %2 n'en est que plus dur pour %1.
 KidAskDone110C=%1 cherche %2 dans toutes les pièces. La prochaine fois, il faudra surveiller la porte.
+
+# Deuil en etapes : 1 deni, 2 colere, 3 tristesse, 4 paix
+GriefStage1=le déni
+GriefStage2=la colère
+GriefStage3=la tristesse
+GriefStage4=la paix
+GriefLabel=Deuil de %1 : %2
+GriefStep1=%1 ne réalise pas encore. %2 va forcément revenir, non ?
+GriefStep2=Pourquoi %2 ? Pourquoi maintenant ? %1 en veut au monde entier.
+GriefStep3=La colère est retombée. Il ne reste à %1 que l'absence de %2.
+GriefStep4=%1 peut penser à %2 sans avoir mal. Les bons moments reviennent.
+GriefReliefLabel=En paix avec la perte de %1
+GriefBack=%2 est de retour ! %1 n'ose pas y croire.
+GriefBackLabel=Le retour de %1

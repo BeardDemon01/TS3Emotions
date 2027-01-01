@@ -143,14 +143,6 @@ namespace EmotionsTS3
             MemoryApi.Tell(sim, m);
         }
 
-        // Le jeu ne remplit le nom du defunt qu'apres l'evenement : on lit donc le moodlet installe.
-        public static void NoteMourning(Sim sim)
-        {
-            BuffMourning.BuffInstanceMourning grief = sim.BuffManager.GetElement(BuffNames.Mourning) as BuffMourning.BuffInstanceMourning;
-            if (grief == null || grief.MissedSim == null) return;
-            Add(sim, MemoryKind.Death, grief.MissedSim.SimDescriptionId, grief.MissedSim.FirstName);
-        }
-
         public static void Prune(SimState state, float now) { Prune(state, now, Main.kMaxMemories); }
 
         private static void Prune(SimState state, float now, int max)

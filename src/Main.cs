@@ -62,6 +62,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kTeenCrisis = true;
         [Tunable] public static float kCrisisChance = 12f;
         [Tunable] public static bool kGrowth = true;
+        [Tunable] public static bool kGriefStages = true;
+        [Tunable] public static float kGriefLength = 1f;
         [Tunable] public static float kQuestionDays = 2f;
         [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kTasteTalks = true;
@@ -178,6 +180,7 @@ namespace EmotionsTS3
                 ActionEffects.Listen();
                 Family.Listen();
                 Growth.Listen();
+                Grief.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
                 EmotionHud.Start();
@@ -442,6 +445,7 @@ namespace EmotionsTS3
                 if (social.WasRecipient)
                 {
                     ActionEffects.OnReceived(sim, other, social.SocialName);
+                    Grief.OnReceived(state, social.SocialName);
                     Family.OnReceived(sim, other, social.SocialName);
                 }
                 if (!social.WasRecipient)

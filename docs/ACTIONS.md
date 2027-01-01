@@ -123,12 +123,31 @@ Six émotions pour tous les âges. Le choix s'inspire du Mood Pack de Lumpinou (
 | Fier | Un diplôme, une promotion, le diplôme d'un proche, un niveau de compétence, une bonne journée de travail, une œuvre faite sous une émotion forte |
 | Nostalgique | Un bon souvenir d'au moins dix jours qui revient, en y repensant, en rêve ou sur les lieux. Cinq jours suffisent pour un aîné. Les mauvais souvenirs et les histoires d'amour gardent leur émotion |
 | Curieux | Une rumeur toute fraîche, une découverte, une conférence intrigante, une aventure |
-| Soulagé | La cause d'une émotion pénible disparaît. Il faut avoir été au moins « Très effrayé », « Très tendu » ou « Très coupable », ou au niveau 3 de « Mal à l'aise ». Un chagrin ne soulage pas |
+| Soulagé | La cause d'une émotion pénible disparaît. Il faut avoir été au moins « Très effrayé », « Très tendu » ou « Très coupable », ou au niveau 3 de « Mal à l'aise ». Un chagrin ne soulage pas, sauf quand un [deuil](#deuil) arrive à la paix |
 | Coupable | S'être disputé ou battu avec quelqu'un qu'on aime bien ou de son foyer, ou l'avoir trompé. Elle apparaît une fois la colère passée. Les Sims mesquins ou diaboliques n'en ont pas pour une dispute |
 | Seul | Le manque de contact du jeu, ou être ignoré |
 
 - « Demander pardon » n'apparaît qu'envers un Sim qui se souvient encore du tort. Des excuses acceptées, même celles du jeu, effacent la culpabilité envers ce Sim.
 - Entre un parent et son enfant, les disputes ne donnent pas cette émotion : le lien a déjà sa propre [jauge de culpabilité](#parents-enfants-et-crise-dadolescence).
+
+## Deuil
+Quand quelqu'un meurt, chaque Sim qui tenait à lui fait son deuil à son rythme (`kGriefStages`, `kGriefLength`). Le deuil commence avec le moodlet du jeu (celui du deuil, ou du cœur brisé pour l'être aimé), puis continue quand ce moodlet est parti.
+
+| Étape | Émotion | Pour un proche |
+|---|---|---|
+| Déni | Étourdi | 12 heures |
+| Colère | En colère, avec de la tristesse dessous | 1 jour |
+| Tristesse | Triste, de plus en plus légèrement après le premier jour | 3 jours |
+| Paix | Soulagé, puis Nostalgique | 2 jours |
+
+- **Lien :** deux fois plus court pour une connaissance ou un animal, un quart plus long et plus fort pour l'être aimé. Un proche est un parent de sang, ou une relation d'au moins 60.
+- **Traits :** une tête brûlée reste en colère deux fois plus longtemps et un Sim bon deux fois moins, un lâche ou un solitaire reste plus longtemps dans le déni, un névrosé ou un hypersensible reste triste plus longtemps, un insouciant ou un courageux avance plus vite. Comptent aussi : mesquin, diabolique, grincheux, sens de l'humour, esprit de famille.
+- **Âge :** les enfants et les ados avancent plus vite, les aînés plus lentement.
+- **Ce qui aide :** se confier sur la perte ou se recueillir sur la tombe fait gagner 12 heures sur l'étape en cours, un câlin amical ou se faire remonter le moral 4 heures, au plus une fois toutes les 6 heures. Le réconfort du jeu fait gagner 12 heures, une fois par perte. La paix n'est jamais raccourcie.
+- Si le disparu revient à la vie, ou en fantôme dans un foyer, le deuil s'arrête avec un soulagement.
+- Un Sim déjà en deuil dans une ancienne sauvegarde continue par la tristesse, puis la paix.
+
+Les règles exactes sont dans [`src/GriefCore.cs`](../src/GriefCore.cs) et [`src/Grief.cs`](../src/Grief.cs).
 
 ## Interactions selon l'humeur
 Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de Lumpinou. Aucun texte, image ou code n'en est repris.

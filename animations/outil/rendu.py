@@ -14,7 +14,8 @@ SKIN, TOP, LEG, SHOE, HAIR, PIL = (232, 184, 150), (74, 128, 190), (62, 66, 88),
 def body(c, f, prop):
     R, P = pose(c, f); b = g.b; S = []
     turn = lambda m: R[m] * g.R0[m].inv()
-    def cap(a, e, ra, rb, col, side=None, n=None):
+    def cap(a, e, ra, rb, col, side=None, n=None, real=False):
+        if gestes.KID and not real: ra, rb = ra * .78, rb * .78
         L = np.linalg.norm(np.subtract(e, a)); n = n or max(2, int(L / (min(ra, rb) * .11)) + 1)
         for w in np.linspace(0, 1, n):
             o = np.asarray(a) * (1 - w) + np.asarray(e) * w; rr = ra * (1 - w) + rb * w
@@ -27,16 +28,16 @@ def body(c, f, prop):
     cap(at(rt, [0, -.02, -.005]), P[s0], .088, .085, LEG, X(rt, .075)); cap(P[s0], P[s1], .084, .088, TOP, X(s0, .06)); cap(P[s1], P[s2], .088, .092, TOP, X(s1, .065)); cap(P[s2], at(s2, [0, .06, -.01]), .092, .075, TOP, X(s2, .075))
     cap(at(s2, [0, .08, -.02]), P[b('head')], .05, .047, SKIN)
     h = b('head'); H = turn(h)
-    cap(at(h, [0, .085, .008]), at(h, [0, .004, .048]), .088, .050, SKIN, n=60)
+    cap(at(h, [0, .085, .008]), at(h, [0, .004, .048]), .088, .050, SKIN, n=60, real=True)
     S.append((*(P[h] + H.apply([0, .035, .108])), .014, *SKIN))
     for v, rr in (([0, .11, -.02], .096), ([0, .07, -.045], .085), ([0, .135, .02], .078), ([.055, .09, -.01], .05), ([-.055, .09, -.01], .05)): S.append((*(P[h] + H.apply(v)), rr, *HAIR))
     for sgn, e, lid in ((1, 'lefteye', 'leftuplid'), (-1, 'righteye', 'rightuplid')):
         shut = np.degrees((R[b('head')].inv() * R[b(lid)] * (g.R0[b('head')].inv() * g.R0[b(lid)]).inv()).as_rotvec()[0]) > 20
         o = P[b(e)] + H.apply([0, 0, .017]); S.append((*o, .012, *(SKIN if shut else (255, 255, 255)))); S.append((*(o + H.apply([0, -.004 if shut else 0, .0075])), .0055, *((110, 70, 55) if shut else (40, 60, 90))))
-        o = P[b(('left' if sgn > 0 else 'right') + 'inbrow')] + H.apply([0, .004, -.002]); e2 = P[b(('left' if sgn > 0 else 'right') + 'outbrow')] + H.apply([0, .004, -.006]); cap(o, e2, .0055, .004, HAIR)
+        o = P[b(('left' if sgn > 0 else 'right') + 'inbrow')] + H.apply([0, .004, -.002]); e2 = P[b(('left' if sgn > 0 else 'right') + 'outbrow')] + H.apply([0, .004, -.006]); cap(o, e2, .0055, .004, HAIR, real=True)
     jaw = P[b('lolip')] - P[b('uplip')]; op = max(0, -H.inv().apply(jaw)[1] - .014); mid = P[b('uplip')] + H.apply([0, -.014, -.012])
     for cn in ('leftmouth', 'rightmouth'):
-        e2 = P[b(cn)] + H.apply([0, -.006, .004]); cap(mid, mid + (e2 - mid) * .8, .004 + op * .4, .0035 + op * .15, (130, 45, 50))
+        e2 = P[b(cn)] + H.apply([0, -.006, .004]); cap(mid, mid + (e2 - mid) * .8, .004 + op * .4, .0035 + op * .15, (130, 45, 50), real=True)
     for s in 'lr':
         t, k, a, o = (P[b('%s_%s' % (s, n))] for n in ('thigh', 'calf', 'foot', 'toe'))
         cap(t, k, .082, .057, LEG); cap(k, a, .057, .042, LEG); cap(a - [0, .05, .03], o + [0, .032, 0], .04, .034, SHOE); cap(o + [0, .032, 0], o + turn(b(s + '_toe')).apply([0, .028, .06]), .034, .026, SHOE)
@@ -66,7 +67,7 @@ def things(n):
         out = []
         for name, a, b in objets.PLAN.get(n, ()):
             if name[0] == '~' or t < a or b is not None and t >= b: continue
-            s, c = cloud(name); m = g.b(s + '_hand'); c = c.copy(); c[:, :3] = P[m] + R[m].apply(c[:, :3]); c[:, 7:] = R[m].apply(c[:, 7:]); out.append(c)
+            s, c = cloud(name); m = g.b(s + '_hand'); c = c.copy(); c[:, :4] *= gestes.HANDS; c[:, :3] = P[m] + R[m].apply(c[:, :3]); c[:, 7:] = R[m].apply(c[:, 7:]); out.append(c)
         return np.concatenate(out) if out else None
     return f
 def draw(S, yaw, w=300, h=470, ss=2, look=(0, .93, .05), tall=2.02, pitch=8):
@@ -91,7 +92,7 @@ def draw(S, yaw, w=300, h=470, ss=2, look=(0, .93, .05), tall=2.02, pitch=8):
     for ax in (0, 1): edge |= np.abs(np.diff(zb, axis=ax, append=zb.take([-1], ax))) > .035
     lit = lit * np.where(edge, .72, 1); img[on] = (col * lit[..., None])[on]
     return Image.fromarray(np.clip(img, 0, 255).astype('uint8')).resize((w, h), Image.LANCZOS)
-def load(n): return g.cm.read(open('out/a_EmotionsTS3_Alone%d_x.clip' % n, 'rb').read())
+def load(n): return g.cm.read(open('out/' + gestes.NAME % n + '.clip', 'rb').read())
 def sheet(c, f, prop):
     S = body(c, f, prop); im = Image.new('RGB', (600, 470)); im.paste(draw(S, 32), (0, 0)); im.paste(draw(S, 90), (300, 0)); return im
 def cell(a):

@@ -10,6 +10,8 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro
 FPS = 30
+KID = os.environ.get('ENFANT') == '1'                                       # le meme geste pour un enfant : bras et buste plus courts, tete presque aussi grande
+BODY, HANDS, LEGS = (.69, .75, .65) if KID else (1, 1, 1)
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 E = lambda x=0, y=0, z=0: Ro.from_euler('yxz', [y, x, z], degrees=True)      # x : en avant, y : tourner, z : pencher
 
@@ -29,8 +31,8 @@ def steps(n):
 
 def events_block(name):
     """Evenements des Sims 3. Son (3) : son nom, puis le meme dans un champ de 128 octets. Script (4) : un numero que le mod ecoute."""
-    from bruits import SONS
-    n = int(name.split('Alone')[1].split('_')[0]); all_ = sorted([(t, 3, s) for t, s in SONS.get(n, ())] + [(t, 4, k) for k, t in enumerate(steps(n))], key=lambda x: x[:2]); body = b''
+    from bruits import SONS, child
+    n = int(name.split('Alone')[1].split('_')[0]); all_ = sorted([(t, 3, s) for t, s in ((t, child(s) if KID else s) for t, s in SONS.get(n, ()))] + [(t, 4, k) for k, t in enumerate(steps(n))], key=lambda x: x[:2]); body = b''
     for i, (t, kind, v) in enumerate(all_):
         raw = (v if kind == 3 else 'prop').encode() + b'\0'
         body += struct.pack('<2HI3f2I', kind, 0xC1E4, i + 1 if kind == 3 else STEP + v, t, -1, -1, 3 if kind == 3 else 7, len(raw) - 1) + raw + b'\0' * (-len(raw) % 4) + (raw.ljust(128, b'\0') if kind == 3 else b'')
@@ -44,7 +46,7 @@ class Rig:
         import ikfix
         self.cm, self.cw, self.pkg, self.ikfix = clip, clipwrite, pkg, ikfix
         z = zipfile.ZipFile(ref)
-        self.r = rig.read(pkg.refpack(z.read('squelettes/00000000_%016X_FFFF.bin' % 0xD057FCC534C1BCBB)))
+        self.r = rig.read(pkg.refpack(z.read('squelettes/00000000_%016X_FFFF.bin' % (0x2183C4B327C38FC9 if KID else 0xD057FCC534C1BCBB))))
         self.i = {n.lower(): k for k, n in enumerate(self.r.names)}
         self.q0 = [Ro.from_quat(q) for q in self.r.rot]; self.p0 = np.array([p[:3] for p in self.r.pos], float)
         self.R0, self.P0 = self.world([q for q in self.q0], self.p0)
@@ -227,18 +229,19 @@ def cri(t):
     def pillow(R, P, g):
         h, c = g.b('head'), g.b('spine2')
         turn = lambda m: R[m] * g.R0[m].inv()
-        chest = P[c] + turn(c).apply([0, -.10, .215]); cw = turn(c) * E(10)
-        front = P[h] + turn(h).apply([0, .035, .178 - .022 * k['press']]); fw = turn(h)
+        chest = P[c] + turn(c).apply(np.array([0, -.10, .215]) * BODY); cw = turn(c) * E(10)
+        front = P[h] + turn(h).apply([0, .035, .178 - .016 * (1 - HANDS) * 4 - .022 * k['press']]); fw = turn(h)
         e = k['face']; way = np.array([0, 0, .07 * np.sin(np.pi * e)])
         from scipy.spatial.transform import Slerp
         return Slerp([0, 1], Ro.concatenate([cw, fw]))(e), chest * (1 - e) + front * e + way
     k['pillow'] = pillow
+    k['root'] = k['root'] * LEGS
 
     def hand(s, R, P, g):
         W, C = pillow(R, P, g); x = 1 if s == 'l' else -1
         fingers, palm = unit([-x * .62, .78, -.05]), unit([-x * .22, -.08, -.97])
         H = W * g.hand_rot(s, fingers, palm)
-        return C + W.apply(np.array([x * .155, -.085, PILLOW[2] + .018 - .012 * k['press']])), H
+        return C + W.apply(np.array([x * .155, -.085, PILLOW[2] + .018 - .012 * k['press']]) * HANDS), H
     k['hand'] = hand
     return k
 
@@ -292,13 +295,13 @@ def choreography(c):
         for n in ('lids', 'jaw', 'wink'): k[n] = float(np.clip(k[n], 0, 1))
         if 'wink' not in c['body'] and (t + c['length']) % 3.1 < .13: k['lids'] = 1   # clignement
         k['shrug'] += .8 * np.sin(2 * np.pi * .28 * t)                       # respiration
-        k['root'] = g('root') * [.01, .01, .01] + [0, -.012, 0]; k['hips'] = g('hips')
+        k['root'] = g('root') * .01 * LEGS + [0, -.012 * (.4 if KID else 1), 0]; k['hips'] = g('hips')
         sp = g('spine', .03) + [.5 * np.sin(2 * np.pi * .28 * t), 0, 0]; hd = g('head', .07)
         for n in ('spine0', 'spine1', 'spine2'): k[n] = sp / 3
         k['neck'], k['head'] = hd * .4, hd * .6
         for s, x in (('l', 1), ('r', -1)):
-            k['foot_' + s] = np.maximum(g('f' + s) * [.01 * x, .01, .01], [-1, 0, -1]); heel = float(g('t' + s)[0]); k['heel_' + s] = heel
-            k['foot_' + s] = k['foot_' + s] + [0, .11 * (1 - np.cos(np.radians(heel))) + .115 * np.sin(np.radians(max(heel, 0))) * .9 - 0, 0] if heel > 0 else k['foot_' + s]
+            k['foot_' + s] = np.maximum(g('f' + s) * np.array([.01 * x, .01, .01]) * LEGS, [-1, 0, -1]); heel = float(g('t' + s)[0]); k['heel_' + s] = heel
+            k['foot_' + s] = k['foot_' + s] + [0, .11 * (.8 if KID else 1) * (1 - np.cos(np.radians(heel))) + .115 * (.8 if KID else 1) * np.sin(np.radians(max(heel, 0))) * .9 - 0, 0] if heel > 0 else k['foot_' + s]
         k['stance'], k['curl'] = .025, 20
 
         def key(s, h, R, P, rig):
@@ -309,13 +312,17 @@ def choreography(c):
                 B = R[rig.b('spine2')] * rig.R0[rig.b('spine2')].inv()
                 if at == 'b': B = R[rig.b('head')] * rig.R0[rig.b('head')].inv()
                 f, p = ch.O[o]; H = B * rig.hand_rot(s, np.array(f) * [x, 1, 1], np.array(p, float) * [x, 1, 1])
-                if at == 'b': A = (P[rig.b('uplip')] + P[rig.b('lolip')]) / 2 + B.apply([x * dx * .01, dy * .01, dz * .01])
+                if at == 'b': A = (P[rig.b('uplip')] + P[rig.b('lolip')]) / 2 + B.apply(np.array([x * dx, dy, dz]) * .01 * (1 if c['tip'] else HANDS))
                 else:
                     Lp, Lr = k['hand']('l', R, P, rig); o_, r_, u_, n_ = page() if at == 'f' else (np.array([7.2, 9.9, 0]), np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, 1., 0]))
-                    A = Lp + Lr.apply(palm_frame(rig, 'l') @ (o_ + r_ * dx + u_ * dy + n_ * dz) / 100)
-                return A - H.apply(palm_frame(rig, s) @ TIPS.get(c['tip'], np.zeros(3)) / 100), H
+                    A = Lp + Lr.apply(palm_frame(rig, 'l') @ (o_ + r_ * dx + u_ * dy + n_ * dz) / 100 * HANDS)
+                return A - H.apply(palm_frame(rig, s) @ TIPS.get(c['tip'], np.zeros(3)) / 100 * HANDS), H
             f, p = ch.O[o]; f = np.array(f) * [x, 1, 1]; p = np.array(p, float) * [x, 1, 1]
-            return O0 + W.apply([x * dx * .01, dy * .01, dz * .01]), W * rig.hand_rot(s, f, p)
+            off = np.array([x * dx, dy, dz]) * .01
+            if KID:                                                        # ce que touche la paume, a 9 cm du poignet, puis la main plus courte
+                u = unit(f) * .09; q = off + u; d = np.linalg.norm(q)
+                q = q * (min(d, .17 + max(0, d - .17) * .4) / max(d, 1e-6)) if at == 'h' else q * BODY; off = q - u * HANDS
+            return O0 + W.apply(off), W * rig.hand_rot(s, f, p)
 
         def span(s):
             h = hands[s]; n = max(i for i in range(len(h)) if h[i][0] <= t + 1e-9); a = h[n]; b = h[min(n + 1, len(h) - 1)]
@@ -328,15 +335,15 @@ def choreography(c):
             a, b, w = span(s); pa, ra = key(s, a, R, P, rig); pb, rb = key(s, b, R, P, rig)
             x = 1 if s == 'l' else -1; extra = wave('h' + s, t, 3) + (S['h' + s](t) if 'h' + s in S else 0)
             S0 = P[rig.b(s + '_upperarm')]; da, db = pa - S0, pb - S0; D = db - da   # passer autour de l'epaule, pas au travers
-            near = np.linalg.norm(da + D * np.clip(-np.dot(da, D) / max(np.dot(D, D), 1e-9), 0, 1)); turn = np.clip((.27 - near) / .07, 0, 1)
+            near = 1 / BODY * np.linalg.norm(da + D * np.clip(-np.dot(da, D) / max(np.dot(D, D), 1e-9), 0, 1)); turn = np.clip((.27 - near) / .07, 0, 1)
             at = pa * (1 - w) + pb * w
-            if turn > 0 and np.linalg.norm(D) > .15:
+            if turn > 0 and np.linalg.norm(D) > .15 * BODY:
                 B = R[rig.b('spine2')] * rig.R0[rig.b('spine2')].inv(); la, lb = np.linalg.norm(da), np.linalg.norm(db)
                 m = unit(unit(da) + unit(db) + .9 * B.apply([x * .75, 0, .65])); d = unit(unit(da) * (1 - w) ** 2 + 2 * w * (1 - w) * m + unit(db) * w * w)
                 at = at * (1 - turn) + turn * (S0 + d * (la * (1 - w) + lb * w))
             if s == 'r' and a[1] == b[1] == 'f':                           # l'ecriture suit la page : droite, haut, face
-                _, r_, u_, n_ = page(); return at + k['hand']('l', R, P, rig)[1].apply(palm_frame(rig, 'l') @ (r_ * extra[0] + u_ * extra[1] + n_ * extra[2]) / 100), Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
-            return at + extra * [x * .01, .01, .01], Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
+                _, r_, u_, n_ = page(); return at + k['hand']('l', R, P, rig)[1].apply(palm_frame(rig, 'l') @ (r_ * extra[0] + u_ * extra[1] + n_ * extra[2]) / 100 * HANDS), Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
+            return at + extra * np.array([x * .01, .01, .01]) * BODY, Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
         for s in 'lr': k['pole_' + s] = F['pole' + s](t)
         k['hand'] = hand; k['elbow'] = (.6, -.8, -.35); k['swing'] = 1
         return k
@@ -348,13 +355,17 @@ def every():
     return {1: dict(name='Crier dans un oreiller', length=LONG, prop='pillow', pose=cri), **{n: dict(c, pose=choreography(c)) for n, c in ch.C.items()}}
 
 
+NAME = ('c' if KID else 'a') + '_EmotionsTS3_Alone%d_x'
+
+
 def clip_of(a):
     g, n, c, out, mains = a; Q, T = build(g, c['pose'], c['length'])
     push = 0
     if n > 1 and mains:                                                    # les mains ne traversent pas le tronc
-        sys.path.insert(0, mains); from mains import Hands; from rotation import Rot
+        sys.path.insert(0, mains); import mains as M; from mains import Hands; from rotation import Rot
+        if KID and M.HEIGHTS[0] > .9: M.HEIGHTS, M.SIDE, M.FRONT, M.BACK = [tuple(v * k for v in t) for t, k in ((M.HEIGHTS, .67), (M.SIDE, .76), (M.FRONT, .78))] + [M.BACK * .76]
         g2 = Hands(g.r, [Rot(x.as_quat()) for x in g.R0], g.P0); push = g2.clear(Q, T)
-    name = 'a_EmotionsTS3_Alone%d_x' % n
+    name = NAME % n
     with open(os.path.join(out, name + '.clip'), 'wb') as f: f.write(g.write(name, Q, T))
     return '%2d %-44s %.1f s  bras court %.1f cm  mains ecartees %.1f cm' % (n, c['name'], c['length'], g.short * 100, push * 100)
 

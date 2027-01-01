@@ -75,11 +75,13 @@ namespace EmotionsTS3
         // L'animation propre a une activite en solo, ou null : le mod joue alors des gestes du jeu.
         public static string Alone(Sim sim, int id)
         {
-            string name = "a_EmotionsTS3_Alone" + id + "_x";
-            if (!sim.SimDescription.TeenOrAbove || !Exists(name)) return null;
+            // Le squelette des enfants est different : la meme activite a son propre clip. Les bambins n'en ont pas.
+            bool child = sim.SimDescription.Child;
+            string name = (child ? "c" : "a") + "_EmotionsTS3_Alone" + id + "_x";
+            if (!child && !sim.SimDescription.TeenOrAbove || !Exists(name)) return null;
             // Le meme geste, avec le cri etouffe de animations/cri.package. Sans lui, ce clip serait muet.
             const string pillow = "a_EmotionsTS3_Alone1_pillow_x";
-            return id == 1 && Exists(pillow) && Heard("vo_EmotionsTS3_pillowA") ? pillow : name;
+            return id == 1 && !child && Exists(pillow) && Heard("vo_EmotionsTS3_pillowA") ? pillow : name;
         }
 
         public static void Play(Sim sim, string clip)

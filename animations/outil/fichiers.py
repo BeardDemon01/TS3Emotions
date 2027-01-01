@@ -18,6 +18,9 @@ def fnv(s, h, p, m):
 fnv64 = lambda s: fnv(s, 0xCBF29CE484222325, 0x100000001B3, 2 ** 64 - 1)
 fnv32 = lambda s: fnv(s, 0x811C9DC5, 0x01000193, 2 ** 32 - 1)
 name = lambda n: 'EmotionsTS3_Prop' + n
+# Les memes, a la taille d'une main d'enfant (HANDS de gestes.py) : ceux des activites qu'un enfant peut faire.
+SMALL = .75
+CHILD = sorted({o for k, plan in objets.PLAN.items() if not 29 <= k <= 36 for o, _, _ in plan if o[0] != '~'})
 CATALOGUE = [bytes.fromhex(x) for x in (                                           # champs du catalogue, tous neutres
     '0000000000000000803f00000000600000000000000000000000000001000000010000000000000000000000000000200000000000001c000000000000000100000000010100000000000000000000000000000000000000000000000000000000000000000000000200000002000000000000000000803f000000000100000001000000',
     '0000000000000000050000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000')]
@@ -44,7 +47,7 @@ def colour(v): return np.round(np.clip(v, -1, 1) * 127.5 + 127.5).astype('uint8'
 
 
 def modl(n):
-    V, N, uv, F = objets.hand_mesh(n); k = len(V); N = N / np.linalg.norm(N, axis=1)[:, None]; tex = objets.THINGS[n][2]
+    real = n[5:] if n.startswith('Child') else n; V, N, uv, F = objets.hand_mesh(real); V = V * (SMALL if real != n else 1); k = len(V); N = N / np.linalg.norm(N, axis=1)[:, None]; tex = objets.THINGS[real][2]
     t = np.zeros((k, 3)); a, b, c = F.T; e1, e2 = V[b] - V[a], V[c] - V[a]; d1, d2 = uv[b] - uv[a], uv[c] - uv[a]; det = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; ok = abs(det) > 1e-9
     T = np.zeros_like(e1); T[ok] = (e1[ok] * d2[ok, 1:2] - e2[ok] * d1[ok, 1:2]) / det[ok, None]
     for i in (a, b, c): np.add.at(t, i, T)
@@ -116,7 +119,7 @@ def objd(n):
 
 def resources():
     out = []
-    for n in objets.THINGS:
+    for n in [*objets.THINGS, *('Child' + c for c in CHILD)]:
         i = fnv64(name(n)); m, box = modl(n); out += [(MODL, 1, i, m), (VPXY, 1, i, vpxy(n, box)), (OBJK, 0, i, objk(n)), (OBJD, 0, i, objd(n))]
     out += [(DDS, 0, fnv64(name(n) + '_tex'), dds(fn())) for n, fn in objets.TEX.items()]
     return out + [(RIG, 0, SHARED, rig()), (LITE, 0, SHARED, single(LITE, 0, SHARED, b'LITE' + P('<III', 4, 4, 0))), (FTPT, 0, SHARED, single(FTPT, 0, SHARED, ftpt()))]

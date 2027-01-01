@@ -49,12 +49,15 @@ namespace EmotionsTS3
             sItems[33] = new Item[] { new Item("Lens", true, 1, 2) };
             sItems[34] = new Item[] { new Item("Photo", false, 0, 1), new Item("PhotoLeft", false, 1, 2), new Item("PhotoRight", true, 1, 2) };
             sItems[35] = new Item[] { new Item("Chocolate", false, 0, 1), new Item("ChocolateBitten", false, 1, 2), new Item("ChocolateEnd", false, 2, -1) };
+            sItems[37] = new Item[] { new Item("Letter", false, 0, 1) };
+            sItems[40] = new Item[] { new Item("Spoon", true, 0, 1), new Item("Sandwich", false, 2, -1) };
+            sItems[42] = new Item[] { new Item("Tub", false, 1, -1) };
             // La lettre retrouvee (Letters.cs) : les deux morceaux, un dans chaque main.
             sItems[Letters.Reading] = new Item[] { new Item("LetterLeft", false, 0, -1), new Item("LetterRight", true, 0, -1) };
         }
 
         // Chanter (13) : la voix du jeu sous la douche, en boucle entre ces deux changements. Une animation ne saurait pas l'arreter.
-        public const string Song = "vo_shower_singA";
+        public static string Song(bool child) { return child ? "vo_shower_singC" : "vo_shower_singA"; }
         public static bool Sings(int id, int step) { return id == 13 && step == 1; }
 
         public static Item[] Of(int id) { Item[] all; return sItems.TryGetValue(id, out all) ? all : sNone; }
@@ -65,6 +68,9 @@ namespace EmotionsTS3
             foreach (Item i in Of(id)) last = Math.Max(last, Math.Max(i.From, i.To));
             return last;
         }
+
+        // Un enfant tient les memes objets, faits a la taille de sa main.
+        public static string Sized(string name, bool child) { return child ? "Child" + name : name; }
 
         private readonly List<Item> mItems = new List<Item>();
         private readonly List<GameObject> mObjects = new List<GameObject>();
@@ -108,7 +114,7 @@ namespace EmotionsTS3
                 GameObject o = null;
                 try
                 {
-                    o = Make(i.Name);
+                    o = Make(Sized(i.Name, sim.SimDescription.Child));
                     if (o == null) continue;
                     if (!Hold(sim, o, i.Right)) { o.Destroy(); continue; }
                     o.SetHiddenFlags(i.Shown(0) ? HiddenFlags.Nothing : HiddenFlags.Model);
@@ -134,7 +140,7 @@ namespace EmotionsTS3
         private void Sing()
         {
             if (mSong != null || mSim == null) return;
-            mSong = new ObjectSound(mSim.ObjectId, Song);
+            mSong = new ObjectSound(mSim.ObjectId, Song(mSim.SimDescription.Child));
             mSong.StartLoop();
         }
 

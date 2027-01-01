@@ -223,6 +223,30 @@ Click another Sim. The "Memories..." menu only appears if your Sim has a memory 
 - The other Sim may react badly: friendship raises the odds, and a grudge lowers those of an apology.
 - The same memory can be brought up at most once a day and three times in all. Good memories, every three days with no other limit.
 
+## Rivalries and truces
+Settings: `kFeuds`, and `kPeaceGiftCost` for the price of the gift.
+
+**Becoming rivals.** Arguments, fights and betrayals between two Sims add up, and fade when things stay calm. Several jabs in a row count as one argument. Two fights, or an argument a day for about six days, make them rivals, as long as their memories still hold a grudge. Good friends (relationship of 40 or more) get over it. A parent and their child or teen have [their own bond](#parents-children-and-the-teen-crisis) instead, and a couple never become rivals.
+
+**Being rivals.** In the same room, both are tense, or angry if they are hot-headed, grumpy or mean-spirited. On their own, they go to another room, sometimes taunt each other, and no longer choose each other for the mod's friendly gestures. The game's own friendly chats can still happen. Click the Sim's plate to see their rivals.
+
+**Making peace.** Click the rival. The gestures are in the game's own Friendly and Mean categories.
+
+| Gesture | When | If it is accepted |
+|---|---|---|
+| Offer a truce | Rivals | Truce |
+| Make a heartfelt apology | Rivals | Truce, and bad memories fade by half |
+| Give a peace offering (§50) | Rivals, young adult or older | Truce. The best odds of the three, but the money is spent either way |
+| Bury the hatchet | During a truce | The rivalry ends at once, and both are relieved |
+| Taunt | Rivals, teen or older | Lets off some steam, and makes the other angry |
+
+- A truce ends the rivalry after three days without an argument. One argument breaks it, and the next truce is harder to get.
+- Waiting a few days, an ordinary apology, and the other Sim's good mood all help. Anger and fresh grudges hurt.
+- After one gesture, the same Sim waits 12 hours before trying again with that rival.
+- Kind Sims sometimes make the first move themselves. In the rest of the town, a rivalry can fade after ten quiet days. In your household, it needs a gesture.
+
+The exact rules are in [`src/FeudCore.cs`](../src/FeudCore.cs).
+
 ## Interactions about attraction
 Click another Sim. The "Attraction..." menu only appears between young adults and older, and only when there is something to say (`kTasteTalks`).
 

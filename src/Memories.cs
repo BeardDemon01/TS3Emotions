@@ -71,6 +71,14 @@ namespace EmotionsTS3
 
         public static void Add(Sim sim, MemoryKind kind, ulong otherId, string otherName)
         {
+            Note(sim, kind, otherId, otherName);
+            // Meme un souvenir deja note : se disputer encore compte pour la rivalite.
+            if (kind == MemoryKind.Dispute) Feuds.Clash(sim, otherId, 1f);
+            else if (kind == MemoryKind.Fight || kind == MemoryKind.Betrayal) Feuds.Clash(sim, otherId, 2f);
+        }
+
+        private static void Note(Sim sim, MemoryKind kind, ulong otherId, string otherName)
+        {
             if (!EmotionEngine.CanFeel(sim)) return;
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
             float now = EmotionEngine.Now();
@@ -129,6 +137,7 @@ namespace EmotionsTS3
             while (state.Memories.Exists(delegate(MemoryEntry x) { return x.Hour == m.Hour; })) m.Hour += 0.01f;
             if (m.Strength >= 6f) Timeline.Add(sim, "LifeMemory", EmotionText.Memory(m));
             Keep(sim, state, m);
+            if (m.Nature == (int)MemoryNature.Grudge) Feuds.Clash(sim, m.OtherId, 1f);
         }
 
         private static void Keep(Sim sim, SimState state, MemoryEntry m)

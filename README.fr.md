@@ -84,6 +84,7 @@ Chaque souvenir et ses interactions : [ACTIONS.md](docs/ACTIONS.md#interactions-
 - Ambiance du foyer (`kHomeMood`), de glaciale à rayonnante.
 - Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
 - Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
+- Rivalités (`kFeuds`) : deux Sims qui se disputent sans cesse deviennent rivaux. Ils s'évitent, et il faut un [vrai geste](docs/ACTIONS.md#rivalités-et-trêves) pour faire la paix.
 
 ## Attirances, répulsions et orientation
 Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.

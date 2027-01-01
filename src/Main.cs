@@ -61,6 +61,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kFamilyBonds = true;
         [Tunable] public static bool kTeenCrisis = true;
         [Tunable] public static float kCrisisChance = 12f;
+        [Tunable] public static bool kFeuds = true;
+        [Tunable] public static int kPeaceGiftCost = 50;
         [Tunable] public static bool kGrowth = true;
         [Tunable] public static float kQuestionDays = 2f;
         [Tunable] public static int kMemoryTalks = 3;
@@ -392,7 +394,7 @@ namespace EmotionsTS3
         {
             ulong a = from.SimDescription.SimDescriptionId, b = to.SimDescription.SimDescriptionId;
             float gap = EmotionEngine.Now() - sTalkHour;
-            return MemoryTalks.IsTalk(Store.Find(a), b, "Apologize") || sTalkFrom == a && sTalkTo == b && gap >= 0f && gap < 0.1f;
+            return MemoryTalks.IsTalk(Store.Find(a), b, "Apologize") || Feuds.Pending(Store.Find(a), b, "Apologize") || sTalkFrom == a && sTalkTo == b && gap >= 0f && gap < 0.1f;
         }
 
         private static ListenerAction OnSocial(Event e)
@@ -408,6 +410,7 @@ namespace EmotionsTS3
 
                 // Une conversation sur un souvenir : l'autre peut aussi la refuser.
                 bool talked = !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                if (!talked && !social.WasRecipient && EmotionEngine.CanFeel(other)) talked = Feuds.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
                 if (talked)
                 {
                     sTalkFrom = sim.SimDescription.SimDescriptionId;
@@ -425,6 +428,7 @@ namespace EmotionsTS3
                 if (!social.WasRecipient && social.SocialName == "Apologize") Growth.Did(sim, Deed.Apology, 3f);
                 if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
                 {
+                    Feuds.Soothe(sim.SimDescription, other.SimDescription);
                     if (Memories.Forgive(state, other.SimDescription.SimDescriptionId, EmotionEngine.Now())
                         && (sim.IsSelectable || other.IsSelectable))
                     {

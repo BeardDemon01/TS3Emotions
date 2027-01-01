@@ -221,7 +221,7 @@ namespace EmotionsTS3
             if (RandomUtil.RandomChance(60f))
             {
                 List<Sim> near = new List<Sim>();
-                foreach (Sim other in Drama.RoomMates(sim)) if (Relationship.Get(sim, other, false) != null) near.Add(other);
+                foreach (Sim other in Drama.RoomMates(sim)) if (Relationship.Get(sim, other, false) != null && !Feuds.Rivals(sim.SimDescription, other.SimDescription)) near.Add(other);
                 if (near.Count > 0)
                 {
                     Sim target = RandomUtil.GetRandomObjectFromList(near);
@@ -263,7 +263,7 @@ namespace EmotionsTS3
                 InteractionInstance i = new SocialInteractionA.Definition(social, null, null, false)
                     .CreateInstance(target, actor, new InteractionPriority(alone ? InteractionPriorityLevel.Autonomous : InteractionPriorityLevel.UserDirected), alone, true);
                 if (i == null || !i.Test() || !actor.InteractionQueue.Add(i)) continue;
-                s.MoveSocial = s.TasteSocial = s.FamilySocial = null; // un seul geste du mod a la fois
+                s.MoveSocial = s.TasteSocial = s.FamilySocial = s.FeudSocial = null; // un seul geste du mod a la fois
                 s.TalkSocial = social;
                 s.TalkTarget = target.SimDescription.SimDescriptionId;
                 s.TalkKind = kind;

@@ -84,6 +84,7 @@ Every memory and its interactions: [ACTIONS.en.md](docs/ACTIONS.en.md#interactio
 - The mood at home (`kHomeMood`), from icy to radiant.
 - Hidden emotions (`kHiddenEmotions`): hovering over a Sim shows "Marc seems angry" (`kHoverHints`). The better the relationship, the more accurate it is.
 - A living town (`kTownSimsPerTick`): the rest of the town is updated in turns.
+- Rivalries (`kFeuds`): two Sims who keep arguing become rivals. They avoid each other, and it takes a [real gesture](docs/ACTIONS.en.md#rivalries-and-truces) to make up.
 
 ## Turn-ons, turn-offs and orientation
 Only for young adults and older, and never between blood relatives.

@@ -13,6 +13,7 @@ namespace EmotionsTS3
 {
     // Clic sur son propre Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
     // Clic sur un autre Sim : les actions de l'humeur sont dans les categories du jeu (Amical, Drole, Romantique, Mechant).
+    // Entre rivaux, les gestes de paix et la provocation y sont aussi (Feuds.cs).
     // Souvenirs... seulement si ces deux Sims ont un souvenir dont parler (MemoryTalks.cs).
     // Attirances... seulement entre adultes qui ont quelque chose a s'en dire (TasteTalks.cs).
     // L'etat du Sim s'ouvre d'un clic sur la plaque ; les reglages et la desinstallation sont dans la fenetre du mod, par le menu "..." (OptionsWindow.cs).
@@ -26,6 +27,7 @@ namespace EmotionsTS3
             sim.AddInteraction(TasteTalkAction.Singleton, true);
             sim.AddInteraction(FamilyAction.Singleton, true);
             sim.AddInteraction(CrisisAction.Singleton, true);
+            sim.AddInteraction(FeudAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
             sim.AddInteraction(AloneAction.Singleton, true);
             sim.AddInteraction(TeenAction.Singleton, true);
@@ -89,6 +91,7 @@ namespace EmotionsTS3
             text += Intimacy.Journal(sim, s);
             text += Family.Journal(sim, s);
             text += Growth.Journal(sim, s);
+            text += Feuds.Journal(sim, s);
             if (HomeMood.Applies(sim.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(sim.LotCurrent.LotId))));
             // Les souvenirs sont dans le livre du jeu ; ici seulement si ce livre est coupe.
             return text + "\n" + (MemoryBook.Active ? "" : "\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)

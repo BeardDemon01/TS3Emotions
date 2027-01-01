@@ -88,6 +88,7 @@ namespace EmotionsTS3
             Intimacy.AddContributions(sim, state, now, hours, list);
             Feelings.AddContributions(state, now, list);
             Family.AddContributions(sim, state, now, list);
+            Feuds.AddContributions(sim, state, list);
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             ResolverSettings settings = Settings();
             settings.Personal(LingerFactor(sim, (Emotion)state.Emotion));
@@ -146,6 +147,7 @@ namespace EmotionsTS3
                     state.Doubt = state.Doubt < 5f ? 0f : state.Doubt * 0.85f;
                     Character.CheckEvolution(id, state, now);
                     Family.Daily(id, state, now);
+                    Feuds.Daily(id, state, now);
                     foreach (ulong key in new List<ulong>(state.Exposure.Keys))
                     {
                         float v = state.Exposure[key] * 0.75f;

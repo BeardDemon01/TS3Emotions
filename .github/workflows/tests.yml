@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cas: [regles, sauvegardes]
+        cas: [regles, rivaux, sauvegardes]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -87,3 +87,6 @@ jobs:
       - name: Caractère et questions au parent
         if: ${{ !cancelled() }}
         run: mcs -out:t6.exe tests/GrowthTests.cs src/GrowthCore.cs src/FamilyCore.cs src/EmotionCore.cs && mono t6.exe
+      - name: Rivalités et trêves
+        if: ${{ !cancelled() }}
+        run: mcs -out:t7.exe tests/FeudTests.cs src/FeudCore.cs src/MoveCore.cs src/EmotionCore.cs && mono t7.exe

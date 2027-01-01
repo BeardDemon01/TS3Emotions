@@ -65,7 +65,7 @@ def things(n):
     def f(R, P, t):
         out = []
         for name, a, b in objets.PLAN.get(n, ()):
-            if t < a or b is not None and t >= b: continue
+            if name[0] == '~' or t < a or b is not None and t >= b: continue
             s, c = cloud(name); m = g.b(s + '_hand'); c = c.copy(); c[:, :3] = P[m] + R[m].apply(c[:, :3]); c[:, 7:] = R[m].apply(c[:, 7:]); out.append(c)
         return np.concatenate(out) if out else None
     return f

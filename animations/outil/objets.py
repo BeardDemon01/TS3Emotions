@@ -107,11 +107,12 @@ def pillow():
     return m
 
 
+COVER = {0: 3, 1: 78, 2: 168, 'a': 40, 'b': 125}
 def book(state=2):
     """0 : ferme ; 1 : la couverture se leve ; 2 : ouvert a plat. Les pages sous le stylo ne bougent jamais."""
     c, r, up = lying(9, .30, 15, 20, lift=3.1); n = cross(r, up); m = Mesh(); red, edge, page, blank = (.52, .55, .74, .98), (.8, 0, .99, .2), (0, 0, .5, 1), (.76, .66, .99, .98); w = 14.4; hinge = c - r * (w / 2 + .3)
     m.box(c - n * .55, r, up, (w + .6, 20.8, .22), red, red, red); m.box(c, r, up, (w, 20, .85), page, page, edge)
-    a = np.radians((3, 78, 168)[state]); d = r * np.cos(a) + n * np.sin(a); k = cross(d, up); o = hinge + n * (.55 if state == 0 else -.1)
+    a = np.radians(COVER[state]); d = r * np.cos(a) + n * np.sin(a); k = cross(d, up); o = hinge + n * (.55 if state == 0 else -.1)
     if state == 0: m.box(o + d * (w / 2 + .3), d, up, (w + .6, 20.8, .22), red, red, red); m.box(hinge, r, up, (.3, 20.8, 1.3), red, red, red)
     else:                                                                 # k regarde le Sim quand la couverture est a plat, a l'envers : les pages sont du cote -k
         m.box(o + d * (w / 2 + .3) + k * .5 * (1 if state == 2 else .6), d, up, (w + .6, 20.8, .22), red, red, red); m.box(o + d * (w / 2 + .2), d, up, (w, 20, .7), blank, blank, edge)
@@ -119,13 +120,14 @@ def book(state=2):
 
 
 def pen(col):
-    d = N([.61, .32, -.61]); p = np.array([8.2, 8.8, 5.0]); m = Mesh(); q = lambda t: p + d * t
-    return m.lathe(q(-9), d, [(0, 0), (.34, 0), (.38, .4), (.38, 11.8), (.1, 13.6), (0, 13.8)][::1], (0, 0, 1, 1), 8)
+    """Dans la pince du pouce et de l'index : la pointe depasse de 3,6 cm, l'autre bout repose entre les deux."""
+    d = N(gestes.AXIS); q = lambda t: gestes.GRIP + d * t; return Mesh().lathe(q(-10.2), d, [(0, 0), (.34, 0), (.38, .4), (.38, 11.8), (.1, 13.6), (0, 13.8)], (0, 0, 1, 1), 8)
 
 
+SPOON_UP = np.array([0.5, -0.35, 0.79])
 def spoon():
-    p = np.array([8.2, 8.5, 5.0]); q = np.array([13.4, 4.9, 1.9]); d = N(q - p); m = Mesh(); m.rod(p - d * 8, q - d * 1.4, .3, .18, (0, 0, .4, 1), 6)
-    n = N(np.cross(d, [0, .6, 1])); k = np.cross(n, d)
+    d = N(gestes.AXIS); q = gestes.GRIP + d * 6.2; m = Mesh(); m.rod(gestes.GRIP - d * 8, q - d * 1.4, .3, .18, (0, 0, .4, 1), 6)
+    k = -SPOON_UP; k = N(k - d * (k @ d)); n = np.cross(d, k)               # le creux regarde vers le haut quand la cuillere est a la bouche
     for s in (1, -1):
         m.grid(lambda i, j, s=s: q + (d * np.cos(i * np.pi) * 2.2 + n * np.sin(i * np.pi) * np.cos(j * np.pi) * 1.45) - k * np.sin(i * np.pi) * np.sin(j * np.pi) * (.75 if s > 0 else .6), (.5, 0, 1, 1), 8, 6, s)
     m.grid(lambda i, j: q + d * np.cos(i * np.pi) * 1.7 + n * np.sin(i * np.pi) * np.cos(j * np.pi) * 1.1 + k * np.sin(i * np.pi) * np.sin(j * np.pi) * .7, (.42, 0, .48, .4), 6, 6)
@@ -347,13 +349,15 @@ def halves(t, w, h, low): return {t + 'Left': ('l', lambda: half(w, h, low, True
 
 
 TEX = dict(Letter=t_letter, Photo=t_photo, Notebook=t_book, Pen=t_pen, Spoon=t_spoon, Tub=t_tub, Glass=t_glass, Bubble=t_bubble, Chocolate=t_choco, Sandwich=t_sandwich, Brush=t_brush, Lens=t_lens, Pillow=t_pillow)
-THINGS = {'Letter': ('l', letter, 'Letter'), **halves('Letter', 7, 20, 4), 'Ball': ('r', ball, 'Letter'), 'Photo': ('l', photo, 'Photo'), **halves('Photo', 6, 9, 2.5), 'NotebookShut': ('l', lambda: book(0), 'Notebook'), 'NotebookHalf': ('l', lambda: book(1), 'Notebook'), 'Notebook': ('l', book, 'Notebook'), 'Pen': ('r', lambda: pen(0), 'Pen'),
+THINGS = {'Letter': ('l', letter, 'Letter'), **halves('Letter', 7, 20, 4), 'Ball': ('r', ball, 'Letter'), 'Photo': ('l', photo, 'Photo'), **halves('Photo', 6, 9, 2.5), 'NotebookShut': ('l', lambda: book(0), 'Notebook'), 'NotebookLift': ('l', lambda: book('a'), 'Notebook'), 'NotebookHalf': ('l', lambda: book(1), 'Notebook'), 'NotebookFall': ('l', lambda: book('b'), 'Notebook'), 'Notebook': ('l', book, 'Notebook'), 'Pen': ('r', lambda: pen(0), 'Pen'),
           'Spoon': ('r', spoon, 'Spoon'), 'Tub': ('l', tub, 'Tub'), 'Glass': ('r', glass, 'Glass'), 'Bubble': ('l', bubble, 'Bubble'), 'Chocolate': ('l', choco, 'Chocolate'), 'ChocolateBitten': ('l', lambda: choco(1), 'Chocolate'), 'ChocolateEnd': ('l', lambda: choco(2), 'Chocolate'), 'Sandwich': ('l', sandwich, 'Sandwich'),
           'Brush': ('r', brush, 'Brush'), 'Lens': ('r', lens, 'Lens'), 'Pillow': ('r', pillow, 'Pillow'), 'Ingredients': ('', board, 'Sandwich')}
 # Activite : (objet, montre a, retire a) en secondes ; 0 : des le debut, None : jusqu'a la fin.
-PLAN = {1: [('Pillow', 0, None)], 2: [('Letter', 0, 4.4), ('Pen', 0, 4.1), ('LetterLeft', 4.4, 5.9), ('LetterRight', 4.4, 5.9), ('Ball', 5.9, 6.4)], 3: [('Tub', 0, None), ('Spoon', 0, None)], 7: [('NotebookShut', 0, 4.3), ('NotebookHalf', 4.3, 4.5), ('Notebook', 4.5, None), ('Pen', 3.8, None)],
-        13: [('Brush', 0, None)], 14: [('NotebookShut', 0, 1.2), ('NotebookHalf', 1.2, 1.4), ('Notebook', 1.4, None), ('Pen', 0, 5.6)], 19: [('NotebookShut', 0, 1.1), ('NotebookHalf', 1.1, 1.3), ('Notebook', 1.3, None), ('Pen', 0, 6.2)], 22: [('Sandwich', .6, None)], 23: [('Glass', 0, None)], 25: [('Bubble', 0, None)],
-        30: [('NotebookShut', 0, 2.7), ('NotebookHalf', 2.7, 2.9), ('Notebook', 2.9, None), ('Pen', 0, 5.0)], 33: [('Lens', 3.1, 6.1)], 34: [('Photo', 0, 3.1), ('PhotoLeft', 3.1, 4.9), ('PhotoRight', 3.1, 4.9)], 35: [('Chocolate', 0, 1.9), ('ChocolateBitten', 1.9, 5.3), ('ChocolateEnd', 5.3, None)]}
+# Un nom en ~ est un son joue en boucle par le mod, pas un objet.
+def opening(t): return [('NotebookShut', 0, t), ('NotebookLift', t, t + .1), ('NotebookHalf', t + .1, t + .2), ('NotebookFall', t + .2, t + .3), ('Notebook', t + .3, None)]
+PLAN = {1: [('Pillow', 0, None)], 2: [('Letter', 0, 4.4), ('Pen', 0, 4.1), ('LetterLeft', 4.4, 5.9), ('LetterRight', 4.4, 5.9), ('Ball', 5.9, 6.4)], 3: [('Tub', 0, None), ('Spoon', 0, None)], 7: [*opening(4.3), ('Pen', 3.8, None)],
+        13: [('Brush', 0, None), ('~vo_shower_sing', .6, 4.9)], 14: [*opening(1.2), ('Pen', 0, 5.6)], 19: [*opening(1.1), ('Pen', 0, 6.2)], 22: [('Sandwich', .6, None)], 23: [('Glass', 0, None)], 25: [('Bubble', 0, None)],
+        30: [*opening(2.7), ('Pen', 0, 5.0)], 33: [('Lens', 3.1, 6.1)], 34: [('Photo', 0, 3.1), ('PhotoLeft', 3.1, 4.9), ('PhotoRight', 3.1, 4.9)], 35: [('Chocolate', 0, 1.9), ('ChocolateBitten', 1.9, 5.3), ('ChocolateEnd', 5.3, None)]}
 _rig = []
 def RIGS():
     if not _rig: _rig.append(gestes.Rig('/tmp/TS3Renderer', '/mnt/project-files/animations-sims4/sources/reference-ts3.zip'))

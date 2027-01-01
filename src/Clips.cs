@@ -13,6 +13,11 @@ namespace EmotionsTS3
         private const int kMax = 9;
         // Le banc d'essai le remplace : il n'a pas le moteur d'animation du jeu.
         public static Predicate<string> Exists = delegate(string name) { return Animation.ClipExists(name, ProductVersion.BaseGame); };
+        // Un son ajoute par l'outil des animations : sa description, pour la premiere des six voix.
+        public static Predicate<string> Heard = delegate(string name)
+        {
+            return World.ResourceExists(new ResourceKey(ResourceUtils.HashString64(name + "_fa"), 0x8070223D, 0x001407EC));
+        };
         private static readonly Dictionary<string, List<string>> sFound = new Dictionary<string, List<string>>();
 
         // Les numeros se suivent : on s'arrete au premier qui manque.
@@ -63,7 +68,10 @@ namespace EmotionsTS3
         public static string Alone(Sim sim, int id)
         {
             string name = "a_EmotionsTS3_Alone" + id + "_x";
-            return sim.SimDescription.TeenOrAbove && Exists(name) ? name : null;
+            if (!sim.SimDescription.TeenOrAbove || !Exists(name)) return null;
+            // Le meme geste, avec un cri etouffe que l'outil fabrique a partir du jeu. Sans lui, ce clip serait muet.
+            const string pillow = "a_EmotionsTS3_Alone1_pillow_x";
+            return id == 1 && Exists(pillow) && Heard("vo_EmotionsTS3_pillowA") ? pillow : name;
         }
 
         public static void Play(Sim sim, string clip)

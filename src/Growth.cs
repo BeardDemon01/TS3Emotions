@@ -178,7 +178,7 @@ namespace EmotionsTS3
     public static class Questions
     {
         private const float kFrom = 7f, kTo = 22f, kPhoneFrom = 9f;
-        private const float kChance = 8f;   // a chaque passage, toutes les dix minutes
+        private const float kChance = 2f;   // a chaque passage, toutes les dix minutes
 
         public static bool sOpen;           // une seule question a la fois
 
@@ -186,7 +186,7 @@ namespace EmotionsTS3
 
         public static void Consider(Sim kid)
         {
-            if (sOpen || Main.kParentQuestions <= 0 || !Ready(kid) || !GameStates.IsLiveState || !RandomUtil.RandomChance(kChance)) return;
+            if (sOpen || Main.kQuestionDays <= 0f || !Ready(kid) || !GameStates.IsLiveState || !RandomUtil.RandomChance(kChance)) return;
             bool phone;
             Sim parent = ParentFor(kid, SimClock.HoursPassedOfDay, out phone);
             if (parent == null) return;
@@ -209,7 +209,7 @@ namespace EmotionsTS3
         public static bool Ready(Sim kid)
         {
             if (Store.sDisabled || !Growth.Young(kid) || !kid.IsSelectable || kid.IsSleeping || kid.Household == null) return false;
-            float now = EmotionEngine.Now(), gap = QuestionRules.Gap(Main.kParentQuestions);
+            float now = EmotionEngine.Now(), gap = QuestionRules.Gap(Main.kQuestionDays);
             foreach (Sim other in kid.Household.Sims)
             {
                 SimState s = other.SimDescription == null ? null : Store.Find(other.SimDescription.SimDescriptionId);

@@ -282,7 +282,7 @@ namespace EmotionsTS3
                 : new FamilyMark(Math.Min(-2f, a.Trust), Math.Max(4f, a.Resent + 3f), 0, 0, 2, 3, Math.Max(2f, a.Worry), Math.Max(3f, a.Tension + 3f), -2, Emotion.Tense, Emotion.Fine);
         }
 
-        // Heures a attendre entre deux questions dans un foyer. Le hasard en ajoute ensuite deux environ.
-        public static float Gap(int perDay) { return Math.Max(1f, 15f / Math.Max(1, perDay) - 2f); }
+        // Heures sans aucune question apres la derniere, pour une question tous les "days" jours environ : le hasard ajoute ensuite une demi-journee.
+        public static float Gap(float days) { return Math.Max(2f, days * 24f - 12f); }
     }
 }

@@ -231,8 +231,8 @@ Setting: `kGrowth`. A toddler, child or teen builds five values, from -100 to +1
 - The further a value is from zero, the slower it moves. It can always come back down.
 - As an adult, only values at 50 or more (good or bad) keep having an effect. The strongest, from 65, can become a game trait: you accept it or not (`kEvolution`).
 
-### Questions during the day
-Setting: `kParentQuestions`, about 2 a day for the whole household, 0 to turn them off. Between 7 am and 10 pm, a child or teen of the played household comes to ask their parent something. A teen can call if no parent is around. A toddler doesn't ask yet: the situation does (tantrum, sharing, drawing on the wall, bedtime...).
+### Questions for the parent
+Setting: `kQuestionDays`, 2 by default: about one question every two days for the whole household, 0 to turn them off. Between 7 am and 10 pm, a child or teen of the played household comes to ask their parent something. A teen can call if no parent is around. A toddler doesn't ask yet: the situation does (tantrum, sharing, drawing on the wall, bedtime...).
 
 - There are 26 situations, with three answers each. Every answer changes points, the bond and the emotion, and counts toward the parent's style.
 - No answer is simply right or wrong: saying yes makes them happy, but doesn't always teach something.

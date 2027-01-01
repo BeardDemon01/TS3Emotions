@@ -43,6 +43,7 @@ namespace EmotionsTS3
         [Tunable] public static bool kHiddenEmotions = true;
         [Tunable] public static bool kHoverHints = true;
         [Tunable] public static bool kHomeMood = true;
+        [Tunable] public static bool kNaturism = true;
         [Tunable] public static int kTownSimsPerTick = 4;
         [Tunable] public static bool kAttraction = true;
         [Tunable] public static bool kLibido = true;

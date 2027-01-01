@@ -1,3 +1,4 @@
+using Sims3.SimIFace.CAS;
 using System; using System.Collections.Generic; using System.Reflection; using System.Runtime.Remoting.Messaging; using System.Runtime.Remoting.Proxies; using System.Runtime.Serialization;
 using Sims3.Gameplay.Actors; using Sims3.Gameplay.ActorSystems; using Sims3.Gameplay.CAS; using Sims3.SimIFace; using EmotionsTS3;
 class Fake : RealProxy {
@@ -50,6 +51,18 @@ static class B {
     Ok(EmotionEngine.CanFeel(sim),"un adulte humain ressent des emotions");
     Func<SimState> st=()=>Store.Get(42); Func<EmotionBuffInstance> vis=()=>{ EmotionBuffInstance r=null; int c=0; foreach(var x in bm.Buffs) if(x is EmotionBuffInstance){r=(EmotionBuffInstance)x;c++;} if(c>1) Ok(false,"plusieurs emotions affichees"); return r; };
     EmotionEngine.Update(sim); Ok(st().Level==0&&vis()==null,"sans moodlet : serein, rien d'affiche");
+    { // Naturisme : adultes seulement, et seulement une tenue ordinaire vraiment nue
+      Func<BodyTypes,OutfitCategories,CASPart> part=(b,c)=>{ var p=new CASPart(); p.BodyType=b; p.CategoryFlags=(uint)c; return p; };
+      var nude=OutfitCategories.Naked|OutfitCategories.Everyday; var l=new List<Contribution>();
+      Ok(Naturism.Bare(new[]{part(BodyTypes.UpperBody,nude),part(BodyTypes.LowerBody,nude)})&&Naturism.Bare(new[]{part(BodyTypes.FullBody,nude)}),"naturisme : tenue nue reconnue");
+      Ok(!Naturism.Bare(new[]{part(BodyTypes.UpperBody,nude),part(BodyTypes.LowerBody,OutfitCategories.Swimwear)})&&!Naturism.Bare(new[]{part(BodyTypes.UpperBody,OutfitCategories.Everyday),part(BodyTypes.LowerBody,nude)})&&!Naturism.Bare(new[]{part(BodyTypes.UpperBody,nude)})&&!Naturism.Bare(new CASPart[0]),"naturisme : torse nu en maillot, vetement ou tenue illisible ne comptent pas");
+      Ok(Naturism.Ordinary(OutfitCategories.Everyday)&&!Naturism.Ordinary(OutfitCategories.Naked)&&!Naturism.Ordinary(OutfitCategories.Special)&&!Naturism.Ordinary(OutfitCategories.None),"naturisme : ni douche ni tenue speciale");
+      Func<bool,bool,List<Contribution>> go=(c,o)=>{ l.Clear(); Naturism.Add(sim,l,c,o); return l; };
+      var tv=sim.TraitManager.mValues; var age=sim.SimDescription.Age; sim.SimDescription.Age=CASAgeGenderFlags.YoungAdult;
+      Ok(go(true,false).Count==1&&l[0].Emotion==Emotion.Confident,"naturisme : confiant");
+      tv[(ulong)TraitNames.Shy]=null; Ok(go(true,false)[0].Emotion==Emotion.Embarrassed&&go(false,false)[0].Emotion==Emotion.Confident,"naturisme : un timide est gene en compagnie seulement"); tv.Remove((ulong)TraitNames.Shy);
+      tv[(ulong)TraitNames.LovesTheOutdoors]=null; Ok(go(false,true)[0].Emotion==Emotion.Happy,"naturisme : joyeux dehors s'il aime la nature"); tv.Remove((ulong)TraitNames.LovesTheOutdoors);
+      foreach(var a in new[]{CASAgeGenderFlags.Teen,CASAgeGenderFlags.Child,CASAgeGenderFlags.Toddler}){ sim.SimDescription.Age=a; Ok(go(false,false).Count==0,"naturisme : jamais pour "+a); } sim.SimDescription.Age=age; }
     bm.AddElement(BuffNames.Amused,Origin.None); EmotionEngine.Update(sim); Ok(vis()!=null&&vis().BuffName=="Enjoué","diverti -> "+(vis()==null?"rien":vis().BuffName+" | "+vis().Description.Replace("\n"," / ")));
     { var v=vis(); Ok(v.mBuffName==EmotionBuffInstance.kNameKey&&v.InstanceDescription==EmotionBuffInstance.kTextKey&&v.BuffNameParameter3=="Enjoué"&&((string)v.DescriptionParameter3).Contains("Cause principale"),"infobulle : nom et description transmis"); }
     Ok(!st().Cause.Contains("Gameplay/")&&st().Cause.Contains("Amused"),"cause traduite, sans cle brute : "+st().Cause);

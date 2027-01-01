@@ -179,6 +179,7 @@ Optional, without which the emotion exists but has no particular effect:
 |---|---|
 | Moodlets that cause it | `tools/make_map.py` |
 | Influence of traits (strength, duration), skills | `TraitFactor`, `LingerFactor` and `ApplySkills` in `src/EmotionEngine.cs` |
+| Naturism | `src/Naturism.cs` |
 | Cost of a negative emotion | `IsHeavy` in `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Spontaneous actions | `Choose` in `src/Autonomy.cs` |
 | Own interactions, walk style | `src/Moves.cs`, and the `Move27` text |

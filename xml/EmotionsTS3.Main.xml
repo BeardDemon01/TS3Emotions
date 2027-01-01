@@ -58,6 +58,8 @@
     <kHoverHints value="True" />
     <!-- Chaque maison garde une ambiance -->
     <kHomeMood value="True" />
+    <!-- Une emotion pour les adultes qui vivent nus, avec un mod de naturisme -->
+    <kNaturism value="True" />
     <!-- Sims du reste de la ville recalcules toutes les 10 minutes de jeu (0 = aucun) -->
     <kTownSimsPerTick value="4" />
     <kMaxMemories value="20" />

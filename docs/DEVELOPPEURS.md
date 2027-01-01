@@ -179,6 +179,7 @@ Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 |---|---|
 | Moodlets qui la provoquent | `tools/make_map.py` |
 | Influence des traits (force, durée), compétences | `TraitFactor`, `LingerFactor` et `ApplySkills` dans `src/EmotionEngine.cs` |
+| Naturisme | `src/Naturism.cs` |
 | Conséquences d'une émotion négative | `IsHeavy` dans `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Actions spontanées | `Choose` dans `src/Autonomy.cs` |
 | Interactions propres, démarche | `src/Moves.cs`, et le texte `Move27` |

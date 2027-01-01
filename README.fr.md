@@ -83,6 +83,7 @@ Chaque souvenir et ses interactions : [ACTIONS.md](docs/ACTIONS.md#interactions-
 - Rumeurs (`kRumors`) : les témoins racontent, surtout en échangeant des potins ; l'histoire s'use ou empire.
 - Ambiance du foyer (`kHomeMood`), de glaciale à rayonnante.
 - Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
+- Naturisme (`kNaturism`) : avec un mod qui permet de porter le corps nu comme une tenue ordinaire, un adulte qui vit nu se sent confiant, ou joyeux dehors s'il aime la nature ; un timide est gêné en compagnie. Jeunes adultes et plus âgés seulement, et rien si un plus jeune est dans la pièce.
 - Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
 
 ## Attirances, répulsions et orientation

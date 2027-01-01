@@ -86,7 +86,7 @@ namespace EmotionsTS3
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             foreach (Contribution c in list)
             {
-                c.Weight *= TraitFactor(sim, c.Emotion) * FamilyRules.Trace((ParentStyle)state.Raised, Emotions.Base(c.Emotion));
+                c.Weight *= TraitFactor(sim, c.Emotion);
                 if (now < state.DampUntil && (int)c.Emotion == state.DampEmotion) c.Weight *= state.DampFactor;
             }
             if (now < state.BurstUntil) list.Add(new Contribution(EmotionText.Get("BurstLabel"), Emotion.Angry, 7f, false));
@@ -164,7 +164,8 @@ namespace EmotionsTS3
         {
             TraitManager t = sim.TraitManager;
             if (t == null) return 1f;
-            float f = 1f;
+            SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
+            float f = state == null ? 1f : FamilyRules.Trace((ParentStyle)state.Raised, Emotions.Base(e)); // facon dont il a ete eleve
             if (t.HasElement(TraitNames.OverEmotional)) f *= 1.3f;
             switch (Emotions.Base(e))
             {

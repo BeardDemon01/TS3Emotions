@@ -24,6 +24,7 @@ Windows peut afficher un avertissement, car le programme n'est pas signé. Le co
 - L'outil ne modifie aucun des deux jeux et n'envoie rien.
 - Il ne contient aucun fichier d'EA. Le package qu'il crée, si : garde-le pour toi, ne le partage pas.
 - L'accord d'utilisation d'EA n'autorise pas l'extraction de ses fichiers. À toi de décider si tu l'utilises.
+- Près du corps, les mains suivent la corpulence du Sim et l'épaisseur de ses vêtements. Quelques tenues, surtout certaines créations de joueurs, placent mal leurs repères : les mains peuvent alors les traverser.
 - Seuls les ados et les adultes jouent ces animations.
 - Pour les retirer, supprime `EmotionsTS3_Animations.package`. Si elles sont dans le mod, remplace `EmotionsTS3.package` par celui de la release.
 

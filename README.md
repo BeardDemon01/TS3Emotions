@@ -9,9 +9,9 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 **This is a prototype:** not every feature has been tried in game yet. Use a new game or a copy of your save.
 
 ## What the mod adds
-- **[20 emotions](#emotions)** with three levels each, which change how Sims learn and behave, and spread through a room.
+- **[26 emotions](#emotions)** with three levels each, which change how Sims learn and behave, and spread through a room.
 - **[Memories](#memories)** in the game's own memory book, that come back on their own as in The Sims 2, and that Sims can talk about.
-- **[Turn-ons, turn-offs and orientation](#turn-ons-turn-offs-and-orientation)** for adults, chosen from icons in CAS or in game.
+- **[Turn-ons, turn-offs and orientation](#turn-ons-turn-offs-and-orientation)** for adults, chosen from icons in CAS.
 - **[Desire and jealousy](#desire-and-jealousy)** between adults.
 - **[Rumors, the mood at home and hidden emotions](#society)**.
 - **[Dreams, wishes, artwork, work, therapy and changing traits](#inner-life)**.
@@ -27,6 +27,7 @@ In English, French and Spanish; every other language shows English.
 | For | English | Français |
 |---|---|---|
 | Playing: emotion actions and activities | [ACTIONS.en.md](docs/ACTIONS.en.md) | [ACTIONS.md](docs/ACTIONS.md) |
+| Sims 4 animations for your Sims (optional tool) | [ANIMATIONS.en.md](docs/ANIMATIONS.en.md) | [ANIMATIONS.md](docs/ANIMATIONS.md) |
 | Sorting your mod's moodlets, adding an emotion or a memory, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
 | Writing a script mod, or changing, building and releasing EmotionsTS3 | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) |
 | What is new in each version | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) | |
@@ -34,7 +35,7 @@ In English, French and Spanish; every other language shows English.
 ## Installing
 Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon01/TS3Emotions/releases) and copy it into `Documents/Electronic Arts/The Sims 3/Mods/Packages`. To update, replace the old file.
 
-Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later. Going back to 0.12.1 with a save made with 0.13 has not been tested, so keep a copy. Do not go back to 0.14.5 or older with a save that contains a memory added by another mod, or to 0.7.0 or older with one that contains an emotion added by another mod.
+Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later. Going back to 0.12.1 with a save made with 0.13 has not been tested, so keep a copy. Do not go back to 0.14.5 or older with a save that contains a memory added by another mod, or to 0.7.0 or older with one that contains an emotion added by another mod. The Proud, Nostalgic, Curious, Relieved, Guilty and Lonely emotions are unknown to versions 0.16.1 and older: do not reopen a save that contains them with those.
 
 ## Checking that it works
 1. Click the emotion plate under the portrait: a window opens with their state. For an adult, choose "...'s state" first.
@@ -45,12 +46,16 @@ Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later.
 When something goes wrong, the mod writes a `ScriptError_*.xml` file in `Documents/Electronic Arts/The Sims 3`. Only real errors are logged, in English, once each per session (five files at most). The one exception is `kMapReport`, off by default, which also writes its report there. If the game itself crashes, it leaves an `xcpt*.txt` file in the same place.
 
 ## Uninstalling
-Click the game's "..." button (the one with Save and Options) > "EmotionsTS3: Prepare to Uninstall", save, quit, then remove the package.
+Click the game's "..." button (the one with Save and Options) > "EmotionsTS3..." > "Prepare to uninstall EmotionsTS3", accept, confirm, save, quit, then remove the package.
 
 ## Emotions
-- Fifteen emotions for everyone: Happy, Confident, Energized, Flirty, Focused, Inspired, Playful, Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable. Five more for adults: Hot and Bothered, In Love, Jealous, Craving Touch, Satisfied.
+- Twenty-one emotions for everyone: Happy, Confident, Energized, Flirty, Focused, Inspired, Playful, Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable, Proud, Nostalgic, Curious, Relieved, Guilty, Lonely. Five more for adults: Hot and Bothered, In Love, Jealous, Craving Touch, Satisfied.
 - Three levels each, such as Angry, Very Angry and Furious. The emotion comes from the Sim's moodlets, memories and surroundings, and fades little by little (`kHalfLifeHours`). A second emotion can mix with the first.
 - Each emotion nudges some skills up or down while it lasts (`kSkillBonusPerLevel`), and gives idle Sims ideas that match it (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
+- Joy is earned (`kComfortCap`): comfort alone, such as nice decor, a meal or a good bed, leaves a Sim calm. It only adds to real joy.
+- Deep sorrow lasts: while its cause is still there, calming down only takes away one level.
+- Every Sim reacts in their own way: traits change how strong an emotion is and how long it lingers. A hot-headed Sim stays angry longer, a carefree one relaxes sooner. Children's and teens' moods change faster than elders'.
+- Negative emotions have a cost (`kHardship`, and a setting in game): from level 2, anger makes Sims hungry, sadness tires them and good feelings last less long. Boredom slows learning from level 1. These effects stop once the need is a little below half.
 - Strong emotions spread within a room (`kContagion`).
 - Heat-of-the-moment choices at level 3 for anger, sadness, tension and embarrassment (`kChoices`, `kChoiceCooldownHours`).
 - Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
@@ -103,7 +108,7 @@ Only for young adults and older, and never between blood relatives.
 **Where to choose**
 - In CAS: the fourth tab of the Personality panel, the magnet (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`). Click a square under Turn on, Turn off or Orientation, then an icon. The five categories are icons too, and every choice has its name under it.
 - Also in CAS: the "..." button.
-- In game: the emotion plate > "Attraction and Orientation" opens the same page.
+- In game: the emotion plate > "Attraction and Orientation" shows the choices, without changing them.
 
 **"Attraction..." conversations** (`kTasteTalks`): ask what they like, admit a weakness, confess an attraction, talk about their orientation.
 
@@ -120,7 +125,9 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - Work and school (`kWork`), passing wishes (`kWishes`, `kWishReward`), dreams (`kDreamChance`).
 - An offer to change a trait after repeated events (`kEvolution`), and family grudges (`kGrudges`).
 - Other Sims react according to their personality (`kNpcReactions`).
-- A life timeline, interactions specific to each emotion (`kMoves`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- A life timeline, several interactions between Sims based on their mood (`kMoves`), off-screen private time for an adult without a partner (`kPrivateTime`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- Parent-child bonds with mixed feelings, and a teen crisis (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
+- Character of toddlers, children and teens in five values, and occasional questions for the parent (`kGrowth`, `kQuestionDays`).
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
@@ -134,13 +141,14 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - On another Sim: "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline. For an adult, it also offers their turn-ons and orientation.
 - Memories: in the game's memory book.
-- The game's "..." button: choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), prepare to uninstall, or turn the mod back on. In CAS, it opens the Sim's attraction and orientation.
+- The game's "..." button > "EmotionsTS3...": a window to choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), turn off the cost of negative emotions, prepare to uninstall, or turn the mod back on. Nothing changes until you click the check mark.
+- In CAS, the same button opens the Sim's attraction and orientation.
 
 ## Interface
-A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
+A plate built into the panel, under the portrait, which moves up along with the sun and moon. A glow behind the portrait (`kHalo`), the plumbob (`kTintPlumbBob`) and the background of the household portraits (`kTintHousehold`) in the color of each Sim's emotion. A corner of the same color on emotion actions in the interaction menu (`kActionCorners`). A mood bar in the same color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`, `kCornerOffsetX`, `kCornerOffsetY`.
 
 ## Settings
-**Pace of emotions**, in game: "..." button > "EmotionsTS3: Pace of Emotions". The choice is kept in the save and applies to the whole town.
+**Pace of emotions**, in game: "..." button > "EmotionsTS3...". The choice is kept in the save and applies to the whole town.
 
 | Pace | Back to happy once extreme hunger is cured |
 |---|---|
@@ -149,7 +157,7 @@ A plate built into the panel, under the portrait, which moves up along with the 
 | Fast | a little over 1 in-game hour |
 | Immediate | 10 in-game minutes at most |
 
-Emotions change more slowly than in The Sims 4 on purpose: a feeling lingers after its cause is gone, whether the need was filled by a meal or by a cheat. The pace changes how long it lingers, and how much stronger another emotion must be to take over. The times given here are for a Sim who is otherwise content.
+Emotions change more slowly than in The Sims 4 on purpose: a feeling lingers after its cause is gone, whether the need was filled by a meal or by a cheat. The pace changes how long it lingers, and how much stronger another emotion must be to take over. The times given here are for a Sim who otherwise has a real reason to be happy, for an adult without a trait that changes how long emotions last.
 
 **Everything else**, in the file: with S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every `k...` setting named here is in it, most of them with a comment in French. The pace chosen in game combines with `kHalfLifeHours` and `kSwitchMargin`. Setting `kStacking` and `kSwitchMargin` to 1 brings the mod closer to The Sims 4.
 
@@ -163,3 +171,6 @@ Another mod can sort its own moodlets, add emotions and add memories, without co
 - Attraction choices stay in the save: a Sim exported to another game loses them.
 - Pronounced walk styles require the expansion pack that contains them.
 - Memories made while traveling should now come home with the Sim, but this has not been tried in game yet.
+
+## Thanks
+- [TS3Renderer](https://github.com/XSauroxPlayer/TS3Renderer) by XSauroxPlayer (MIT licence), an offline replica of The Sims 3's animation engine, checked against the game. It helped us read and check the Sim animations used by the mod.

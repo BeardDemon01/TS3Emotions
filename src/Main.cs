@@ -18,9 +18,11 @@ namespace EmotionsTS3
         // Valeurs modifiables dans la ressource XML EmotionsTS3.Main
         [Tunable] internal static bool kInstantiator = false;
         [Tunable] public static float kStacking = 0.6f;
+        [Tunable] public static float kComfortCap = 0.9f;
         [Tunable] public static float kSwitchMargin = 1.25f;
         [Tunable] public static float kHalfLifeHours = 1.5f;
         [Tunable] public static float kSkillBonusPerLevel = 0.1f;
+        [Tunable] public static bool kHardship = true;
         [Tunable] public static float kNudgeChancePerLevel = 15f;
         [Tunable] public static bool kNudgeActiveHousehold = true;
         [Tunable] public static bool kNotifications = true;
@@ -55,6 +57,12 @@ namespace EmotionsTS3
         [Tunable] public static bool kEvolution = true;
         [Tunable] public static bool kNpcReactions = true;
         [Tunable] public static bool kMoves = true;
+        [Tunable] public static bool kPrivateTime = true;
+        [Tunable] public static bool kFamilyBonds = true;
+        [Tunable] public static bool kTeenCrisis = true;
+        [Tunable] public static float kCrisisChance = 12f;
+        [Tunable] public static bool kGrowth = true;
+        [Tunable] public static float kQuestionDays = 2f;
         [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kTasteTalks = true;
         [Tunable] public static bool kCasButton = true;
@@ -70,6 +78,14 @@ namespace EmotionsTS3
         [Tunable] public static bool kShowBanner = true;
         [Tunable] public static bool kMoodTooltip = true;
         [Tunable] public static bool kTintMoodBar = true;
+        [Tunable] public static bool kHalo = true;
+        [Tunable] public static float kHaloOffsetX = 0f;
+        [Tunable] public static float kHaloOffsetY = 0f;
+        [Tunable] public static bool kTintPlumbBob = true;
+        [Tunable] public static bool kTintHousehold = true;
+        [Tunable] public static bool kActionCorners = true;
+        [Tunable] public static float kCornerOffsetX = 0f;
+        [Tunable] public static float kCornerOffsetY = 0f;
         [Tunable] public static bool kLiftPortrait = true;
         [Tunable] public static float kPlateWidth = 96f;
         [Tunable] public static float kPlateHeight = 30f;
@@ -115,13 +131,21 @@ namespace EmotionsTS3
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
+                HandProps.Clean();
+                Kitchen.Clean();
                 int count = EmotionMap.Load();
-                foreach (Sim sim in LotManager.Actors) EmotionMenu.AddTo(sim);
+                foreach (Sim sim in LotManager.Actors)
+                {
+                    EmotionMenu.AddTo(sim);
+                    SimState hidden = sim.SimDescription == null ? null : Store.Find(sim.SimDescription.SimDescriptionId);
+                    if (hidden != null) PrivateTime.Return(sim, hidden);
+                }
                 EventTracker.AddListener(EventTypeId.kSimInstantiated, new ProcessEventDelegate(OnSimInstantiated));
                 EventTracker.AddListener(EventTypeId.kGotBuff, new ProcessEventDelegate(OnGotBuff));
                 Later.Listen(EventTypeId.kRecievedMeanSocial, new ProcessEventDelegate(OnMeanSocial));
@@ -146,6 +170,8 @@ namespace EmotionsTS3
                 EventTracker.AddListener(EventTypeId.kHadBaby, new ProcessEventDelegate(OnHadBaby));
                 Later.Listen(EventTypeId.kMarriage, new ProcessEventDelegate(OnMarriage));
                 ActionEffects.Listen();
+                Family.Listen();
+                Growth.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
                 EmotionHud.Start();
@@ -176,6 +202,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -236,6 +263,7 @@ namespace EmotionsTS3
                 try
                 {
                     EmotionEngine.Update(sim);
+                    if (sNext < sRelevantCount) Questions.Consider(sim);
                     // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
                     if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
                 }
@@ -372,8 +400,14 @@ namespace EmotionsTS3
                     sTalkHour = EmotionEngine.Now();
                 }
                 bool tasted = !talked && !social.WasRecipient && EmotionEngine.CanFeel(other) && TasteTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
-                if (!social.WasAccepted) return ListenerAction.Keep;
+                if (!talked && !tasted && !social.WasRecipient && EmotionEngine.CanFeel(other)) Family.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                if (!social.WasAccepted)
+                {
+                    if (!social.WasRecipient && EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, false);
+                    return ListenerAction.Keep;
+                }
 
+                if (!social.WasRecipient && social.SocialName == "Apologize") Growth.Did(sim, Deed.Apology, 3f);
                 if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
                 {
                     if (Memories.Forgive(state, other.SimDescription.SimDescriptionId, EmotionEngine.Now())
@@ -390,10 +424,15 @@ namespace EmotionsTS3
                 float liking = rel == null ? 0f : rel.LTR.Liking;
                 if (state.Pressure > 0f && liking >= 60f) Drama.Relieve(sim, 10f); // parler a un vrai ami soulage
                 Wishes.FromSocial(sim, state, social.SocialName, liking);
-                if (social.WasRecipient) ActionEffects.OnReceived(sim, other, social.SocialName);
+                if (social.WasRecipient)
+                {
+                    ActionEffects.OnReceived(sim, other, social.SocialName);
+                    Family.OnReceived(sim, other, social.SocialName);
+                }
                 if (!social.WasRecipient)
                 {
-                    Moves.OnSocial(sim, state, other, social.SocialName);
+                    if (social.SocialName == "Apologize") Echoes.Ease(state, other.FirstName);
+                    if (EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, true);
                     if (Intimacy.IsAmorous(social.SocialName))
                     {
                         Intimacy.NoticeFlirt(sim, other);

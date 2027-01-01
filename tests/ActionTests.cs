@@ -14,7 +14,7 @@ static class ActionTests {
       if (r.Calm >= 1f && r.Gives == Emotion.Fine || r.Gives != Emotion.Fine && (r.Weight <= 0 || r.Hours <= 0)) honest = false;
       if (!Adult(e) && (Adult(r.Gives) || Adult(r.Room)) || Adult(r.Room)) suited = false;
     }
-    Ok(all, "une action en solo pour chacune des 20 emotions, aucune pour Fine");
+    Ok(all, "une action en solo pour chacune des 26 emotions, aucune pour Fine");
     Ok(honest, "chaque action en solo a un effet");
     Ok(suited, "une emotion tout public ne donne jamais une emotion d'adulte");
     foreach (ActionKind k in Enum.GetValues(typeof(ActionKind))) {
@@ -27,6 +27,46 @@ static class ActionTests {
     Ok(inOrder, "table des activites dans l'ordre de ActionKind");
     Ok(useful, "chaque activite donne ou apaise quelque chose, sans se contredire");
     Ok(minors, "aucune activite ne donne une emotion d'adulte");
+
+    // Interactions entre Sims selon l'humeur.
+    bool enough = true, kind = true, safe = true; var ids = new HashSet<int>();
+    foreach (Emotion e in Enum.GetValues(typeof(Emotion))) {
+      if (e == Emotion.Fine) continue;
+      if (MoveRules.For(e, 1).Count < 1 || MoveRules.For(e, 3).Count < 2) enough = false;
+    }
+    foreach (MoveRule r in MoveRules.All) {
+      if (!ids.Add(r.Id) || r.Basic || MoveRules.Of(r.Id) != r || r.Socials.Length == 0) kind = false;
+      if (r.Tone != MoveTone.Heat && (Adult(r.Gives) || Adult(r.Hurts) || r.Gives == Emotion.Flirty)) safe = false;
+      if (r.Tone == MoveTone.Comfort && Adult(r.Mood)) safe = false;
+    }
+    Ok(enough, "interactions : au moins deux de plus pour chacune des 26 emotions, la premiere des le niveau 1");
+    Ok(kind, "interactions : numeros uniques, avec un geste du jeu");
+    Ok(safe, "interactions : rien d'adulte ni de seducteur hors du ton romantique");
+    Ok(MoveRules.Chance(MoveTone.Share, 50, Emotion.Happy, 0) > MoveRules.Chance(MoveTone.Share, 50, Emotion.Angry, 0) && MoveRules.Chance(MoveTone.Open, 80, Emotion.Fine, 0) > MoveRules.Chance(MoveTone.Open, -20, Emotion.Fine, 0)
+      && MoveRules.Chance(MoveTone.Tease, -100, Emotion.Angry, -50) == 10f, "interactions : l'humeur de l'autre et la relation comptent");
+    bool innocent = true;
+    foreach (TeenRule r in ActionRules.Teens) { if (Adult(r.Gives) || r.Gives == Emotion.Flirty) innocent = false; foreach (Emotion e in r.Moods) if (Adult(e)) innocent = false; }
+    Ok(MoveRules.All.TrueForAll(delegate(MoveRule r) { return r.Id < 100; }) && MoveRules.Of(MoveRules.Pardon).Mood == Emotion.Guilty, "interactions : numeros sous 100, le pardon part de la culpabilite");
+    Ok(innocent, "ados : aucune action liee a une emotion d'adulte");
+
+    // Activites en solo de l'humeur.
+    bool some = true, sound = true, risky = true, modest = true; var seen = new HashSet<int>();
+    foreach (Emotion e in Enum.GetValues(typeof(Emotion))) {
+      if (e == Emotion.Fine) continue;
+      var mine = AloneRules.For(e, 3); int own = 0;
+      foreach (AloneRule r in mine) if (r.Gives == e) own++;
+      if (mine.Count == 0 || own > 1) some = false;
+    }
+    foreach (AloneRule r in AloneRules.All) {
+      if (!seen.Add(r.Id) || AloneRules.Of(r.Id) != r || r.Gestures.Length < 2 || r.Gives == Emotion.Fine && r.Calm >= 1f) sound = false;
+      if (r.Hurts == Emotion.Fine || !r.Shy && (r.Risk <= 0 || r.Risk >= 50) || r.Shy && r.Risk != 0) risky = false;
+      if (Adult(r.Gives) || Adult(r.Hurts) || r.Gives == Emotion.Flirty) modest = false;
+    }
+    Ok(some, "solo : chaque emotion a au moins une activite, et une seule au plus la prolonge");
+    Ok(sound, "solo : numeros uniques, avec des gestes et un effet");
+    Ok(risky, "solo : toujours un risque, jamais plus probable que la reussite");
+    Ok(modest, "solo : aucune activite ne donne une emotion d'adulte");
+    Ok(AloneRules.Of(5).GoesWrong(true, 99f) && !AloneRules.Of(5).GoesWrong(false, 0f) && AloneRules.Of(3).GoesWrong(false, 29f) && !AloneRules.Of(3).GoesWrong(true, 30f), "solo : temoin ou hasard, selon l'activite");
 
     // Une action qui prolonge une emotion ne doit pas suffire a l'entretenir indefiniment.
     var s = new ResolverSettings(); bool fades = true;

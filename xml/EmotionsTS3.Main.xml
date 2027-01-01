@@ -4,12 +4,16 @@
     <kInstantiator value="True" />
     <!-- Poids de chaque moodlet supplementaire sur la meme emotion (1 = Sims 4) -->
     <kStacking value="0.6" />
+    <!-- Ce que le petit confort (decor, repas, bon lit) ajoute au plus a la joie. Sous 1, il ne rend pas joyeux a lui seul (2 = avant la 0.17) -->
+    <kComfortCap value="0.9" />
     <!-- Avance necessaire pour changer d'emotion (1 = Sims 4) -->
     <kSwitchMargin value="1.25" />
     <!-- Heures de jeu pour qu'une emotion perde la moitie de sa force -->
     <kHalfLifeHours value="1.5" />
     <!-- Bonus ou malus d'apprentissage par niveau (0.1 = 10 %) -->
     <kSkillBonusPerLevel value="0.1" />
+    <!-- Des le niveau 2, la colere donne faim, la tristesse fatigue et les bons moments durent moins ; l'ennui freine l'apprentissage. Se coupe aussi en jeu -->
+    <kHardship value="True" />
     <!-- Chance (en %) par niveau, toutes les 30 minutes, qu'un Sim inoccupe agisse selon son emotion -->
     <kNudgeChancePerLevel value="15" />
     <kNudgeActiveHousehold value="True" />
@@ -27,6 +31,18 @@
     <kMoodTooltip value="True" />
     <!-- La jauge d'humeur prend la couleur de l'emotion -->
     <kTintMoodBar value="True" />
+    <!-- Halo de la couleur de l'emotion derriere le portrait. Decalage en pixels : X positif = droite, Y positif = bas -->
+    <kHalo value="True" />
+    <kHaloOffsetX value="0" />
+    <kHaloOffsetY value="0" />
+    <!-- Le plumbob prend la couleur de l'emotion -->
+    <kTintPlumbBob value="True" />
+    <!-- Le fond des portraits du foyer prend la couleur de l'emotion de chaque Sim -->
+    <kTintHousehold value="True" />
+    <!-- Coin de la couleur de l'emotion sur ses actions, dans le menu des interactions. Decalage en pixels : X positif = vers l'exterieur du bouton, Y positif = bas -->
+    <kActionCorners value="True" />
+    <kCornerOffsetX value="0" />
+    <kCornerOffsetY value="0" />
     <!-- Les emotions fortes se transmettent dans une piece -->
     <kContagion value="True" />
     <!-- Question posee au joueur quand une emotion difficile atteint le niveau 3 -->
@@ -73,8 +89,19 @@
     <kEvolution value="True" />
     <!-- Les Sims non diriges reagissent selon leur caractere -->
     <kNpcReactions value="True" />
-    <!-- Interactions propres a chaque emotion forte -->
+    <!-- Interactions entre Sims selon leur humeur -->
     <kMoves value="True" />
+    <!-- Un adulte en manque et sans partenaire peut s'accorder un moment d'intimite, hors champ -->
+    <kPrivateTime value="True" />
+    <!-- Liens parent-enfant : confiance, rancoeur, culpabilite, et interactions "En famille..." -->
+    <kFamilyBonds value="True" />
+    <!-- Crise d'adolescence, et chance de depart (en % par jour, avant les liens et le caractere) -->
+    <kTeenCrisis value="True" />
+    <kCrisisChance value="12" />
+    <!-- Caractere des bambins, enfants et ados : manieres, responsabilite, empathie, maitrise de soi, conflits -->
+    <kGrowth value="True" />
+    <!-- Questions posees au parent : une tous les tant de jours environ, pour tout le foyer (0 = aucune) -->
+    <kQuestionDays value="2" />
     <!-- Souvenirs gardes par un Sim non joue -->
     <kMaxTownMemories value="8" />
     <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->

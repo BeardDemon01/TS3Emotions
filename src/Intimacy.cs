@@ -183,7 +183,7 @@ namespace EmotionsTS3
             {
                 state.LastAffair = now;
                 bool careless = sim.TraitManager.HasElement(TraitNames.CommitmentIssues) || sim.TraitManager.HasElement(TraitNames.MeanSpirited);
-                if (!careless) Feelings.Add(state, Emotion.Embarrassed, 3f, 24f, EmotionText.Get("GuiltLabel", sim.SimDescription.Partner.FirstName));
+                if (!careless) Feelings.Add(state, Emotion.Guilty, 3f, 24f, EmotionText.Get("GuiltLabel", sim.SimDescription.Partner.FirstName));
             }
             Wishes.Done(sim, state, WishKind.Intimate);
         }
@@ -274,7 +274,6 @@ namespace EmotionsTS3
             string text = "";
             if (Main.kAttraction)
             {
-                text += "\n" + EmotionText.Get("Tastes", Tastes.LikesText(sim.SimDescription), Tastes.OffText(sim.SimDescription));
                 if (Orientation.Chosen(state)) text += "\n" + EmotionText.Get("OrientationNow", Orientation.Describe(state));
                 Sim best = null;
                 float strongest = 0f;

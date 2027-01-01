@@ -287,7 +287,13 @@ namespace EmotionsTS3
                     case BodyTypes.EyeShadow:
                     case BodyTypes.EyeLiner:
                     case BodyTypes.Blush: look.Makeup = true; break;
-                    case BodyTypes.EyeColor: if (look.Eyes < 0) look.Eyes = EyesOf(outfit.GetPartPreset(part.Key)); break;
+                    case BodyTypes.EyeColor:
+                        if (look.Eyes >= 0) break;
+                        // Une couleur d'origine n'est pas toujours ecrite dans la tenue : prendre alors celle de la piece.
+                        string preset = outfit.GetPartPreset(part.Key);
+                        if (string.IsNullOrEmpty(preset)) preset = CASUtils.PartDataGetDefaultPreset(part.Key);
+                        look.Eyes = EyesOf(preset);
+                        break;
                 }
             }
         }
@@ -310,10 +316,12 @@ namespace EmotionsTS3
             return n == 0 ? -1 : TasteRules.EyesOf(r / n, g / n, b / n);
         }
 
+        // Ce qui se lit sur ce Sim, et seulement cela : vide si rien n'est lisible.
         public static string LookText(Sim sim)
         {
             Look l = LookOf(sim);
-            return (l.Hair < 0 ? "?" : Name(l.Hair)) + ", " + (l.Eyes < 0 ? "?" : Name(l.Eyes));
+            string hair = l.Hair < 0 ? "" : Name(l.Hair), eyes = l.Eyes < 0 ? "" : Name(l.Eyes);
+            return hair.Length > 0 && eyes.Length > 0 ? hair + ", " + eyes : hair + eyes;
         }
     }
 }

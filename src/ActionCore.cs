@@ -18,12 +18,25 @@ namespace EmotionsTS3
         public float Doubt;                     // jalousie
     }
 
+    // Action en solo reservee aux ados. Textes : Teen + numero, TeenDone + numero.
+    public class TeenRule
+    {
+        public int Id;
+        public float Calm, Pressure;
+        public Emotion Gives;
+        public Emotion[] Moods;
+
+        public TeenRule(int id, float calm, float pressure, Emotion gives, params Emotion[] moods) { Id = id; Calm = calm; Pressure = pressure; Gives = gives; Moods = moods; }
+        public bool Suits(Emotion e) { return Array.IndexOf(Moods, e) >= 0; }
+    }
+
     // Une activite ordinaire du jeu qui agit sur l'emotion. Texte : Act + nom.
     public enum ActionKind
     {
         Sport, Meditation, Swim, Dance, SlowDance, Wash, Read, Paint, Music, Garden, Fish, Win, Lose, Burn, Repair,
         VideoGame, Tv, Stars, Clean, Learn, Speech, Toy, Mourn,
-        Hug, CheerUp, Praise, Joke // gestes recus d'un autre Sim
+        Hug, CheerUp, Praise, Joke, // gestes recus d'un autre Sim
+        Explore
     }
 
     // Une activite apaise d'abord ce qu'elle sait apaiser ; sinon, elle donne son emotion.
@@ -49,6 +62,13 @@ namespace EmotionsTS3
         public const float SoloCooldown = 12f;  // plus long que l'effet : une emotion ne s'entretient pas toute seule
         public const float Cooldown = 6f;
         public const float Hours = 3f;
+
+        public static readonly TeenRule[] Teens = new TeenRule[]
+        {
+            new TeenRule(1, 1f, 0f, Emotion.Happy, Emotion.Flirty, Emotion.Happy, Emotion.Bored),                                    // revasser a son beguin
+            new TeenRule(2, 0.6f, -25f, Emotion.Inspired, Emotion.Sad, Emotion.Embarrassed, Emotion.Tense, Emotion.Angry, Emotion.Scared, Emotion.Guilty, Emotion.Lonely), // ecrire dans son journal
+            new TeenRule(3, 0.5f, -15f, Emotion.Fine, Emotion.Angry, Emotion.Tense, Emotion.Sad, Emotion.Bored, Emotion.Lonely)                      // ecouter de la musique
+        };
 
         private static SoloRule Boost(Emotion e, float hours)
         {
@@ -96,6 +116,12 @@ namespace EmotionsTS3
                 case Emotion.Desire: return Relief(e, 0.4f, 10f);
                 case Emotion.Jealous: r = Relief(e, 0.5f, 15f); r.Doubt = -20f; return r;
                 case Emotion.Craving: return Relief(e, 0.5f, 5f);
+                case Emotion.Proud: return Boost(e, 5f);
+                case Emotion.Nostalgic: return Boost(e, 4f);
+                case Emotion.Curious: return Then(Relief(e, 1f, 0f), Emotion.Inspired, 2f, 4f);
+                case Emotion.Relieved: r = Boost(e, 3f); r.Pressure = -20f; return r;
+                case Emotion.Guilty: return Relief(e, 0.5f, -10f);
+                case Emotion.Lonely: return Relief(e, 0.5f, 0f);
             }
             return null;
         }
@@ -103,15 +129,15 @@ namespace EmotionsTS3
         private static readonly ActionRule[] sRules = new ActionRule[]
         {
             new ActionRule(ActionKind.Sport, 30f, Emotion.Energized, 2f, 0.5f, Emotion.Angry, Emotion.Tense, Emotion.Jealous, Emotion.Craving),
-            new ActionRule(ActionKind.Meditation, 30f, Emotion.Focused, 2.5f, 0.4f, Emotion.Angry, Emotion.Tense, Emotion.Scared, Emotion.Sad, Emotion.Jealous, Emotion.Dazed),
+            new ActionRule(ActionKind.Meditation, 30f, Emotion.Focused, 2.5f, 0.4f, Emotion.Angry, Emotion.Tense, Emotion.Scared, Emotion.Sad, Emotion.Jealous, Emotion.Dazed, Emotion.Guilty),
             new ActionRule(ActionKind.Swim, 20f, Emotion.Energized, 1.8f, 0.6f, Emotion.Tense, Emotion.Angry, Emotion.Bored),
             new ActionRule(ActionKind.Dance, 20f, Emotion.Playful, 2f, 0.6f, Emotion.Sad, Emotion.Bored, Emotion.Tense),
-            new ActionRule(ActionKind.SlowDance, 0f, Emotion.Happy, 2f, 0.7f, Emotion.Sad, Emotion.Tense),
+            new ActionRule(ActionKind.SlowDance, 0f, Emotion.Happy, 2f, 0.7f, Emotion.Sad, Emotion.Tense, Emotion.Lonely),
             new ActionRule(ActionKind.Wash, 8f, Emotion.Fine, 0f, 0.6f, Emotion.Uncomfortable, Emotion.Dazed, Emotion.Tense, Emotion.Desire),
             new ActionRule(ActionKind.Read, 0f, Emotion.Focused, 1.8f, 0.6f, Emotion.Bored, Emotion.Tense),
             new ActionRule(ActionKind.Paint, 45f, Emotion.Inspired, 2f, 0.6f, Emotion.Sad, Emotion.Bored),
             new ActionRule(ActionKind.Music, 30f, Emotion.Inspired, 2f, 0.6f, Emotion.Sad, Emotion.Angry, Emotion.Bored, Emotion.Craving),
-            new ActionRule(ActionKind.Garden, 0f, Emotion.Happy, 1.2f, 0.7f, Emotion.Tense, Emotion.Angry, Emotion.Sad),
+            new ActionRule(ActionKind.Garden, 0f, Emotion.Happy, 1.2f, 0.7f, Emotion.Tense, Emotion.Angry, Emotion.Sad, Emotion.Guilty),
             new ActionRule(ActionKind.Fish, 45f, Emotion.Focused, 1.5f, 0.6f, Emotion.Tense, Emotion.Angry, Emotion.Scared),
             new ActionRule(ActionKind.Win, 0f, Emotion.Confident, 2.2f, 0.6f, Emotion.Embarrassed, Emotion.Bored),
             new ActionRule(ActionKind.Lose, 0f, Emotion.Tense, 1.5f, 1f),
@@ -120,15 +146,16 @@ namespace EmotionsTS3
             new ActionRule(ActionKind.VideoGame, 45f, Emotion.Playful, 1.8f, 0.5f, Emotion.Bored, Emotion.Sad),
             new ActionRule(ActionKind.Tv, 60f, Emotion.Fine, 0f, 0.6f, Emotion.Bored, Emotion.Tense),
             new ActionRule(ActionKind.Stars, 0f, Emotion.Inspired, 2f, 0.6f, Emotion.Tense, Emotion.Scared, Emotion.Bored),
-            new ActionRule(ActionKind.Clean, 0f, Emotion.Fine, 0f, 0.8f, Emotion.Angry, Emotion.Tense),
-            new ActionRule(ActionKind.Learn, 0f, Emotion.Confident, 2.5f, 0.6f, Emotion.Bored, Emotion.Embarrassed),
+            new ActionRule(ActionKind.Clean, 0f, Emotion.Fine, 0f, 0.8f, Emotion.Angry, Emotion.Tense, Emotion.Guilty),
+            new ActionRule(ActionKind.Learn, 0f, Emotion.Proud, 2.5f, 0.6f, Emotion.Bored, Emotion.Embarrassed),
             new ActionRule(ActionKind.Speech, 0f, Emotion.Confident, 2f, 0.6f, Emotion.Embarrassed, Emotion.Scared),
             new ActionRule(ActionKind.Toy, 20f, Emotion.Playful, 1.8f, 0.6f, Emotion.Bored, Emotion.Sad, Emotion.Scared),
             new ActionRule(ActionKind.Mourn, 0f, Emotion.Fine, 0f, 0.6f, Emotion.Sad),
-            new ActionRule(ActionKind.Hug, 0f, Emotion.Happy, 1.5f, 0.5f, Emotion.Sad, Emotion.Scared, Emotion.Tense, Emotion.Embarrassed),
-            new ActionRule(ActionKind.CheerUp, 0f, Emotion.Happy, 1.2f, 0.5f, Emotion.Sad, Emotion.Tense, Emotion.Bored, Emotion.Scared),
+            new ActionRule(ActionKind.Hug, 0f, Emotion.Happy, 1.5f, 0.5f, Emotion.Sad, Emotion.Scared, Emotion.Tense, Emotion.Embarrassed, Emotion.Guilty, Emotion.Lonely),
+            new ActionRule(ActionKind.CheerUp, 0f, Emotion.Happy, 1.2f, 0.5f, Emotion.Sad, Emotion.Tense, Emotion.Bored, Emotion.Scared, Emotion.Guilty, Emotion.Lonely),
             new ActionRule(ActionKind.Praise, 0f, Emotion.Confident, 1.8f, 0.6f, Emotion.Embarrassed),
-            new ActionRule(ActionKind.Joke, 0f, Emotion.Playful, 1.8f, 0.6f, Emotion.Bored, Emotion.Tense)
+            new ActionRule(ActionKind.Joke, 0f, Emotion.Playful, 1.8f, 0.6f, Emotion.Bored, Emotion.Tense, Emotion.Lonely),
+            new ActionRule(ActionKind.Explore, 0f, Emotion.Curious, 2.5f, 0.6f, Emotion.Bored)
         };
 
         public static ActionRule Of(ActionKind kind) { return sRules[(int)kind]; }

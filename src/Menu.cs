@@ -13,7 +13,7 @@ namespace EmotionsTS3
     // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
     // Souvenirs... seulement si ces deux Sims ont un souvenir dont parler (MemoryTalks.cs).
     // Attirances... seulement entre adultes qui ont quelque chose a s'en dire (TasteTalks.cs).
-    // L'etat du Sim s'ouvre d'un clic sur la plaque ; la desinstallation est dans le menu du jeu (GameMenus.cs).
+    // L'etat du Sim s'ouvre d'un clic sur la plaque ; les reglages et la desinstallation sont dans la fenetre du mod, par le menu "..." (OptionsWindow.cs).
     public static class EmotionMenu
     {
         public static void AddTo(Sim sim)
@@ -22,14 +22,26 @@ namespace EmotionsTS3
             sim.AddInteraction(MoveAction.Singleton, true);
             sim.AddInteraction(MemoryTalkAction.Singleton, true);
             sim.AddInteraction(TasteTalkAction.Singleton, true);
+            sim.AddInteraction(FamilyAction.Singleton, true);
+            sim.AddInteraction(CrisisAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
+            sim.AddInteraction(AloneAction.Singleton, true);
+            sim.AddInteraction(TeenAction.Singleton, true);
+            sim.AddInteraction(PrivateTimeAction.Singleton, true);
         }
 
         // Le nom du menu : celui de l'emotion du Sim.
         public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
 
+        // L'emotion du moment, pour la couleur de ses actions.
+        public static Emotion FeelingOf(Sim sim)
+        {
+            SimState s = sim == null || sim.SimDescription == null ? null : Store.Find(sim.SimDescription.SimDescriptionId);
+            return s == null || s.Level == 0 ? Emotion.Fine : (Emotion)s.Emotion;
+        }
+
         // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
-        // Pour un adulte, deux lignes : son etat, ou ses attirances. Les autres n'ont que leur etat.
+        // Pour un adulte, deux lignes : son etat, ou ses attirances et son orientation (a voir seulement). Les autres n'ont que leur etat.
         public static void OpenPlate()
         {
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
@@ -63,6 +75,8 @@ namespace EmotionsTS3
             if (s.Pressure >= 1f) text += "\n" + EmotionText.Get("Pressure", ((int)s.Pressure).ToString());
             if (s.Wish != 0) text += "\n" + EmotionText.Get("WishNow", Wishes.Name(s.Wish));
             text += Intimacy.Journal(sim, s);
+            text += Family.Journal(sim, s);
+            text += Growth.Journal(sim, s);
             if (HomeMood.Applies(sim.LotCurrent)) text += "\n" + EmotionText.Get("HomeNow", HomeMood.Name(EmotionResolver.HomeLevel(Store.LotMood(sim.LotCurrent.LotId))));
             // Les souvenirs sont dans le livre du jeu ; ici seulement si ce livre est coupe.
             return text + "\n" + (MemoryBook.Active ? "" : "\n" + EmotionText.Get("Memories") + "\n" + Memories.Journal(s)
@@ -80,7 +94,7 @@ namespace EmotionsTS3
         }
 
         // Dans l'ordre du menu, du plus lent au plus rapide.
-        private static readonly Pace[] sPaces = new Pace[] { Pace.Slow, Pace.Normal, Pace.Fast, Pace.Immediate };
+        public static readonly Pace[] Paces = new Pace[] { Pace.Slow, Pace.Normal, Pace.Fast, Pace.Immediate };
 
         public static string PaceName(Pace pace) { return EmotionText.Get("Pace" + pace); }
 
@@ -91,12 +105,12 @@ namespace EmotionsTS3
             {
                 try
                 {
-                    string[] lines = new string[sPaces.Length];
-                    for (int i = 0; i < lines.Length; i++) lines[i] = PaceName(sPaces[i]);
+                    string[] lines = new string[Paces.Length];
+                    for (int i = 0; i < lines.Length; i++) lines[i] = PaceName(Paces[i]);
                     int choice = PopupMenu.Show(lines, UIManager.GetCursorPosition());
-                    if (choice < 0 || choice >= sPaces.Length || Store.sDisabled) return;
-                    Store.sPace = (int)sPaces[choice];
-                    Main.Notify(null, EmotionText.Get("PaceNow", lines[choice]) + "\n" + EmotionText.Get("PaceInfo" + sPaces[choice]));
+                    if (choice < 0 || choice >= Paces.Length || Store.sDisabled) return;
+                    Store.sPace = (int)Paces[choice];
+                    Main.Notify(null, EmotionText.Get("PaceNow", lines[choice]) + "\n" + EmotionText.Get("PaceInfo" + Paces[choice]));
                 }
                 catch (Exception ex) { Main.Error(ex); }
             }));

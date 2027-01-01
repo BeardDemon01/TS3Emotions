@@ -98,7 +98,7 @@ namespace EmotionsTS3
             }
             if (state.Pressure >= 50f) { e = Emotion.Scared; text = EmotionText.Get("DreamBad"); }
             else if (Intimacy.Adult(sim) && Main.kLibido && state.Libido >= 70f) { e = Emotion.Desire; text = EmotionText.Get("DreamHot"); }
-            else if (strongest != null) { e = (Emotion)strongest.Emotion; text = EmotionText.Get("DreamOf", EmotionText.Memory(strongest)); }
+            else if (strongest != null) { e = Echoes.Felt(sim, strongest, now); text = EmotionText.Get("DreamOf", EmotionText.Memory(strongest)); }
             else return;
             Feelings.Add(state, e, 2.5f, 5f, text);
             if (sim.IsSelectable) Main.Notify(sim, sim.FirstName + "\n" + text, EmotionStyle.Icon(e, 1));
@@ -145,7 +145,7 @@ namespace EmotionsTS3
                     if (sim.Household != null) sim.Household.ModifyFamilyFunds(bonus);
                     text = EmotionText.Get("WorkGood", sim.FirstName, bonus.ToString());
                 }
-                Feelings.Add(state, Emotion.Confident, 2.5f, 5f, EmotionText.Get("WorkGoodLabel"));
+                Feelings.Add(state, Emotion.Proud, 2.5f, 5f, EmotionText.Get("WorkGoodLabel"));
             }
             else if (rel != null && (e == Emotion.Angry || e == Emotion.Tense || e == Emotion.Jealous))
             {
@@ -182,6 +182,8 @@ namespace EmotionsTS3
             switch (Emotions.Base(e))
             {
                 case Emotion.Sad:
+                case Emotion.Nostalgic:
+                case Emotion.Lonely:
                 case Emotion.Scared: return WishKind.SeeFriend;
                 case Emotion.Inspired: return WishKind.Create;
                 case Emotion.Energized:
@@ -190,6 +192,7 @@ namespace EmotionsTS3
                 case Emotion.Bored:
                 case Emotion.Playful: return WishKind.Laugh;
                 case Emotion.Embarrassed:
+                case Emotion.Guilty:
                 case Emotion.Jealous: return WishKind.Talk;
                 case Emotion.InLove: return adult ? WishKind.Tender : WishKind.None;
                 case Emotion.Desire:

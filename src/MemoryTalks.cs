@@ -242,7 +242,7 @@ namespace EmotionsTS3
             List<MemoryEntry> alive = s.Memories.FindAll(delegate(MemoryEntry x) { return x.Current(now) >= 2f && now - x.Hour >= 12f && Memories.Fits(sim, x); });
             if (alive.Count == 0) return false;
             MemoryEntry m = RandomUtil.GetRandomObjectFromList(alive);
-            Feelings.Add(s, (Emotion)m.Emotion, 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory(m)));
+            Feelings.Add(s, Echoes.Felt(sim, m, now), 1.5f, 3f, EmotionText.Get("RecallLabel", EmotionText.Memory(m)));
             SimDescription d = m.OtherId == 0 ? null : SimDescription.Find(m.OtherId);
             Sim about = d == null ? null : d.CreatedSim;
             // La bulle du jeu, avec le visage du Sim auquel il pense : rien n'est garde.
@@ -263,7 +263,7 @@ namespace EmotionsTS3
                 InteractionInstance i = new SocialInteractionA.Definition(social, null, null, false)
                     .CreateInstance(target, actor, new InteractionPriority(alone ? InteractionPriorityLevel.Autonomous : InteractionPriorityLevel.UserDirected), alone, true);
                 if (i == null || !i.Test() || !actor.InteractionQueue.Add(i)) continue;
-                s.MoveSocial = s.TasteSocial = null; // un seul geste du mod a la fois
+                s.MoveSocial = s.TasteSocial = s.FamilySocial = null; // un seul geste du mod a la fois
                 s.TalkSocial = social;
                 s.TalkTarget = target.SimDescription.SimDescriptionId;
                 s.TalkKind = kind;

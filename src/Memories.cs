@@ -21,13 +21,13 @@ namespace EmotionsTS3
             {
                 case MemoryKind.Fight: return Emotion.Angry;
                 case MemoryKind.Graduated:
-                case MemoryKind.Promoted: return Emotion.Confident;
+                case MemoryKind.FamilyGraduate:
+                case MemoryKind.Promoted: return Emotion.Proud;
                 case MemoryKind.Fired:
                 case MemoryKind.FamilyFired: return Emotion.Sad;
                 case MemoryKind.GrewUp:
                 case MemoryKind.FamilyMarriage:
-                case MemoryKind.FamilyBirth:
-                case MemoryKind.FamilyGraduate: return Emotion.Happy;
+                case MemoryKind.FamilyBirth: return Emotion.Happy;
             }
             return sEmotions[(int)kind];
         }
@@ -78,8 +78,12 @@ namespace EmotionsTS3
             // Le meme evenement repete dans la journee renforce le souvenir au lieu d'en creer un autre.
             foreach (MemoryEntry old in state.Memories)
             {
-                // Une naissance ou un mariage touche deux parents : une seule nouvelle suffit.
-                if (old.Kind != (int)kind || old.OtherId != otherId && !IsNews((int)kind) || (kind != MemoryKind.Death && now - old.Hour > 24f)) continue;
+                // Une naissance ou un mariage touche deux parents : la meme ceremonie, racontee des deux cotes,
+                // ne compte qu'une fois. Les autres nouvelles gardent chacune sa personne : deux diplomes le
+                // meme jour font deux souvenirs.
+                bool bothSides = (kind == MemoryKind.FamilyBirth || kind == MemoryKind.FamilyMarriage)
+                    && old.OtherId != otherId && now - old.Hour <= 1f;
+                if (old.Kind != (int)kind || old.OtherId != otherId && !bothSides || (kind != MemoryKind.Death && now - old.Hour > 24f)) continue;
                 if (now - old.Hour > 1f && kind == MemoryKind.Dispute) old.Strength = Math.Min(8f, old.Strength + 1f);
                 return;
             }
@@ -103,6 +107,7 @@ namespace EmotionsTS3
             if (kind == MemoryKind.Betrayal) state.Betrayals++;
             if (m.Strength >= 6f && kind < MemoryKind.GrewUp) Timeline.Add(sim, "Memory" + (int)kind, otherName);
             Keep(sim, state, m);
+            if (kind == MemoryKind.Dispute || kind == MemoryKind.Fight) Echoes.Regret(sim, otherId);
         }
 
         // Un souvenir decrit par un autre mod.
@@ -200,7 +205,7 @@ namespace EmotionsTS3
             {
                 if (m.LotId == 0 || m.LotId != sim.LotCurrent.LotId || now - m.Hour < 24f || !Fits(sim, m)) continue;
                 string label = EmotionText.Memory(m);
-                list.Add(new Contribution(EmotionText.Get("PlaceLabel", label), (Emotion)m.Emotion, Math.Min(2f, m.Current(now) * 0.25f), false));
+                list.Add(new Contribution(EmotionText.Get("PlaceLabel", label), Echoes.Felt(sim, m, now), Math.Min(2f, m.Current(now) * 0.25f), false));
             }
             foreach (Sim other in Drama.RoomMates(sim))
             {

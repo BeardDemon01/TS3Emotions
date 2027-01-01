@@ -10,7 +10,9 @@ namespace EmotionsTS3
         Fine = 0, Happy, Confident, Energized, Flirty, Focused, Inspired, Playful,
         Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable,
         // Reservees aux adultes (jeune adulte et plus) : voir Intimacy.Adult.
-        Desire = 16, InLove, Jealous, Craving, Fulfilled
+        Desire = 16, InLove, Jealous, Craving, Fulfilled,
+        // De nouveau pour tous.
+        Proud = 21, Nostalgic, Curious, Relieved, Guilty, Lonely
     }
 
     // Une emotion fournie par un autre mod. Elle se comporte comme une des emotions ci-dessus.
@@ -104,7 +106,7 @@ namespace EmotionsTS3
             return sSlots.TryGetValue((int)e, out slot) ? sCustom[slot - EmotionResolver.Count] : null;
         }
 
-        // L'emotion du mod qui sert de modele. Toujours une des 21, meme si l'autre mod a ete retire.
+        // L'emotion du mod qui sert de modele. Toujours une du mod, meme si l'autre mod a ete retire.
         public static Emotion Base(Emotion e)
         {
             int i = (int)e;
@@ -115,9 +117,9 @@ namespace EmotionsTS3
         // e si elle existe dans cette partie, sinon son modele.
         public static Emotion Known(Emotion e) { return sSlots.ContainsKey((int)e) ? e : Base(e); }
 
-        public static bool IsAdult(Emotion e) { return (int)Base(e) >= EmotionResolver.FirstAdult; }
+        public static bool IsAdult(Emotion e) { int i = (int)Base(e); return i >= EmotionResolver.FirstAdult && i <= EmotionResolver.LastAdult; }
 
-        // Rang dans les tableaux de calcul : 0 a 20 pour le mod, puis les emotions ajoutees.
+        // Rang dans les tableaux de calcul : 0 a Count - 1 pour le mod, puis les emotions ajoutees.
         public static int Slots { get { return EmotionResolver.Count + sCustom.Count; } }
 
         public static int SlotOf(Emotion e)
@@ -149,7 +151,7 @@ namespace EmotionsTS3
     public class ResolverSettings
     {
         public float Stacking = 0.6f;        // chaque moodlet de plus sur la meme emotion compte moins
-        public float ComfortCap = 2f;        // le confort seul ne depasse jamais le niveau 1
+        public float ComfortCap = 0.9f;      // sous Level1 : le confort seul laisse le Sim serein, il renforce seulement une vraie joie
         public float SwitchMargin = 1.25f;   // une nouvelle emotion doit etre 25 % plus forte
         public float HalfLifeHours = 1.5f;   // une emotion s'attenue au lieu de disparaitre d'un coup
         public float SpecificOverHappy = 0.6f;
@@ -171,6 +173,14 @@ namespace EmotionsTS3
             HalfLifeHours *= life;
             SwitchMargin = 1f + (SwitchMargin - 1f) * margin;
         }
+
+        // Propre a chaque Sim, en plus du rythme : 1 = duree ordinaire, 0.5 = emotions deux fois plus courtes et plus vite remplacees.
+        public void Personal(float factor)
+        {
+            factor = Math.Max(0.4f, Math.Min(2.5f, factor));
+            HalfLifeHours *= factor;
+            SwitchMargin = 1f + (SwitchMargin - 1f) * factor;
+        }
     }
 
     public class EmotionResult
@@ -185,8 +195,8 @@ namespace EmotionsTS3
 
     public static class EmotionResolver
     {
-        public const int Count = 21;
-        public const int FirstAdult = 16;
+        public const int Count = 27;            // 32 au plus : 5 bits dans le numero des emotions ajoutees
+        public const int FirstAdult = 16, LastAdult = 20;
 
         public static int LevelOf(float score, ResolverSettings s)
         {
@@ -222,6 +232,18 @@ namespace EmotionsTS3
             }
             for (int i = 0; i < count; i++) scores[i] += Math.Min(comfort[i], s.ComfortCap);
             return scores;
+        }
+
+        // Apaise une emotion. Tant que sa cause est la (input), elle ne perd qu'un niveau : un deuil ne s'efface pas d'un geste.
+        public static void Calm(List<Contribution> input, Emotion e, float factor, ResolverSettings s)
+        {
+            float raw = Scores(input, s, new string[Emotions.Slots])[Emotions.SlotOf(e)];
+            if (raw <= 0f) return;
+            int level = LevelOf(raw, s);
+            float floor = level == 3 ? s.Level2 : level == 2 ? s.Level1 : 0f;
+            // Un rien au-dessus du seuil : les arrondis ne doivent pas couter un niveau de plus.
+            float kept = Math.Min(1f, Math.Max(factor, floor * 1.001f / raw));
+            foreach (Contribution c in input) if (c.Emotion == e) c.Weight *= kept;
         }
 
         public static EmotionResult Resolve(List<Contribution> input, Emotion previous,
@@ -288,7 +310,9 @@ namespace EmotionsTS3
                 case Emotion.Angry:
                 case Emotion.Jealous: return Emotion.Tense;
                 case Emotion.InLove:
+                case Emotion.Proud:
                 case Emotion.Fulfilled: return Emotion.Happy;
+                case Emotion.Curious:
                 case Emotion.Happy:
                 case Emotion.Playful:
                 case Emotion.Energized:
@@ -348,7 +372,13 @@ namespace EmotionsTS3
             new Emotion[] { Emotion.Happy, Emotion.Flirty, Emotion.Inspired },
             new Emotion[] { Emotion.Angry, Emotion.Tense, Emotion.Sad },
             new Emotion[] { Emotion.Bored, Emotion.Tense, Emotion.Sad },
-            new Emotion[] { Emotion.Happy, Emotion.Confident, Emotion.Playful }
+            new Emotion[] { Emotion.Happy, Emotion.Confident, Emotion.Playful },
+            new Emotion[] { Emotion.Confident, Emotion.Happy, Emotion.Playful },
+            new Emotion[] { Emotion.Sad, Emotion.Bored, Emotion.Inspired },
+            new Emotion[] { Emotion.Focused, Emotion.Inspired, Emotion.Playful },
+            new Emotion[] { Emotion.Happy, Emotion.Fine, Emotion.Playful },
+            new Emotion[] { Emotion.Embarrassed, Emotion.Tense, Emotion.Sad },
+            new Emotion[] { Emotion.Sad, Emotion.Bored, Emotion.Fine }
         };
 
         // Meme Sim, meme emotion, meme demi-journee : meme impression. Recliquer ne sert a rien.
@@ -431,6 +461,65 @@ namespace EmotionsTS3
 
         public static float JealousWeight(float doubt) { return doubt < 40f ? 0f : 1f + (doubt - 40f) / 11f; }
 
+        // ----- Consequences des emotions negatives, a partir du niveau 2 -----
+
+        // Celles qui gachent les bons moments. L'ennui se contente de freiner l'apprentissage.
+        public static bool IsHeavy(Emotion e)
+        {
+            switch (Emotions.Base(e))
+            {
+                case Emotion.Angry:
+                case Emotion.Sad:
+                case Emotion.Scared:
+                case Emotion.Tense:
+                case Emotion.Embarrassed:
+                case Emotion.Uncomfortable:
+                case Emotion.Guilty:
+                case Emotion.Lonely:
+                case Emotion.Jealous: return true;
+            }
+            return false;
+        }
+
+        public static bool IsPleasant(Emotion e)
+        {
+            e = Emotions.Base(e);
+            return e >= Emotion.Happy && e <= Emotion.Playful || e == Emotion.InLove || e == Emotion.Fulfilled
+                || e == Emotion.Proud || e == Emotion.Curious || e == Emotion.Relieved;
+        }
+
+        // Heures perdues par un bon sentiment pour chaque heure vecue dans une emotion negative.
+        public static float Wear(Emotion e, int level) { return level < 2 || !IsHeavy(e) ? 0f : level == 2 ? 0.5f : 1f; }
+
+        // Points de besoin perdus en plus, par heure (un besoin va de -100 a 100).
+        public static float NeedLoss(int level) { return level < 2 ? 0f : level == 2 ? 2f : 4f; }
+
+        // ----- Ce qui reste apres coup -----
+
+        // Le soulagement quand la cause d'une emotion penible disparait. peak : niveau le plus haut atteint. Un chagrin, lui, ne soulage pas.
+        public static float ReliefWeight(Emotion e, int peak)
+        {
+            switch (Emotions.Base(e))
+            {
+                case Emotion.Scared:
+                case Emotion.Tense:
+                case Emotion.Guilty: return peak >= 3 ? 3.5f : peak == 2 ? 2.5f : 0f;
+                case Emotion.Uncomfortable: return peak >= 3 ? 2.5f : 0f;
+            }
+            return 0f;
+        }
+
+        // Avec le temps, un bon souvenir se teinte de nostalgie. Un mauvais, ou une histoire d'amour, garde son emotion.
+        public static Emotion Aged(Emotion e, bool painful, float days, bool elder)
+        {
+            if (painful || days < (elder ? 5f : 10f)) return e;
+            return e == Emotion.Happy || e == Emotion.Confident || e == Emotion.Proud || e == Emotion.Playful || e == Emotion.Inspired ? Emotion.Nostalgic : e;
+        }
+
+        // ----- Duree selon l'age -----
+
+        public static float AgeLinger(bool child, bool teen, bool elder) { return child ? 0.6f : teen ? 0.7f : elder ? 1.4f : 1f; }
+
         // ----- Travail -----
 
         // Points de performance gagnes ou perdus par niveau d'emotion.
@@ -443,10 +532,16 @@ namespace EmotionsTS3
                 case Emotion.Inspired: return 3f;
                 case Emotion.Energized:
                 case Emotion.Happy:
+                case Emotion.Proud:
+                case Emotion.Curious:
                 case Emotion.Fulfilled: return 2f;
                 case Emotion.Playful:
+                case Emotion.Relieved:
                 case Emotion.InLove: return 1f;
+                case Emotion.Nostalgic:
+                case Emotion.Lonely:
                 case Emotion.Embarrassed: return -1f;
+                case Emotion.Guilty:
                 case Emotion.Sad:
                 case Emotion.Tense:
                 case Emotion.Scared:
@@ -469,6 +564,8 @@ namespace EmotionsTS3
             switch (Emotions.Base(e))
             {
                 case Emotion.Inspired: return 0.25f;
+                case Emotion.Nostalgic:
+                case Emotion.Lonely:
                 case Emotion.Sad:
                 case Emotion.Desire:
                 case Emotion.InLove:
@@ -486,7 +583,11 @@ namespace EmotionsTS3
             switch (Emotions.Base(e))
             {
                 case Emotion.Jealous: return Emotion.Tense;
+                case Emotion.Guilty:
+                case Emotion.Lonely:
                 case Emotion.Craving: return Emotion.Sad;
+                case Emotion.Proud: return Emotion.Confident;
+                case Emotion.Relieved:
                 case Emotion.Fulfilled: return Emotion.Happy;
             }
             return e;

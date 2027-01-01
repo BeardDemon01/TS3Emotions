@@ -1,0 +1,66 @@
+EmotionsTS3 0.17.2 — corrections de l'audit
+==========================================
+
+C'est le dépôt complet (version 0.17.2), avec les corrections de l'audit
+appliquées et le package déjà construit.
+
+POUR JOUER
+----------
+Le mod prêt à installer est ici :
+    build/EmotionsTS3.package
+Copie-le dans :
+    Documents/Electronic Arts/Les Sims 3/Mods/Packages
+(en remplaçant l'ancien EmotionsTS3.package si tu l'avais déjà).
+
+Les sauvegardes faites avec la 0.17.1 s'ouvrent normalement : rien n'a
+changé dans ce que le mod y écrit, à part un petit drapeau oui/non par Sim.
+
+LES 6 CORRECTIONS
+-----------------
+1. Comptoir bloqué pour toujours : une sauvegarde pendant la préparation du
+   sandwich laissait la planche à découper dans le monde, sans interaction,
+   et le plan de travail ne servait plus à cuisiner. Les planches oubliées
+   sont maintenant retirées au chargement de la partie.
+2. Une rumeur trop faible pour être retenue (le Sim en a déjà 8 de plus
+   fortes) infligeait quand même ses dégâts, indéfiniment à chaque racontar.
+   Elle est désormais simplement pas apprise.
+3. Deux Sims qui ont leur diplôme le même jour : le foyer n'en retenait
+   qu'un. Chaque nouvelle garde maintenant sa personne ; seule la même
+   cérémonie racontée des deux côtés (une naissance, un mariage) compte
+   une fois.
+4. Morts émotionnelles : le tirage était rejoué à chaque mise à jour, si
+   bien que six heures au maximum d'une émotion tuaient presque à coup sûr.
+   Le dé ne se lance plus qu'une fois par épisode. (Réglage toujours coupé
+   par défaut.)
+5. Le bonus de compétence d'une émotion ajoutée par un autre mod qui
+   compterait la même compétence en haut et en bas dérivait un peu plus à
+   chaque passage ; il est maintenant tenu exactement, et une liste de
+   malus absente ne casse plus le calcul.
+6. Une panne pendant l'entretien quotidien d'un Sim (un arbre généalogique
+   laissé vide par un autre mod, par exemple) annulait celui de tous les
+   Sims qui suivaient. Chaque Sim est maintenant isolé.
+
+SI TU AS DÉJÀ TA PROPRE COPIE DU DÉPÔT
+--------------------------------------
+Douze fichiers ont changé depuis la 0.17.1 ; copie-les par-dessus les tiens
+(même chemins) :
+    notes/0.17.2.md          (nouveau)
+    src/AssemblyInfo.cs
+    src/EmotionEngine.cs
+    src/Kitchen.cs
+    src/Log.cs
+    src/Main.cs
+    src/Memories.cs
+    src/MemoryBook.cs        (commentaire seulement)
+    src/Moves.cs
+    src/SimState.cs
+    src/Society.cs
+    tests/banc/Bench.cs      (4 nouveaux contrôles)
+
+POUR RECONSTRUIRE SOI-MÊME (facultatif)
+---------------------------------------
+Linux : ./build.sh          (mcs, les DLL du jeu sont téléchargées seules)
+Puis : python3 tools/check_package.py build/EmotionsTS3.package
+Tout est aussi vérifié automatiquement par le dépôt (workflows GitHub) :
+    python3 tools/check_sources.py
+    tests/banc/lancer.sh regles     (banc d'essai, 412 contrôles)

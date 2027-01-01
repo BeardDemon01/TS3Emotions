@@ -75,6 +75,19 @@ namespace EmotionsTS3
         public Feeling() { }
     }
 
+    // Le lien entre un parent et son enfant, vu par l'un des deux. Jauges de 0 a 100.
+    [Persistable]
+    public class FamilyBond
+    {
+        public ulong OtherId;
+        public string OtherName;
+        public bool AsChild;            // vu par l'enfant
+        public float Trust = 50f, Resent, Guilt, Worry;
+        public float Tender, Strict, Listen; // facon d'elever de ce parent, notee par l'enfant
+        public float LastCare;          // dernier bon moment ensemble
+        public FamilyBond() { }
+    }
+
     // Une ligne de la frise de vie.
     [Persistable]
     public class LifeEntry
@@ -122,6 +135,7 @@ namespace EmotionsTS3
         public Dictionary<ulong, float> Skills = new Dictionary<ulong, float>();
 
         public bool Asleep;             // emotion suspendue
+        public int Peak;                // niveau le plus haut de l'emotion en cours, tant que sa cause est la (Echoes.Relief)
         public int MissingDays;         // jours de suite ou le jeu ne trouve plus ce Sim
         public List<RumorEntry> Rumors = new List<RumorEntry>();
 
@@ -135,6 +149,7 @@ namespace EmotionsTS3
         public int Walk;                // demarche demandee au jeu
         public float ExtremeSince;      // debut d'une emotion poussee a bout
         public bool ExtremeWarned;
+        public bool ExtremeRolled;      // la mort a deja ete tiree une fois pour cet episode
         public float Libido;            // 0 a 100, adultes seulement
         public float LastNight;
         public ulong LastNightWith;
@@ -146,12 +161,14 @@ namespace EmotionsTS3
         public ulong MoveTarget;        // interaction d'emotion en attente
         public string MoveSocial;
         public int MoveEmotion;
+        public int MoveRule;            // MoveRule.Id, 0 = interaction d'origine de MoveEmotion
         public float MoveUntil;
         public List<MemoryEntry> Moments = new List<MemoryEntry>(); // moments du livre dont on peut parler
         public string TalkSocial;       // conversation sur un souvenir en attente
         public ulong TalkTarget;
         public int TalkKind, TalkMode;
         public float TalkHour, TalkUntil;
+        public bool OutOfSight;         // moment d'intimite en cours : le Sim est invisible
         public float LastRecall;        // dernier souvenir revenu de lui-meme
         public List<ulong> Triggers = new List<ulong>(); // moodlets presents qui ont deja laisse leur souvenir
         // Attirances. Les gouts sont ecrits avec 1 de plus : 0 = rien.
@@ -171,6 +188,20 @@ namespace EmotionsTS3
         public int Betrayals, Bursts, Holds, WishesDone, StrongWorks, GreatNights, Sessions;
         public float LastEvolution;
 
+        // Liens parent-enfant et crise d'adolescence (Family.cs)
+        public List<FamilyBond> Bonds = new List<FamilyBond>();
+        public int Crisis;              // CrisisPhase, 0 = aucune
+        public float CrisisTension, CrisisStart, CrisisPhaseStart, CrisisRest; // Rest : pas de nouvelle crise avant cette heure
+        public List<float> Growth = new List<float>();  // GrowthValue, de -100 a 100
+        public bool Growing;            // un enfant dont le caractere se construit
+        public List<int> Asked = new List<int>();       // dernieres questions posees au parent
+        public float LastQuestion;
+        public int Raised;              // ParentStyle recu, connu a l'age adulte
+        public string FamilySocial;     // interaction en attente
+        public ulong FamilyTarget;
+        public int FamilyRule;
+        public float FamilyUntil;
+
         public SimState() { }
 
         // Change toutes les heures notees quand le Sim passe dans un monde dont l'horloge differe.
@@ -189,7 +220,13 @@ namespace EmotionsTS3
             BurstUntil += gap; DampUntil += gap; WishUntil += gap; LastWish += gap;
             LastDoubtTalk += gap; LastRecall += gap; LastNight += gap;
             MoveUntil += gap; TalkHour += gap; TalkUntil += gap; TasteUntil += gap;
+            FamilyUntil += gap;
             // Ici, 0 ou moins veut dire "jamais".
+            foreach (FamilyBond b in Bonds) b.LastCare = Moved(b.LastCare, gap);
+            LastQuestion = Moved(LastQuestion, gap);
+            CrisisStart = Moved(CrisisStart, gap);
+            CrisisPhaseStart = Moved(CrisisPhaseStart, gap);
+            CrisisRest = Moved(CrisisRest, gap);
             LastUpdate = Moved(LastUpdate, gap);
             SleepStart = Moved(SleepStart, gap);
             ExtremeSince = Moved(ExtremeSince, gap);
@@ -212,6 +249,10 @@ namespace EmotionsTS3
             if (Moments == null) Moments = new List<MemoryEntry>();
             if (KnownTastes == null) KnownTastes = new List<ulong>();
             if (KnownOrientation == null) KnownOrientation = new List<ulong>();
+            if (Bonds == null) Bonds = new List<FamilyBond>();
+            if (Growth == null) Growth = new List<float>();
+            while (Growth.Count < GrowthRules.Count) Growth.Add(0f);
+            if (Asked == null) Asked = new List<int>();
             if (Life == null) Life = new List<LifeEntry>();
             if (Cause == null) Cause = "";
             return this;
@@ -233,6 +274,10 @@ namespace EmotionsTS3
         // Choix du joueur : rythme des changements d'emotion (Pace).
         [PersistableStatic]
         public static int sPace;
+
+        // Choix du joueur : les emotions negatives ne coutent rien (Hardship).
+        [PersistableStatic]
+        public static bool sNoHardship;
 
         [PersistableStatic]
         private static Dictionary<ulong, float> sLotMoods;
@@ -303,6 +348,6 @@ namespace EmotionsTS3
             return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
         }
 
-        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sPace = 0; }
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0; }
     }
 }

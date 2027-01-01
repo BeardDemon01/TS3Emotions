@@ -30,6 +30,6 @@ def plate(e, level):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for e in range(21):
+    for e in range(len(C)):
         for l in (1, 2, 3) if e else (1,): plate(e, l).save(os.path.join(OUT, 'emotionsts3_plate_%d_%d.png' % (e, l)))
     Image.new('RGBA', (16, 16), (0, 0, 0, 0)).save(os.path.join(OUT, 'emotionsts3_empty.png'))

@@ -107,7 +107,7 @@ namespace EmotionsTS3
                 }
                 LifeEventManager.LifeEvent twin = FindTwin(book, (MemoryKind)m.Kind, page);
                 if (twin != null) AddFeeling(twin, owner, feeling);
-                else m.Booked = Insert(sim, book, page);
+                else m.Booked = Insert(sim, book, page); // refuse : le livre se vide tout seul, on reessaie au prochain tour
             }
         }
 

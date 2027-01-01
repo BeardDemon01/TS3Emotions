@@ -9,15 +9,15 @@
 **C'est un prototype :** toutes les fonctions n'ont pas encore été essayées en jeu. Utilise une nouvelle partie ou une copie de ta sauvegarde.
 
 ## Ce que le mod ajoute
-- **[20 émotions](#émotions)** à trois niveaux, qui changent l'apprentissage et le comportement des Sims, et se transmettent dans une pièce.
+- **[26 émotions](#émotions)** à trois niveaux, qui changent l'apprentissage et le comportement des Sims, et se transmettent dans une pièce.
 - **[Des souvenirs](#souvenirs)** dans le livre du jeu, qui reviennent d'eux-mêmes comme dans Les Sims 2, et dont les Sims peuvent parler.
-- **[Turn on, turn off et orientation](#turn-on-turn-off-et-orientation)** pour les adultes, à choisir par icônes dans le CAS ou en jeu.
+- **[Attirances, répulsions et orientation](#attirances-répulsions-et-orientation)** pour les adultes, à choisir par icônes dans le CAS.
 - **[Désir et jalousie](#désir-et-jalousie)** entre adultes.
 - **[Rumeurs, ambiance du foyer et émotions cachées](#société)**.
 - **[Rêves, envies, œuvres, travail, thérapie et traits qui changent](#vie-intérieure)**.
 - **[Des actions pour chaque émotion](#actions-et-émotions)**, et des activités du quotidien qui agissent sur elles.
 - **[Des menus](#menus)**, et une [plaque de l'émotion](#interface) sous le portrait.
-- **[Avec BetterCAS](#turn-on-turn-off-et-orientation)** : la feuille du Sim et les boutons d'attirance du CAS de ce mod suivent l'orientation de celui-ci, tout seul.
+- **[Avec BetterCAS](#attirances-répulsions-et-orientation)** : la feuille du Sim et les boutons d'attirance du CAS de ce mod suivent l'orientation de celui-ci, tout seul.
 - **[Les émotions, souvenirs et moodlets d'autres mods](#pour-les-moddeurs)**, sans code.
 
 En français, en anglais et en espagnol ; les autres langues affichent l'anglais.
@@ -27,6 +27,7 @@ En français, en anglais et en espagnol ; les autres langues affichent l'anglais
 | Pour | Français | English |
 |---|---|---|
 | Jouer : actions et activités liées aux émotions | [ACTIONS.md](docs/ACTIONS.md) | [ACTIONS.en.md](docs/ACTIONS.en.md) |
+| Animations des Sims 4 pour tes Sims (outil facultatif) | [ANIMATIONS.md](docs/ANIMATIONS.md) | [ANIMATIONS.en.md](docs/ANIMATIONS.en.md) |
 | Classer les moodlets de ton mod, ajouter une émotion ou un souvenir, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
 | Écrire un mod de script, modifier, compiler ou publier EmotionsTS3 | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) |
 | Nouveautés de chaque version | | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) |
@@ -34,7 +35,7 @@ En français, en anglais et en espagnol ; les autres langues affichent l'anglais
 ## Installer
 Télécharge `EmotionsTS3.package` depuis les [releases](https://github.com/BeardDemon01/TS3Emotions/releases) et copie-le dans `Documents/Electronic Arts/Les Sims 3/Mods/Packages`. Pour une mise à jour, remplace l'ancien fichier.
 
-Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite avec la 0.12.0 ou plus récente. Revenir à la 0.12.1 avec une sauvegarde faite avec la 0.13 n'a pas été testé : garde une copie. Ne reviens pas à la 0.14.5 ou plus ancienne avec une sauvegarde qui contient un souvenir ajouté par un autre mod, ni à la 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
+Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite avec la 0.12.0 ou plus récente. Revenir à la 0.12.1 avec une sauvegarde faite avec la 0.13 n'a pas été testé : garde une copie. Ne reviens pas à la 0.14.5 ou plus ancienne avec une sauvegarde qui contient un souvenir ajouté par un autre mod, ni à la 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod. Les émotions Fier, Nostalgique, Curieux, Soulagé, Coupable et Seul sont inconnues des versions 0.16.1 et plus anciennes : ne rouvre pas avec elles une sauvegarde qui en contient.
 
 ## Vérifier
 1. Clique sur la plaque de l'émotion, sous le portrait : une fenêtre s'ouvre avec son état. Pour un adulte, choisis d'abord « État de... ».
@@ -45,12 +46,16 @@ Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite a
 En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/Electronic Arts/Les Sims 3`. Seules les vraies erreurs sont notées, en anglais, une fois chacune par session (cinq fichiers au plus). Seule exception : `kMapReport`, éteint par défaut, y écrit aussi son rapport. Un plantage du jeu lui-même produit un fichier `xcpt*.txt` au même endroit.
 
 ## Désinstaller
-Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « EmotionsTS3 : préparer la désinstallation », sauvegarde, quitte, puis retire le package.
+Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « EmotionsTS3... » > « Préparer la désinstallation d'EmotionsTS3 », valide, confirme, sauvegarde, quitte, puis retire le package.
 
 ## Émotions
-- Quinze émotions pour tous : Joyeux, Confiant, Énergique, Séducteur, Concentré, Inspiré, Enjoué, En colère, Ennuyé, Étourdi, Gêné, Triste, Effrayé, Tendu, Mal à l'aise. Cinq de plus pour les adultes : Troublé, Amoureux, Jaloux, En manque, Comblé.
+- Vingt et une émotions pour tous : Joyeux, Confiant, Énergique, Séducteur, Concentré, Inspiré, Enjoué, En colère, Ennuyé, Étourdi, Gêné, Triste, Effrayé, Tendu, Mal à l'aise, Fier, Nostalgique, Curieux, Soulagé, Coupable, Seul. Cinq de plus pour les adultes : Troublé, Amoureux, Jaloux, En manque, Comblé.
 - Trois niveaux chacune, comme En colère, Très en colère et Furieux. L'émotion vient des moodlets du Sim, de ses souvenirs et de ce qui l'entoure, et retombe peu à peu (`kHalfLifeHours`). Une seconde émotion peut se mêler à la première.
 - Chaque émotion fait monter ou baisser certaines compétences tant qu'elle dure (`kSkillBonusPerLevel`), et donne aux Sims inoccupés des idées qui lui ressemblent (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
+- La joie se mérite (`kComfortCap`) : le confort seul, comme un beau décor, un repas ou un bon lit, laisse un Sim serein. Il renforce seulement une vraie joie.
+- Un gros chagrin dure : tant que la cause est là, se calmer ne fait perdre qu'un niveau.
+- Chaque Sim réagit à sa façon : les traits changent la force d'une émotion et le temps qu'elle s'attarde. Une tête brûlée reste fâchée plus longtemps, un insouciant se détend plus vite. L'humeur des enfants et des ados change plus vite que celle des aînés.
+- Les émotions négatives coûtent (`kHardship`, et un réglage en jeu) : dès le niveau 2, la colère donne faim, la tristesse fatigue et les bons moments durent moins longtemps. L'ennui freine l'apprentissage dès le niveau 1. Ces effets s'arrêtent quand le besoin passe un peu sous la moitié.
 - Transmission des émotions fortes dans une pièce (`kContagion`).
 - Choix à chaud au niveau 3 pour la colère, la tristesse, la tension et la gêne (`kChoices`, `kChoiceCooldownHours`).
 - Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
@@ -80,10 +85,10 @@ Chaque souvenir et ses interactions : [ACTIONS.md](docs/ACTIONS.md#interactions-
 - Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
 - Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
 
-## Turn on, turn off et orientation
+## Attirances, répulsions et orientation
 Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 
-**Turn on, turn off** (`kAttraction`) : jusqu'à quatre choses qui plaisent et deux qui refroidissent, parmi 38 critères en cinq catégories.
+**Attirances et répulsions** (`kAttraction`) : jusqu'à quatre choses qui plaisent et deux qui refroidissent, parmi 38 critères en cinq catégories.
 
 | Catégorie | Critères |
 |---|---|
@@ -93,7 +98,7 @@ Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 | Caractère | humour, côté mauvais genre, gentillesse, ambition, timidité, audace en amour, goût de l'ordre, négligence, mauvaise humeur |
 | Talents et vie | intelligence, art, charisme, cuisine, musique, amour de la nature, célébrité, richesse, réussite professionnelle |
 
-- Tirés au sort pour chaque Sim (trois ou quatre turn on, un ou deux turn off), ou choisis par toi. Une case peut rester vide, et le dé tire à nouveau des goûts au hasard.
+- Tirés au sort pour chaque Sim (trois ou quatre attirances, une ou deux répulsions), ou choisis par toi. Une case peut rester vide, et le dé tire à nouveau des goûts au hasard.
 - Chaque goût satisfait compte un peu moins que le précédent. Un Sim ne reçoit jamais au hasard un physique qui le refroidit.
 
 **Orientation**
@@ -101,9 +106,9 @@ Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 - Elle passe avant les goûts, ton choix l'emporte toujours, et les Sims autonomes le suivent. Une avance hors de l'orientation d'un Sim ne provoque aucune réaction hostile du mod.
 
 **Où choisir**
-- Dans le CAS : quatrième onglet du panneau Personnalité, l'aimant (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`). Clique sur une case sous Turn on, Turn off ou Orientation, puis sur une icône. Les cinq catégories sont aussi des icônes, et chaque choix a son nom dessous.
+- Dans le CAS : quatrième onglet du panneau Personnalité, l'aimant (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`). Clique sur une case sous Attirances, Répulsions ou Orientation, puis sur une icône. Les cinq catégories sont aussi des icônes, et chaque choix a son nom dessous.
 - Aussi dans le CAS : le bouton « ... ».
-- En jeu : plaque de l'émotion > « Attirances et orientation » ouvre la même page.
+- En jeu : plaque de l'émotion > « Attirances et orientation » montre les choix, sans pouvoir les changer.
 
 **Conversations « Attirances... »** (`kTasteTalks`) : demander ce qui attire, avouer un faible, avouer son attirance, parler de son orientation.
 
@@ -120,7 +125,9 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Travail et école (`kWork`), envies du moment (`kWishes`, `kWishReward`), rêves (`kDreamChance`).
 - Changement de trait proposé après des événements répétés (`kEvolution`), rancunes de famille (`kGrudges`).
 - Réactions des autres Sims selon leur caractère (`kNpcReactions`).
-- Frise de vie, interactions propres à chaque émotion (`kMoves`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
+- Frise de vie, plusieurs interactions entre Sims selon leur humeur (`kMoves`), moment d'intimité hors champ pour un adulte sans partenaire (`kPrivateTime`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
+- Liens parent-enfant avec des sentiments mêlés, et crise d'adolescence (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
+- Caractère des bambins, enfants et ados en cinq valeurs, et questions posées au parent de temps en temps (`kGrowth`, `kQuestionDays`).
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions
@@ -134,13 +141,14 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 - Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie. Pour un adulte, elle propose aussi ses attirances et son orientation.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
-- Bouton « ... » du jeu : choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), préparer la désinstallation, ou réactiver le mod. Dans le CAS, il ouvre les attirances et l'orientation du Sim.
+- Bouton « ... » du jeu > « EmotionsTS3... » : une fenêtre pour choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), couper les conséquences des émotions négatives, préparer la désinstallation, ou réactiver le mod. Rien ne change avant la coche.
+- Dans le CAS, le même bouton ouvre les attirances et l'orientation du Sim.
 
 ## Interface
-Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau, notifications pour les grands moments (`kNotifications`, `kNotificationPortraits`). Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
+Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, halo derrière le portrait (`kHalo`), plumbob (`kTintPlumbBob`) et fond des portraits du foyer (`kTintHousehold`) à la couleur de l'émotion de chaque Sim, coin de la même couleur sur les actions d'émotion dans le menu des interactions (`kActionCorners`), jauge d'humeur de la même couleur, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau, notifications pour les grands moments (`kNotifications`, `kNotificationPortraits`). Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`, `kCornerOffsetX`, `kCornerOffsetY`.
 
 ## Régler
-**Rythme des émotions**, en jeu : bouton « ... » > « EmotionsTS3 : rythme des émotions ». Le choix est gardé dans la sauvegarde et vaut pour toute la ville.
+**Rythme des émotions**, en jeu : bouton « ... » > « EmotionsTS3... ». Le choix est gardé dans la sauvegarde et vaut pour toute la ville.
 
 | Rythme | Après une faim extrême soignée, retour à la joie |
 |---|---|
@@ -149,7 +157,7 @@ Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la
 | Rapide | un peu plus d'une heure de jeu |
 | Immédiat | 10 minutes de jeu au plus |
 
-Les émotions changent volontairement moins vite que dans Les Sims 4 : une émotion s'attarde après la disparition de sa cause, que le besoin soit rempli par un repas ou par une triche. Le rythme change cette durée et l'avance qu'il faut à une autre émotion pour prendre sa place. Les heures données ici supposent un Sim par ailleurs content.
+Les émotions changent volontairement moins vite que dans Les Sims 4 : une émotion s'attarde après la disparition de sa cause, que le besoin soit rempli par un repas ou par une triche. Le rythme change cette durée et l'avance qu'il faut à une autre émotion pour prendre sa place. Les heures données ici supposent un Sim qui a par ailleurs une vraie raison d'être joyeux, adulte et sans trait qui change la durée.
 
 **Tout le reste**, dans le fichier : avec S3PE, ouvre la ressource `EmotionsTS3.Main` dans `EmotionsTS3.package`. Chaque réglage `k...` cité ici s'y trouve, souvent avec une explication. Le rythme choisi en jeu se combine avec `kHalfLifeHours` et `kSwitchMargin`. Avec `kStacking` et `kSwitchMargin` à 1, on se rapproche des Sims 4.
 
@@ -163,3 +171,6 @@ Un autre mod peut classer ses propres moodlets, ajouter des émotions et des sou
 - Les choix d'attirances restent dans la sauvegarde : un Sim exporté vers une autre partie les perd.
 - Les démarches marquées demandent l'extension qui les contient.
 - Les souvenirs créés pendant un voyage devraient maintenant revenir avec le Sim, mais ce n'est pas encore essayé en jeu.
+
+## Remerciements
+- [TS3Renderer](https://github.com/XSauroxPlayer/TS3Renderer) de XSauroxPlayer (licence MIT), une réplique hors ligne du moteur d'animation des Sims 3, vérifiée contre le jeu. Il nous a aidés à lire et à contrôler les animations de Sims utilisées par le mod.

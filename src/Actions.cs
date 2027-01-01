@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.Autonomy;
+using Sims3.Gameplay.Core;
 using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.Interactions;
 using Sims3.SimIFace;
@@ -45,6 +46,9 @@ namespace EmotionsTS3
             Map(ActionKind.Speech, EventTypeId.kPracticedSpeech);
             Map(ActionKind.Toy, EventTypeId.kPlayedWithToy);
             Map(ActionKind.Mourn, EventTypeId.kMournedSim);
+            Map(ActionKind.Explore, EventTypeId.kDiscoveredStar, EventTypeId.kSimEnteredTomb, EventTypeId.kFoundHiddenDoor, EventTypeId.kExploredTheMausoleum,
+                EventTypeId.kExploredDiveWell, EventTypeId.kExploredUnderwaterCave, EventTypeId.kDiscoveredUnchartedIsland, EventTypeId.kFoundMapFrag, EventTypeId.kDiscoveredAPotion,
+                EventTypeId.kCollectedRock, EventTypeId.kCollectedGem, EventTypeId.kCollectedMetal, EventTypeId.kCollectedRelic, EventTypeId.kCaughtBug, EventTypeId.kShellCollected);
         }
 
         public static void Reset() { sClock.Reset(); }
@@ -115,8 +119,10 @@ namespace EmotionsTS3
     public static class SoloActs
     {
         private static readonly ActionClock sClock = new ActionClock();
+        // Dernier geste de chaque Sim, pour ne pas le rejouer aussitot. Pas sauvegarde.
+        private static readonly Dictionary<ulong, string> sLast = new Dictionary<ulong, string>();
 
-        public static void Reset() { sClock.Reset(); }
+        public static void Reset() { sClock.Reset(); sLast.Clear(); }
 
         // Une emotion ajoutee par un autre mod a l'action de son modele. Seul endroit ou le numero sauvegarde est traduit.
         public static Emotion Kind(SimState state) { return Emotions.Base((Emotion)state.Emotion); }
@@ -144,19 +150,40 @@ namespace EmotionsTS3
                 case Emotion.Craving: return new ReactionTypes[] { ReactionTypes.Shrug, ReactionTypes.Think, ReactionTypes.Annoyed };
                 case Emotion.Desire: return new ReactionTypes[] { ReactionTypes.WipeBrow, ReactionTypes.Think };
                 case Emotion.Fulfilled: return new ReactionTypes[] { ReactionTypes.Stretch, ReactionTypes.Smile };
+                case Emotion.Proud: return new ReactionTypes[] { ReactionTypes.PumpFist, ReactionTypes.Bow, ReactionTypes.Smile };
+                case Emotion.Nostalgic: return new ReactionTypes[] { ReactionTypes.Pining, ReactionTypes.Think, ReactionTypes.Smile };
+                case Emotion.Curious: return new ReactionTypes[] { ReactionTypes.WhatisThis, ReactionTypes.Fascinated, ReactionTypes.Think };
+                case Emotion.Relieved: return new ReactionTypes[] { ReactionTypes.WipeBrow, ReactionTypes.Stretch, ReactionTypes.Smile };
+                case Emotion.Guilty: return new ReactionTypes[] { ReactionTypes.WhyMe, ReactionTypes.Think, ReactionTypes.Shrug };
+                case Emotion.Lonely: return new ReactionTypes[] { ReactionTypes.Gloomy, ReactionTypes.Pining, ReactionTypes.Think };
             }
             return new ReactionTypes[] { ReactionTypes.Stretch, ReactionTypes.WipeBrow, ReactionTypes.Think };
         }
 
+        // Avec le package d'animations : une fois sur deux une des siennes, sinon un geste du jeu, pour varier.
         public static void Play(Sim sim, Emotion e)
         {
             if (sim.IdleManager == null) return;
-            foreach (ReactionTypes gesture in Gestures(e))
+            ulong id = sim.SimDescription.SimDescriptionId;
+            string last;
+            sLast.TryGetValue(id, out last);
+            List<string> clips = Clips.Shuffle(Clips.For(sim, e), last);
+            if (clips.Count == 0 || RandomUtil.CoinFlip())
             {
-                if (!sim.IdleManager.TestReactionAnimation(gesture, false, false)) continue;
-                sim.LoopIdle();
-                if (sim.IdleManager.PlayReactionAnimation(gesture)) return;
+                IEnumerable<ReactionTypes> gestures = Gestures(e);
+                if (clips.Count > 0) gestures = Clips.Shuffle(gestures, last);
+                foreach (ReactionTypes gesture in gestures)
+                {
+                    if (!sim.IdleManager.TestReactionAnimation(gesture, false, false)) continue;
+                    sim.LoopIdle();
+                    if (!sim.IdleManager.PlayReactionAnimation(gesture)) continue;
+                    sLast[id] = gesture.ToString();
+                    return;
+                }
+                if (clips.Count == 0) return;
             }
+            sLast[id] = clips[0];
+            Clips.Play(sim, clips[0]);
         }
 
         // L'action de l'emotion ressentie est-elle possible maintenant ? Sinon, le menu ne la montre pas.
@@ -169,6 +196,7 @@ namespace EmotionsTS3
             Emotion e = Kind(state);
             SoloRule rule = ActionRules.Solo(e);
             if (rule == null || EmotionResolver.Public(e) != e && !Intimacy.Adult(sim)) return false;
+            if (e == Emotion.Flirty && !Intimacy.Adult(sim)) return false; // un ado reve plutot a son beguin (TeenActs)
             return state.Level >= rule.MinLevel && sClock.Ready(id, (int)e, EmotionEngine.Now());
         }
 
@@ -215,19 +243,22 @@ namespace EmotionsTS3
         public static readonly InteractionDefinition Singleton = new Definition();
 
         [DoesntRequireTuning]
-        private sealed class Definition : InteractionDefinition<Sim, Sim, SoloAction>
+        private sealed class Definition : InteractionDefinition<Sim, Sim, SoloAction>, IFeltAction
         {
             private readonly string mMenu = "", mName = "";
+            private readonly Emotion mFeeling = Emotion.Fine;
 
             public Definition() { }
-            private Definition(string menu, string name) { mMenu = menu; mName = name; }
+            private Definition(string menu, string name, Emotion feeling) { mMenu = menu; mName = name; mFeeling = feeling; }
+
+            public Emotion Feeling { get { return mFeeling; } }
 
             // Au clic : une entree au nom de l'emotion du moment, ou rien.
             public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
             {
                 if (a != target || !SoloActs.Allowed(a)) return;
                 SimState s = Store.Get(a.SimDescription.SimDescriptionId);
-                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, s), Name(s)), target, iop.Tuning));
+                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, s), Name(s), EmotionMenu.FeelingOf(a)), target, iop.Tuning));
             }
 
             private static string Name(SimState s) { return EmotionText.Get("Solo" + (int)SoloActs.Kind(s)); }

@@ -11,7 +11,7 @@ namespace EmotionsTS3
     {
         private static Dictionary<ulong, SimState> sLuggage;
         private static float sLeft;
-        private static bool sDisabled, sNoBook;
+        private static bool sDisabled, sNoBook, sNoHardship;
         private static int sPace;
 
         private static float sClock; // derniere heure connue du monde, lue avant que le jeu ne l'arrete
@@ -31,6 +31,7 @@ namespace EmotionsTS3
             sLeft = sClock;
             sDisabled = Store.sDisabled;
             sNoBook = Store.sNoBook;
+            sNoHardship = Store.sNoHardship;
             sPace = Store.sPace;
         }
 
@@ -51,6 +52,7 @@ namespace EmotionsTS3
                 Store.Put(pair.Key, pair.Value);
             }
             Store.sNoBook = sNoBook;
+            Store.sNoHardship = sNoHardship;
             Store.sPace = sPace;
             if (sDisabled && !Store.sDisabled) Main.Uninstall(); // coupe pendant le sejour : nettoyer aussi ce monde
             Store.sDisabled = sDisabled;

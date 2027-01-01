@@ -35,6 +35,7 @@ namespace EmotionsTS3
             if (!Main.kAuras || work == null || state.Level < 2) return;
             Emotion e = (Emotion)state.Emotion;
             state.StrongWorks++;
+            Feelings.Add(state, Emotion.Proud, 2.5f, 6f, EmotionText.Get("WorkOfArtLabel"));
 
             ImageObject image = work as ImageObject;
             if (image != null)

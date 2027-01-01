@@ -43,6 +43,7 @@ namespace EmotionsTS3
             CasTastes.Reset();
             BetterCas.Reset();
             TastePanel.Reset();
+            OptionsWindow.Reset();
         }
 
         public override void Simulate()
@@ -76,6 +77,7 @@ namespace EmotionsTS3
             CasTastes.Refresh();
             BetterCas.Refresh();
             TastePanel.Refresh();
+            OptionsWindow.Refresh();
             if (sScene == null)
             {
                 sScene = UIManager.GetSceneWindow();
@@ -105,7 +107,12 @@ namespace EmotionsTS3
                     lines.Add(EmotionText.Get("MenuTastes", edited.FirstName));
                     actions.Add(delegate { TasteWindow.Open(CasTastes.Current()); });
                 }
-                else AddLive(lines, actions);
+                else if (OptionsWindow.Failed) AddLive(lines, actions);
+                else
+                {
+                    lines.Add(EmotionText.Get("MenuOptions"));
+                    actions.Add(new Function(OptionsWindow.Open));
+                }
                 if (!AddLines(info.mOptionIds, ref info.mOptionStrings, lines)) return;
                 sActions = actions;
                 task.mFunction = new Sims3.UI.FunctionWithParam(ShowOptions);
@@ -113,6 +120,7 @@ namespace EmotionsTS3
             catch (Exception ex) { Main.Error(ex); }
         }
 
+        // De secours : ces reglages sont d'habitude dans la fenetre du mod (OptionsWindow.cs).
         private static void AddLive(List<string> lines, List<Function> actions)
         {
             if (!Store.sDisabled && Main.kMemoryBook && MemoryBook.GameAllows)
@@ -124,6 +132,11 @@ namespace EmotionsTS3
             {
                 lines.Add(EmotionText.Get("MenuPace", EmotionMenu.PaceName((Pace)Store.sPace)));
                 actions.Add(new Function(EmotionMenu.ChoosePace));
+            }
+            if (!Store.sDisabled && Main.kHardship)
+            {
+                lines.Add(EmotionText.Get(Store.sNoHardship ? "MenuHardOn" : "MenuHardOff"));
+                actions.Add(delegate { Store.sNoHardship = !Store.sNoHardship; });
             }
             lines.Add(EmotionText.Get(Store.sDisabled ? "MenuEnable" : "MenuUninstall"));
             actions.Add(new Function(EmotionMenu.Toggle));

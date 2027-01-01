@@ -71,7 +71,7 @@ Les activités qui ont un clip dans [`animations/`](../animations/README.md) jou
 | Enjoué (1) | Faire des grimaces au miroir | un miroir | Joyeux | si quelqu'un est là : Gêné |
 | Enjoué (2) | Danser comme si personne ne regardait | - | Énergique | si quelqu'un est là : Gêné |
 | En colère (1) | Crier dans un oreiller | un lit libre, chez soi | apaise | 20 % : Étourdi |
-| En colère (2) | Écrire une lettre qui ne partira jamais | - | apaise | 20 % : Triste |
+| En colère (2) | Écrire une lettre qui ne partira jamais | - | apaise, mais [un proche peut la retrouver](#la-lettre-retrouvée) | 20 % : Triste |
 | Ennuyé (1) | Compter les taches au plafond | - | apaise, Concentré | 30 % : Étourdi |
 | Ennuyé (1) | Inventer un sandwich impossible | un plan de travail libre, chez soi (un frigo pour un enfant) | apaise, Inspiré | 35 % : Mal à l'aise |
 | Étourdi (1) | Boire un grand verre d'eau glacée | un frigo, chez soi | apaise, Énergique | 25 % : Mal à l'aise |
@@ -110,6 +110,25 @@ Les activités qui ont un clip dans [`animations/`](../animations/README.md) jou
 - Si ça tourne mal, l'émotion ne s'apaise qu'à moitié.
 - « Mener sa petite enquête » calme la jalousie, ou la nourrit.
 - Séducteur, Désir, Amour, Jalousie, Manque et Comblé : jeunes adultes et plus seulement.
+
+### La lettre retrouvée
+Un Sim en colère a écrit une lettre qui ne partira jamais. Elle s'adresse à celui à qui il en veut le plus, ou à personne. Même déchirée, un autre Sim de la maison, enfant ou plus âgé, peut en retrouver les morceaux.
+
+- Il la trouve chez lui, quand il est libre et que l'auteur n'est pas dans la pièce, entre 3 heures et 3 jours après. Si la lettre a été relue au lieu d'apaiser l'auteur, elle se trouve plus facilement. Un auteur tête en l'air ou négligé la laisse traîner, un auteur soigné ou perfectionniste la cache mieux.
+- Un Sim que tu joues te demande quoi faire (`kChoices`). Les autres suivent leur caractère et leur relation avec l'auteur.
+
+| La lettre parle | Choix | Si l'auteur le prend bien | S'il le prend mal |
+|---|---|---|---|
+| de celui qui la trouve | En parler | les deux sont soulagés, l'auteur pardonne en partie, la relation monte | l'un est triste, l'autre gêné |
+| de celui qui la trouve | Demander des comptes | l'auteur se sent coupable | une vraie dispute |
+| de celui qui la trouve | Ne rien dire | triste, et il garde tout pour lui | - |
+| d'un autre, ou de personne | Réconforter l'auteur | l'auteur est soulagé | l'auteur est gêné |
+| d'un autre qu'il connaît | La donner au destinataire | l'auteur lui en veut, et le destinataire choisit à son tour | - |
+| d'un autre, ou de personne | Garder le secret | un peu tendu | - |
+
+- Pour parler, il attend d'être libre et sur le même terrain que l'autre, réveillé lui aussi. Au bout de 24 heures sans occasion, il garde tout pour lui.
+- Ados et adultes jouent une animation créée pour ce mod : ils rapprochent les deux moitiés pour lire.
+- Réglage : `kLetterChance`, 4 par défaut. C'est la chance, en pour cent, de la trouver à chaque moment libre (la moitié si la lettre a été déchirée tout de suite). 0 pour que personne ne la trouve.
 
 ### En plus, pour certains Sims
 - **Ados seulement :** « Rêvasser à son béguin », « Écrire dans son journal » et « Écouter de la musique pour se calmer », selon l'émotion.

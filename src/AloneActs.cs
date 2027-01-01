@@ -116,13 +116,13 @@ namespace EmotionsTS3
             return seen > 0;
         }
 
-        private static void Play(Sim sim, AloneRule r)
+        internal static void Play(Sim sim, int id, params string[] gestures)
         {
-            string clip = Clips.Alone(sim, r.Id);
-            if (clip != null) { HandProps.Play(sim, clip, r.Id); return; }
+            string clip = Clips.Alone(sim, id);
+            if (clip != null) { HandProps.Play(sim, clip, id); return; }
             if (sim.IdleManager == null) return;
             int played = 0;
-            foreach (string name in r.Gestures)
+            foreach (string name in gestures)
             {
                 if (played == 2 || sim.HasExitReason(ExitReason.UserCanceled)) return;
                 ReactionTypes g = (ReactionTypes)Enum.Parse(typeof(ReactionTypes), name);
@@ -147,7 +147,7 @@ namespace EmotionsTS3
             try
             {
                 if (counter != null) Kitchen.Prepare(sim, counter);
-                if (!sim.HasExitReason(ExitReason.UserCanceled)) Play(sim, r);
+                if (!sim.HasExitReason(ExitReason.UserCanceled)) Play(sim, r.Id, r.Gestures);
             }
             finally { action.StandardExit(); }
             if (sim.HasExitReason(ExitReason.UserCanceled)) return false;
@@ -184,6 +184,7 @@ namespace EmotionsTS3
                 foreach (Sim other in Drama.RoomMates(sim))
                     if (!other.IsSleeping) Feelings.Add(Store.Get(other.SimDescription.SimDescriptionId), r.Room, 1.5f, 2f, EmotionText.Get("ContagionLabel", sim.FirstName));
             if (sim.IsSelectable) Main.Notify(sim, EmotionText.Get((wrong ? "AloneOops" : "AloneDone") + id, sim.FirstName), EmotionStyle.Icon(gives == Emotion.Fine ? felt : gives, 1));
+            if (id == Letters.Written) Letters.Write(sim, s, !wrong);
             EmotionEngine.Update(sim);
         }
 

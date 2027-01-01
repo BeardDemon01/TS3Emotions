@@ -120,6 +120,8 @@
     <kCasButtonOffsetY value="0" />
     <!-- Actions en solo, possibles seulement sous certaines emotions -->
     <kEmotionActions value="True" />
+    <!-- Lettre jamais envoyee : chances, en pour cent, qu'un Sim de la maison la retrouve a chaque moment libre. 0 = jamais -->
+    <kLetterChance value="4" />
     <!-- Sport, musique, jardinage, calins... agissent sur l'emotion -->
     <kActionEffects value="True" />
     <!-- Seance de therapie a l'hopital -->

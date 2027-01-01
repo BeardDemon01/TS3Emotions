@@ -25,6 +25,7 @@ namespace EmotionsTS3
 
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
             float now = EmotionEngine.Now();
+            if (Letters.Consider(sim, state, now)) { state.LastNudge = now; return; }
             if (now - state.LastNudge < kCooldownHours) return;
             if (MemoryTalks.Spontaneous(sim, state, now)) { state.LastNudge = now; return; }
             if (Family.Spontaneous(sim, state)) { state.LastNudge = now; return; }

@@ -49,6 +49,8 @@ namespace EmotionsTS3
             sItems[33] = new Item[] { new Item("Lens", true, 1, 2) };
             sItems[34] = new Item[] { new Item("Photo", false, 0, 1), new Item("PhotoLeft", false, 1, 2), new Item("PhotoRight", true, 1, 2) };
             sItems[35] = new Item[] { new Item("Chocolate", false, 0, 1), new Item("ChocolateBitten", false, 1, 2), new Item("ChocolateEnd", false, 2, -1) };
+            // La lettre retrouvee (Letters.cs) : les deux morceaux, un dans chaque main.
+            sItems[Letters.Reading] = new Item[] { new Item("LetterLeft", false, 0, -1), new Item("LetterRight", true, 0, -1) };
         }
 
         // Chanter (13) : la voix du jeu sous la douche, en boucle entre ces deux changements. Une animation ne saurait pas l'arreter.

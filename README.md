@@ -27,6 +27,7 @@ In English, French and Spanish; every other language shows English.
 | For | English | Français |
 |---|---|---|
 | Playing: emotion actions and activities | [ACTIONS.en.md](docs/ACTIONS.en.md) | [ACTIONS.md](docs/ACTIONS.md) |
+| Sims 4 animations for your Sims (optional tool) | [ANIMATIONS.en.md](docs/ANIMATIONS.en.md) | [ANIMATIONS.md](docs/ANIMATIONS.md) |
 | Sorting your mod's moodlets, adding an emotion or a memory, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
 | Writing a script mod, or changing, building and releasing EmotionsTS3 | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) |
 | What is new in each version | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) | |

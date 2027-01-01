@@ -137,8 +137,8 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 
 ## Menus
-- Sur un Sim : seulement le menu de l'émotion du moment (« Tristesse... », « Colère... »). Rien à faire de cette émotion, pas de menu.
-- Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
+- Sur ton propre Sim : seulement le menu de l'émotion du moment (« Tristesse... », « Colère... »). Rien à faire de cette émotion, pas de menu.
+- Sur un autre Sim : les actions de l'émotion sont dans les catégories du jeu (Amical, Drôle, Romantique, Méchant), avec un coin à sa couleur. Il y a aussi « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie. Pour un adulte, elle propose aussi ses attirances et son orientation.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
 - Bouton « ... » du jeu > « EmotionsTS3... » : une fenêtre pour choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), couper les conséquences des émotions négatives, préparer la désinstallation, ou réactiver le mod. Rien ne change avant la coche.

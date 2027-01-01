@@ -18,13 +18,22 @@ def frame(a, b):
     a = unit(a); c = unit(np.cross(a, b)); return Ro.from_matrix(np.c_[a, np.cross(c, a), c])
 
 
-def sounds_block(name):
-    """Evenements des Sims 3 : chaque son a son nom, puis le meme dans un champ de 128 octets."""
+STEP = 900                                                                # numero du premier changement d'objet, connu de src/HandProps.cs
+
+
+def steps(n):
+    """Les instants ou un objet apparait ou disparait pendant l'activite n."""
+    from objets import PLAN
+    return sorted({t for _, a, b in PLAN.get(n, ()) for t in (a, b) if t})
+
+
+def events_block(name):
+    """Evenements des Sims 3. Son (3) : son nom, puis le meme dans un champ de 128 octets. Script (4) : un numero que le mod ecoute."""
     from bruits import SONS
-    all_ = sorted(SONS.get(int(name.split('Alone')[1].split('_')[0]), ())); body = b''
-    for i, (t, n) in enumerate(all_):
-        raw = n.encode() + b'\0'
-        body += struct.pack('<2HI3f2I', 3, 0xC1E4, i + 1, t, -1, -1, 3, len(n)) + raw + b'\0' * (-len(raw) % 4) + raw.ljust(128, b'\0')
+    n = int(name.split('Alone')[1].split('_')[0]); all_ = sorted([(t, 3, s) for t, s in SONS.get(n, ())] + [(t, 4, k) for k, t in enumerate(steps(n))], key=lambda x: x[:2]); body = b''
+    for i, (t, kind, v) in enumerate(all_):
+        raw = (v if kind == 3 else 'prop').encode() + b'\0'
+        body += struct.pack('<2HI3f2I', kind, 0xC1E4, i + 1 if kind == 3 else STEP + v, t, -1, -1, 3 if kind == 3 else 7, len(raw) - 1) + raw + b'\0' * (-len(raw) % 4) + (raw.ljust(128, b'\0') if kind == 3 else b'')
     return b'=CE=' + struct.pack('<4I', 259, len(all_), len(body), 4 if all_ else 0) + body
 
 
@@ -140,7 +149,7 @@ class Rig:
         names = name.encode() + b'\0' + name.encode() + b'\0'
         block = self.cm.MAGIC + struct.pack('<IIfHH6I', 2, 0, 1 / FPS, n, 0, 0, 0, 48, 48 + len(names), 48, 49 + len(name)) + names
         out = bytearray(56) + block; out += b'~' * (-len(out) % 4); ik = len(out); out += struct.pack('<I', 0); actor = len(out); out += b'x\0~~'
-        events = len(out); out += sounds_block(name); tail = len(out); out += struct.pack('<4f', 0, 0, 0, 1)
+        events = len(out); out += events_block(name); tail = len(out); out += struct.pack('<4f', 0, 0, 0, 1)
         struct.pack_into('<10I', out, 0, self.pkg.CLIP, 0, len(block), 44, ik - 16, actor - 20, events - 24, 0, 1, tail - 36)
         raw = self.cw.write(bytes(out), curves, [[] for _ in range(5)])
         table, added = self.ikfix.fix(self.r, self.cm.read(raw), table=None)

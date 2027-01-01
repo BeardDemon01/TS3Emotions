@@ -127,6 +127,7 @@ namespace EmotionsTS3
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
+                HandProps.Clean();
                 int count = EmotionMap.Load();
                 foreach (Sim sim in LotManager.Actors)
                 {

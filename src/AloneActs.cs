@@ -92,7 +92,7 @@ namespace EmotionsTS3
         private static void Play(Sim sim, AloneRule r)
         {
             string clip = Clips.Alone(sim, r.Id);
-            if (clip != null) { Clips.Play(sim, clip); return; }
+            if (clip != null) { HandProps.Play(sim, clip, r.Id); return; }
             if (sim.IdleManager == null) return;
             int played = 0;
             foreach (string name in r.Gestures)

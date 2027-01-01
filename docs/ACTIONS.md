@@ -46,7 +46,7 @@ Par défaut, le Sim joue un geste du jeu. Un package séparé peut fournir d'aut
 ### Activités en solo
 Chaque émotion a aussi une ou deux activités, avec un effet propre et un petit risque. Le chiffre est le niveau minimum. Chacune sert une fois par jour (24 heures de jeu), et n'apparaît que si le Sim a ce qu'il faut autour de lui. Les Sims les font aussi d'eux-mêmes.
 
-Les activités qui ont un clip dans [`animations/`](../animations/README.md) jouent leur propre animation, créée pour ce mod, avec des sons du jeu. Les autres jouent des gestes du jeu. Les enfants jouent toujours des gestes du jeu, car leur squelette est différent.
+Les activités qui ont un clip dans [`animations/`](../animations/README.md) jouent leur propre animation, créée pour ce mod, avec des sons du jeu. Pour quatorze d'entre elles, le Sim tient un vrai objet, lui aussi créé pour ce mod : lettre, photo, carnet, pot de glace, oreiller, papier bulle... L'objet disparaît à la fin. Les autres jouent des gestes du jeu. Les enfants jouent toujours des gestes du jeu, car leur squelette est différent.
 
 | Émotion | Activité | Il faut | Si tout va bien | Le risque |
 |---|---|---|---|---|

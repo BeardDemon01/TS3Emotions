@@ -34,7 +34,7 @@ En français, en anglais et en espagnol ; les autres langues affichent l'anglais
 ## Installer
 Télécharge `EmotionsTS3.package` depuis les [releases](https://github.com/BeardDemon01/TS3Emotions/releases) et copie-le dans `Documents/Electronic Arts/Les Sims 3/Mods/Packages`. Pour une mise à jour, remplace l'ancien fichier.
 
-Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite avec la 0.12.0 ou plus récente. Revenir à la 0.12.1 avec une sauvegarde faite avec la 0.13 n'a pas été testé : garde une copie. Ne reviens pas à la 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
+Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite avec la 0.12.0 ou plus récente. Revenir à la 0.12.1 avec une sauvegarde faite avec la 0.13 n'a pas été testé : garde une copie. Ne reviens pas à la 0.14.5 ou plus ancienne avec une sauvegarde qui contient un souvenir ajouté par un autre mod, ni à la 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
 
 ## Vérifier
 1. Clique sur la plaque de l'émotion, sous le portrait : une fenêtre s'ouvre avec son état. Pour un adulte, choisis d'abord « État de... ».

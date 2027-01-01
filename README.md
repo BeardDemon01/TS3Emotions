@@ -34,7 +34,7 @@ In English, French and Spanish; every other language shows English.
 ## Installing
 Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon01/TS3Emotions/releases) and copy it into `Documents/Electronic Arts/The Sims 3/Mods/Packages`. To update, replace the old file.
 
-Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later. Going back to 0.12.1 with a save made with 0.13 has not been tested, so keep a copy. Do not go back to 0.7.0 or older with a save that contains an emotion added by another mod.
+Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later. Going back to 0.12.1 with a save made with 0.13 has not been tested, so keep a copy. Do not go back to 0.14.5 or older with a save that contains a memory added by another mod, or to 0.7.0 or older with one that contains an emotion added by another mod.
 
 ## Checking that it works
 1. Click the emotion plate under the portrait: a window opens with their state. For an adult, choose "...'s state" first.

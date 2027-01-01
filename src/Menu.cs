@@ -88,6 +88,7 @@ namespace EmotionsTS3
             if (s.Secondary != 0) text += "\n" + EmotionText.Get("Mixed", EmotionText.Name((Emotion)s.Secondary, 1, sim.IsFemale));
             if (s.Pressure >= 1f) text += "\n" + EmotionText.Get("Pressure", ((int)s.Pressure).ToString());
             if (s.Wish != 0) text += "\n" + EmotionText.Get("WishNow", Wishes.Name(s.Wish));
+            text += Grief.Journal(s);
             text += Intimacy.Journal(sim, s);
             text += Family.Journal(sim, s);
             text += Growth.Journal(sim, s);

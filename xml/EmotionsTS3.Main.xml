@@ -111,6 +111,10 @@
     <kMaxTownMemories value="8" />
     <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->
     <kMemoryMood value="True" />
+    <!-- Le deuil passe par le deni, la colere, la tristesse puis la paix. False = tristesse tant que le jeu affiche son moodlet, comme avant -->
+    <kGriefStages value="True" />
+    <!-- Duree du deuil : 1 = environ six jours et demi pour un proche, 0.5 = deux fois plus court. Les traits et l'age la changent aussi -->
+    <kGriefLength value="1" />
     <!-- Chance (en %) qu'un souvenir revienne de lui-meme, verifiee environ toutes les 30 minutes de jeu, 10 h au moins entre deux (0 = jamais) -->
     <kMemoryRecall value="10" />
     <!-- Parents, enfants, freres et soeurs retiennent les grands moments de la famille -->

@@ -1300,3 +1300,16 @@ FeudNow=Rivalité avec %1
 FeudTruceNow=Trêve avec %1
 FeudLeave=Éviter quelqu'un
 LifeRival=Début d'une rivalité avec %1
+# Deuil en etapes : 1 deni, 2 colere, 3 tristesse, 4 paix
+GriefStage1=le déni
+GriefStage2=la colère
+GriefStage3=la tristesse
+GriefStage4=la paix
+GriefLabel=Deuil de %1 : %2
+GriefStep1=%1 ne réalise pas encore. %2 va forcément revenir, non ?
+GriefStep2=Pourquoi %2 ? Pourquoi maintenant ? %1 en veut au monde entier.
+GriefStep3=La colère est retombée. Il ne reste à %1 que l'absence de %2.
+GriefStep4=%1 peut penser à %2 sans avoir mal. Les bons moments reviennent.
+GriefReliefLabel=En paix avec la perte de %1
+GriefBack=%2 est de retour ! %1 n'ose pas y croire.
+GriefBackLabel=Le retour de %1

@@ -54,6 +54,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3..."
 - Each emotion nudges some skills up or down while it lasts (`kSkillBonusPerLevel`), and gives idle Sims ideas that match it (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
 - Joy is earned (`kComfortCap`): comfort alone, such as nice decor, a meal or a good bed, leaves a Sim calm. It only adds to real joy.
 - Deep sorrow lasts: while its cause is still there, calming down only takes away one level.
+- Grief unfolds in stages (`kGriefStages`, `kGriefLength`): denial, anger, sadness, then peace. About six and a half days for someone close, more or less depending on traits and age. Support helps it along. Details: [ACTIONS.en.md](docs/ACTIONS.en.md#grief).
 - Every Sim reacts in their own way: traits change how strong an emotion is and how long it lingers. A hot-headed Sim stays angry longer, a carefree one relaxes sooner. Children's and teens' moods change faster than elders'.
 - Negative emotions have a cost (`kHardship`, and a setting in game): from level 2, anger makes Sims hungry, sadness tires them and good feelings last less long. Boredom slows learning from level 1. These effects stop once the need is a little below half.
 - Strong emotions spread within a room (`kContagion`).

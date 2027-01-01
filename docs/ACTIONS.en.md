@@ -142,12 +142,31 @@ Six emotions for all ages. The choice is inspired by Lumpinou's Mood Pack (Sims 
 | Proud | Graduating, a promotion, a relative's graduation, a skill level, a good day at work, a work of art made under a strong emotion |
 | Nostalgic | A good memory at least ten days old that comes back, in thought, in a dream or where it happened. Five days are enough for an elder. Bad memories and love stories keep their own emotion |
 | Curious | A fresh rumor, a discovery, an intriguing lecture, an adventure |
-| Relieved | The cause of a painful emotion is gone. The Sim must have been at least "Very scared", "Very tense" or "Very guilty", or at level 3 of "Uncomfortable". Grief brings no relief |
+| Relieved | The cause of a painful emotion is gone. The Sim must have been at least "Very scared", "Very tense" or "Very guilty", or at level 3 of "Uncomfortable". Sadness brings no relief, except when [grief](#grief) reaches peace |
 | Guilty | Having argued or fought with someone the Sim likes or lives with, or having cheated. It shows once the anger has passed. Mean-spirited and evil Sims feel none after an argument |
 | Lonely | The game's own lack of company, or being ignored |
 
 - "Ask for Forgiveness" only appears for a Sim who still remembers the wrong. An accepted apology, even the game's own, clears the guilt toward that Sim.
 - Between a parent and their child, arguments do not give this emotion: the bond already has its own [guilt gauge](#parents-children-and-the-teen-crisis).
+
+## Grief
+When someone dies, each Sim who cared about them grieves at their own pace (`kGriefStages`, `kGriefLength`). It starts with the game's own "Mourning" moodlet, or "Heartbroken" for the partner, then goes on after that moodlet is gone.
+
+| Stage | Emotion | For someone close |
+|---|---|---|
+| Denial | Dazed | 12 hours |
+| Anger | Angry, with sadness underneath | 1 day |
+| Sadness | Sad, lighter and lighter after the first day | 3 days |
+| Peace | Relieved, then Nostalgic | 2 days |
+
+- **Bond:** half as long for an acquaintance or a pet, a quarter longer and stronger for a partner. Close means a blood relative or a relationship of 60 or more.
+- **Traits:** a hot-headed Sim stays angry twice as long and a good one half as long, a coward or a loner stays in denial longer, a neurotic or over-emotional one stays sad longer, a carefree or brave one moves on sooner. Others that count: Mean-Spirited, Evil, Grumpy, Good Sense of Humor, Family-Oriented.
+- **Age:** children and teens go through it faster, elders slower.
+- **What helps:** opening up about the loss or visiting the grave saves 12 hours of the current stage, a friendly hug or being cheered up saves 4, at most once every 6 hours. The game's own consoling saves 12 hours, once per loss. Peace is never cut short.
+- If the Sim comes back to life, or as a ghost in a household, the grief ends with relief.
+- A Sim already grieving in an older save goes on with sadness, then peace.
+
+The exact rules are in [`src/GriefCore.cs`](../src/GriefCore.cs) and [`src/Grief.cs`](../src/Grief.cs).
 
 ## Interactions based on mood
 Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood Pack. None of its text, images or code is used.

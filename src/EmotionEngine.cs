@@ -67,17 +67,18 @@ namespace EmotionsTS3
 
             Hardship.Apply(sim, state, hours);
 
+            Grief.Follow(sim, state, now);
             List<Contribution> list = new List<Contribution>();
             foreach (BuffInstance buff in sim.BuffManager.Buffs)
             {
-                if (buff == null || EmotionBuff.IsOurs(buff.BuffGuid)) continue;
+                if (buff == null || EmotionBuff.IsOurs(buff.BuffGuid) || Grief.Covers(state, buff)) continue;
                 Contribution c = EmotionMap.Classify(sim, buff);
                 if (c == null) continue;
                 float exposure;
                 if (state.Exposure.TryGetValue(buff.BuffGuid, out exposure)) c.Weight *= EmotionResolver.Habituation(exposure);
                 list.Add(c);
             }
-            Memories.NoteMourning(sim);
+            Grief.AddContributions(state, now, list);
             CustomMemories.NoteMoodlets(sim, state);
             Memories.AddContributions(sim, state, now, list);
             Drama.AddContagion(sim, list);

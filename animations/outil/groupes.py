@@ -9,7 +9,7 @@ font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',1
 E=gestes.every(); CL={n:load(n) for n in ids}; PR={n:things(n) for n in ids}
 def one(a):
     n,t=a; c=CL[n]; f=min(int(round(t*30)),c.frame_count-1)
-    im=Image.new('RGB',(W,H+T),(244,246,249)); im.paste(draw(body(c,f,PR[n]),32,W,H,2,(0,1.02,.05),2.3),(0,T)); d=ImageDraw.Draw(im)
+    im=Image.new('RGB',(W,H+T),(244,246,249)); im.paste(draw(body(c,f,PR[n]),32,W,H,2,(0,.72 if gestes.KID else 1.02,.05),1.65 if gestes.KID else 2.3),(0,T)); d=ImageDraw.Draw(im)
     for i,l in enumerate(textwrap.wrap('%d. %s'%(n,E[n]['name']),30)[:2]): d.text((8,5+17*i),l,fill=(30,40,60),font=font)
     return im
 if __name__=='__main__':

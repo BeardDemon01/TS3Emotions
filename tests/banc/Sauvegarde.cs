@@ -6,7 +6,7 @@ public static class Save {
   const BindingFlags A = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
   public static readonly Assembly Mod = typeof(EmotionsTS3.Store).Assembly;
   // Leurs nombres sont dans les sauvegardes : un nom ne doit jamais changer de valeur.
-  public static readonly string[] Enums = { "MemoryKind", "RumorKind", "Emotion", "MemoryNature", "WishKind", "Pace", "Attracted", "LoveStyle", "TasteTalk", "TalkMode" };
+  public static readonly string[] Enums = { "MemoryKind", "RumorKind", "Emotion", "MemoryNature", "WishKind", "Pace", "Attracted", "LoveStyle", "TasteTalk", "TalkMode", "FeudStage", "GriefStage", "LetterChoice" };
   public static readonly List<string> Lost = new List<string>(); // ce que la version qui lit ne sait pas reprendre
 
   public static List<FieldInfo> Roots() {

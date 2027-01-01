@@ -53,7 +53,7 @@ The [Sims 4 animation](ANIMATIONS.en.md) tool uses reserved names, recognised wi
 ### Solo activities
 Each emotion also has one or two activities, each with its own effect and a small risk. The number is the minimum level. Each one can be used once a day (24 in-game hours), and only shows up if the Sim has what it takes nearby. Sims also do them on their own.
 
-Activities with a clip in [`animations/`](../animations/README.md) play their own animation, made for this mod, with the game's sounds. In fourteen of them the Sim holds a real object, also made for this mod: letter, photo, notebook, ice cream tub, pillow, bubble wrap... The object disappears at the end. The sandwich is first made at a counter, with the cutting board and the game's cooking gestures. The others play the game's gestures. Children always play the game's own gestures, because their skeleton is different.
+Activities with a clip in [`animations/`](../animations/README.md) play their own animation, made for this mod, with the game's sounds. In seventeen of them the Sim holds a real object, also made for this mod: letter, photo, notebook, ice cream tub, pillow, bubble wrap... The object disappears at the end. The sandwich is first made at a counter, with the cutting board and the game's cooking gestures. The others play the game's gestures. Children have their own animations, with child voices and objects sized for their hands.
 
 | Emotion | Activity | Needs | If all goes well | The risk |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Activities with a clip in [`animations/`](../animations/README.md) play their ow
 | Playful (1) | Make Faces in the Mirror | a mirror | Happy | if someone is there: Embarrassed |
 | Playful (2) | Dance Like Nobody's Watching | - | Energized | if someone is there: Embarrassed |
 | Angry (1) | Scream Into a Pillow | a free bed, at home | soothes | 20%: Dazed |
-| Angry (2) | Write a Letter That Will Never Be Sent | - | soothes | 20%: Sad |
+| Angry (2) | Write a Letter That Will Never Be Sent | - | soothes, but [someone at home may find it](#the-letter-that-was-found) | 20%: Sad |
 | Bored (1) | Count the Spots on the Ceiling | - | soothes, Focused | 30%: Dazed |
 | Bored (1) | Invent an Impossible Sandwich | a free counter, at home (a fridge for a child) | soothes, Inspired | 35%: Uncomfortable |
 | Dazed (1) | Drink a Big Glass of Ice Water | a fridge, at home | soothes, Energized | 25%: Uncomfortable |
@@ -111,6 +111,25 @@ Activities with a clip in [`animations/`](../animations/README.md) play their ow
 - "Run a Little Investigation" calms jealousy, or feeds it.
 - Flirty, Desire, In love, Jealous, Craving and Fulfilled: young adults and older only.
 
+### The letter that was found
+An angry Sim wrote a letter that will never be sent. It is meant for whoever they resent the most, or for no one. Even torn up, its pieces can be found by another Sim in the home, child or older.
+
+- They find it at home, when they are free and the writer is not in the room, between 3 hours and 3 days later. A letter that was read again instead of soothing its writer is easier to find. An absent-minded or sloppy writer leaves it lying around, a neat or perfectionist one hides it better.
+- A Sim you play asks you what to do (`kChoices`). The others follow their personality and their relationship with the writer.
+
+| The letter is about | Choice | If the writer takes it well | If not |
+|---|---|---|---|
+| the one who finds it | Talk it over | both are relieved, the writer partly forgives, the relationship improves | one is sad, the other embarrassed |
+| the one who finds it | Demand answers | the writer feels guilty | a real argument |
+| the one who finds it | Say nothing | sad, and it all stays bottled up | - |
+| someone else, or no one | Comfort the writer | the writer is relieved | the writer is embarrassed |
+| someone else they know | Give it to that Sim | the writer resents it, and that Sim then makes their own choice | - |
+| someone else, or no one | Keep the secret | a little tense | - |
+
+- To talk, they wait until they are free and on the same lot as the other Sim, who must be awake too. After 24 hours without a chance, they keep it to themselves.
+- Teens and older play an animation made for this mod: they hold the two halves together to read.
+- Setting: `kLetterChance`, 4 by default. It is the chance, in percent, of finding it at each free moment (half if the letter was torn up right away). 0 so that nobody finds it.
+
 ### Extra actions for some Sims
 - **Teens only:** "Daydream About a Crush", "Write in a Diary" and "Listen to Music to Calm Down", depending on the emotion.
 - **Young adults and older only:** "Take Some Private Time", for a Sim with a craving (or feeling desire) and no partner. They must be at home, with a free bed in an empty room. They slip under the covers for 40 minutes, with the game's own WooHoo effect and voice, then get out of bed. The craving and the pressure drop, but if someone walks in, embarrassment follows (`kPrivateTime`).
@@ -123,12 +142,40 @@ Six emotions for all ages. The choice is inspired by Lumpinou's Mood Pack (Sims 
 | Proud | Graduating, a promotion, a relative's graduation, a skill level, a good day at work, a work of art made under a strong emotion |
 | Nostalgic | A good memory at least ten days old that comes back, in thought, in a dream or where it happened. Five days are enough for an elder. Bad memories and love stories keep their own emotion |
 | Curious | A fresh rumor, a discovery, an intriguing lecture, an adventure |
-| Relieved | The cause of a painful emotion is gone. The Sim must have been at least "Very scared", "Very tense" or "Very guilty", or at level 3 of "Uncomfortable". Grief brings no relief |
+| Relieved | The cause of a painful emotion is gone. The Sim must have been at least "Very scared", "Very tense" or "Very guilty", or at level 3 of "Uncomfortable". Sadness brings no relief, except when [grief](#grief) reaches peace |
 | Guilty | Having argued or fought with someone the Sim likes or lives with, or having cheated. It shows once the anger has passed. Mean-spirited and evil Sims feel none after an argument |
 | Lonely | The game's own lack of company, or being ignored |
 
 - "Ask for Forgiveness" only appears for a Sim who still remembers the wrong. An accepted apology, even the game's own, clears the guilt toward that Sim.
 - Between a parent and their child, arguments do not give this emotion: the bond already has its own [guilt gauge](#parents-children-and-the-teen-crisis).
+
+## Grief
+When someone dies, each Sim who cared about them grieves at their own pace (`kGriefStages`, `kGriefLength`). It starts with the game's own "Mourning" moodlet, or "Heartbroken" for the partner, then goes on after that moodlet is gone.
+
+| Stage | Emotion | For someone close |
+|---|---|---|
+| Denial | Dazed | 12 hours |
+| Anger | Angry, with sadness underneath | 1 day |
+| Sadness | Sad, lighter and lighter after the first day | 3 days |
+| Peace | Relieved, then Nostalgic | 2 days |
+
+- **Bond:** half as long for an acquaintance or a pet, a quarter longer and stronger for a partner. Close means a blood relative or a relationship of 60 or more.
+- **Traits:** a hot-headed Sim stays angry twice as long and a good one half as long, a coward or a loner stays in denial longer, a neurotic or over-emotional one stays sad longer, a carefree or brave one moves on sooner. Others that count: Mean-Spirited, Evil, Grumpy, Good Sense of Humor, Family-Oriented.
+- **Age:** children and teens go through it faster, elders slower.
+- **What helps:** opening up about the loss or visiting the grave saves 12 hours of the current stage, a friendly hug or being cheered up saves 4, at most once every 6 hours. The game's own consoling saves 12 hours, once per loss. Peace is never cut short.
+- If the Sim comes back to life, or as a ghost in a household, the grief ends with relief.
+- A Sim already grieving in an older save goes on with sadness, then peace.
+
+The exact rules are in [`src/GriefCore.cs`](../src/GriefCore.cs) and [`src/Grief.cs`](../src/Grief.cs).
+
+## Doing things as a group
+When several Sims talk together, click one of them, then **Friendly** (`kGroupActions`). Nothing is saved.
+
+- **Sit as a Group**: everyone goes to free seats close to each other, in the same room, and keeps talking for up to two hours.
+- **Eat as a Group**: everyone takes a portion from the dishes served nearby, then sits at the same table when there is room. Greyed out with no dish served.
+- Not enough seats: the others stay standing nearby. Not enough portions: the others sit with the group without a plate. A message names them.
+- A Sim who is asleep, on duty or busy with something urgent does not come. A Sim you do not control also refuses if they are your Sim's enemy or rival, or are furious.
+- If you cancel before your Sim has settled, those still on their way stop too. After that, cancelling only concerns that Sim.
 
 ## Interactions based on mood
 Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood Pack. None of its text, images or code is used.
@@ -223,6 +270,30 @@ Click another Sim. The "Memories..." menu only appears if your Sim has a memory 
 - The other Sim may react badly: friendship raises the odds, and a grudge lowers those of an apology.
 - The same memory can be brought up at most once a day and three times in all. Good memories, every three days with no other limit.
 
+## Rivalries and truces
+Settings: `kFeuds`, and `kPeaceGiftCost` for the price of the gift.
+
+**Becoming rivals.** Arguments, fights and betrayals between two Sims add up, and fade when things stay calm. Several jabs in a row count as one argument. Two fights, or an argument a day for about six days, make them rivals, as long as their memories still hold a grudge. Good friends (relationship of 40 or more) get over it. A parent and their child or teen have [their own bond](#parents-children-and-the-teen-crisis) instead, and a couple never become rivals.
+
+**Being rivals.** In the same room, both are tense, or angry if they are hot-headed, grumpy or mean-spirited. On their own, they go to another room, sometimes taunt each other, and no longer choose each other for the mod's friendly gestures. The game's own friendly chats can still happen. Click the Sim's plate to see their rivals.
+
+**Making peace.** Click the rival. The gestures are in the game's own Friendly and Mean categories.
+
+| Gesture | When | If it is accepted |
+|---|---|---|
+| Offer a truce | Rivals | Truce |
+| Make a heartfelt apology | Rivals | Truce, and bad memories fade by half |
+| Give a peace offering (§50) | Rivals, young adult or older | Truce. The best odds of the three, but the money is spent either way |
+| Bury the hatchet | During a truce | The rivalry ends at once, and both are relieved |
+| Taunt | Rivals, teen or older | Lets off some steam, and makes the other angry |
+
+- A truce ends the rivalry after three days without an argument. One argument breaks it, and the next truce is harder to get.
+- Waiting a few days, an ordinary apology, and the other Sim's good mood all help. Anger and fresh grudges hurt.
+- After one gesture, the same Sim waits 12 hours before trying again with that rival.
+- Kind Sims sometimes make the first move themselves. In the rest of the town, a rivalry can fade after ten quiet days. In your household, it needs a gesture.
+
+The exact rules are in [`src/FeudCore.cs`](../src/FeudCore.cs).
+
 ## Interactions about attraction
 Click another Sim. The "Attraction..." menu only appears between young adults and older, and only when there is something to say (`kTasteTalks`).
 
@@ -293,6 +364,16 @@ Setting: `kQuestionDays`, 2 by default: about one question every two days for th
 - Some questions come from a specific moment: in the middle of a revolt, during withdrawal, or when the parent is feeling down.
 
 There is no romance and no physical violence in these interactions. The exact rules are in [`src/FamilyCore.cs`](../src/FamilyCore.cs) and [`src/GrowthCore.cs`](../src/GrowthCore.cs).
+
+## Dogs and cats
+Setting: `kPets`. Needs the Pets expansion; without it, nothing changes. Adult dogs and cats react on their own, with the game's own gestures. There is nothing to click.
+
+- **Comforting**: when a Sim is sad, lonely or scared at level 2 or above, a free dog or cat on the same lot can come over, if their relationship is at least 20. The emotion eases, and the two get a little closer. A teen or adult with nothing to do talks to the pet; otherwise, it stays close for a while. At most once every 4 hours per Sim and per pet.
+- **Hiding**: when a Sim argues, fights or bursts out, pets in the room can run under the nearest bed or sofa. If there is none, or if the pet is outside, it is startled and runs off. At most once every 3 hours per pet.
+- **Personality**: friendly, loyal or gentle pets comfort more often; independent, mean or clueless ones less. Skittish, shy or nervous pets scare more easily. Aggressive or brave ones scare less, and growl or hiss instead of hiding.
+- A pet busy with something you asked for is never interrupted. With free will off for pets, they don't come to comfort or hide; they can still be startled.
+
+The exact rules are in [`src/PetCore.cs`](../src/PetCore.cs).
 
 ## Activities that affect emotions
 An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion. While the emotion's cause is still there, soothing only takes away one level.

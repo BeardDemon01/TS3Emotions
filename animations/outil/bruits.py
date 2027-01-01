@@ -36,5 +36,27 @@ SONS = {
  33: [(.8, 'vo_react_paranoidA'), (5.5, 'vo_comp_type_ahaA'), (7.2, 'vo_comp_type_chinrubA')],
  34: [(.6, 'vo_react_hbrokenA'), (3.05, 'npaper_clip_coupon'), (3.3, 'vo_idle_ins_pissedA'), (3.95, 'npaper_clip_coupon'), (4.9, 'mail_carrier_throw'), (6.0, 'vo_react_sigh_standA')],
  35: [(.5, 'npaper_clip_coupon'), (1.85, 'dominoes_fingers_rap'), (5.25, 'dominoes_fingers_rap'), (2.4, 'vo_food_eat_neat_handA'), (6.2, 'vo_react_yum_standA')],
+ 60: [(.4, 'npaper_clip_coupon'), (1.4, 'npaper_clip_coupon'), (6.3, 'vo_react_sigh_standA')],
  36: [(.8, 'vo_phone_talk_chat_hiA'), (5.4, 'vo_trait_view_loveA'), (6.9, 'vo_idle_neu_chuckleA')],
+ 37: [(0.5, 'npaper_clip_coupon'), (3.0, 'hand_slap'), (3.6, 'hand_slap'), (5.3, 'vo_idle_neu_admireA'), (7.0, 'vo_react_pump_fistA')],
+ 38: [(1.1, 'vo_trait_dreamerA'), (4.1, 'hwork_write_table'), (7.3, 'vo_idle_am_chestA')],
+ 39: [(3.9, 'vo_trait_view_loveA'), (7.8, 'vo_react_sigh_standA')],
+ 40: [(0.7, 'food_cboard_spread_spread'), (1.9, 'food_cboard_spread_spread'), (5.0, 'food_eat_fork_sloppy_in'), (5.6, 'vo_food_eat_neat_handA'), (7.0, 'vo_react_yum_standA')],
+ 41: [(1.1, 'vo_idle_neu_checkoutA'), (5.5, 'vo_idle_neu_admireA'), (8.2, 'vo_idle_laughA')],
+ 42: [(1.0, 'vo_fridge_choose_foodA'), (3.0, 'fridge_get'), (6.1, 'vo_react_smellsbadA'), (8.5, 'vo_comp_type_ahaA')],
+ 43: [(0.8, 'vo_react_cheerA'), (2.3, 'foot_step'), (2.8, 'foot_step'), (3.0, 'vo_idle_partyanimalA'), (3.3, 'foot_step'), (3.8, 'foot_step'), (4.4, 'foot_step'), (4.85, 'foot_step'), (5.3, 'foot_step'), (5.7, 'foot_step'), (5.9, 'vo_react_cheerbA'), (7.6, 'vo_idle_neu_chuckleA')],
+ 44: [(0.55, 'vo_react_startled_sitA'), (2.5, 'vo_toilet_whewA'), (4.8, 'vo_idle_neu_biglaughA'), (5.5, 'hand_slap'), (6.15, 'hand_slap')],
+ 45: [(0.9, 'vo_phone_talk_chat_lowA'), (2.9, 'vo_react_awkwardA'), (4.2, 'vo_phone_talk_chat_medA'), (6.3, 'vo_react_whymeA'), (8.2, 'vo_react_sigh_standA')],
+ 46: [(0.9, 'vo_comp_type_chinrubA'), (2.6, 'vo_idle_bad_headshakeA'), (5.5, 'vo_react_sigh_standA'), (7.9, 'vo_idle_neu_nodA')],
+ 47: [(0.7, 'vo_phone_talk_chat_hiA'), (2.4, 'vo_phone_talk_chataA'), (5.3, 'vo_idle_neu_nodA'), (6.9, 'vo_idle_am_pointA'), (8.1, 'vo_idle_laughA')],
+ 48: [(0.7, 'vo_phone_talk_chat_hiA'), (3.6, 'vo_phone_talk_chat_excA'), (7.0, 'vo_idle_neu_chuckleA'), (8.85, 'hand_clap')],
 }
+
+
+# Le C final : voix d'enfant. Celles que le jeu n'a pas sont remplacees par une voix d'enfant proche.
+CHILD = {'idle_partyanimal': 'react_exciteda', 'idle_neu_awka': 'idle_neu_awkb', 'react_shrug': 'idle_shrugnod', 'idle_carry': 'trait_vaina', 'idle_carryc': 'idle_neu_chuckle', 'idle_rockouta': 'react_cheer', 'trait_athletic': 'idle_pumped',
+         'trait_athleticb': 'idle_ins_fists', 'trait_geniusa': 'trait_perfect', 'trait_couchpot': 'react_bored', 'idle_am_chest': 'trait_vaina', 'fridge_choose_food': 'idle_neu_checkout', 'idle_am_point': 'mirror_play_point'}
+
+
+def child(s):
+    return 'vo_%sC' % CHILD.get(s[3:-1], s[3:-1]) if s.startswith('vo_') else s

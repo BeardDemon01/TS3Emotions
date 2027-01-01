@@ -54,6 +54,7 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 - Chaque émotion fait monter ou baisser certaines compétences tant qu'elle dure (`kSkillBonusPerLevel`), et donne aux Sims inoccupés des idées qui lui ressemblent (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
 - La joie se mérite (`kComfortCap`) : le confort seul, comme un beau décor, un repas ou un bon lit, laisse un Sim serein. Il renforce seulement une vraie joie.
 - Un gros chagrin dure : tant que la cause est là, se calmer ne fait perdre qu'un niveau.
+- Le deuil passe par des étapes (`kGriefStages`, `kGriefLength`) : déni, colère, tristesse, puis paix. Environ six jours et demi pour un proche, plus ou moins selon les traits et l'âge. Être entouré aide à avancer. Détails : [ACTIONS.md](docs/ACTIONS.md#deuil).
 - Chaque Sim réagit à sa façon : les traits changent la force d'une émotion et le temps qu'elle s'attarde. Une tête brûlée reste fâchée plus longtemps, un insouciant se détend plus vite. L'humeur des enfants et des ados change plus vite que celle des aînés.
 - Les émotions négatives coûtent (`kHardship`, et un réglage en jeu) : dès le niveau 2, la colère donne faim, la tristesse fatigue et les bons moments durent moins longtemps. L'ennui freine l'apprentissage dès le niveau 1. Ces effets s'arrêtent quand le besoin passe un peu sous la moitié.
 - Transmission des émotions fortes dans une pièce (`kContagion`).
@@ -84,7 +85,9 @@ Chaque souvenir et ses interactions : [ACTIONS.md](docs/ACTIONS.md#interactions-
 - Ambiance du foyer (`kHomeMood`), de glaciale à rayonnante.
 - Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
 - Naturisme (`kNaturism`) : avec un mod qui permet de porter le corps nu comme une tenue ordinaire, un adulte qui vit nu se sent confiant, ou joyeux dehors s'il aime la nature ; un timide est gêné en compagnie. Jeunes adultes et plus âgés seulement, et rien si un plus jeune est dans la pièce.
+- Météo (`kWeather`, demande l'extension Saisons) : une pluie qui dure plus de six heures (`kLongRainHours`) pèse un peu sur les Sims, la première neige de l'année les réjouit pendant une journée, et une nuit d'été dégagée fait du bien à ceux qui sont dehors. Les traits comptent : qui aime le froid savoure la neige, et la pluie ne dérange pas un jardinier.
 - Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
+- Rivalités (`kFeuds`) : deux Sims qui se disputent sans cesse deviennent rivaux. Ils s'évitent, et il faut un [vrai geste](docs/ACTIONS.md#rivalités-et-trêves) pour faire la paix.
 
 ## Attirances, répulsions et orientation
 Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
@@ -126,13 +129,14 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Travail et école (`kWork`), envies du moment (`kWishes`, `kWishReward`), rêves (`kDreamChance`).
 - Changement de trait proposé après des événements répétés (`kEvolution`), rancunes de famille (`kGrudges`).
 - Réactions des autres Sims selon leur caractère (`kNpcReactions`).
-- Frise de vie, plusieurs interactions entre Sims selon leur humeur (`kMoves`), moment d'intimité hors champ pour un adulte sans partenaire (`kPrivateTime`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
+- Frise de vie, plusieurs interactions entre Sims selon leur humeur (`kMoves`), s'asseoir ou manger en groupe quand plusieurs Sims parlent ensemble (`kGroupActions`), moment d'intimité hors champ pour un adulte sans partenaire (`kPrivateTime`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
 - Liens parent-enfant avec des sentiments mêlés, et crise d'adolescence (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
 - Caractère des bambins, enfants et ados en cinq valeurs, et questions posées au parent de temps en temps (`kGrowth`, `kQuestionDays`).
+- Chiens et chats consolent un Sim triste qu'ils aiment, et se cachent quand on crie (`kPets`, demande Animaux & Cie).
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions
-- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim. Le menu porte le nom de l'émotion du moment, par exemple « Tristesse... », et n'apparaît que si une action est possible. Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément.
+- Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim. Le menu porte le nom de l'émotion du moment, par exemple « Tristesse... », et n'apparaît que si une action est possible. Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément. Une lettre écrite sous la colère peut être [retrouvée par un proche](docs/ACTIONS.md#la-lettre-retrouvée) (`kLetterChance`).
 - Activités qui agissent sur l'émotion (`kActionEffects`) : sport, musique, bain, pêche, câlins, compliments... Une activité apaise d'abord ce qu'elle sait apaiser ; sinon, elle donne sa propre émotion.
 
 Liste complète : [ACTIONS.md](docs/ACTIONS.md).

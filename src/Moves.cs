@@ -172,7 +172,7 @@ namespace EmotionsTS3
                 InteractionInstance i = new SocialInteractionA.Definition(social, null, null, false)
                     .CreateInstance(target, actor, new InteractionPriority(alone ? InteractionPriorityLevel.Autonomous : InteractionPriorityLevel.UserDirected), alone, true);
                 if (i == null || !i.Test() || !actor.InteractionQueue.Add(i)) continue;
-                s.TalkSocial = s.TasteSocial = s.FamilySocial = null;
+                s.TalkSocial = s.TasteSocial = s.FamilySocial = s.FeudSocial = s.ReadSocial = null;
                 s.MoveSocial = social;
                 s.MoveTarget = target.SimDescription.SimDescriptionId;
                 s.MoveEmotion = s.Emotion;

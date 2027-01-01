@@ -44,6 +44,8 @@ namespace EmotionsTS3
         [Tunable] public static bool kHoverHints = true;
         [Tunable] public static bool kHomeMood = true;
         [Tunable] public static bool kNaturism = true;
+        [Tunable] public static bool kWeather = true;
+        [Tunable] public static float kLongRainHours = 6f;
         [Tunable] public static int kTownSimsPerTick = 4;
         [Tunable] public static bool kAttraction = true;
         [Tunable] public static bool kLibido = true;
@@ -58,11 +60,17 @@ namespace EmotionsTS3
         [Tunable] public static bool kEvolution = true;
         [Tunable] public static bool kNpcReactions = true;
         [Tunable] public static bool kMoves = true;
+        [Tunable] public static bool kGroupActions = true;
         [Tunable] public static bool kPrivateTime = true;
         [Tunable] public static bool kFamilyBonds = true;
         [Tunable] public static bool kTeenCrisis = true;
         [Tunable] public static float kCrisisChance = 12f;
+        [Tunable] public static bool kFeuds = true;
+        [Tunable] public static int kPeaceGiftCost = 50;
+        [Tunable] public static bool kPets = true;
         [Tunable] public static bool kGrowth = true;
+        [Tunable] public static bool kGriefStages = true;
+        [Tunable] public static float kGriefLength = 1f;
         [Tunable] public static float kQuestionDays = 2f;
         [Tunable] public static int kMemoryTalks = 3;
         [Tunable] public static bool kTasteTalks = true;
@@ -70,6 +78,7 @@ namespace EmotionsTS3
         [Tunable] public static float kCasButtonOffsetX = 0f;
         [Tunable] public static float kCasButtonOffsetY = 0f;
         [Tunable] public static bool kEmotionActions = true;
+        [Tunable] public static float kLetterChance = 4f;
         [Tunable] public static bool kActionEffects = true;
         [Tunable] public static bool kTherapy = true;
         [Tunable] public static int kTherapyCost = 150;
@@ -128,12 +137,13 @@ namespace EmotionsTS3
                 sNext = 0;
                 sTownIndex = 0;
                 sRound.Clear();
+                Climate.Reset();
                 Travels.Tick();
                 Intimacy.Reset();
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
-                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset(); Groups.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -179,6 +189,7 @@ namespace EmotionsTS3
                 ActionEffects.Listen();
                 Family.Listen();
                 Growth.Listen();
+                Grief.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
                 EmotionHud.Start();
@@ -214,7 +225,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
-            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset(); Groups.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -278,7 +289,8 @@ namespace EmotionsTS3
                 try
                 {
                     EmotionEngine.Update(sim);
-                    if (sNext < sRelevantCount) Questions.Consider(sim);
+                    Letters.Follow(sim);
+                    if (sNext < sRelevantCount) { Questions.Consider(sim); Pets.Consider(sim); }
                     // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
                     if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
                 }
@@ -293,6 +305,8 @@ namespace EmotionsTS3
             sRound.Clear();
             Keepsakes.Reset();
             Daily();
+            try { Climate.Tick(); }
+            catch (Exception ex) { Error(ex); } // la meteo ne doit jamais arreter un tour
             sRound.AddRange(Relevant());
             sRelevantCount = sRound.Count;
             AddTown(sRound);
@@ -393,7 +407,7 @@ namespace EmotionsTS3
         {
             ulong a = from.SimDescription.SimDescriptionId, b = to.SimDescription.SimDescriptionId;
             float gap = EmotionEngine.Now() - sTalkHour;
-            return MemoryTalks.IsTalk(Store.Find(a), b, "Apologize") || sTalkFrom == a && sTalkTo == b && gap >= 0f && gap < 0.1f;
+            return MemoryTalks.IsTalk(Store.Find(a), b, "Apologize") || Feuds.Pending(Store.Find(a), b, "Apologize") || sTalkFrom == a && sTalkTo == b && gap >= 0f && gap < 0.1f;
         }
 
         private static ListenerAction OnSocial(Event e)
@@ -408,7 +422,9 @@ namespace EmotionsTS3
                 if (state == null || other == null || other.SimDescription == null) return ListenerAction.Keep;
 
                 // Une conversation sur un souvenir : l'autre peut aussi la refuser.
-                bool talked = !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                bool lettered = !social.WasRecipient && EmotionEngine.CanFeel(other) && Letters.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                bool talked = !lettered && !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                if (!lettered && !talked && !social.WasRecipient && EmotionEngine.CanFeel(other)) talked = Feuds.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
                 if (talked)
                 {
                     sTalkFrom = sim.SimDescription.SimDescriptionId;
@@ -426,13 +442,14 @@ namespace EmotionsTS3
                 if (!social.WasRecipient && social.SocialName == "Apologize") Growth.Did(sim, Deed.Apology, 3f);
                 if (social.WasRecipient && social.SocialName == "Apologize" && !IsTalk(other, sim))
                 {
+                    Feuds.Soothe(sim.SimDescription, other.SimDescription);
                     if (Memories.Forgive(state, other.SimDescription.SimDescriptionId, EmotionEngine.Now())
                         && (sim.IsSelectable || other.IsSelectable))
                     {
                         Notify(sim, EmotionText.Get("Forgiven", sim.FirstName, other.FirstName), EmotionStyle.Icon(Emotion.Happy, 1));
                     }
                 }
-                else if (!talked && !social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
+                else if (!talked && !lettered && !social.WasRecipient && (social.SocialName == "Gossip" || RandomUtil.RandomChance(8f)))
                 {
                     Rumors.Tell(sim, other);
                 }
@@ -443,6 +460,7 @@ namespace EmotionsTS3
                 if (social.WasRecipient)
                 {
                     ActionEffects.OnReceived(sim, other, social.SocialName);
+                    Grief.OnReceived(state, social.SocialName);
                     Family.OnReceived(sim, other, social.SocialName);
                 }
                 if (!social.WasRecipient)
@@ -495,10 +513,12 @@ namespace EmotionsTS3
                 {
                     case MemoryKind.Dispute:
                         HomeMood.Change(sim, -4f);
+                        Pets.OnNoise(other, Pets.Quarrel);
                         if (RandomUtil.RandomChance(35f)) Rumors.Witnessed(other, sim, RumorKind.Dispute, 3f); // une pique n'en fait pas toujours une histoire
                         break;
                     case MemoryKind.Fight:
                         HomeMood.Change(sim, -10f);
+                        Pets.OnNoise(other, Pets.Fight);
                         if (RandomUtil.RandomChance(50f)) Rumors.Witnessed(other, sim, RumorKind.Fight, 6f);
                         break;
                     case MemoryKind.Betrayal:

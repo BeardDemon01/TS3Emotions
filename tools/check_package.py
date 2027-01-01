@@ -5,7 +5,7 @@ Usage : python3 tools/check_package.py build/EmotionsTS3.package
 """
 import hashlib, os, re, struct, sys
 import xml.etree.ElementTree as ET
-from dbpf import XML, fnv64
+from dbpf import XML, clip_id, fnv64
 from fetch_dlls import FILES
 from make_addon import emotions
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -65,8 +65,8 @@ def clip_name(d):
     except (IndexError, ValueError, struct.error): return None
 
 def own_clip(name, d):
-    """Nos animations s'appellent a_EmotionsTS3_..., dans le fichier comme dans le clip : celles du jeu gardent leur propre nom."""
-    return name.startswith('a_EmotionsTS3_') and clip_name(d) == name
+    """Nos animations s'appellent a_EmotionsTS3_... (c_ pour un enfant), dans le fichier comme dans le clip : celles du jeu gardent leur propre nom."""
+    return name.startswith(('a_EmotionsTS3_', 'c_EmotionsTS3_')) and clip_name(d) == name
 
 def props_errors(data):
     """Un package d'objets a nous : chaque identifiant vient d'un nom EmotionsTS3_Prop... Une ressource copiee du jeu garderait le sien."""
@@ -147,7 +147,7 @@ def check(data):
     clips, folder, expected = by_type.get(CLIP, {}), os.path.join(ROOT, 'animations'), set()
     for n in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if not n.endswith('.clip'): continue
-        i = fnv64(n[:-5]) & 0x7FFFFFFFFFFFFFFF
+        i = clip_id(n[:-5])
         expected.add(i)
         if i not in clips: errors.append('animation %s absente' % n)
         elif not own_clip(n[:-5], clips[i]): errors.append('animation %s illisible, ou pas a nous' % n)

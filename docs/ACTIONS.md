@@ -53,7 +53,7 @@ L'outil des [animations des Sims 4](ANIMATIONS.md) utilise des noms réservés, 
 ### Activités en solo
 Chaque émotion a aussi une ou deux activités, avec un effet propre et un petit risque. Le chiffre est le niveau minimum. Chacune sert une fois par jour (24 heures de jeu), et n'apparaît que si le Sim a ce qu'il faut autour de lui. Les Sims les font aussi d'eux-mêmes.
 
-Les activités qui ont un clip dans [`animations/`](../animations/README.md) jouent leur propre animation, créée pour ce mod, avec des sons du jeu. Pour quatorze d'entre elles, le Sim tient un vrai objet, lui aussi créé pour ce mod : lettre, photo, carnet, pot de glace, oreiller, papier bulle... L'objet disparaît à la fin. Le sandwich se prépare d'abord au plan de travail, avec la planche à découper et les gestes de cuisine du jeu. Les autres jouent des gestes du jeu. Les enfants jouent toujours des gestes du jeu, car leur squelette est différent.
+Les activités qui ont un clip dans [`animations/`](../animations/README.md) jouent leur propre animation, créée pour ce mod, avec des sons du jeu. Pour dix-sept d'entre elles, le Sim tient un vrai objet, lui aussi créé pour ce mod : lettre, photo, carnet, pot de glace, oreiller, papier bulle... L'objet disparaît à la fin. Le sandwich se prépare d'abord au plan de travail, avec la planche à découper et les gestes de cuisine du jeu. Les autres jouent des gestes du jeu. Les enfants ont leurs propres animations, avec des voix d'enfant et des objets à leur taille.
 
 | Émotion | Activité | Il faut | Si tout va bien | Le risque |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Les activités qui ont un clip dans [`animations/`](../animations/README.md) jou
 | Enjoué (1) | Faire des grimaces au miroir | un miroir | Joyeux | si quelqu'un est là : Gêné |
 | Enjoué (2) | Danser comme si personne ne regardait | - | Énergique | si quelqu'un est là : Gêné |
 | En colère (1) | Crier dans un oreiller | un lit libre, chez soi | apaise | 20 % : Étourdi |
-| En colère (2) | Écrire une lettre qui ne partira jamais | - | apaise | 20 % : Triste |
+| En colère (2) | Écrire une lettre qui ne partira jamais | - | apaise, mais [un proche peut la retrouver](#la-lettre-retrouvée) | 20 % : Triste |
 | Ennuyé (1) | Compter les taches au plafond | - | apaise, Concentré | 30 % : Étourdi |
 | Ennuyé (1) | Inventer un sandwich impossible | un plan de travail libre, chez soi (un frigo pour un enfant) | apaise, Inspiré | 35 % : Mal à l'aise |
 | Étourdi (1) | Boire un grand verre d'eau glacée | un frigo, chez soi | apaise, Énergique | 25 % : Mal à l'aise |
@@ -111,6 +111,25 @@ Les activités qui ont un clip dans [`animations/`](../animations/README.md) jou
 - « Mener sa petite enquête » calme la jalousie, ou la nourrit.
 - Séducteur, Désir, Amour, Jalousie, Manque et Comblé : jeunes adultes et plus seulement.
 
+### La lettre retrouvée
+Un Sim en colère a écrit une lettre qui ne partira jamais. Elle s'adresse à celui à qui il en veut le plus, ou à personne. Même déchirée, un autre Sim de la maison, enfant ou plus âgé, peut en retrouver les morceaux.
+
+- Il la trouve chez lui, quand il est libre et que l'auteur n'est pas dans la pièce, entre 3 heures et 3 jours après. Si la lettre a été relue au lieu d'apaiser l'auteur, elle se trouve plus facilement. Un auteur tête en l'air ou négligé la laisse traîner, un auteur soigné ou perfectionniste la cache mieux.
+- Un Sim que tu joues te demande quoi faire (`kChoices`). Les autres suivent leur caractère et leur relation avec l'auteur.
+
+| La lettre parle | Choix | Si l'auteur le prend bien | S'il le prend mal |
+|---|---|---|---|
+| de celui qui la trouve | En parler | les deux sont soulagés, l'auteur pardonne en partie, la relation monte | l'un est triste, l'autre gêné |
+| de celui qui la trouve | Demander des comptes | l'auteur se sent coupable | une vraie dispute |
+| de celui qui la trouve | Ne rien dire | triste, et il garde tout pour lui | - |
+| d'un autre, ou de personne | Réconforter l'auteur | l'auteur est soulagé | l'auteur est gêné |
+| d'un autre qu'il connaît | La donner au destinataire | l'auteur lui en veut, et le destinataire choisit à son tour | - |
+| d'un autre, ou de personne | Garder le secret | un peu tendu | - |
+
+- Pour parler, il attend d'être libre et sur le même terrain que l'autre, réveillé lui aussi. Au bout de 24 heures sans occasion, il garde tout pour lui.
+- Ados et adultes jouent une animation créée pour ce mod : ils rapprochent les deux moitiés pour lire.
+- Réglage : `kLetterChance`, 4 par défaut. C'est la chance, en pour cent, de la trouver à chaque moment libre (la moitié si la lettre a été déchirée tout de suite). 0 pour que personne ne la trouve.
+
 ### En plus, pour certains Sims
 - **Ados seulement :** « Rêvasser à son béguin », « Écrire dans son journal » et « Écouter de la musique pour se calmer », selon l'émotion.
 - **Jeunes adultes et plus seulement :** « S'accorder un moment d'intimité », pour un Sim en manque (ou en proie au désir) et sans partenaire. Il doit être chez lui, avec un lit libre dans une pièce vide. Il se glisse sous la couette pendant 40 minutes, avec l'effet et la voix du crac-crac du jeu, puis sort du lit. Le manque et la pression retombent, mais si quelqu'un entre, c'est la gêne (`kPrivateTime`).
@@ -123,12 +142,40 @@ Six émotions pour tous les âges. Le choix s'inspire du Mood Pack de Lumpinou (
 | Fier | Un diplôme, une promotion, le diplôme d'un proche, un niveau de compétence, une bonne journée de travail, une œuvre faite sous une émotion forte |
 | Nostalgique | Un bon souvenir d'au moins dix jours qui revient, en y repensant, en rêve ou sur les lieux. Cinq jours suffisent pour un aîné. Les mauvais souvenirs et les histoires d'amour gardent leur émotion |
 | Curieux | Une rumeur toute fraîche, une découverte, une conférence intrigante, une aventure |
-| Soulagé | La cause d'une émotion pénible disparaît. Il faut avoir été au moins « Très effrayé », « Très tendu » ou « Très coupable », ou au niveau 3 de « Mal à l'aise ». Un chagrin ne soulage pas |
+| Soulagé | La cause d'une émotion pénible disparaît. Il faut avoir été au moins « Très effrayé », « Très tendu » ou « Très coupable », ou au niveau 3 de « Mal à l'aise ». Un chagrin ne soulage pas, sauf quand un [deuil](#deuil) arrive à la paix |
 | Coupable | S'être disputé ou battu avec quelqu'un qu'on aime bien ou de son foyer, ou l'avoir trompé. Elle apparaît une fois la colère passée. Les Sims mesquins ou diaboliques n'en ont pas pour une dispute |
 | Seul | Le manque de contact du jeu, ou être ignoré |
 
 - « Demander pardon » n'apparaît qu'envers un Sim qui se souvient encore du tort. Des excuses acceptées, même celles du jeu, effacent la culpabilité envers ce Sim.
 - Entre un parent et son enfant, les disputes ne donnent pas cette émotion : le lien a déjà sa propre [jauge de culpabilité](#parents-enfants-et-crise-dadolescence).
+
+## Deuil
+Quand quelqu'un meurt, chaque Sim qui tenait à lui fait son deuil à son rythme (`kGriefStages`, `kGriefLength`). Le deuil commence avec le moodlet du jeu (celui du deuil, ou du cœur brisé pour l'être aimé), puis continue quand ce moodlet est parti.
+
+| Étape | Émotion | Pour un proche |
+|---|---|---|
+| Déni | Étourdi | 12 heures |
+| Colère | En colère, avec de la tristesse dessous | 1 jour |
+| Tristesse | Triste, de plus en plus légèrement après le premier jour | 3 jours |
+| Paix | Soulagé, puis Nostalgique | 2 jours |
+
+- **Lien :** deux fois plus court pour une connaissance ou un animal, un quart plus long et plus fort pour l'être aimé. Un proche est un parent de sang, ou une relation d'au moins 60.
+- **Traits :** une tête brûlée reste en colère deux fois plus longtemps et un Sim bon deux fois moins, un lâche ou un solitaire reste plus longtemps dans le déni, un névrosé ou un hypersensible reste triste plus longtemps, un insouciant ou un courageux avance plus vite. Comptent aussi : mesquin, diabolique, grincheux, sens de l'humour, esprit de famille.
+- **Âge :** les enfants et les ados avancent plus vite, les aînés plus lentement.
+- **Ce qui aide :** se confier sur la perte ou se recueillir sur la tombe fait gagner 12 heures sur l'étape en cours, un câlin amical ou se faire remonter le moral 4 heures, au plus une fois toutes les 6 heures. Le réconfort du jeu fait gagner 12 heures, une fois par perte. La paix n'est jamais raccourcie.
+- Si le disparu revient à la vie, ou en fantôme dans un foyer, le deuil s'arrête avec un soulagement.
+- Un Sim déjà en deuil dans une ancienne sauvegarde continue par la tristesse, puis la paix.
+
+Les règles exactes sont dans [`src/GriefCore.cs`](../src/GriefCore.cs) et [`src/Grief.cs`](../src/Grief.cs).
+
+## Agir en groupe
+Quand plusieurs Sims parlent ensemble, clique sur l'un d'eux, puis **Amical** (`kGroupActions`). Rien n'est gardé dans la sauvegarde.
+
+- **S'asseoir en groupe** : chacun va sur un siège libre proche des autres, dans la même pièce, et la discussion continue jusqu'à deux heures.
+- **Manger en groupe** : chacun prend une part des plats servis autour, puis s'assoit à la même table s'il y a la place. L'action est grisée sans plat servi.
+- Pas assez de sièges : les autres restent debout à côté. Pas assez de parts : les autres s'assoient avec le groupe, sans assiette. Un message donne leurs noms.
+- Un Sim endormi, en service ou pris par une urgence ne vient pas. Un Sim que tu ne diriges pas refuse aussi s'il est l'ennemi ou le rival de ton Sim, ou s'il est furieux.
+- Si tu annules avant que ton Sim soit installé, ceux qui sont encore en chemin s'arrêtent aussi. Ensuite, annuler ne concerne que ce Sim.
 
 ## Interactions selon l'humeur
 Clique sur un autre Sim (`kMoves`). L'idée vient des Sims 4 et du Mood Pack de Lumpinou. Aucun texte, image ou code n'en est repris.
@@ -223,6 +270,30 @@ Clique sur un autre Sim. Le menu « Souvenirs... » n'apparaît que si ton Sim a
 - L'autre Sim peut mal réagir : l'amitié augmente les chances, la rancune réduit celles des excuses.
 - Un même souvenir se rouvre au plus une fois par jour et trois fois en tout. Les bons souvenirs, tous les trois jours, sans autre limite.
 
+## Rivalités et trêves
+Réglages : `kFeuds`, et `kPeaceGiftCost` pour le prix du cadeau.
+
+**Devenir rivaux.** Les disputes, bagarres et trahisons entre deux Sims s'additionnent, et s'effacent quand tout reste calme. Plusieurs piques de suite comptent pour une seule dispute. Deux bagarres, ou une dispute par jour pendant environ six jours, en font des rivaux, tant que leurs souvenirs gardent de la rancune. De bons amis (relation de 40 ou plus) passent l'éponge. Un parent et son enfant ou son ado ont [leur propre lien](#parents-enfants-et-crise-dadolescence), et un couple ne devient jamais rival.
+
+**Être rivaux.** Dans la même pièce, les deux sont tendus, ou en colère s'ils sont soupe au lait, grincheux ou méchants. D'eux-mêmes, ils changent de pièce, se provoquent parfois, et ne se choisissent plus pour les gestes amicaux du mod. Les discussions amicales du jeu restent possibles. Clique sur la plaque du Sim pour voir ses rivaux.
+
+**Faire la paix.** Clique sur le rival. Les gestes sont dans les catégories Amical et Méchant du jeu.
+
+| Geste | Quand | S'il est accepté |
+|---|---|---|
+| Proposer une trêve | Rivaux | Trêve |
+| Présenter de vraies excuses | Rivaux | Trêve, et les mauvais souvenirs s'effacent de moitié |
+| Offrir un cadeau de paix (50 §) | Rivaux, à partir de jeune adulte | Trêve. Les meilleures chances des trois, mais l'argent est dépensé dans tous les cas |
+| Enterrer la hache de guerre | Pendant une trêve | La rivalité finit tout de suite, et les deux sont soulagés |
+| Provoquer | Rivaux, à partir d'ado | Défoule un peu, et met l'autre en colère |
+
+- Une trêve met fin à la rivalité après trois jours sans dispute. Une seule dispute la rompt, et la suivante est plus dure à obtenir.
+- Attendre quelques jours, des excuses ordinaires et la bonne humeur de l'autre aident. La colère et les rancunes fraîches compliquent tout.
+- Après un geste, le même Sim attend 12 heures avant d'en tenter un autre envers ce rival.
+- Les Sims gentils font parfois le premier pas d'eux-mêmes. Dans le reste de la ville, une rivalité peut s'éteindre après dix jours de calme. Dans ton foyer, il faut un geste.
+
+Les règles exactes sont dans [`src/FeudCore.cs`](../src/FeudCore.cs).
+
 ## Interactions sur les attirances
 Clique sur un autre Sim. Le menu « Attirances... » n'apparaît qu'entre jeunes adultes et plus, et seulement s'il y a quelque chose à dire (`kTasteTalks`).
 
@@ -293,6 +364,16 @@ Réglage : `kQuestionDays`, 2 par défaut : une question tous les deux jours env
 - Certaines questions viennent d'un moment précis : en pleine révolte, pendant le repli, ou quand le parent va mal.
 
 Il n'y a ni romance ni violence physique dans ces interactions. Les règles exactes sont dans [`src/FamilyCore.cs`](../src/FamilyCore.cs) et [`src/GrowthCore.cs`](../src/GrowthCore.cs).
+
+## Chiens et chats
+Réglage : `kPets`. Demande Animaux & Cie ; sans cette extension, rien ne change. Les chiens et chats adultes réagissent d'eux-mêmes, avec les gestes du jeu. Il n'y a rien à cliquer.
+
+- **Consoler** : quand un Sim est triste, seul ou effrayé au niveau 2 ou plus, un chien ou un chat libre sur le même terrain peut venir le voir, si leur relation est d'au moins 20. L'émotion s'apaise, et les deux se rapprochent un peu. Un ado ou un adulte inoccupé parle à l'animal ; sinon, l'animal reste près de lui un moment. Au plus une fois toutes les 4 heures par Sim et par animal.
+- **Se cacher** : quand un Sim se dispute, se bat ou craque, les animaux de la pièce peuvent filer sous le lit ou le canapé le plus proche. S'il n'y en a pas, ou si l'animal est dehors, il sursaute et s'enfuit. Au plus une fois toutes les 3 heures par animal.
+- **Caractère** : un animal amical, loyal ou doux console plus souvent ; un animal indépendant, méchant ou tête en l'air, moins. Un animal craintif, timide ou nerveux prend peur plus facilement. Un animal agressif ou courageux, moins, et il gronde ou crache au lieu de se cacher.
+- Un animal occupé à ce que tu lui as demandé n'est jamais interrompu. Si le libre arbitre des animaux est coupé, ils ne viennent pas consoler et ne se cachent pas ; ils peuvent encore sursauter.
+
+Les règles exactes sont dans [`src/PetCore.cs`](../src/PetCore.cs).
 
 ## Activités qui agissent sur l'émotion
 Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne. Tant que la cause de l'émotion est là, apaiser ne fait perdre qu'un niveau.

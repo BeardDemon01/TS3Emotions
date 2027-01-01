@@ -54,6 +54,7 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3..."
 - Each emotion nudges some skills up or down while it lasts (`kSkillBonusPerLevel`), and gives idle Sims ideas that match it (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
 - Joy is earned (`kComfortCap`): comfort alone, such as nice decor, a meal or a good bed, leaves a Sim calm. It only adds to real joy.
 - Deep sorrow lasts: while its cause is still there, calming down only takes away one level.
+- Grief unfolds in stages (`kGriefStages`, `kGriefLength`): denial, anger, sadness, then peace. About six and a half days for someone close, more or less depending on traits and age. Support helps it along. Details: [ACTIONS.en.md](docs/ACTIONS.en.md#grief).
 - Every Sim reacts in their own way: traits change how strong an emotion is and how long it lingers. A hot-headed Sim stays angry longer, a carefree one relaxes sooner. Children's and teens' moods change faster than elders'.
 - Negative emotions have a cost (`kHardship`, and a setting in game): from level 2, anger makes Sims hungry, sadness tires them and good feelings last less long. Boredom slows learning from level 1. These effects stop once the need is a little below half.
 - Strong emotions spread within a room (`kContagion`).
@@ -84,7 +85,9 @@ Every memory and its interactions: [ACTIONS.en.md](docs/ACTIONS.en.md#interactio
 - The mood at home (`kHomeMood`), from icy to radiant.
 - Hidden emotions (`kHiddenEmotions`): hovering over a Sim shows "Marc seems angry" (`kHoverHints`). The better the relationship, the more accurate it is.
 - Naturism (`kNaturism`): with a mod that lets Sims wear the nude body as an ordinary outfit, an adult living clothes-free feels confident, or happy outdoors if they love nature; a shy Sim is embarrassed in company. Young adults and older only, and nothing if anyone younger is in the room.
+- Weather (`kWeather`, needs the Seasons expansion): rain that lasts more than six hours (`kLongRainHours`) weighs a little on Sims, the first snow of the year cheers them up for a day, and a clear summer night does good to those who are outside. Traits matter: Sims who love the cold enjoy the snow more, and rain does not bother a gardener.
 - A living town (`kTownSimsPerTick`): the rest of the town is updated in turns.
+- Rivalries (`kFeuds`): two Sims who keep arguing become rivals. They avoid each other, and it takes a [real gesture](docs/ACTIONS.en.md#rivalries-and-truces) to make up.
 
 ## Turn-ons, turn-offs and orientation
 Only for young adults and older, and never between blood relatives.
@@ -126,13 +129,14 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - Work and school (`kWork`), passing wishes (`kWishes`, `kWishReward`), dreams (`kDreamChance`).
 - An offer to change a trait after repeated events (`kEvolution`), and family grudges (`kGrudges`).
 - Other Sims react according to their personality (`kNpcReactions`).
-- A life timeline, several interactions between Sims based on their mood (`kMoves`), private time under the covers for an adult without a partner (`kPrivateTime`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- A life timeline, several interactions between Sims based on their mood (`kMoves`), sitting or eating as a group when several Sims talk together (`kGroupActions`), private time under the covers for an adult without a partner (`kPrivateTime`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
 - Parent-child bonds with mixed feelings, and a teen crisis (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
 - Character of toddlers, children and teens in five values, and occasional questions for the parent (`kGrowth`, `kQuestionDays`).
+- Dogs and cats comfort a sad Sim they love, and hide when someone shouts (`kPets`, needs Pets).
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
-- Actions reserved for an emotion (`kEmotionActions`): click your own Sim. The menu is named after the current emotion, such as "Sadness...", and only appears when an action is possible. Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply.
+- Actions reserved for an emotion (`kEmotionActions`): click your own Sim. The menu is named after the current emotion, such as "Sadness...", and only appears when an action is possible. Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply. A letter written in anger may be [found by someone at home](docs/ACTIONS.en.md#the-letter-that-was-found) (`kLetterChance`).
 - Activities that affect emotions (`kActionEffects`): sport, music, baths, fishing, hugs, compliments... An activity first soothes what it can soothe; otherwise, it gives its own emotion.
 
 Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).

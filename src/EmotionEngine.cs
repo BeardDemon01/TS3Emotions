@@ -67,17 +67,18 @@ namespace EmotionsTS3
 
             Hardship.Apply(sim, state, hours);
 
+            Grief.Follow(sim, state, now);
             List<Contribution> list = new List<Contribution>();
             foreach (BuffInstance buff in sim.BuffManager.Buffs)
             {
-                if (buff == null || EmotionBuff.IsOurs(buff.BuffGuid)) continue;
+                if (buff == null || EmotionBuff.IsOurs(buff.BuffGuid) || Grief.Covers(state, buff)) continue;
                 Contribution c = EmotionMap.Classify(sim, buff);
                 if (c == null) continue;
                 float exposure;
                 if (state.Exposure.TryGetValue(buff.BuffGuid, out exposure)) c.Weight *= EmotionResolver.Habituation(exposure);
                 list.Add(c);
             }
-            Memories.NoteMourning(sim);
+            Grief.AddContributions(state, now, list);
             CustomMemories.NoteMoodlets(sim, state);
             Memories.AddContributions(sim, state, now, list);
             Drama.AddContagion(sim, list);
@@ -85,10 +86,12 @@ namespace EmotionsTS3
             HomeMood.AddContribution(sim, list);
             Auras.AddContributions(sim, list);
             Naturism.AddContributions(sim, list);
+            Climate.AddContributions(sim, now, list);
             Keepsakes.AddContributions(sim, state, now, list);
             Intimacy.AddContributions(sim, state, now, hours, list);
             Feelings.AddContributions(state, now, list);
             Family.AddContributions(sim, state, now, list);
+            Feuds.AddContributions(sim, state, list);
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             ResolverSettings settings = Settings();
             settings.Personal(LingerFactor(sim, (Emotion)state.Emotion));
@@ -147,6 +150,7 @@ namespace EmotionsTS3
                     state.Doubt = state.Doubt < 5f ? 0f : state.Doubt * 0.85f;
                     Character.CheckEvolution(id, state, now);
                     Family.Daily(id, state, now);
+                    Feuds.Daily(id, state, now);
                     foreach (ulong key in new List<ulong>(state.Exposure.Keys))
                     {
                         float v = state.Exposure[key] * 0.75f;

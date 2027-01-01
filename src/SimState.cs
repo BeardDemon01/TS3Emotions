@@ -88,6 +88,48 @@ namespace EmotionsTS3
         public FamilyBond() { }
     }
 
+    // Ce qu'il y a entre deux Sims qui se disputent (Feuds.cs). Ecrit a l'identique chez les deux, sauf LastTry.
+    [Persistable]
+    public class Feud
+    {
+        public ulong OtherId;
+        public string OtherName;
+        public int Stage;               // FeudStage, 0 = seulement des disputes
+        public float Clashes, LastWorth, Eased;
+        public int Broken;              // treves rompues
+        public float Since, LastClash, Touched;
+        public float LastTry;           // dernier geste de ce Sim envers l'autre, 0 = jamais
+        public Feud() { }
+
+        public void Take(Feud f)
+        {
+            Stage = f.Stage; Clashes = f.Clashes; LastWorth = f.LastWorth; Eased = f.Eased;
+            Broken = f.Broken; Since = f.Since; LastClash = f.LastClash; Touched = f.Touched;
+        }
+
+        public void Shift(float gap)
+        {
+            Since = SimState.Moved(Since, gap);
+            LastClash = SimState.Moved(LastClash, gap);
+            LastTry = SimState.Moved(LastTry, gap);
+            Touched += gap;
+        }
+    }
+
+    // Le deuil d'un Sim (Grief.cs).
+    [Persistable]
+    public class GriefEntry
+    {
+        public ulong OtherId;
+        public string OtherName;
+        public int Stage;               // GriefStage
+        public int Bond;                // GriefRules.Distant, Close ou Partner
+        public float Since, Until;      // debut et fin de l'etape en cours
+        public float LastHelp = -1000f;
+        public bool Consoled;           // le reconfort du jeu a deja compte
+        public GriefEntry() { }
+    }
+
     // Une ligne de la frise de vie.
     [Persistable]
     public class LifeEntry
@@ -202,6 +244,26 @@ namespace EmotionsTS3
         public int FamilyRule;
         public float FamilyUntil;
 
+        // La lettre jamais envoyee (Letters.cs). L'auteur : a qui (0 = personne), quand (0 = aucune lettre a trouver), pourquoi (MemoryKind + 1).
+        public ulong LetterTo;
+        public float LetterHour;
+        public int LetterCause;
+        public bool LetterTorn;
+        // Celui qui l'a lue, et ce qu'il a decide (LetterChoice).
+        public ulong ReadFrom, ReadTo;
+        public int ReadCause, ReadChoice;
+        public string ReadSocial;
+        public float ReadUntil;
+        // Rivalites et treves (Feuds.cs)
+        public List<Feud> Feuds = new List<Feud>();
+        public string FeudSocial;       // interaction en attente
+        public ulong FeudTarget;
+        public int FeudRule;
+        public float FeudUntil;
+        // Deuils en cours (Grief.cs)
+        public List<GriefEntry> Griefs = new List<GriefEntry>();
+        public bool GriefKnown;         // faux : sauvegarde d'avant les etapes, un deuil peut deja etre en cours
+
         public SimState() { }
 
         // Change toutes les heures notees quand le Sim passe dans un monde dont l'horloge differe.
@@ -214,16 +276,20 @@ namespace EmotionsTS3
             foreach (RumorEntry r in Rumors) r.Hour += gap;
             foreach (Feeling f in Feelings) f.Until += gap;
             foreach (LifeEntry e in Life) e.Hour += gap;
+            foreach (GriefEntry g in Griefs) { g.Since += gap; g.Until += gap; g.LastHelp += gap; }
             foreach (ulong key in new List<ulong>(ExposureHour.Keys)) ExposureHour[key] += gap;
             // Des durees comparees a l'heure actuelle : une valeur negative y est permise.
             LastNudge += gap; LastChoice += gap; LastRelief += gap;
             BurstUntil += gap; DampUntil += gap; WishUntil += gap; LastWish += gap;
             LastDoubtTalk += gap; LastRecall += gap; LastNight += gap;
             MoveUntil += gap; TalkHour += gap; TalkUntil += gap; TasteUntil += gap;
-            FamilyUntil += gap;
+            FamilyUntil += gap; ReadUntil += gap;
+            FeudUntil += gap;
+            foreach (Feud f in Feuds) f.Shift(gap);
             // Ici, 0 ou moins veut dire "jamais".
             foreach (FamilyBond b in Bonds) b.LastCare = Moved(b.LastCare, gap);
             LastQuestion = Moved(LastQuestion, gap);
+            LetterHour = Moved(LetterHour, gap);
             CrisisStart = Moved(CrisisStart, gap);
             CrisisPhaseStart = Moved(CrisisPhaseStart, gap);
             CrisisRest = Moved(CrisisRest, gap);
@@ -250,9 +316,11 @@ namespace EmotionsTS3
             if (KnownTastes == null) KnownTastes = new List<ulong>();
             if (KnownOrientation == null) KnownOrientation = new List<ulong>();
             if (Bonds == null) Bonds = new List<FamilyBond>();
+            if (Feuds == null) Feuds = new List<Feud>();
             if (Growth == null) Growth = new List<float>();
             while (Growth.Count < GrowthRules.Count) Growth.Add(0f);
             if (Asked == null) Asked = new List<int>();
+            if (Griefs == null) Griefs = new List<GriefEntry>();
             if (Life == null) Life = new List<LifeEntry>();
             if (Cause == null) Cause = "";
             return this;
@@ -285,6 +353,22 @@ namespace EmotionsTS3
         // Heure du dernier entretien quotidien : survit aux sauvegardes, sinon les parties courtes n'en ont jamais.
         [PersistableStatic]
         public static float sLastDaily;
+
+        // Meteo (Climate). Tout a zero : rien n'a encore ete observe.
+        [PersistableStatic]
+        public static float sClimateHour;   // dernier releve
+
+        [PersistableStatic]
+        public static float sWetHours;      // heures de pluie accumulees
+
+        [PersistableStatic]
+        public static float sFirstSnow;     // heure des premiers flocons
+
+        [PersistableStatic]
+        public static float sLastSnow;
+
+        [PersistableStatic]
+        public static bool sSnowSeen;       // la neige est deja tombee cet hiver
 
         [PersistableStatic]
         private static List<AuraEntry> sAuras;
@@ -348,6 +432,7 @@ namespace EmotionsTS3
             return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
         }
 
-        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0; }
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0;
+            sClimateHour = 0f; sWetHours = 0f; sFirstSnow = 0f; sLastSnow = 0f; sSnowSeen = false; }
     }
 }

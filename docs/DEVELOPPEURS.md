@@ -180,6 +180,7 @@ Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 | Moodlets qui la provoquent | `tools/make_map.py` |
 | Influence des traits (force, durée), compétences | `TraitFactor`, `LingerFactor` et `ApplySkills` dans `src/EmotionEngine.cs` |
 | Naturisme | `src/Naturism.cs` |
+| Météo et saisons | `src/ClimateCore.cs` (règles), `src/Climate.cs` |
 | Conséquences d'une émotion négative | `IsHeavy` dans `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Actions spontanées | `Choose` dans `src/Autonomy.cs` |
 | Interactions propres, démarche | `src/Moves.cs`, et le texte `Move27` |
@@ -212,10 +213,13 @@ GitHub compile aussi le package à chaque pull request et à chaque mise à jour
 Calcul des émotions, classements, actions, attirances, puis textes français et anglais :
 
 ```bash
-mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs src/ClimateCore.cs && mono t.exe
 mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
-mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/AloneCore.cs src/EmotionCore.cs && mono t3.exe
+mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/AloneCore.cs src/PetCore.cs src/EmotionCore.cs && mono t3.exe
 mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
+mcs -out:t7.exe tests/FeudTests.cs src/FeudCore.cs src/MoveCore.cs src/EmotionCore.cs && mono t7.exe
+mcs -out:t8.exe tests/GriefTests.cs src/GriefCore.cs src/EmotionCore.cs && mono t8.exe
+mcs -out:t9.exe tests/GroupTests.cs src/GroupCore.cs && mono t9.exe
 python3 tools/check_strings.py
 ```
 
@@ -230,6 +234,7 @@ Banc d'essai : `tests/banc` exécute le mod avec les vraies classes du jeu, sans
 
 ```bash
 tests/banc/lancer.sh regles                            # le comportement du mod
+tests/banc/lancer.sh rivaux                            # les rivalités, de la dispute à la paix
 tests/banc/lancer.sh sauvegardes                       # une partie de chaque release se recharge
 BASE=origin/main tests/banc/lancer.sh extremes         # cas absurdes : temps et mémoire comparés à main
 ```

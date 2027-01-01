@@ -180,6 +180,7 @@ Optional, without which the emotion exists but has no particular effect:
 | Moodlets that cause it | `tools/make_map.py` |
 | Influence of traits (strength, duration), skills | `TraitFactor`, `LingerFactor` and `ApplySkills` in `src/EmotionEngine.cs` |
 | Naturism | `src/Naturism.cs` |
+| Weather and seasons | `src/ClimateCore.cs` (rules), `src/Climate.cs` |
 | Cost of a negative emotion | `IsHeavy` in `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Spontaneous actions | `Choose` in `src/Autonomy.cs` |
 | Own interactions, walk style | `src/Moves.cs`, and the `Move27` text |
@@ -212,10 +213,13 @@ GitHub also builds the package for every pull request and every update of `main`
 Emotion calculation, tables, actions, attraction, then French and English texts:
 
 ```bash
-mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs src/ClimateCore.cs && mono t.exe
 mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
-mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/AloneCore.cs src/EmotionCore.cs && mono t3.exe
+mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/AloneCore.cs src/PetCore.cs src/EmotionCore.cs && mono t3.exe
 mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
+mcs -out:t7.exe tests/FeudTests.cs src/FeudCore.cs src/MoveCore.cs src/EmotionCore.cs && mono t7.exe
+mcs -out:t8.exe tests/GriefTests.cs src/GriefCore.cs src/EmotionCore.cs && mono t8.exe
+mcs -out:t9.exe tests/GroupTests.cs src/GroupCore.cs && mono t9.exe
 python3 tools/check_strings.py
 ```
 
@@ -230,6 +234,7 @@ Test bench: `tests/banc` runs the mod with the game's real classes, without the 
 
 ```bash
 tests/banc/lancer.sh regles                            # how the mod behaves
+tests/banc/lancer.sh rivaux                            # rivalries, from argument to peace
 tests/banc/lancer.sh sauvegardes                       # a game from every release loads again
 BASE=origin/main tests/banc/lancer.sh extremes         # absurd cases: time and memory compared with main
 ```

@@ -60,6 +60,9 @@
     <kHomeMood value="True" />
     <!-- Une emotion pour les adultes qui vivent nus, avec un mod de naturisme -->
     <kNaturism value="True" />
+    <!-- Meteo et saisons (Saisons), et heures de pluie avant qu'elle pese -->
+    <kWeather value="True" />
+    <kLongRainHours value="6" />
     <!-- Sims du reste de la ville recalcules toutes les 10 minutes de jeu (0 = aucun) -->
     <kTownSimsPerTick value="4" />
     <kMaxMemories value="20" />
@@ -93,6 +96,8 @@
     <kNpcReactions value="True" />
     <!-- Interactions entre Sims selon leur humeur -->
     <kMoves value="True" />
+    <!-- S'asseoir ou manger en groupe quand plusieurs Sims parlent ensemble -->
+    <kGroupActions value="True" />
     <!-- Un adulte en manque et sans partenaire peut s'accorder un moment d'intimite, hors champ -->
     <kPrivateTime value="True" />
     <!-- Liens parent-enfant : confiance, rancoeur, culpabilite, et interactions "En famille..." -->
@@ -100,14 +105,23 @@
     <!-- Crise d'adolescence, et chance de depart (en % par jour, avant les liens et le caractere) -->
     <kTeenCrisis value="True" />
     <kCrisisChance value="12" />
+    <!-- Rivalites et treves entre Sims qui se disputent sans cesse, et prix du cadeau de paix -->
+    <kFeuds value="True" />
+    <kPeaceGiftCost value="50" />
     <!-- Caractere des bambins, enfants et ados : manieres, responsabilite, empathie, maitrise de soi, conflits -->
     <kGrowth value="True" />
+    <!-- Avec Animaux &amp; Cie : chiens et chats viennent consoler un proche triste, et se cachent quand on crie -->
+    <kPets value="True" />
     <!-- Questions posees au parent : une tous les tant de jours environ, pour tout le foyer (0 = aucune) -->
     <kQuestionDays value="2" />
     <!-- Souvenirs gardes par un Sim non joue -->
     <kMaxTownMemories value="8" />
     <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->
     <kMemoryMood value="True" />
+    <!-- Le deuil passe par le deni, la colere, la tristesse puis la paix. False = tristesse tant que le jeu affiche son moodlet, comme avant -->
+    <kGriefStages value="True" />
+    <!-- Duree du deuil : 1 = environ six jours et demi pour un proche, 0.5 = deux fois plus court. Les traits et l'age la changent aussi -->
+    <kGriefLength value="1" />
     <!-- Chance (en %) qu'un souvenir revienne de lui-meme, verifiee environ toutes les 30 minutes de jeu, 10 h au moins entre deux (0 = jamais) -->
     <kMemoryRecall value="10" />
     <!-- Parents, enfants, freres et soeurs retiennent les grands moments de la famille -->
@@ -122,6 +136,8 @@
     <kCasButtonOffsetY value="0" />
     <!-- Actions en solo, possibles seulement sous certaines emotions -->
     <kEmotionActions value="True" />
+    <!-- Lettre jamais envoyee : chances, en pour cent, qu'un Sim de la maison la retrouve a chaque moment libre. 0 = jamais -->
+    <kLetterChance value="4" />
     <!-- Sport, musique, jardinage, calins... agissent sur l'emotion -->
     <kActionEffects value="True" />
     <!-- Seance de therapie a l'hopital -->

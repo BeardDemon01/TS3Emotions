@@ -108,6 +108,7 @@ namespace EmotionsTS3
                             Memories.Add(target, MemoryKind.Dispute, sim.SimDescription.SimDescriptionId, sim.FirstName);
                             Rumors.Witnessed(sim, target, RumorKind.Dispute, 4f);
                             HomeMood.Change(sim, -10f);
+                            Pets.OnNoise(sim, Pets.Shout);
                         }
                     }
                     break;
@@ -181,6 +182,7 @@ namespace EmotionsTS3
             Memories.Add(victim, MemoryKind.Dispute, sim.SimDescription.SimDescriptionId, sim.FirstName);
             Rumors.Witnessed(sim, victim, RumorKind.Burst, 6f);
             HomeMood.Change(sim, -15f);
+            Pets.OnNoise(sim, Pets.Shout);
             if (sim.IsSelectable || victim.IsSelectable)
             {
                 Main.Notify(sim, EmotionText.Get("Burst", sim.FirstName, victim.FirstName), EmotionStyle.Icon(Emotion.Angry, 3));

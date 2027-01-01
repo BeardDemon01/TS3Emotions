@@ -1,7 +1,7 @@
 """Les sons du jeu de base joues pendant chaque geste : (instant en secondes, son). Le A final : voix d'adulte."""
 from choregraphies import POP
 SONS = {
- 1: [(1.2, 'vo_react_surpriseaA'), (1.8, 'vo_react_tant_intA'), (2.3, 'foot_step'), (3.2, 'foot_step'), (4.6, 'vo_react_sigh_standA')],
+ 1: [(1.7, 'vo_fire_panic_lpaA'), (2.3, 'foot_step'), (3.2, 'foot_step'), (4.75, 'vo_react_sigh_standA')], # un seul cri, aussi long que le geste (2,3 s)
  2: [(.8, 'hwork_write_table'), (2.4, 'hwork_write_table'), (1.2, 'vo_idle_grumpy_mutteraA'), (4.7, 'npaper_clip_coupon'), (5.4, 'npaper_clip_coupon'), (6.3, 'mail_carrier_throw'), (6.5, 'vo_react_sigh_standA')],
  3: [(.5, 'food_eat_fork_neat_in'), (1.7, 'vo_food_eat_neat_forkA'), (2.9, 'food_eat_fork_neat_in'), (5.3, 'food_eat_fork_neat_in'), (6.5, 'vo_react_yum_standA')],
  4: [(1.2, 'vo_trait_dreamerA'), (4.5, 'vo_react_sigh_standA')],

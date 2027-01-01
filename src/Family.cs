@@ -434,7 +434,7 @@ namespace EmotionsTS3
             if (!d.Child && !d.Teen) return;
 
             FamilyBond closest = null, worst = null;
-            if (d.Genealogy != null && d.Genealogy.Parents != null) foreach (Genealogy g in d.Genealogy.Parents) // Parents nul : comme FamilyOf, liste vide
+            foreach (Genealogy g in ParentsOf(d.Genealogy))
             {
                 SimDescription parent = g == null ? null : g.SimDescription;
                 if (parent == null || parent.IsDead || !IsParent(parent, d)) continue;
@@ -451,6 +451,20 @@ namespace EmotionsTS3
             }
             if (d.Teen && Main.kTeenCrisis) CheckCrisis(d, s, now, closest, worst);
             else s.Crisis = 0;
+        }
+
+        // Les parents, puis leurs conjoints : IsParent ecarte ensuite ceux qui ne sont pas des beaux-parents.
+        private static List<Genealogy> ParentsOf(Genealogy kid)
+        {
+            List<Genealogy> all = new List<Genealogy>();
+            if (kid == null || kid.Parents == null) return all;
+            foreach (Genealogy g in kid.Parents) if (g != null && !all.Contains(g)) all.Add(g);
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                Genealogy spouse = all[i].Spouse;
+                if (spouse != null && !all.Contains(spouse)) all.Add(spouse);
+            }
+            return all;
         }
 
         private static void CheckCrisis(SimDescription d, SimState s, float now, FamilyBond closest, FamilyBond worst)

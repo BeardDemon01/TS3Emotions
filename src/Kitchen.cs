@@ -39,10 +39,13 @@ namespace EmotionsTS3
             try
             {
                 foreach (CuttingBoard orphan in Sims3.Gameplay.Queries.GetObjects<CuttingBoard>())
-                    if (orphan.Parent is Counter) Destroy(orphan); // seules les notres n'ont plus d'interactions, et le jeu n'en garde aucune en cours a l'ouverture du monde
+                    if (IsOrphan(orphan)) Destroy(orphan);
             }
             catch (Exception ex) { Main.Error(ex); }
         }
+
+        // Une planche du jeu porte toujours sa recette : un repas entame, que le joueur peut reprendre. Les notres n'en ont pas.
+        public static bool IsOrphan(CuttingBoard board) { return board.CookingProcess == null && board.Parent is Counter; }
 
         // Une planche ou un ingredient refuse par le jeu n'empeche jamais la suite.
         public static void Prepare(Sim sim, Counter counter)

@@ -116,7 +116,8 @@ namespace EmotionsTS3
             state.WorkEmotion = state.Level > 0 ? state.Emotion : 0;
         }
 
-        public static void Finish(Sim sim)
+        // school : le jeu annonce la fin des cours et celle du travail par deux evenements differents.
+        public static void Finish(Sim sim, bool school)
         {
             if (!Main.kWork || !EmotionEngine.CanFeel(sim)) return;
             SimState state = Store.Get(sim.SimDescription.SimDescriptionId);
@@ -127,7 +128,6 @@ namespace EmotionsTS3
             float points = EmotionResolver.WorkFactor(e) * level;
             if (points == 0f) return;
 
-            bool school = sim.SimDescription.Child || sim.SimDescription.Teen && !(sim.Occupation is Career);
             Career career = school ? sim.School as Career : sim.Occupation as Career;
             if (career == null) return;
             career.AddPerformance(points);

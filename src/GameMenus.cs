@@ -23,9 +23,17 @@ namespace EmotionsTS3
         private static bool sEditTown;
         private static List<Function> sActions = new List<Function>(); // une par ligne ajoutee
 
+        // Chaque image, dans cet ordre. Les kVital premieres protegent la sauvegarde : elles sont toujours retentees.
+        private const int kVital = 2;
+        private static readonly Function[] sSteps = new Function[] { Arrive, Exports.Watch, Hook, CasTastes.Refresh, BetterCas.Refresh, TastePanel.Refresh, OptionsWindow.Refresh };
+        private static readonly bool[] sBroken = new bool[sSteps.Length];
+
+        private static void Arrive() { if (Travels.Pending && GameStates.IsLiveState) Travels.Arrive(); } // meme en pause : une sauvegarde peut suivre
+
         public static void Start()
         {
             Close();
+            Array.Clear(sBroken, 0, sBroken.Length);
             sTask = Simulator.AddObject(new GameMenus());
         }
 
@@ -44,6 +52,7 @@ namespace EmotionsTS3
             CasTastes.Reset();
             BetterCas.Reset();
             TastePanel.Reset();
+            TasteWindow.Reset();
             OptionsWindow.Reset();
         }
 
@@ -51,8 +60,17 @@ namespace EmotionsTS3
         {
             while (true)
             {
-                try { Hook(); }
-                catch (Exception ex) { Main.Error(ex); return; }
+                for (int i = 0; i < sSteps.Length; i++)
+                {
+                    if (sBroken[i]) continue;
+                    try { sSteps[i](); }
+                    catch (ResetException) { throw; }
+                    catch (Exception ex)
+                    {
+                        sBroken[i] = i >= kVital; // une fenetre en panne s'arrete seule ; les donnees du joueur, jamais
+                        Main.Error(ex);
+                    }
+                }
                 Simulator.Sleep(0); // une image : une attente en ticks de jeu ne finit pas quand le temps est arrete, comme dans le CAS
             }
         }
@@ -76,12 +94,6 @@ namespace EmotionsTS3
             bool edit = GameStates.IsEditTownState;
             if (sEditTown && !edit) TherapyAction.AddToWorld(); // un hopital place ou deplace pendant l'edition, lui aussi
             sEditTown = edit;
-            if (Travels.Pending && GameStates.IsLiveState) Travels.Arrive(); // meme en pause : une sauvegarde peut suivre
-            Exports.Watch();
-            CasTastes.Refresh();
-            BetterCas.Refresh();
-            TastePanel.Refresh();
-            OptionsWindow.Refresh();
             if (sScene == null)
             {
                 sScene = UIManager.GetSceneWindow();

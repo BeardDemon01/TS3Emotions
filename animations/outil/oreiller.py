@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Le geste 1 avec le cri etouffe que fabrique l'outil des animations : oreiller.py <TS3Renderer> <reference-ts3.zip> <dossier de sortie>"""
+"""Le geste 1 avec le cri etouffe fabrique par cri.py : oreiller.py <TS3Renderer> <reference-ts3.zip> <dossier de sortie>"""
 import os, sys
 import bruits, gestes
 if __name__ == '__main__':

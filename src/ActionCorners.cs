@@ -15,9 +15,10 @@ namespace EmotionsTS3
     public static class ActionCorners
     {
         private const float kSize = 16f;          // taille de l'image (tools/make_corners.py)
-        private const float kHalfHeight = 12f;    // moitie de la hauteur d'un bouton, son texte etant au milieu
-        private const float kMargin = 6f;         // bord transparent d'un bouton, s'il ne se laisse pas mesurer
-        private const int kReach = 30;            // largeur maximale de ce bord
+        // Du cadre d'un bouton a son coin, mesure au pixel sur des captures du jeu : le coin est pose un pixel a l'interieur
+        // du bouton, dont le bord clair reste visible. L'ombre, a droite, elargit le cadre de ce cote.
+        private const float kLeft = 6f, kRight = 11f, kCenter = 10f;
+        private const float kAbove = 13f;         // du milieu du texte au haut du coin
         private const uint kId = 0xE3070000;      // le jeu retrouve ses propres morceaux de bouton par les numeros 1 a 4
 
         private const uint kShownEvent = 33;      // WindowBase.VisibilityChange, que les DLL de compilation cachent
@@ -25,7 +26,6 @@ namespace EmotionsTS3
         private static PieMenu sMenu;             // menu suivi en ce moment
         private static PieMenu sBuilt;            // menu qui porte deja nos coins : ils resservent a la partie suivante
         private static readonly Text[] sCorners = new Text[13];
-        private static readonly float[] sMargins = new float[13];
         private static bool sWaiting, sFailed;
 
         // Appele regulierement par EmotionHud : le menu du jeu peut etre recree.
@@ -39,7 +39,6 @@ namespace EmotionsTS3
             if ((object)menu != (object)sBuilt)
             {
                 Array.Clear(sCorners, 0, sCorners.Length);
-                for (int i = 0; i < sMargins.Length; i++) sMargins[i] = -1f;
                 sBuilt = menu;
             }
             sMenu = menu;
@@ -140,30 +139,12 @@ namespace EmotionsTS3
             Text corner = sCorners[i];
             Rect text = label.Area;
             float width = button.Area.Width, middle = (float)Math.Round((text.TopLeft.y + text.BottomRight.y) / 2f);
-            if (sMargins[i] < 0f)
-            {
-                corner.Visible = false;
-                sMargins[i] = Measure(button, left, width, middle);
-            }
-            float x = left ? sMargins[i] : width - sMargins[i] - kSize;
-            corner.Area = EmotionHud.Box(x + Main.kCornerOffsetX * (left ? -1f : 1f), middle - kHalfHeight + Main.kCornerOffsetY, kSize, kSize);
+            float x = left ? kLeft : width - (i == 12 ? kCenter : kRight) - kSize; // 12 : le bouton du milieu, pour revenir
+            corner.Area = EmotionHud.Box(x + Main.kCornerOffsetX * (left ? -1f : 1f), middle - kAbove + Main.kCornerOffsetY, kSize, kSize);
             corner.ShadeColor = color;
             corner.Visible = true;
             corner.MoveToFront();
             corner.Invalidate();
-        }
-
-        // L'image d'un bouton a un bord transparent, pour son ombre. Le jeu sait ou le bouton se clique : chercher ce point
-        // depuis l'exterieur. Un resultat de 0 veut dire que tout le cadre se clique, il n'apprend rien.
-        private static float Measure(Window button, bool left, float width, float y)
-        {
-            for (int d = 0; d <= kReach; d++)
-            {
-                WindowBase hit = UIManager.GetWindowFromPoint(button.WindowToScreen(new Vector2(left ? d + 0.5f : width - d - 0.5f, y)));
-                for (int up = 0; up < 3 && hit != null; up++, hit = hit.Parent)
-                    if (hit == button) return d == 0 ? kMargin : d;
-            }
-            return kMargin;
         }
     }
 }

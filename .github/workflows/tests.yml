@@ -5,30 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  tests:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - name: Textes français et anglais
-        run: python3 tools/check_strings.py
-      # Le mod complet demande les DLL du jeu (EA) : seul le calcul des émotions est compilé ici.
-      - name: Installer Mono
-        if: ${{ !cancelled() }}
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mono-mcs mono-runtime
-      - name: Calcul des émotions
-        if: ${{ !cancelled() }}
-        run: mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
-      - name: Lecture des classements
-        if: ${{ !cancelled() }}
-        run: mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
-      - name: Actions liées aux émotions
-        if: ${{ !cancelled() }}
-        run: mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe
-      - name: Attirances et orientation
-        if: ${{ !cancelled() }}
-        run: mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
-
   depot:
     name: Fichiers du dépôt
     runs-on: ubuntu-24.04
@@ -81,3 +57,27 @@ jobs:
         env:
           BASE: origin/${{ github.base_ref }}
         run: tests/banc/lancer.sh extremes "$RUNNER_TEMP/dll"
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Textes français et anglais
+        run: python3 tools/check_strings.py
+      # Le mod complet demande les DLL du jeu (EA) : seul le calcul des émotions est compilé ici.
+      - name: Installer Mono
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mono-mcs mono-runtime
+      - name: Calcul des émotions
+        if: ${{ !cancelled() }}
+        run: mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+      - name: Lecture des classements
+        if: ${{ !cancelled() }}
+        run: mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
+      - name: Actions liées aux émotions
+        if: ${{ !cancelled() }}
+        run: mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/EmotionCore.cs && mono t3.exe
+      - name: Attirances et orientation
+        if: ${{ !cancelled() }}
+        run: mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe

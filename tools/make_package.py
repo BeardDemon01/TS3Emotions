@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble EmotionsTS3.package (DBPF 2.0) a partir de la DLL et des XML."""
 import os, struct
-from dbpf import CLIP, XML, fnv64, write_package
+from dbpf import CLIP, XML, fnv64, read_package, write_package
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 def read(*p):
     with open(os.path.join(ROOT, *p), 'rb') as f: return f.read()
@@ -45,5 +45,6 @@ for name in sorted(os.listdir(os.path.join(ROOT, 'icons'))):
     res.append((0x2F7D0004, fnv64(name[:-4]), read('icons', name)))
 for name in sorted(os.listdir(os.path.join(ROOT, 'animations'))):   # activites en solo
     if name.endswith('.clip'): res.append((CLIP, fnv64(name[:-5]) & 0x7FFFFFFFFFFFFFFF, read('animations', name)))
-write_package(os.path.join(ROOT, 'build', 'EmotionsTS3.package'), [(t, 0, i, d) for t, i, d in res])
-print('EmotionsTS3.package :', len(res), 'ressources')
+props = list(read_package(os.path.join(ROOT, 'animations', 'objets.package')))    # objets tenus en main
+write_package(os.path.join(ROOT, 'build', 'EmotionsTS3.package'), [(t, 0, i, d) for t, i, d in res] + props)
+print('EmotionsTS3.package :', len(res) + len(props), 'ressources')

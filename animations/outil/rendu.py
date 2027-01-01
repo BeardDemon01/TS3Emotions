@@ -45,53 +45,47 @@ def body(c, f, prop):
         for n in ('index', 'mid', 'ring', 'pinky', 'thumb'):
             j = [P[b('%s_%s%d' % (s, n, m))] for m in range(3)]; tip = j[2] + .9 * (j[2] - j[1])
             cap(w, j[0], .019, .0125, SKIN); cap(j[0], j[1], .0125, .011, SKIN); cap(j[1], j[2], .011, .010, SKIN); cap(j[2], tip, .010, .0085, SKIN)
-    if prop is not None: S += prop(R, P)
-    return np.array(S)
-def pillow(R, P):
-    """L'oreiller est tenu par la main droite seule, comme dans le jeu."""
-    m = g.b('r_hand'); H = R[m] * g.R0[m].inv()
-    G = g.hand_rot('r', gestes.unit([.62, .78, -.05]), gestes.unit([.22, -.08, -.97])); W = H * G.inv()
-    C = P[m] - W.apply(np.array([-.155, -.085, gestes.PILLOW[2] + .012])); out = []
-    a, b_, d = gestes.PILLOW
-    for x in np.linspace(-1, 1, 41):
-        for y in np.linspace(-1, 1, 29):
-            e = (1 - abs(x) ** 3.2) * (1 - abs(y) ** 3.2); rr = .010 + (d - .010) * e ** .45
-            pinch = 1 - .07 * (1 - abs(y) ** 2) * abs(x) ** 2 - .0
-            out.append((*(C + W.apply([x * (a - .01) * pinch, y * (b_ - .01) * (1 - .08 * (1 - abs(x) ** 2)), 0])), rr, *PIL))
-    return out
-def held(s, grip, local):
-    """Un objet tenu par une main : position et axes dans le repere de la paume."""
-    def f(R, P):
-        m = g.b(s + '_hand'); H = R[m] * g.R0[m].inv(); f0, p0 = g.hand_axes(s); c0 = np.cross(f0, p0) * (-1 if s == 'l' else 1)
-        return local(lambda u, v, w: P[m] + H.apply(np.array(f0) * u + np.array(p0) * v + c0 * w))
+    S = np.array(S); x = prop(R, P, f / 30) if prop else None
+    S = np.c_[S, np.zeros((len(S), 3))]; return S if x is None else np.concatenate([S, x])
+_cloud = {}
+def cloud(name):
+    """Points colores d'un objet, dans le repere de la main."""
+    if name not in _cloud:
+        import objets
+        V, _, t, F = objets.hand_mesh(name); im = np.asarray(objets.TEX[objets.THINGS[name][2]]()); out, rr = [], .0021
+        for f in F:
+            a, b, c = V[f]; n = max(1, int(max(np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b)) / .0022)); i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1)); k = i + j <= n; i, j = i[k] / n, j[k] / n
+            uv = t[f[0]] * (1 - i - j)[:, None] + t[f[1]] * i[:, None] + t[f[2]] * j[:, None]; px = np.clip((uv * 511).astype(int), 0, 511)
+            m = np.cross(b - a, c - a); m /= np.linalg.norm(m); out.append(np.c_[a * (1 - i - j)[:, None] + b * i[:, None] + c * j[:, None] + m * .0004, np.full(len(i), rr), im[px[:, 1], px[:, 0]], np.tile(m, (len(i), 1))])
+        _cloud[name] = (objets.THINGS[name][0], np.concatenate(out))
+    return _cloud[name]
+def things(n):
+    """Les objets que le Sim tient a l'image f de l'activite n."""
+    import objets
+    def f(R, P, t):
+        out = []
+        for name, a, b in objets.PLAN.get(n, ()):
+            if t < a or b is not None and t >= b: continue
+            s, c = cloud(name); m = g.b(s + '_hand'); c = c.copy(); c[:, :3] = P[m] + R[m].apply(c[:, :3]); c[:, 7:] = R[m].apply(c[:, 7:]); out.append(c)
+        return np.concatenate(out) if out else None
     return f
-def tub(at):
-    out = []
-    for h in np.linspace(0, 1, 16):
-        for t in np.linspace(0, 2 * np.pi, 26, endpoint=False):
-            rr = .034 + .010 * h; out.append((*at(.085 + rr * np.cos(t), .022 + .085 * h, rr * np.sin(t)), .007, *((245, 245, 245) if .3 < h < .7 else (225, 120, 150))))
-    for t in np.linspace(0, 2 * np.pi, 9): out.append((*at(.085 + .018 * np.cos(t), .1, .018 * np.sin(t)), .02, 252, 236, 200))
-    return out
-def book(at):
-    return [(*at(.10 + u, .024 + abs(w) * .05, w), .006, *((150, 60, 60) if abs(w) > .098 or abs(u) > .068 else (250, 248, 238))) for u in np.linspace(-.075, .075, 26) for w in np.linspace(-.105, .105, 36)]
-def glass(at):
-    return [(*at(.075 + .03 * np.cos(t), .035 + .03 * np.sin(t), (h - .35) * .13), .006, *((150, 205, 240) if h < .75 else (225, 240, 250))) for h in np.linspace(0, 1, 18) for t in np.linspace(0, 2 * np.pi, 22, endpoint=False)]
-PROPS = {None: None, 'pillow': pillow, 'tub': held('l', 0, tub), 'book': held('l', 0, book), 'glass': held('r', 0, glass)}
-def draw(S, yaw, w=300, h=470, ss=2, look=(0, .93, .05), tall=2.02):
-    W, Hh = w * ss, h * ss; k = Hh / tall; V = Ro.from_euler('yx', [-yaw, 8], degrees=True)
+def draw(S, yaw, w=300, h=470, ss=2, look=(0, .93, .05), tall=2.02, pitch=8):
+    W, Hh = w * ss, h * ss; k = Hh / tall; V = Ro.from_euler('yx', [-yaw, pitch], degrees=True)
     img = np.zeros((Hh, W, 3)); img[:] = [214, 220, 228]
     o = V.apply(np.array([0, 0, 0]) - look); cx, cy = W / 2 + o[0] * k, Hh / 2 - o[1] * k
     yy, xx = np.mgrid[:Hh, :W]; sh = np.exp(-(((xx - cx) / (.34 * k)) ** 2 + ((yy - cy) / (.09 * k)) ** 2) ** 1.5); img *= (1 - .28 * sh)[..., None]
     zb = np.full((Hh, W), -1e9); N = np.zeros((Hh, W, 3)); col = np.zeros((Hh, W, 3))
     C = V.apply(S[:, :3] - look)
-    for (x, y, z), rr, c in zip(C, S[:, 3], S[:, 4:]):
+    M = V.apply(S[:, 7:]); flat = np.abs(S[:, 7:]).sum(1) > 0
+    for (x, y, z), rr, c, fl, mm in zip(C, S[:, 3], S[:, 4:7], flat, M):
+        if fl and mm[2] < 0: continue
         px, py, pr = W / 2 + x * k, Hh / 2 - y * k, rr * k
         x0, x1, y0, y1 = max(0, int(px - pr)), min(W, int(px + pr) + 2), max(0, int(py - pr)), min(Hh, int(py + pr) + 2)
         if x0 >= x1 or y0 >= y1: continue
-        u = (np.arange(x0, x1) - px) / pr; v = -(np.arange(y0, y1)[:, None] - py) / pr; d = 1 - u * u - v * v; q = np.sqrt(np.maximum(d, 0)); zz = z + rr * q
+        u = (np.arange(x0, x1) - px) / pr; v = -(np.arange(y0, y1)[:, None] - py) / pr; d = 1 - u * u - v * v; q = np.sqrt(np.maximum(d, 0)); zz = z + (0 * q if fl else rr * q)
         m = (d > 0) & (zz > zb[y0:y1, x0:x1])
         zb[y0:y1, x0:x1][m] = zz[m]; col[y0:y1, x0:x1][m] = c
-        N[y0:y1, x0:x1][m] = np.stack([np.broadcast_to(u, d.shape)[m], np.broadcast_to(v, d.shape)[m], q[m]], 1)
+        N[y0:y1, x0:x1][m] = mm if fl else np.stack([np.broadcast_to(u, d.shape)[m], np.broadcast_to(v, d.shape)[m], q[m]], 1)
     on = zb > -1e8; L = gestes.unit([-.45, .65, .75]); lit = .55 + .5 * np.clip(N @ L, 0, 1)
     edge = np.zeros_like(on)
     for ax in (0, 1): edge |= np.abs(np.diff(zb, axis=ax, append=zb.take([-1], ax))) > .035
@@ -101,13 +95,13 @@ def load(n): return g.cm.read(open('out/a_EmotionsTS3_Alone%d_x.clip' % n, 'rb')
 def sheet(c, f, prop):
     S = body(c, f, prop); im = Image.new('RGB', (600, 470)); im.paste(draw(S, 32), (0, 0)); im.paste(draw(S, 90), (300, 0)); return im
 def cell(a):
-    n, f, yaw = a; c = load(n); return draw(body(c, f, PROPS[gestes.every()[n]['prop']]), yaw, 180, 260, 2, (0, .96, .05), 2.2)
+    n, f, yaw = a; c = load(n); return draw(body(c, f, things(n)), yaw, 180, 260, 2, (0, .96, .05), 2.2)
 def strip(a):
     n, k = a; c = load(n); fs = np.linspace(0, c.frame_count - 1, k + 2)[1:-1].astype(int); im = Image.new('RGB', (180 * k, 260))
     for i, f in enumerate(fs): im.paste(cell((n, f, 32 if i % 4 != 3 else 80)), (180 * i, 0))
     ImageDraw.Draw(im).text((4, 2), str(n), fill=(180, 0, 0)); return im
 def gif(n):
-    c = load(n); p = PROPS[gestes.every()[n]['prop']]; ims = [sheet(c, f, p) for f in range(0, c.frame_count, 2)]
+    c = load(n); p = things(n); ims = [sheet(c, f, p) for f in range(0, c.frame_count, 2)]
     mix = Image.new('RGB', (1800, 470)); [mix.paste(ims[int(len(ims) * v)], (600 * i, 0)) for i, v in enumerate((.02, .5, .9))]; pal = mix.quantize(255, method=Image.Quantize.MAXCOVERAGE)
     q = [i.quantize(palette=pal, dither=0) for i in ims]; q[0].save('gif/%02d.gif' % n, save_all=True, append_images=q[1:], duration=[70] * (len(q) - 1) + [700], loop=0, optimize=True); return n
 if __name__ == '__main__':

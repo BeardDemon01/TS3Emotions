@@ -11,13 +11,13 @@
 ## Ce que le mod ajoute
 - **[20 émotions](#émotions)** à trois niveaux, qui changent l'apprentissage et le comportement des Sims, et se transmettent dans une pièce.
 - **[Des souvenirs](#souvenirs)** dans le livre du jeu, qui reviennent d'eux-mêmes comme dans Les Sims 2, et dont les Sims peuvent parler.
-- **[Turn on, turn off et orientation](#turn-on-turn-off-et-orientation)** pour les adultes, à choisir par icônes dans le CAS ou en jeu.
+- **[Attirances, répulsions et orientation](#attirances-répulsions-et-orientation)** pour les adultes, à choisir par icônes dans le CAS.
 - **[Désir et jalousie](#désir-et-jalousie)** entre adultes.
 - **[Rumeurs, ambiance du foyer et émotions cachées](#société)**.
 - **[Rêves, envies, œuvres, travail, thérapie et traits qui changent](#vie-intérieure)**.
 - **[Des actions pour chaque émotion](#actions-et-émotions)**, et des activités du quotidien qui agissent sur elles.
 - **[Des menus](#menus)**, et une [plaque de l'émotion](#interface) sous le portrait.
-- **[Avec BetterCAS](#turn-on-turn-off-et-orientation)** : la feuille du Sim et les boutons d'attirance du CAS de ce mod suivent l'orientation de celui-ci, tout seul.
+- **[Avec BetterCAS](#attirances-répulsions-et-orientation)** : la feuille du Sim et les boutons d'attirance du CAS de ce mod suivent l'orientation de celui-ci, tout seul.
 - **[Les émotions, souvenirs et moodlets d'autres mods](#pour-les-moddeurs)**, sans code.
 
 En français, en anglais et en espagnol ; les autres langues affichent l'anglais.
@@ -80,10 +80,10 @@ Chaque souvenir et ses interactions : [ACTIONS.md](docs/ACTIONS.md#interactions-
 - Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
 - Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
 
-## Turn on, turn off et orientation
+## Attirances, répulsions et orientation
 Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 
-**Turn on, turn off** (`kAttraction`) : jusqu'à quatre choses qui plaisent et deux qui refroidissent, parmi 38 critères en cinq catégories.
+**Attirances et répulsions** (`kAttraction`) : jusqu'à quatre choses qui plaisent et deux qui refroidissent, parmi 38 critères en cinq catégories.
 
 | Catégorie | Critères |
 |---|---|
@@ -93,7 +93,7 @@ Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 | Caractère | humour, côté mauvais genre, gentillesse, ambition, timidité, audace en amour, goût de l'ordre, négligence, mauvaise humeur |
 | Talents et vie | intelligence, art, charisme, cuisine, musique, amour de la nature, célébrité, richesse, réussite professionnelle |
 
-- Tirés au sort pour chaque Sim (trois ou quatre turn on, un ou deux turn off), ou choisis par toi. Une case peut rester vide, et le dé tire à nouveau des goûts au hasard.
+- Tirés au sort pour chaque Sim (trois ou quatre attirances, une ou deux répulsions), ou choisis par toi. Une case peut rester vide, et le dé tire à nouveau des goûts au hasard.
 - Chaque goût satisfait compte un peu moins que le précédent. Un Sim ne reçoit jamais au hasard un physique qui le refroidit.
 
 **Orientation**
@@ -101,9 +101,9 @@ Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 - Elle passe avant les goûts, ton choix l'emporte toujours, et les Sims autonomes le suivent. Une avance hors de l'orientation d'un Sim ne provoque aucune réaction hostile du mod.
 
 **Où choisir**
-- Dans le CAS : quatrième onglet du panneau Personnalité, l'aimant (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`). Clique sur une case sous Turn on, Turn off ou Orientation, puis sur une icône. Les cinq catégories sont aussi des icônes, et chaque choix a son nom dessous.
+- Dans le CAS : quatrième onglet du panneau Personnalité, l'aimant (`kCasButton`, `kCasButtonOffsetX`, `kCasButtonOffsetY`). Clique sur une case sous Attirances, Répulsions ou Orientation, puis sur une icône. Les cinq catégories sont aussi des icônes, et chaque choix a son nom dessous.
 - Aussi dans le CAS : le bouton « ... ».
-- En jeu : plaque de l'émotion > « Attirances et orientation » ouvre la même page.
+- En jeu : plaque de l'émotion > « Attirances et orientation » montre les choix, sans pouvoir les changer.
 
 **Conversations « Attirances... »** (`kTasteTalks`) : demander ce qui attire, avouer un faible, avouer son attirance, parler de son orientation.
 

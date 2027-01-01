@@ -9,7 +9,7 @@ using Sims3.UI.CAS;
 
 namespace EmotionsTS3
 {
-    // Choix des attirances et de l'orientation. La liste du jeu ne sert que de secours, si la fenetre a icones ne s'ouvre pas.
+    // Attirances et orientation : on les choisit dans le CAS, on les voit en jeu. Les listes et le message du jeu ne servent que de secours, si la fenetre a icones ne s'ouvre pas.
     public static class TasteWindow
     {
         private static bool sOpen;
@@ -20,10 +20,18 @@ namespace EmotionsTS3
             sOpen = true;
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
             {
-                try { if (!TastePanel.Open(d)) Run(d); }
+                try { if (!TastePanel.Open(d)) { if (TastePanel.InCas) Run(d); else View(d); } }
                 catch (Exception ex) { Main.Error(ex); }
                 finally { sOpen = false; }
             }));
+        }
+
+        private static void View(SimDescription d)
+        {
+            SimState s = Tastes.StateOf(d);
+            if (s == null) s = Store.Get(d.SimDescriptionId);
+            SimpleMessageDialog.Show(EmotionText.Get("PickTitle", d.FirstName), EmotionText.Get("Tastes", Tastes.LikesText(d), Tastes.OffText(d))
+                + "\n" + EmotionText.Get("OrientationNow", Orientation.Describe(s)) + "\n\n" + EmotionText.Get("PickReadOnly"));
         }
 
         // Un choix ramene a la liste ; la fermer termine.

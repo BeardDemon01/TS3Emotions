@@ -11,10 +11,11 @@ namespace EmotionsTS3
 {
     // La page des attirances. En haut, trois sections titrees : ce qui plait, ce qui refroidit, l'orientation.
     // Dessous, de quoi changer la case choisie : cinq categories en icones, le nom de celle qui est ouverte, puis ses criteres et leur nom.
-    // La meme sert dans l'onglet du CAS et dans la fenetre en jeu. Tailles des images : tools/make_taste_icons.py.
+    // La meme sert dans l'onglet du CAS et dans la fenetre en jeu. En jeu, elle montre seulement les choix : les noms sous les cases, et un message. Tailles des images : tools/make_taste_icons.py.
     public class TasteBoard
     {
         public const float Width = 268f, Height = 322f;
+        private const float kGap = 22f; // en jeu, la place des noms entre les deux rangees
         private const float kCell = 44f, kIcon = 32f, kBadge = 16f, kStepX = 52f, kNameX = 54f, kNameY = 60f, kRight = 160f;
         private const float kGrid = 202f;
         private const int kCells = 10, kColumns = 5, kOrientation = TasteRules.Slots;
@@ -24,6 +25,8 @@ namespace EmotionsTS3
 
         private readonly WindowBase mParent;
         private readonly float mX, mY;
+        private readonly bool mReadOnly;
+        private Text mStyle, mNote;
         private readonly List<Text> mAll = new List<Text>();
         private readonly Cell[] mTop = new Cell[kOrientation + 1], mCells = new Cell[kCells];
         private readonly Text[] mGroups = new Text[TasteRules.Groups.Length], mGroupIcons = new Text[TasteRules.Groups.Length];
@@ -33,28 +36,39 @@ namespace EmotionsTS3
         private string mShown = "";
 
         // Tout est cree cache : Show l'affiche.
-        public TasteBoard(WindowBase parent, float x, float y)
+        public TasteBoard(WindowBase parent, float x, float y, bool readOnly)
         {
-            mParent = parent; mX = x; mY = y;
+            mParent = parent; mX = x; mY = y; mReadOnly = readOnly;
+            float gap = readOnly ? kGap : 0f;
+            if (readOnly) mSlot = -1;
             Heading("PickLikes", 0f, 9f);
             Picture("emotionsts3_line", 0f, 20f, Width, 3f);
             Text dice = Picture("emotionsts3_dice", Width - 22f, -4f, 22f, 22f);
-            Listen(dice, Shuffle);
+            if (!readOnly) Listen(dice, Shuffle);
             dice.TooltipText = EmotionText.Get("PickRandom");
-            Heading("PickOff", 0f, 82f);
-            Picture("emotionsts3_line_off", 0f, 93f, 144f, 3f);
-            bool orient = !BetterCas.Present; // avec Better CAS, l'orientation se choisit chez lui
+            if (readOnly) mAll.Remove(dice); // jamais affiche
+            Heading("PickOff", 0f, 82f + gap);
+            Picture("emotionsts3_line_off", 0f, 93f + gap, 144f, 3f);
+            bool orient = readOnly || !BetterCas.Present; // avec Better CAS, l'orientation se choisit chez lui
             if (orient)
             {
-                Heading("HeadOrientation", kRight, 82f);
-                Picture("emotionsts3_line_orient", kRight, 93f, Width - kRight, 3f);
+                Heading("HeadOrientation", kRight, 82f + gap);
+                Picture("emotionsts3_line_orient", kRight, 93f + gap, Width - kRight, 3f);
             }
             for (int i = 0; i <= (orient ? kOrientation : kOrientation - 1); i++)
             {
                 int slot = i;
-                mTop[i] = NewCell(delegate { mSlot = slot; if (slot < kOrientation) ShowGroupOf(slot); }, false);
+                mTop[i] = NewCell(readOnly ? null : (Clicked)delegate { mSlot = slot; if (slot < kOrientation) ShowGroupOf(slot); }, readOnly);
                 if (i < TasteRules.Likes) Move(mTop[i], 4f + i * kStepX, 26f);
-                else Move(mTop[i], i == kOrientation ? kRight + 4f : 4f + (i - TasteRules.Likes) * kStepX, 99f);
+                else Move(mTop[i], i == kOrientation ? kRight + 4f : 4f + (i - TasteRules.Likes) * kStepX, 99f + gap);
+            }
+            if (readOnly)
+            {
+                mStyle = NewLabel(false);
+                mNote = NewLabel(false);
+                Center(mNote, EmotionText.Get("PickReadOnly"), Width / 2f, 220f, Width);
+                Hide();
+                return;
             }
             for (int i = 0; i < mGroups.Length; i++)
             {
@@ -150,7 +164,8 @@ namespace EmotionsTS3
             c.Icon = Picture("emotionsts3_empty", 0f, 0f, kIcon, kIcon);
             c.Badge = Picture("emotionsts3_empty", 0f, 0f, kBadge, kBadge);
             if (named) c.Name = NewLabel(false);
-            Listen(c.Slot, action); // ce qui est pose dessus laisse passer la souris
+            if (action != null) Listen(c.Slot, action); // ce qui est pose dessus laisse passer la souris
+            else c.Slot.IgnoreMouse = false; // pour l'infobulle
             return c;
         }
 
@@ -207,6 +222,19 @@ namespace EmotionsTS3
             for (int i = 0; i < kOrientation; i++) Fill(mTop[i], TasteIcon(now[i]), mSlot == i, EmotionText.Get(i >= TasteRules.Likes ? "CasOff" : "CasLike", Tastes.Name(now[i])));
             if (mTop[kOrientation] != null) Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, EmotionText.Get("OrientationNow", Orientation.Describe(s)));
             foreach (Cell c in mTop) if (c != null) See(c.Badge, false); // les titres suffisent
+
+            if (mReadOnly)
+            {
+                for (int i = 0; i <= kOrientation; i++)
+                {
+                    Rect r = mTop[i].Slot.Area;
+                    Center(mTop[i].Name, i < kOrientation ? ShortName(now[i]) : EmotionText.Get("ShortAttracted" + attracted), r.TopLeft.x - mX + kCell / 2f, r.TopLeft.y - mY + kCell + 7f, kNameX);
+                }
+                // La facon d'aimer n'a pas de case : ecrite quand elle change quelque chose.
+                See(mStyle, Orientation.StyleOf(s) != LoveStyle.Full && attracted != (int)Attracted.Nobody);
+                if (mStyle.Visible) Center(mStyle, Orientation.Describe(s), Width / 2f, 187f + kGap / 2f, Width);
+                return;
+            }
 
             bool tastes = mSlot != kOrientation, styles = !tastes && attracted != (int)Attracted.Nobody;
             for (int i = 0; i < mGroups.Length; i++)
@@ -309,10 +337,10 @@ namespace EmotionsTS3
         }
     }
 
-    // La meme page dans une fenetre, en jeu (plaque de l'emotion) ou depuis le menu "..." du CAS.
+    // La meme page dans une fenetre : en jeu (plaque de l'emotion) pour voir, depuis le menu "..." du CAS pour choisir.
     public static class TastePanel
     {
-        private const float kWidth = 316f, kHeight = 414f;
+        private const float kWidth = 316f, kHeight = 414f, kViewHeight = 330f;
 
         private static Layout sLayout;
         private static Text sRoot;
@@ -329,12 +357,13 @@ namespace EmotionsTS3
             try
             {
                 sCas = InCas;
-                sRoot = Frame(sCas ? UICategory.CAS : UICategory.NewHUD, "emotionsts3_panel", kWidth, kHeight, out sLayout);
+                float height = sCas ? kHeight : kViewHeight;
+                sRoot = Frame(sCas ? UICategory.CAS : UICategory.NewHUD, "emotionsts3_panel", kWidth, height, out sLayout);
                 if (sRoot == null) { Close(); return false; }
                 Text title = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
                 Rect box = TasteBoard.Fit(title, EmotionText.Get("PickTitle", d.FirstName), kWidth - 70f);
                 title.Area = EmotionHud.Box((float)Math.Round((kWidth - box.Width) / 2f), (float)Math.Round(18f - box.Height / 2f), box.Width + 1f, box.Height);
-                sBoard = new TasteBoard(sRoot, 24f, 42f);
+                sBoard = new TasteBoard(sRoot, 24f, 42f, !sCas);
                 sBoard.Show(d);
 
                 Text close = EmotionHud.CreateShown(sRoot);
@@ -348,7 +377,7 @@ namespace EmotionsTS3
                 {
                     Text look = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
                     Rect size = TasteBoard.Fit(look, EmotionText.Get("CasLook", Tastes.LookText(d.CreatedSim)), kWidth - 24f);
-                    look.Area = EmotionHud.Box((float)Math.Round((kWidth - size.Width) / 2f), (float)Math.Round(388f - size.Height / 2f), size.Width + 1f, size.Height);
+                    look.Area = EmotionHud.Box((float)Math.Round((kWidth - size.Width) / 2f), (float)Math.Round(height - 26f - size.Height / 2f), size.Width + 1f, size.Height);
                 }
                 sSim = d;
                 sRoot.MoveToFront();
@@ -557,7 +586,7 @@ namespace EmotionsTS3
             sPanel.mWindowFavoriteFood.Visible = sPanel.mWindowFavoriteMusic.Visible = sPanel.mWindowFavoriteColor.Visible = false;
             Rect all = Place(voices, sPanel), color = Place(sPanel.mButtonFavoriteColor, sPanel), slider = Place(sPanel.mPitchSlider, sPanel);
             float top = color.TopLeft.y - 38f; // le titre "Preferences" ; au-dessus, le titre du panneau reste
-            if (sBoard == null) sBoard = new TasteBoard(voices, slider.TopLeft.x - 48f - all.TopLeft.x, top + 6f - all.TopLeft.y);
+            if (sBoard == null) sBoard = new TasteBoard(voices, slider.TopLeft.x - 48f - all.TopLeft.x, top + 6f - all.TopLeft.y, false);
             else sBoard.Hide();
             sOpen = true;
             PutAway(voices, top, 4);

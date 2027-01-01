@@ -533,6 +533,7 @@ PickRandom=Aleatorizar gustos
 PickLook=Lo que ven los demás
 PickSetting=Ajuste
 PickNow=Actualmente
+PickReadOnly=Esta ventana permite ver las atracciones, no elegirlas. Se eligen en el CAS.
 PickEffect=Efecto
 PickTaste=Rasgo
 PickGroup=Categoría

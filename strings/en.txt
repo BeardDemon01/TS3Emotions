@@ -533,6 +533,7 @@ PickRandom=Randomize Tastes
 PickLook=What Others See
 PickSetting=Setting
 PickNow=Currently
+PickReadOnly=This window lets you see the attractions, not choose them. Choose them in Create a Sim.
 PickEffect=Effect
 PickTaste=Trait
 PickGroup=Category

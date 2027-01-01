@@ -29,7 +29,7 @@ namespace EmotionsTS3
         public static string Path(Sim sim, SimState state) { return EmotionText.Menu((Emotion)state.Emotion, sim.IsFemale) + "..."; }
 
         // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
-        // Pour un adulte, deux lignes : son etat, ou ses attirances. Les autres n'ont que leur etat.
+        // Pour un adulte, deux lignes : son etat, ou ses attirances et son orientation (a voir seulement). Les autres n'ont que leur etat.
         public static void OpenPlate()
         {
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
@@ -40,7 +40,7 @@ namespace EmotionsTS3
                     if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.CanFeel(sim)) return;
                     if (Main.kAttraction && Intimacy.Adult(sim))
                     {
-                        int choice = PopupMenu.Show(new string[] { EmotionText.Get("PlateState", sim.FirstName), EmotionText.Get(BetterCas.Present ? "PlateTastesOnly" : "PlateTastes") }, UIManager.GetCursorPosition());
+                        int choice = PopupMenu.Show(new string[] { EmotionText.Get("PlateState", sim.FirstName), EmotionText.Get("PlateTastes") }, UIManager.GetCursorPosition());
                         if (choice == 1) TasteWindow.Open(sim.SimDescription);
                         if (choice != 0) return;
                     }

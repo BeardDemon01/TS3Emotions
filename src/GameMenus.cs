@@ -11,7 +11,7 @@ using Function = Sims3.UI.Function;
 
 namespace EmotionsTS3
 {
-    // Accroche le mod au menu du bouton "..." (options) du jeu.
+    // Accroche le mod au menu du bouton "..." (options) du jeu, et suit les fenetres que le jeu ouvre.
     // Aucune disposition (LAYO) n'est remplacee : on ajoute seulement nos fonctions a celles du jeu.
     public class GameMenus : Task
     {
@@ -43,6 +43,7 @@ namespace EmotionsTS3
             CasTastes.Reset();
             BetterCas.Reset();
             TastePanel.Reset();
+            OptionsTab.Reset();
         }
 
         public override void Simulate()
@@ -76,6 +77,7 @@ namespace EmotionsTS3
             CasTastes.Refresh();
             BetterCas.Refresh();
             TastePanel.Refresh();
+            OptionsTab.Refresh();
             if (sScene == null)
             {
                 sScene = UIManager.GetSceneWindow();
@@ -105,14 +107,15 @@ namespace EmotionsTS3
                     lines.Add(EmotionText.Get("MenuTastes", edited.FirstName));
                     actions.Add(delegate { TasteWindow.Open(CasTastes.Current()); });
                 }
-                else AddLive(lines, actions);
-                if (!AddLines(info.mOptionIds, ref info.mOptionStrings, lines)) return;
+                else if (OptionsTab.Failed) AddLive(lines, actions);
+                if (lines.Count == 0 || !AddLines(info.mOptionIds, ref info.mOptionStrings, lines)) return;
                 sActions = actions;
                 task.mFunction = new Sims3.UI.FunctionWithParam(ShowOptions);
             }
             catch (Exception ex) { Main.Error(ex); }
         }
 
+        // De secours : ces reglages sont d'habitude dans la fenetre Options (OptionsTab.cs).
         private static void AddLive(List<string> lines, List<Function> actions)
         {
             if (!Store.sDisabled && Main.kMemoryBook && MemoryBook.GameAllows)

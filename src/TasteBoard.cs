@@ -464,7 +464,7 @@ namespace EmotionsTS3
         }
 
         // Place d'une fenetre dans le panneau, quel que soit son parent direct.
-        private static Rect Place(WindowBase w, WindowBase panel)
+        public static Rect Place(WindowBase w, WindowBase panel)
         {
             float x = 0f, y = 0f;
             Rect own = w.Area;

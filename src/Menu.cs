@@ -13,7 +13,7 @@ namespace EmotionsTS3
     // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
     // Souvenirs... seulement si ces deux Sims ont un souvenir dont parler (MemoryTalks.cs).
     // Attirances... seulement entre adultes qui ont quelque chose a s'en dire (TasteTalks.cs).
-    // L'etat du Sim s'ouvre d'un clic sur la plaque ; la desinstallation est dans le menu du jeu (GameMenus.cs).
+    // L'etat du Sim s'ouvre d'un clic sur la plaque ; les reglages et la desinstallation sont dans les options du jeu (OptionsTab.cs).
     public static class EmotionMenu
     {
         public static void AddTo(Sim sim)
@@ -80,7 +80,7 @@ namespace EmotionsTS3
         }
 
         // Dans l'ordre du menu, du plus lent au plus rapide.
-        private static readonly Pace[] sPaces = new Pace[] { Pace.Slow, Pace.Normal, Pace.Fast, Pace.Immediate };
+        public static readonly Pace[] Paces = new Pace[] { Pace.Slow, Pace.Normal, Pace.Fast, Pace.Immediate };
 
         public static string PaceName(Pace pace) { return EmotionText.Get("Pace" + pace); }
 
@@ -91,12 +91,12 @@ namespace EmotionsTS3
             {
                 try
                 {
-                    string[] lines = new string[sPaces.Length];
-                    for (int i = 0; i < lines.Length; i++) lines[i] = PaceName(sPaces[i]);
+                    string[] lines = new string[Paces.Length];
+                    for (int i = 0; i < lines.Length; i++) lines[i] = PaceName(Paces[i]);
                     int choice = PopupMenu.Show(lines, UIManager.GetCursorPosition());
-                    if (choice < 0 || choice >= sPaces.Length || Store.sDisabled) return;
-                    Store.sPace = (int)sPaces[choice];
-                    Main.Notify(null, EmotionText.Get("PaceNow", lines[choice]) + "\n" + EmotionText.Get("PaceInfo" + sPaces[choice]));
+                    if (choice < 0 || choice >= Paces.Length || Store.sDisabled) return;
+                    Store.sPace = (int)Paces[choice];
+                    Main.Notify(null, EmotionText.Get("PaceNow", lines[choice]) + "\n" + EmotionText.Get("PaceInfo" + Paces[choice]));
                 }
                 catch (Exception ex) { Main.Error(ex); }
             }));

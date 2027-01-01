@@ -45,7 +45,7 @@ Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite a
 En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/Electronic Arts/Les Sims 3`. Seules les vraies erreurs sont notées, en anglais, une fois chacune par session (cinq fichiers au plus). Seule exception : `kMapReport`, éteint par défaut, y écrit aussi son rapport. Un plantage du jeu lui-même produit un fichier `xcpt*.txt` au même endroit.
 
 ## Désinstaller
-Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « EmotionsTS3 : préparer la désinstallation », sauvegarde, quitte, puis retire le package.
+Ouvre les options du jeu > onglet « Émotions » > « Préparer la désinstallation d'EmotionsTS3 », valide, confirme, sauvegarde, quitte, puis retire le package.
 
 ## Émotions
 - Quinze émotions pour tous : Joyeux, Confiant, Énergique, Séducteur, Concentré, Inspiré, Enjoué, En colère, Ennuyé, Étourdi, Gêné, Triste, Effrayé, Tendu, Mal à l'aise. Cinq de plus pour les adultes : Troublé, Amoureux, Jaloux, En manque, Comblé.
@@ -134,13 +134,14 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 - Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie. Pour un adulte, elle propose aussi ses attirances et son orientation.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
-- Bouton « ... » du jeu : choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), préparer la désinstallation, ou réactiver le mod. Dans le CAS, il ouvre les attirances et l'orientation du Sim.
+- Options du jeu, onglet « Émotions » (pendant la partie, pas dans le CAS ni au menu principal) : choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), préparer la désinstallation, ou réactiver le mod. Rien ne change avant de valider la fenêtre.
+- Bouton « ... », dans le CAS : il ouvre les attirances et l'orientation du Sim.
 
 ## Interface
 Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, jauge d'humeur à la couleur de l'émotion, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau, notifications pour les grands moments (`kNotifications`, `kNotificationPortraits`). Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
 
 ## Régler
-**Rythme des émotions**, en jeu : bouton « ... » > « EmotionsTS3 : rythme des émotions ». Le choix est gardé dans la sauvegarde et vaut pour toute la ville.
+**Rythme des émotions**, en jeu : options du jeu > onglet « Émotions ». Le choix est gardé dans la sauvegarde et vaut pour toute la ville.
 
 | Rythme | Après une faim extrême soignée, retour à la joie |
 |---|---|

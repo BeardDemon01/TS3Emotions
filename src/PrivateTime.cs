@@ -106,7 +106,7 @@ namespace EmotionsTS3
             }
         }
 
-        // Parties sauvegardees avant la 0.18 pendant ce moment : le Sim y etait invisible, il doit reapparaitre.
+        // Parties sauvegardees avant la 0.17.4 pendant ce moment : le Sim y etait invisible, il doit reapparaitre.
         public static void Return(Sim sim, SimState s)
         {
             if (!s.OutOfSight) return;
@@ -117,7 +117,6 @@ namespace EmotionsTS3
         public static void Complete(Sim sim, SimState s, bool quiet)
         {
             if (!Wants(sim)) return;
-            Emotion felt = (Emotion)s.Emotion;
             s.Libido *= 0.15f;
             ActionEffects.Calm(s, 0.2f, 8f);
             Drama.AddPressure(s, -25f);

@@ -519,6 +519,7 @@ TasteGood4=%1 le contó a %2 su orientación (%3). %2 escucha y agradece su conf
 TasteBad4=No era el momento adecuado. %1 hablará con %2 en otra ocasión.
 PlateState=Estado de %1
 PlateTastes=Atracción y orientación
+PlateTastesOnly=Atracción
 MenuTastes=EmotionsTS3: Atracción y orientación de %1
 CasLike=A favor: %1
 CasLook=Lo que ven los demás: %1

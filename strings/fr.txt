@@ -519,6 +519,7 @@ TasteGood4=%1 a parlé de son orientation à %2 (%3). %2 écoute, et apprécie c
 TasteBad4=Ce n'était pas le bon moment. %1 en parlera à %2 une autre fois.
 PlateState=État de %1
 PlateTastes=Attirances et orientation
+PlateTastesOnly=Attirances
 MenuTastes=EmotionsTS3 : attirances et orientation de %1
 CasLike=Turn on : %1
 CasLook=Ce que les autres voient : %1

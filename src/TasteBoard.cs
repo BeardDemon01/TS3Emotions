@@ -504,7 +504,7 @@ namespace EmotionsTS3
             Rect last = tabs[2].Area;
             float x = last.TopLeft.x + Main.kCasButtonOffsetX, y = last.TopLeft.y + (last.TopLeft.y - tabs[1].Area.TopLeft.y) + Main.kCasButtonOffsetY;
             sTab.Area = EmotionHud.Box((float)Math.Round(x + (last.Width - 36f) / 2f), (float)Math.Round(y + (last.Height - 38f) / 2f), 36f, 38f);
-            sTab.TooltipText = EmotionText.Get("PlateTastes");
+            sTab.TooltipText = EmotionText.Get(BetterCas.Present ? "PlateTastesOnly" : "PlateTastes");
             sTab.IgnoreMouse = false;
             sTab.MouseUp += new UIEventHandler<UIMouseEventArgs>(OnTab);
             foreach (Button tab in tabs)

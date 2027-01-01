@@ -40,7 +40,7 @@ namespace EmotionsTS3
                     if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.CanFeel(sim)) return;
                     if (Main.kAttraction && Intimacy.Adult(sim))
                     {
-                        int choice = PopupMenu.Show(new string[] { EmotionText.Get("PlateState", sim.FirstName), EmotionText.Get("PlateTastes") }, UIManager.GetCursorPosition());
+                        int choice = PopupMenu.Show(new string[] { EmotionText.Get("PlateState", sim.FirstName), EmotionText.Get(BetterCas.Present ? "PlateTastesOnly" : "PlateTastes") }, UIManager.GetCursorPosition());
                         if (choice == 1) TasteWindow.Open(sim.SimDescription);
                         if (choice != 0) return;
                     }

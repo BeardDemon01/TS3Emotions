@@ -10,6 +10,7 @@ from engine import clip as cm, clipwrite, pkg, rig
 from rotation import IDENTITY, Rot
 import ikfix
 from mains import Hands
+from reperes import Slots
 AURIG = pkg.fnv64('auRig')
 FACE = ['Cheek', 'Squint', 'InBrow', 'MidBrow', 'OutBrow', 'UpLid', 'LoLid', 'UpLip', 'LoLip', 'Mouth']
 # Les Sims 4 exagerent le visage : part du mouvement gardee, reglee par des essais en jeu. La bouche et la machoire restent entieres.
@@ -47,7 +48,7 @@ class Converter:
         empty = cm.Clip('', '', '', 1 / 30, 1)
         self.R30, self.P30 = pose(self.r3, empty, 0)
         self.R40, self.P40 = pose(self.r4, empty, 0)
-        self.hands = Hands(self.r3, self.R30, self.P30)
+        self.hands = Hands(self.r3, self.R30, self.P30); self.slots = Slots(self.r3, self.R30, self.P30, self.hands)
         self.map = {i: self.i4[n] for n, i in self.i3.items() if n.endswith('__') and n in self.i4}
         for side, s in (('left', 'l'), ('right', 'r')):
             for f in FACE: self.map[self.i3['b__%s%s__' % (side, f.lower())]] = self.i4['b__%s_%s__' % (s, f.lower())]
@@ -128,7 +129,8 @@ class Converter:
             for kind, v in ((1, np.c_[T[:, i], np.zeros(n)].astype(F)), (2, Q[:, i].astype(F))):
                 curves[r3.hashes[i], kind] = cm.Curve(kind, np.array([0]), v[:1]) if still(v) else v
         raw = clipwrite.write(self.shell(name, source, n, sounds), curves, [[] for _ in range(5)])
-        table, added = ikfix.fix(r3, cm.read(raw), table=None)
+        table, added = ikfix.fix(r3, cm.read(raw), arms=False)
+        self.slots.attach([self.hands.world(q, t) for q, t in zip(Q, T)], table, added, '_F_' in name)
         out = clipwrite.write(raw, added, table)
         back, worst = cm.read(out), 0
         body = [i for i in self.map if i not in self.face and not (arms and re.match(r'b__[LR]_(Clav|Shoul|Upper|Fore|Hand|Wrist|Thumb|Index|Mid|Ring|Pinky)', self.r3.names[i]))]

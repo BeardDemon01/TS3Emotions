@@ -9,7 +9,7 @@ import math, os, struct, subprocess, sys, tempfile, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, 'ts3renderer')]
 import numpy as np
-import conversion, mains, dossiers, paquets, sons
+import conversion, mains, dossiers, paquets, reperes, sons
 from engine import clip as cm, clipwrite, pkg
 from liste import ANIMATIONS
 
@@ -84,6 +84,33 @@ def hands():
     print('OK    outil : les mains restent devant le corps')
 
 
+def slots():
+    """Pres du ventre, la main suit le repere que le vetement deplace ; loin du corps, elle ne suit rien."""
+    from types import SimpleNamespace as Chain
+    from engine import clip as cm
+    from rotation import IDENTITY
+    names = ['b__ROOT__', 'b__Spine0__', 'b__Spine1__', 'b__Spine2__'] + ['b__%s_%s__' % (s, b) for s in 'LR' for b in ('UpperArm', 'Forearm', 'Hand')]
+    parents = [-1, 0, 1, 2, 3, 4, 5, 3, 7, 8]
+    P = [np.array(x, float) for x in ((0, 0, 0), (0, 1.13, 0), (0, 1.29, 0), (0, 1.45, 0), (.16, 1.5, 0), (.3, 1.3, .1), (.05, 1.13, .17), (-.16, 1.5, 0), (-.5, 1.5, 0), (-.8, 1.5, 0))]
+    for side in 'LR': names.append('b__%s_BellyTarget_slot' % side); parents.append(1); P.append(P[1])
+    at = len(names); names += ['%s_%d' % (s, k) for s in 'LR' for k in range(12)]; parents += [0] * 24; P += [P[0]] * 24
+    chains = [Chain(bones=[4 + 3 * k, 5 + 3 * k, 6 + 3 * k], info=list(range(at + 12 * k, at + 12 * k + 11)), slot_offset=at + 12 * k + 11) for k in (0, 1)]
+    R = [IDENTITY] * len(names); rig = Chain(names=names, parents=parents, chains=chains)
+    table, curves = [[] for _ in range(5)], {}
+    reperes.Slots(rig, R, P, mains.Hands(rig, R, P)).attach([(R, P)] * 6, table, curves)
+    get = lambda i, kind: curves[reperes.pkg.fnv32(names[i].lower()), kind][3]
+    assert [n for _, _, n in table[1]] == ['b__ROOT__'] and get(chains[1].info[0], cm.POSITION)[2] == 1
+    def hand(belly):                                                             # comme le jeu : moyenne des reperes, puis decalage
+        x = get(chains[0].slot_offset, cm.POSITION)[:3].astype(float)
+        for k, _, n in table[0]:
+            left = n.startswith('b__L'); spot = P[0] if k == 0 else np.array(belly) * ((1 if left else -1), 1, 1)
+            x = x + get(chains[0].info[k], cm.POSITION)[2] * spot
+        return x
+    usual = np.array(reperes.USUAL['BellyTarget'][0])
+    assert abs(hand(usual) - P[6]).max() < 1e-5 and abs(hand(usual + (0, 0, .09)) - P[6] - (0, 0, .09)).max() < 1e-5
+    print('OK    outil : les mains suivent les reperes du corps')
+
+
 def homes():
     """Un prefixe Wine dont z: mene a tout le disque ne bloque pas la recherche des dossiers."""
     if sys.platform == 'win32': return
@@ -155,5 +182,5 @@ def window():
 
 
 if __name__ == '__main__':
-    hands(); homes(); main()
+    hands(); slots(); homes(); main()
     if os.environ.get('EMOTIONS_ESSAI'): window()

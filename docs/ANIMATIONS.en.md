@@ -24,6 +24,7 @@ Windows may show a warning, because the program is not signed. The code is in [o
 - The tool does not change either game and sends nothing.
 - It contains no EA files. The package it creates does: keep it to yourself and do not share it.
 - EA's user agreement does not allow extracting its files. Whether to use the tool is your decision.
+- Near the body, the hands follow the Sim's body shape and the thickness of their clothes. A few outfits, mostly custom content, have misplaced markers, so hands may still go through them.
 - Only teens and adults play these animations.
 - To remove them, delete `EmotionsTS3_Animations.package`. If they are inside the mod, replace `EmotionsTS3.package` with the one from the release.
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.Autonomy;
+using Sims3.Gameplay.Core;
 using Sims3.Gameplay.EventSystem;
 using Sims3.Gameplay.Interactions;
 using Sims3.SimIFace;
@@ -115,8 +116,10 @@ namespace EmotionsTS3
     public static class SoloActs
     {
         private static readonly ActionClock sClock = new ActionClock();
+        // Dernier geste de chaque Sim, pour ne pas le rejouer aussitot. Pas sauvegarde.
+        private static readonly Dictionary<ulong, string> sLast = new Dictionary<ulong, string>();
 
-        public static void Reset() { sClock.Reset(); }
+        public static void Reset() { sClock.Reset(); sLast.Clear(); }
 
         // Une emotion ajoutee par un autre mod a l'action de son modele. Seul endroit ou le numero sauvegarde est traduit.
         public static Emotion Kind(SimState state) { return Emotions.Base((Emotion)state.Emotion); }
@@ -148,15 +151,30 @@ namespace EmotionsTS3
             return new ReactionTypes[] { ReactionTypes.Stretch, ReactionTypes.WipeBrow, ReactionTypes.Think };
         }
 
+        // Avec le package d'animations : une fois sur deux une des siennes, sinon un geste du jeu, pour varier.
         public static void Play(Sim sim, Emotion e)
         {
             if (sim.IdleManager == null) return;
-            foreach (ReactionTypes gesture in Gestures(e))
+            ulong id = sim.SimDescription.SimDescriptionId;
+            string last;
+            sLast.TryGetValue(id, out last);
+            List<string> clips = Clips.Shuffle(Clips.For(sim, e), last);
+            if (clips.Count == 0 || RandomUtil.CoinFlip())
             {
-                if (!sim.IdleManager.TestReactionAnimation(gesture, false, false)) continue;
-                sim.LoopIdle();
-                if (sim.IdleManager.PlayReactionAnimation(gesture)) return;
+                IEnumerable<ReactionTypes> gestures = Gestures(e);
+                if (clips.Count > 0) gestures = Clips.Shuffle(gestures, last);
+                foreach (ReactionTypes gesture in gestures)
+                {
+                    if (!sim.IdleManager.TestReactionAnimation(gesture, false, false)) continue;
+                    sim.LoopIdle();
+                    if (!sim.IdleManager.PlayReactionAnimation(gesture)) continue;
+                    sLast[id] = gesture.ToString();
+                    return;
+                }
+                if (clips.Count == 0) return;
             }
+            sLast[id] = clips[0];
+            Clips.Play(sim, clips[0]);
         }
 
         // L'action de l'emotion ressentie est-elle possible maintenant ? Sinon, le menu ne la montre pas.

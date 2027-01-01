@@ -12,6 +12,14 @@ Click your own Sim. The menu is named after the current emotion, such as "Sadnes
 - A Sim with nobody to turn to may also do it on their own.
 - Setting: `kEmotionActions`.
 
+### Extra animations
+By default the Sim plays one of the game's gestures. A separate package can supply other animations, which the mod recognises by name. It then has an even chance of playing one of them or one of the game's gestures, at random and without repeating the last one right away. Without that package, nothing changes.
+
+- Clip name: `a_EmotionsTS3_<Emotion>_<number>_x`, for example `a_EmotionsTS3_Sad_1_x`. Numbers start at 1, follow each other, and go up to 9.
+- For one gender only: `a_EmotionsTS3_Flirty_F_1_x` (women) or `a_EmotionsTS3_Flirty_M_1_x` (men).
+- The emotion uses its name in the code (`Happy`, `Sad`, `Angry`...). Resource type `0x6B20C4F3`, group 0, instance: FNV64 of the name.
+- Only teens and adults play them.
+
 | Emotion | Action | Effect on the emotion |
 |---|---|---|
 | Happy | Savor the Moment | Prolongs it, releases some bottled-up feelings |

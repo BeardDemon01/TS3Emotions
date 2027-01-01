@@ -34,7 +34,7 @@ namespace EmotionsTS3
             string social = Choose(sim, state, now, out target);
             if (social == null || target == null)
             {
-                if (SoloActs.PushAutonomous(sim)) state.LastNudge = now; // personne vers qui aller : il vit l'emotion seul
+                if (RandomUtil.CoinFlip() && AloneActs.PushAutonomous(sim) || SoloActs.PushAutonomous(sim)) state.LastNudge = now; // personne vers qui aller : il vit l'emotion seul
                 return;
             }
             // Une fois sur deux, une des interactions propres a son humeur ; sinon, le geste simple du jeu.

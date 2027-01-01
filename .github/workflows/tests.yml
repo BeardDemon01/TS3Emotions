@@ -24,7 +24,7 @@ jobs:
         run: mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe
       - name: Actions liées aux émotions
         if: ${{ !cancelled() }}
-        run: mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/EmotionCore.cs && mono t3.exe
+        run: mcs -out:t3.exe tests/ActionTests.cs src/ActionCore.cs src/MoveCore.cs src/AloneCore.cs src/EmotionCore.cs && mono t3.exe
       - name: Attirances et orientation
         if: ${{ !cancelled() }}
         run: mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe

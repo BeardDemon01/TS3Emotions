@@ -48,6 +48,25 @@ static class ActionTests {
     foreach (TeenRule r in ActionRules.Teens) { if (Adult(r.Gives) || r.Gives == Emotion.Flirty) innocent = false; foreach (Emotion e in r.Moods) if (Adult(e)) innocent = false; }
     Ok(innocent, "ados : aucune action liee a une emotion d'adulte");
 
+    // Activites en solo de l'humeur.
+    bool some = true, sound = true, risky = true, modest = true; var seen = new HashSet<int>();
+    foreach (Emotion e in Enum.GetValues(typeof(Emotion))) {
+      if (e == Emotion.Fine) continue;
+      var mine = AloneRules.For(e, 3); int own = 0;
+      foreach (AloneRule r in mine) if (r.Gives == e) own++;
+      if (mine.Count == 0 || own > 1) some = false;
+    }
+    foreach (AloneRule r in AloneRules.All) {
+      if (!seen.Add(r.Id) || AloneRules.Of(r.Id) != r || r.Gestures.Length < 2 || r.Gives == Emotion.Fine && r.Calm >= 1f) sound = false;
+      if (r.Hurts == Emotion.Fine || !r.Shy && (r.Risk <= 0 || r.Risk >= 50) || r.Shy && r.Risk != 0) risky = false;
+      if (Adult(r.Gives) || Adult(r.Hurts) || r.Gives == Emotion.Flirty) modest = false;
+    }
+    Ok(some, "solo : chaque emotion a au moins une activite, et une seule au plus la prolonge");
+    Ok(sound, "solo : numeros uniques, avec des gestes et un effet");
+    Ok(risky, "solo : toujours un risque, jamais plus probable que la reussite");
+    Ok(modest, "solo : aucune activite ne donne une emotion d'adulte");
+    Ok(AloneRules.Of(5).GoesWrong(true, 99f) && !AloneRules.Of(5).GoesWrong(false, 0f) && AloneRules.Of(3).GoesWrong(false, 29f) && !AloneRules.Of(3).GoesWrong(true, 30f), "solo : temoin ou hasard, selon l'activite");
+
     // Une action qui prolonge une emotion ne doit pas suffire a l'entretenir indefiniment.
     var s = new ResolverSettings(); bool fades = true;
     foreach (Emotion e in Enum.GetValues(typeof(Emotion))) {

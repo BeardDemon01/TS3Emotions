@@ -23,6 +23,7 @@ namespace EmotionsTS3
             sim.AddInteraction(MemoryTalkAction.Singleton, true);
             sim.AddInteraction(TasteTalkAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
+            sim.AddInteraction(AloneAction.Singleton, true);
             sim.AddInteraction(TeenAction.Singleton, true);
             sim.AddInteraction(PrivateTimeAction.Singleton, true);
         }

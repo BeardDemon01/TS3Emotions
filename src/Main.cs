@@ -121,7 +121,7 @@ namespace EmotionsTS3
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
-                Moves.Reset(); TeenActs.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -188,7 +188,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
-            Moves.Reset(); TeenActs.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();

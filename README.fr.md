@@ -165,3 +165,6 @@ Un autre mod peut classer ses propres moodlets, ajouter des émotions et des sou
 - Les choix d'attirances restent dans la sauvegarde : un Sim exporté vers une autre partie les perd.
 - Les démarches marquées demandent l'extension qui les contient.
 - Les souvenirs créés pendant un voyage devraient maintenant revenir avec le Sim, mais ce n'est pas encore essayé en jeu.
+
+## Remerciements
+- [TS3Renderer](https://github.com/XSauroxPlayer/TS3Renderer) de XSauroxPlayer (licence MIT), une réplique hors ligne du moteur d'animation des Sims 3, vérifiée contre le jeu. Il nous a aidés à lire et à contrôler les animations de Sims utilisées par le mod.

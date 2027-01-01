@@ -165,3 +165,6 @@ Another mod can sort its own moodlets, add emotions and add memories, without co
 - Attraction choices stay in the save: a Sim exported to another game loses them.
 - Pronounced walk styles require the expansion pack that contains them.
 - Memories made while traveling should now come home with the Sim, but this has not been tried in game yet.
+
+## Thanks
+- [TS3Renderer](https://github.com/XSauroxPlayer/TS3Renderer) by XSauroxPlayer (MIT licence), an offline replica of The Sims 3's animation engine, checked against the game. It helped us read and check the Sim animations used by the mod.

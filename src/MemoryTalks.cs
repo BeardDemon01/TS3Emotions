@@ -263,7 +263,7 @@ namespace EmotionsTS3
                 InteractionInstance i = new SocialInteractionA.Definition(social, null, null, false)
                     .CreateInstance(target, actor, new InteractionPriority(alone ? InteractionPriorityLevel.Autonomous : InteractionPriorityLevel.UserDirected), alone, true);
                 if (i == null || !i.Test() || !actor.InteractionQueue.Add(i)) continue;
-                s.MoveSocial = s.TasteSocial = s.FamilySocial = s.FeudSocial = null; // un seul geste du mod a la fois
+                s.MoveSocial = s.TasteSocial = s.FamilySocial = s.FeudSocial = s.ReadSocial = null; // un seul geste du mod a la fois
                 s.TalkSocial = social;
                 s.TalkTarget = target.SimDescription.SimDescriptionId;
                 s.TalkKind = kind;

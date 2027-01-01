@@ -185,6 +185,7 @@ namespace EmotionsTS3
                 InteractionInstance i = new SocialInteractionA.Definition(social, null, null, false)
                     .CreateInstance(target, sim, new InteractionPriority(InteractionPriorityLevel.Autonomous), true, true);
                 if (i == null || !i.Test() || !sim.InteractionQueue.Add(i)) continue;
+                s.MoveSocial = s.TalkSocial = s.TasteSocial = s.FamilySocial = s.FeudSocial = null; // un seul geste du mod a la fois
                 s.ReadSocial = social;
                 return;
             }
@@ -220,7 +221,7 @@ namespace EmotionsTS3
                 SimState w = Store.Get(from);
                 if (m.Writer != Emotion.Fine) Feelings.Add(w, m.Writer, 2f, 6f, label);
                 Drama.AddPressure(w, m.WriterPressure);
-                if (m.Forgives) Memories.Forgive(w, me, EmotionEngine.Now());
+                if (m.Forgives) { Memories.Forgive(w, me, EmotionEngine.Now()); Feuds.Soothe(sim.SimDescription, writer); }
                 if (m.Dispute)
                 {
                     Memories.Add(author, MemoryKind.Dispute, me, sim.FirstName);

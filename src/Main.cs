@@ -141,8 +141,7 @@ namespace EmotionsTS3
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
-                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
-                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -224,8 +223,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
-            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset();
-            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -290,7 +288,6 @@ namespace EmotionsTS3
                 {
                     EmotionEngine.Update(sim);
                     Letters.Follow(sim);
-                    if (sNext < sRelevantCount) Questions.Consider(sim);
                     if (sNext < sRelevantCount) { Questions.Consider(sim); Pets.Consider(sim); }
                     // Un Sim de la ville passe rarement : lui donner sa chance a chaque passage.
                     if (sTicks % 3 == 0 || sNext >= sRelevantCount) EmotionAutonomy.Consider(sim);
@@ -425,8 +422,7 @@ namespace EmotionsTS3
                 // Une conversation sur un souvenir : l'autre peut aussi la refuser.
                 bool lettered = !social.WasRecipient && EmotionEngine.CanFeel(other) && Letters.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
                 bool talked = !lettered && !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
-                bool talked = !social.WasRecipient && EmotionEngine.CanFeel(other) && MemoryTalks.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
-                if (!talked && !social.WasRecipient && EmotionEngine.CanFeel(other)) talked = Feuds.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
+                if (!lettered && !talked && !social.WasRecipient && EmotionEngine.CanFeel(other)) talked = Feuds.OnSocial(sim, state, other, social.SocialName, social.WasAccepted);
                 if (talked)
                 {
                     sTalkFrom = sim.SimDescription.SimDescriptionId;

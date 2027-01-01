@@ -114,6 +114,8 @@ namespace EmotionsTS3
             LastTry = SimState.Moved(LastTry, gap);
             Touched += gap;
         }
+    }
+
     // Le deuil d'un Sim (Grief.cs).
     [Persistable]
     public class GriefEntry
@@ -282,7 +284,6 @@ namespace EmotionsTS3
             LastDoubtTalk += gap; LastRecall += gap; LastNight += gap;
             MoveUntil += gap; TalkHour += gap; TalkUntil += gap; TasteUntil += gap;
             FamilyUntil += gap; ReadUntil += gap;
-            FamilyUntil += gap;
             FeudUntil += gap;
             foreach (Feud f in Feuds) f.Shift(gap);
             // Ici, 0 ou moins veut dire "jamais".

@@ -92,4 +92,4 @@ jobs:
         run: mcs -out:t7.exe tests/FeudTests.cs src/FeudCore.cs src/MoveCore.cs src/EmotionCore.cs && mono t7.exe
       - name: Deuil en étapes
         if: ${{ !cancelled() }}
-        run: mcs -out:t7.exe tests/GriefTests.cs src/GriefCore.cs src/EmotionCore.cs && mono t7.exe
+        run: mcs -out:t8.exe tests/GriefTests.cs src/GriefCore.cs src/EmotionCore.cs && mono t8.exe

@@ -9,7 +9,7 @@ import math, os, struct, subprocess, sys, tempfile, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, 'ts3renderer')]
 import numpy as np
-import conversion, dossiers, paquets, sons
+import conversion, mains, dossiers, paquets, sons
 from engine import clip as cm, clipwrite, pkg
 from liste import ANIMATIONS
 
@@ -17,7 +17,7 @@ from liste import ANIMATIONS
 def skeleton(names4):
     """Os (nom, parent, position) : le meme corps dans les deux jeux ; les noms du visage changent."""
     b = [('b__ROOT__', '', (0, 0, 0)), ('b__ROOT_bind__', 'b__ROOT__', (0, 1, 0)), ('b__Pelvis__', 'b__ROOT_bind__', (0, 0, 0)),
-         ('b__Spine2__', 'b__Pelvis__', (0, .4, 0)), ('b__Head__', 'b__Spine2__', (0, .3, 0)), ('b__Jaw__', 'b__Head__', (0, .03, .05)),
+         ('b__Spine0__', 'b__Pelvis__', (0, .13, 0)), ('b__Spine1__', 'b__Spine0__', (0, .16, 0)), ('b__Spine2__', 'b__Spine1__', (0, .11, 0)), ('b__Head__', 'b__Spine2__', (0, .3, 0)), ('b__Jaw__', 'b__Head__', (0, .03, .05)),
          ('b__LoLip__', 'b__Head__', (0, .02, .09)), ('b__UpLip__', 'b__Head__', (0, .04, .09))]
     for side, x in (('L', 1), ('R', -1)):
         n = lambda s: 'b__%s_%s__' % (side, s)
@@ -59,6 +59,29 @@ def clip4(name, sound):
 
 def packed(d): return zlib.compress(d), len(d), paquets.ZLIB
 def plain(d): return d, len(d), 0
+
+
+def hands():
+    """Une main dans le ventre avance jusqu'a la marge, garde son orientation, et le reste du corps ne bouge pas."""
+    class Arm:
+        names = ['b__Spine0__', 'b__Spine1__', 'b__Spine2__'] + ['b__%s_%s__' % (s, b) for s in 'LR' for b in ('UpperArm', 'Forearm', 'Hand')]
+        parents = [-1, 0, 1, 2, 3, 4, 2, 6, 7]
+        pos = [(0, 1.13, 0), (0, .16, 0), (0, .16, 0), (.16, .07, 0), (.3, 0, 0), (.28, 0, 0), (-.16, .07, 0), (-.3, 0, 0), (-.28, 0, 0)]
+    from rotation import IDENTITY, Rot
+    R = [IDENTITY] * 9; P = []
+    for j, x in zip(Arm.parents, Arm.pos): P.append(np.array(x, float) + (P[j] if j >= 0 else 0))
+    body = mains.Hands(Arm, R, P); frames = 30
+    Q = np.tile([0., 0, 0, 1], (frames, 9, 1)); T = np.tile(np.array(Arm.pos, float), (frames, 1, 1))
+    for f in range(10, 20):                                                      # main gauche a 5 cm de la colonne, devant
+        arm = body.bend(R, P, 'l', np.array([.03, 1.25, .05]) - P[5])
+        Q[f][3], Q[f][4], Q[f][5] = arm[0].q, (arm[0].inv() * arm[1]).q, arm[1].inv().q
+    before = Q.copy(); most = body.clear(Q, T)
+    assert .05 < most < .15, most
+    for f in range(10, 20):
+        R1, P1 = body.world(Q[f], T[f])
+        assert P1[5][2] > .105 + mains.MARGIN - .015 and abs(R1[5].q[3]) > .9999, (f, P1[5])
+    assert (Q[:, [0, 1, 2, 6, 7, 8]] == before[:, [0, 1, 2, 6, 7, 8]]).all() and (Q[0] == before[0]).all()
+    print('OK    outil : les mains restent devant le corps')
 
 
 def main():
@@ -114,5 +137,5 @@ def window():
 
 
 if __name__ == '__main__':
-    main()
+    hands(); main()
     if os.environ.get('EMOTIONS_ESSAI'): window()

@@ -9,6 +9,7 @@ import numpy as np
 from engine import clip as cm, clipwrite, pkg, rig
 from rotation import IDENTITY, Rot
 import ikfix
+from mains import Hands
 AURIG = pkg.fnv64('auRig')
 FACE = ['Cheek', 'Squint', 'InBrow', 'MidBrow', 'OutBrow', 'UpLid', 'LoLid', 'UpLip', 'LoLip', 'Mouth']
 # Les Sims 4 exagerent le visage : part du mouvement gardee, reglee par des essais en jeu. La bouche et la machoire restent entieres.
@@ -46,6 +47,7 @@ class Converter:
         empty = cm.Clip('', '', '', 1 / 30, 1)
         self.R30, self.P30 = pose(self.r3, empty, 0)
         self.R40, self.P40 = pose(self.r4, empty, 0)
+        self.hands = Hands(self.r3, self.R30, self.P30)
         self.map = {i: self.i4[n] for n, i in self.i3.items() if n.endswith('__') and n in self.i4}
         for side, s in (('left', 'l'), ('right', 'r')):
             for f in FACE: self.map[self.i3['b__%s%s__' % (side, f.lower())]] = self.i4['b__%s_%s__' % (s, f.lower())]
@@ -113,10 +115,11 @@ class Converter:
         return bytes(out)
 
     def convert(self, data, source, name, sounds):
-        """(clip des Sims 3, plus grand ecart en metres entre ses articulations et celles des Sims 4)."""
+        """(clip des Sims 3, plus grand ecart en metres avec les articulations des Sims 4, bras ecartes du corps mis a part)."""
         c4 = cm.read(bytes(56) + data[data.index(cm.MAGIC):]); n = c4.frame_count; r3 = self.r3
         frames = [self.frame(c4, f) for f in range(n)]
         Q, T = (np.array([a[k] for a in frames]) for k in (0, 1))
+        arms = self.hands.clear(Q, T)                                             # apres cela, les bras ne sont plus ceux des Sims 4
         for f in range(1, n): Q[f][np.sum(Q[f] * Q[f - 1], 1) < 0] *= -1         # pas de changement de signe
         curves, F = {}, np.float32
         keyed = set(self.map) | {i for x, i in self.i3.items() if re.search(r'^b__.*(twist|untwist|wrist|skirt)__$', x)} | {0}
@@ -128,7 +131,7 @@ class Converter:
         table, added = ikfix.fix(r3, cm.read(raw), table=None)
         out = clipwrite.write(raw, added, table)
         back, worst = cm.read(out), 0
-        body = [i for i in self.map if i not in self.face]
+        body = [i for i in self.map if i not in self.face and not (arms and re.match(r'b__[LR]_(Clav|Shoul|Upper|Fore|Hand|Wrist|Thumb|Index|Mid|Ring|Pinky)', self.r3.names[i]))]
         for f in range(0, n, 5):
             P = pose(r3, back, f)[1]
             worst = max(worst, np.linalg.norm(P[body] - frames[f][2][[self.map[i] for i in body]], axis=1).max())

@@ -99,6 +99,7 @@ def build(root3, root4, step, workers):
             n += 1                                 # le mod s'arrete au premier numero qui manque
             if n <= MAX: jobs.append((data, source, 'a_EmotionsTS3_%s_%d_x' % (emotion, n), sounds.events(data, tone)))
     if not jobs: raise Stop(text('incomplete', 4, root4))
+    load_rigs(*rigs)                               # une erreur ici s'affiche ; dans un processus du Pool, elle tournerait sans fin
     res, worst = {}, 0
     step(text('converting'), 0, len(jobs))
     with multiprocessing.get_context('spawn').Pool(min(workers, len(jobs)), load_rigs, rigs) as pool:

@@ -8,14 +8,23 @@ static class T {
   static EmotionResult R(List<Contribution> l, Emotion p, float ps, float h) { return EmotionResolver.Resolve(l, p, ps, h, S); }
   // Minutes de jeu pour redevenir joyeux apres une faim extreme, avec une mise a jour toutes les 10 minutes.
   static int Recovery(Pace p) {
-    var s = new ResolverSettings(); s.Apply(p); var well = L(Emotion.Happy,2,true); Emotion e = Emotion.Uncomfortable; float score = 6; int m = 0;
+    var s = new ResolverSettings(); s.Apply(p); var well = L(Emotion.Happy,2,false); Emotion e = Emotion.Uncomfortable; float score = 6; int m = 0;
     while (e != Emotion.Happy && m < 6000) { var r = EmotionResolver.Resolve(well, e, score, 1f/6, s); e = r.Primary; score = r.Score; m += 10; }
     return m;
   }
   static int Main() {
     Ok(R(L(), Emotion.Fine, 0, 0).Primary == Emotion.Fine, "rien : serein");
     var r = R(L(Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,3,true, Emotion.Happy,3,true), Emotion.Fine, 0, 0);
-    Ok(r.Primary == Emotion.Happy && r.Level == 1, "le confort seul plafonne au niveau 1");
+    Ok(r.Primary == Emotion.Fine && r.Level == 0, "le confort seul laisse serein");
+    r = R(L(Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,2.5,false), Emotion.Fine, 0, 0);
+    Ok(r.Primary == Emotion.Happy && r.Level == 2, "le confort renforce une vraie joie");
+    var calm = L(Emotion.Sad,6,false); EmotionResolver.Calm(calm, Emotion.Sad, 0.4f, S);
+    Ok(R(calm, Emotion.Sad, 2.4f, 1f/6).Level == 2, "apaiser un deuil : un seul niveau de moins tant que la cause est la");
+    calm.AddRange(L(Emotion.Confident,2.5,false, Emotion.Confident,1.8,false));
+    Ok(R(calm, Emotion.Sad, 2.4f, 1f/6).Primary == Emotion.Sad, "une bonne journee et un compliment n'effacent pas un deuil apaise");
+    calm = L(Emotion.Sad,3,false, Emotion.Sad,2,false); EmotionResolver.Calm(calm, Emotion.Sad, 0.3f, S); Ok(R(calm, Emotion.Fine, 0, 0).Level == 1, "niveau 2 : il en reste au moins 1, meme avec plusieurs causes");
+    calm = L(Emotion.Tense,1.5,false); EmotionResolver.Calm(calm, Emotion.Tense, 0.6f, S); Ok(R(calm, Emotion.Fine, 0, 0).Level == 0, "une petite tension disparait avec une douche");
+    calm = L(); EmotionResolver.Calm(calm, Emotion.Sad, 0.4f, S); Ok(R(calm, Emotion.Sad, 2.4f, 1.5f).Level == 1, "cause disparue : l'apaisement garde tout son effet");
     r = R(L(Emotion.Happy,3,true, Emotion.Sad,6,false), Emotion.Fine, 0, 0);
     Ok(r.Primary == Emotion.Sad && r.Level == 3, "un beau decor n'efface pas un deuil");
     r = R(L(Emotion.Sad,3,false, Emotion.Angry,3.2,false), Emotion.Sad, 3, 0.1f);
@@ -35,6 +44,12 @@ static class T {
     Ok(R(L(Emotion.Happy,4,false, Emotion.Flirty,3,false), Emotion.Fine,0,0).Primary == Emotion.Flirty, "une emotion precise passe avant la joie");
     Ok(EmotionResolver.Habituation(8) < 0.4f, "accoutumance");
     Ok(EmotionResolver.MemoryStrength(10, 200) >= 3f && EmotionResolver.MemoryStrength(3, 21) < 0.5f, "souvenirs forts durables, petits oublies");
+    Func<float,float> stays = f => { var ps = new ResolverSettings(); ps.Personal(f); Emotion x = Emotion.Angry; float q = 6; int k = 0; while (x != Emotion.Fine && k < 1000) { var v = EmotionResolver.Resolve(L(), x, q, 1f/6, ps); x = v.Primary; q = v.Score; k++; } return k / 6f; };
+    float teen = stays(EmotionResolver.AgeLinger(false,true,false)), adult = stays(EmotionResolver.AgeLinger(false,false,false)), elder = stays(EmotionResolver.AgeLinger(false,false,true)), fiery = stays(1.6f);
+    Ok(teen < adult && adult < elder && adult < fiery, "duree d'une fureur sans cause : ado " + teen.ToString("0.0") + " h, adulte " + adult.ToString("0.0") + ", tete brulee " + fiery.ToString("0.0") + ", aine " + elder.ToString("0.0"));
+    var own = new ResolverSettings(); own.Apply(Pace.Immediate); own.Personal(2f); Ok(own.HalfLifeHours == 0 && own.SwitchMargin == 1f, "rythme immediat : pareil pour tous");
+    own = new ResolverSettings(); own.Personal(99f); Ok(own.HalfLifeHours == S.HalfLifeHours * 2.5f, "traits cumules : duree bornee");
+    Ok(EmotionResolver.Wear(Emotion.Sad,1) == 0 && EmotionResolver.Wear(Emotion.Sad,2) > 0 && EmotionResolver.Wear(Emotion.Sad,3) > EmotionResolver.Wear(Emotion.Sad,2) && EmotionResolver.Wear(Emotion.Happy,3) == 0 && EmotionResolver.Wear(Emotion.Bored,3) == 0 && EmotionResolver.NeedLoss(1) == 0, "consequences : seulement des le niveau 2");
     // Emotions ajoutees par d'autres mods
     var c = new CustomEmotion { Key = "Test_Nostalgique", Like = Emotion.Sad, Names = CustomEmotion.ParseNames("a|b|c") };
     Ok(Emotions.Register(c) == null && Emotions.Known(c.Id) == c.Id && Emotions.Base(c.Id) == Emotion.Sad && !Emotions.IsAdult(c.Id), "emotion ajoutee : reconnue, sur le modele de la tristesse");

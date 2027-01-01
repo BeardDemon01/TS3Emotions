@@ -219,7 +219,7 @@ Making peace ends the crisis and strengthens the bond. If nobody makes the first
 There is no romance and no physical violence in these interactions. The exact rules are in [`src/FamilyCore.cs`](../src/FamilyCore.cs).
 
 ## Activities that affect emotions
-An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion.
+An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion. While the emotion's cause is still there, soothing only takes away one level.
 
 - When a minimum time is shown, a shorter session does nothing.
 - The same activity works at most once every 6 hours.

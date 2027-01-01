@@ -52,6 +52,10 @@ Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « Emo
 - Quinze émotions pour tous : Joyeux, Confiant, Énergique, Séducteur, Concentré, Inspiré, Enjoué, En colère, Ennuyé, Étourdi, Gêné, Triste, Effrayé, Tendu, Mal à l'aise. Cinq de plus pour les adultes : Troublé, Amoureux, Jaloux, En manque, Comblé.
 - Trois niveaux chacune, comme En colère, Très en colère et Furieux. L'émotion vient des moodlets du Sim, de ses souvenirs et de ce qui l'entoure, et retombe peu à peu (`kHalfLifeHours`). Une seconde émotion peut se mêler à la première.
 - Chaque émotion fait monter ou baisser certaines compétences tant qu'elle dure (`kSkillBonusPerLevel`), et donne aux Sims inoccupés des idées qui lui ressemblent (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
+- La joie se mérite (`kComfortCap`) : le confort seul, comme un beau décor, un repas ou un bon lit, laisse un Sim serein. Il renforce seulement une vraie joie.
+- Un gros chagrin dure : tant que la cause est là, se calmer ne fait perdre qu'un niveau.
+- Chaque Sim réagit à sa façon : les traits changent la force d'une émotion et le temps qu'elle s'attarde. Une tête brûlée reste fâchée plus longtemps, un insouciant se détend plus vite. L'humeur des enfants et des ados change plus vite que celle des aînés.
+- Les émotions négatives coûtent (`kHardship`, et un réglage en jeu) : dès le niveau 2, la colère donne faim, la tristesse fatigue et les bons moments durent moins longtemps. L'ennui freine l'apprentissage dès le niveau 1. Ces effets s'arrêtent quand le besoin passe un peu sous la moitié.
 - Transmission des émotions fortes dans une pièce (`kContagion`).
 - Choix à chaud au niveau 3 pour la colère, la tristesse, la tension et la gêne (`kChoices`, `kChoiceCooldownHours`).
 - Refoulement : encaisser remplit une jauge ; au-delà de 80 %, le Sim peut craquer. Sport, méditation, peinture, écriture et discussions avec un ami la font baisser.
@@ -136,7 +140,7 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 - Sur un autre Sim : « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie. Pour un adulte, elle propose aussi ses attirances et son orientation.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
-- Bouton « ... » du jeu > « EmotionsTS3... » : une fenêtre pour choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), préparer la désinstallation, ou réactiver le mod. Rien ne change avant la coche.
+- Bouton « ... » du jeu > « EmotionsTS3... » : une fenêtre pour choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), couper les conséquences des émotions négatives, préparer la désinstallation, ou réactiver le mod. Rien ne change avant la coche.
 - Dans le CAS, le même bouton ouvre les attirances et l'orientation du Sim.
 
 ## Interface
@@ -152,7 +156,7 @@ Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la
 | Rapide | un peu plus d'une heure de jeu |
 | Immédiat | 10 minutes de jeu au plus |
 
-Les émotions changent volontairement moins vite que dans Les Sims 4 : une émotion s'attarde après la disparition de sa cause, que le besoin soit rempli par un repas ou par une triche. Le rythme change cette durée et l'avance qu'il faut à une autre émotion pour prendre sa place. Les heures données ici supposent un Sim par ailleurs content.
+Les émotions changent volontairement moins vite que dans Les Sims 4 : une émotion s'attarde après la disparition de sa cause, que le besoin soit rempli par un repas ou par une triche. Le rythme change cette durée et l'avance qu'il faut à une autre émotion pour prendre sa place. Les heures données ici supposent un Sim qui a par ailleurs une vraie raison d'être joyeux, adulte et sans trait qui change la durée.
 
 **Tout le reste**, dans le fichier : avec S3PE, ouvre la ressource `EmotionsTS3.Main` dans `EmotionsTS3.package`. Chaque réglage `k...` cité ici s'y trouve, souvent avec une explication. Le rythme choisi en jeu se combine avec `kHalfLifeHours` et `kSwitchMargin`. Avec `kStacking` et `kSwitchMargin` à 1, on se rapproche des Sims 4.
 

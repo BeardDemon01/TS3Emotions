@@ -2,7 +2,7 @@
 
 *[Version française](MODDEURS.md) · [Back to the README](../README.md)*
 
-EmotionsTS3 turns moodlets into emotions. With no other information, an unknown moodlet is sorted by its mood: positive becomes Happy, negative becomes Sad, Angry, Tense or Uncomfortable. With a small XML file, your mod picks the emotion and its strength. There is nothing to compile, and your mod does not depend on EmotionsTS3: without it, the game ignores the file.
+EmotionsTS3 turns moodlets into emotions. With no other information, an unknown moodlet is sorted by its mood: positive becomes Happy (a bonus under +18 only counts as comfort), negative becomes Sad, Angry, Tense or Uncomfortable. With a small XML file, your mod picks the emotion and its strength. There is nothing to compile, and your mod does not depend on EmotionsTS3: without it, the game ignores the file.
 
 The same file can also [add new emotions](#adding-an-emotion) and [new memories](#adding-a-memory). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
 
@@ -37,7 +37,7 @@ The first, empty `<Entry>` is the column template: keep it first. The game swall
 | `Moodlet` | Your moodlet's identifier, `0x...`: the value after the `=` in the `Hex` column of your moodlet file (`Name=0x...` works too). For a game moodlet, its name: `Amused`. |
 | `Emotion` | One of the names below, with the same capital letter. |
 | `Weight` | The strength, from 0 to 10, with a decimal point: `1.5`. Empty or 0: worked out from the moodlet's mood value. |
-| `Comfort` | `true` for a small comfort (decor, meals...). Comfort alone never goes above level 1. |
+| `Comfort` | `true` for a small comfort (decor, meals...). Comfort alone never makes a Sim happy: it adds to a joy that has another cause. |
 
 With a single moodlet, a strength of 1 gives level 1, 3 gives level 2 and 6 gives level 3. Traits, habituation and other moodlets then change the result.
 

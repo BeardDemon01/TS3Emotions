@@ -4,12 +4,16 @@
     <kInstantiator value="True" />
     <!-- Poids de chaque moodlet supplementaire sur la meme emotion (1 = Sims 4) -->
     <kStacking value="0.6" />
+    <!-- Ce que le petit confort (decor, repas, bon lit) ajoute au plus a la joie. Sous 1, il ne rend pas joyeux a lui seul (2 = avant la 0.17) -->
+    <kComfortCap value="0.9" />
     <!-- Avance necessaire pour changer d'emotion (1 = Sims 4) -->
     <kSwitchMargin value="1.25" />
     <!-- Heures de jeu pour qu'une emotion perde la moitie de sa force -->
     <kHalfLifeHours value="1.5" />
     <!-- Bonus ou malus d'apprentissage par niveau (0.1 = 10 %) -->
     <kSkillBonusPerLevel value="0.1" />
+    <!-- Des le niveau 2, la colere donne faim, la tristesse fatigue et les bons moments durent moins ; l'ennui freine l'apprentissage. Se coupe aussi en jeu -->
+    <kHardship value="True" />
     <!-- Chance (en %) par niveau, toutes les 30 minutes, qu'un Sim inoccupe agisse selon son emotion -->
     <kNudgeChancePerLevel value="15" />
     <kNudgeActiveHousehold value="True" />

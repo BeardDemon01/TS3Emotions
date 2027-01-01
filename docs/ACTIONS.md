@@ -219,7 +219,7 @@ Faire la paix met fin à la crise et renforce le lien. Si personne ne fait le pr
 Il n'y a ni romance ni violence physique dans ces interactions. Les règles exactes sont dans [`src/FamilyCore.cs`](../src/FamilyCore.cs).
 
 ## Activités qui agissent sur l'émotion
-Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne.
+Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne. Tant que la cause de l'émotion est là, apaiser ne fait perdre qu'un niveau.
 
 - Quand une durée minimum est indiquée, une séance plus courte ne fait rien.
 - Une même activité agit au plus une fois toutes les 6 heures.

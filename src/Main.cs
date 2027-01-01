@@ -18,9 +18,11 @@ namespace EmotionsTS3
         // Valeurs modifiables dans la ressource XML EmotionsTS3.Main
         [Tunable] internal static bool kInstantiator = false;
         [Tunable] public static float kStacking = 0.6f;
+        [Tunable] public static float kComfortCap = 0.9f;
         [Tunable] public static float kSwitchMargin = 1.25f;
         [Tunable] public static float kHalfLifeHours = 1.5f;
         [Tunable] public static float kSkillBonusPerLevel = 0.1f;
+        [Tunable] public static bool kHardship = true;
         [Tunable] public static float kNudgeChancePerLevel = 15f;
         [Tunable] public static bool kNudgeActiveHousehold = true;
         [Tunable] public static bool kNotifications = true;

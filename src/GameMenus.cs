@@ -133,6 +133,11 @@ namespace EmotionsTS3
                 lines.Add(EmotionText.Get("MenuPace", EmotionMenu.PaceName((Pace)Store.sPace)));
                 actions.Add(new Function(EmotionMenu.ChoosePace));
             }
+            if (!Store.sDisabled && Main.kHardship)
+            {
+                lines.Add(EmotionText.Get(Store.sNoHardship ? "MenuHardOn" : "MenuHardOff"));
+                actions.Add(delegate { Store.sNoHardship = !Store.sNoHardship; });
+            }
             lines.Add(EmotionText.Get(Store.sDisabled ? "MenuEnable" : "MenuUninstall"));
             actions.Add(new Function(EmotionMenu.Toggle));
         }

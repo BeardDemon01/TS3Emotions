@@ -11,6 +11,8 @@ namespace EmotionsTS3
     public static class Clips
     {
         private const int kMax = 9;
+        // Le banc d'essai le remplace : il n'a pas le moteur d'animation du jeu.
+        public static Predicate<string> Exists = delegate(string name) { return Animation.ClipExists(name, ProductVersion.BaseGame); };
         private static readonly Dictionary<string, List<string>> sFound = new Dictionary<string, List<string>>();
 
         // Les numeros se suivent : on s'arrete au premier qui manque.
@@ -22,7 +24,7 @@ namespace EmotionsTS3
             for (int i = 1; i <= kMax; i++)
             {
                 string name = "a_EmotionsTS3_" + kind + "_" + i + "_x";
-                if (!Animation.ClipExists(name, ProductVersion.BaseGame)) break;
+                if (!Exists(name)) break;
                 found.Add(name);
             }
             sFound[kind] = found;

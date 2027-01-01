@@ -329,16 +329,8 @@ namespace EmotionsTS3
             try
             {
                 sCas = InCas;
-                sLayout = UIManager.LoadLayoutAndAddToWindow(ResourceKey.CreateUILayoutKey(SimpleTextTooltip.kLayoutName, 0), sCas ? UICategory.CAS : UICategory.NewHUD);
-                sRoot = sLayout == null ? null : sLayout.GetWindowByExportID(SimpleTextTooltip.kTooltipWinExportID) as Text;
-                if (sRoot == null || !EmotionHud.SetBackground(sRoot, "emotionsts3_panel")) { Close(); return false; }
-                sRoot.Caption = "";
-                sRoot.ShadeColor = new Color(0xFFFFFFFF);
-                sRoot.IgnoreMouse = false; // un clic a cote d'une icone ne doit pas atteindre la ville
-                sRoot.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; };
-                sRoot.MouseDown += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; };
-                Rect screen = UIManager.GetMainWindow().Area;
-                sRoot.Area = EmotionHud.Box((float)Math.Round((screen.Width - kWidth) / 2f), (float)Math.Round((screen.Height - kHeight) / 2f), kWidth, kHeight);
+                sRoot = Frame(sCas ? UICategory.CAS : UICategory.NewHUD, "emotionsts3_panel", kWidth, kHeight, out sLayout);
+                if (sRoot == null) { Close(); return false; }
                 Text title = TasteBoard.Style(EmotionHud.Create(sRoot), false);
                 Rect box = TasteBoard.Fit(title, EmotionText.Get("PickTitle", d.FirstName), kWidth - 70f);
                 title.Area = EmotionHud.Box((float)Math.Round((kWidth - box.Width) / 2f), (float)Math.Round(18f - box.Height / 2f), box.Width + 1f, box.Height);
@@ -365,6 +357,22 @@ namespace EmotionsTS3
             catch (Exception ex) { Main.Error(ex); Close(); return false; }
         }
 
+        // Une fenetre vide au milieu de l'ecran. Null si elle n'a pas pu s'ouvrir ; layout est alors quand meme a fermer.
+        public static Text Frame(UICategory category, string png, float width, float height, out Layout layout)
+        {
+            layout = UIManager.LoadLayoutAndAddToWindow(ResourceKey.CreateUILayoutKey(SimpleTextTooltip.kLayoutName, 0), category);
+            Text root = layout == null ? null : layout.GetWindowByExportID(SimpleTextTooltip.kTooltipWinExportID) as Text;
+            if (root == null || !EmotionHud.SetBackground(root, png)) return null;
+            root.Caption = "";
+            root.ShadeColor = new Color(0xFFFFFFFF);
+            root.IgnoreMouse = false; // un clic a cote d'une icone ne doit pas atteindre la ville
+            root.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; };
+            root.MouseDown += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; };
+            Rect screen = UIManager.GetMainWindow().Area;
+            root.Area = EmotionHud.Box((float)Math.Round((screen.Width - width) / 2f), (float)Math.Round((screen.Height - height) / 2f), width, height);
+            return root;
+        }
+
         // Appele a chaque image : se ferme si le joueur change de Sim, de mode ou d'ecran.
         public static void Refresh()
         {
@@ -379,6 +387,11 @@ namespace EmotionsTS3
             Layout layout = sLayout;
             Text root = sRoot;
             sLayout = null; sRoot = null; sBoard = null; sSim = null;
+            Shut(layout, root);
+        }
+
+        public static void Shut(Layout layout, Text root)
+        {
             if (layout == null) return;
             try
             {
@@ -464,7 +477,7 @@ namespace EmotionsTS3
         }
 
         // Place d'une fenetre dans le panneau, quel que soit son parent direct.
-        public static Rect Place(WindowBase w, WindowBase panel)
+        private static Rect Place(WindowBase w, WindowBase panel)
         {
             float x = 0f, y = 0f;
             Rect own = w.Area;

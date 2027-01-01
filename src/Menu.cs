@@ -13,7 +13,7 @@ namespace EmotionsTS3
     // Clic sur un Sim > Tristesse..., seulement s'il y a quelque chose a faire de cette emotion.
     // Souvenirs... seulement si ces deux Sims ont un souvenir dont parler (MemoryTalks.cs).
     // Attirances... seulement entre adultes qui ont quelque chose a s'en dire (TasteTalks.cs).
-    // L'etat du Sim s'ouvre d'un clic sur la plaque ; les reglages et la desinstallation sont dans les options du jeu (OptionsTab.cs).
+    // L'etat du Sim s'ouvre d'un clic sur la plaque ; les reglages et la desinstallation sont dans la fenetre du mod, par le menu "..." (OptionsWindow.cs).
     public static class EmotionMenu
     {
         public static void AddTo(Sim sim)

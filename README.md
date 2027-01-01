@@ -45,7 +45,7 @@ Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later.
 When something goes wrong, the mod writes a `ScriptError_*.xml` file in `Documents/Electronic Arts/The Sims 3`. Only real errors are logged, in English, once each per session (five files at most). The one exception is `kMapReport`, off by default, which also writes its report there. If the game itself crashes, it leaves an `xcpt*.txt` file in the same place.
 
 ## Uninstalling
-Open the game's options > "Emotions" tab > "Prepare to uninstall EmotionsTS3", accept, confirm, save, quit, then remove the package.
+Click the game's "..." button (the one with Save and Options) > "EmotionsTS3..." > "Prepare to uninstall EmotionsTS3", accept, confirm, save, quit, then remove the package.
 
 ## Emotions
 - Fifteen emotions for everyone: Happy, Confident, Energized, Flirty, Focused, Inspired, Playful, Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable. Five more for adults: Hot and Bothered, In Love, Jealous, Craving Touch, Satisfied.
@@ -134,14 +134,14 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - On another Sim: "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline. For an adult, it also offers their turn-ons and orientation.
 - Memories: in the game's memory book.
-- Game options, "Emotions" tab (while playing, not in CAS or at the main menu): choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), prepare to uninstall, or turn the mod back on. Nothing changes until you accept the window.
-- "..." button, in CAS: it opens the Sim's attraction and orientation.
+- The game's "..." button > "EmotionsTS3...": a window to choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), prepare to uninstall, or turn the mod back on. Nothing changes until you click the check mark.
+- In CAS, the same button opens the Sim's attraction and orientation.
 
 ## Interface
 A plate built into the panel, under the portrait, which moves up along with the sun and moon. A mood bar in the emotion's color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`.
 
 ## Settings
-**Pace of emotions**, in game: game options > "Emotions" tab. The choice is kept in the save and applies to the whole town.
+**Pace of emotions**, in game: "..." button > "EmotionsTS3...". The choice is kept in the save and applies to the whole town.
 
 | Pace | Back to happy once extreme hunger is cured |
 |---|---|

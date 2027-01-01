@@ -66,7 +66,10 @@ def wine_prefixes(game=''):
     libs = steam_libraries()
     if os.sep + 'common' + os.sep in game: libs.insert(0, game.split(os.sep + 'common' + os.sep)[0])
     for lib in libs: out += sorted(glob.glob(os.path.join(glob.escape(lib), 'compatdata', '*', 'pfx')))
-    return out + [os.path.join(HOME, '.wine')] + sorted(glob.glob(os.path.join(HOME, 'Games', '*'))) + sorted(glob.glob(os.path.join(HOME, 'Games', 'Heroic', 'Prefixes', '**', 'pfx'), recursive=True))
+    # jamais de recherche recursive ici : dans un prefixe, dosdevices/z: mene a tout le disque
+    roots = [os.path.join(HOME, '.wine')] + sorted(glob.glob(os.path.join(HOME, 'Games', '*')))
+    for deep in ('*', '*/*', '*/*/*'): roots += sorted(glob.glob(os.path.join(HOME, 'Games', 'Heroic', 'Prefixes', deep)))
+    return list(dict.fromkeys(out + [p for r in roots for p in (r, os.path.join(r, 'pfx')) if os.path.isdir(os.path.join(p, 'drive_c'))]))
 
 
 def find_mods(game):

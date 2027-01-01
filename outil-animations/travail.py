@@ -32,6 +32,8 @@ TEXTS = {
     'done': ('Terminé en %d s : %d animations, %d sons, %.0f Mo.\n%s', 'Done in %d s: %d animations, %d sounds, %.0f MB.\n%s'),
     'move': ('Copiez ce fichier dans Mods/Packages, à côté de %s.', 'Copy this file to Mods/Packages, next to %s.'),
     'twice': ('Vous pouvez supprimer %s : ses animations sont maintenant dans le mod.', 'You can delete %s: its animations are now in the mod.'),
+    'double': ('Attention, ces fichiers contiennent aussi des animations de cet outil, et le jeu peut jouer les leurs : %s\nSupprimez-les, ou remplacez-les s\'il s\'agit du mod.',
+               'Warning: these files also contain animations from this tool, and the game may play theirs: %s\nDelete them, or replace them if it is the mod.'),
     'need': ('Il faut EmotionsTS3 0.16.0 ou plus récent pour que vos Sims les jouent.', 'EmotionsTS3 0.16.0 or later is needed for your Sims to play them.'),
     'error': ('Erreur inattendue. Envoyez ce qui suit avec votre message :', 'Unexpected error. Please send what follows with your report:'),
     'step3': ('Dossier des Sims 3', 'The Sims 3 folder'),
@@ -116,6 +118,20 @@ def mod_in(folder):
     return path if os.path.isfile(path) else None
 
 
+def doubles(out, keys):
+    """Les autres packages du dossier Mods qui ont deja une de ces animations."""
+    folder = os.path.dirname(out); found = []
+    if os.path.basename(folder).lower() != 'packages': return found
+    for r, _, names in os.walk(folder):
+        for n in names:
+            path = os.path.join(r, n)
+            if not n.lower().endswith('.package') or os.path.abspath(path) == out: continue
+            try: e = paquets.index(path)
+            except (OSError, ValueError, LookupError, struct.error): continue
+            if e is not None and any((int(t), int(g), int(i)) in keys for t, g, i in zip(*e[:3]) if t == pkg.CLIP): found.append(path)
+    return sorted(found)
+
+
 def create(root3, root4, folder, merge, step, workers=0):
     """Cree le package dans `folder`, ou met les animations dans `merge`. Rend (fichier ecrit, texte du bilan)."""
     start, kept = time.time(), {}
@@ -129,6 +145,9 @@ def create(root3, root4, folder, merge, step, workers=0):
     except OSError as e: raise Stop(text('busy', out, e))
     lines = [text('done', time.time() - start, sum(k[0] == pkg.CLIP for k in made), sum(k[0] == sons.AUDT for k in made), os.path.getsize(out) / 1e6, out)]
     if missing: lines.append(text('skipped', ', '.join(missing)))
+    others = doubles(out, {k for k in made if k[0] == pkg.CLIP})
     if merge and os.path.isfile(os.path.join(os.path.dirname(out), NAME)): lines.append(text('twice', NAME))
+    others = [p for p in others if not (merge and os.path.basename(p) == NAME and os.path.dirname(p) == os.path.dirname(out))]
+    if others: lines.append(text('double', ', '.join(others)))
     if os.path.basename(os.path.dirname(out)).lower() != 'packages': lines.append(text('move', MOD))
     return out, '\n'.join(lines + [text('need')])

@@ -84,6 +84,20 @@ def hands():
     print('OK    outil : les mains restent devant le corps')
 
 
+def homes():
+    """Un prefixe Wine dont z: mene a tout le disque ne bloque pas la recherche des dossiers."""
+    if sys.platform == 'win32': return
+    with tempfile.TemporaryDirectory() as home:
+        prefix = os.path.join(home, 'Games', 'Heroic', 'Prefixes', 'default', 'Les Sims 3', 'pfx')
+        mods = os.path.join(prefix, 'drive_c', 'users', 'steamuser', 'Documents', 'Electronic Arts', 'Les Sims 3', 'Mods', 'Packages')
+        os.makedirs(mods); os.makedirs(os.path.join(prefix, 'dosdevices')); os.symlink('/', os.path.join(prefix, 'dosdevices', 'z:'))
+        old, dossiers.HOME, start = dossiers.HOME, home, time.time()
+        try: assert dossiers.find_mods('') == os.path.realpath(mods) and dossiers.wine_prefixes() == [prefix]
+        finally: dossiers.HOME = old
+        assert time.time() - start < 2
+    print('OK    outil : le dossier Mods est trouve dans un prefixe Wine')
+
+
 def main():
     tool = [os.path.abspath(sys.argv[1])] if len(sys.argv) > 1 else [sys.executable, os.path.join(HERE, 'emotions_animations.py')]
     audt = lambda n: struct.pack('>I', 2) + sons.SAMPLES + struct.pack('>2I', n, 16) + bytes(16 * n) + b'fin.'
@@ -122,6 +136,10 @@ def main():
             assert run('--merge', mod).returncode == 0
             both = paquets.stored(mod); assert both[code] == packed(b'mod') and set(both) == set(got) | {code}
         r = run('--merge', os.path.join(out, 'EmotionsTS3_Animations.package')); assert r.returncode == 1 and 'not a package of the mod' in r.stdout, r.stdout
+        mods = os.path.join(out, 'Mods', 'Packages'); os.makedirs(os.path.join(mods, 'vieux'))
+        r = run('--output', mods); assert r.returncode == 0 and 'Warning' not in r.stdout, r.stdout
+        os.replace(mod, os.path.join(mods, 'vieux', 'EmotionsTS3.package'))
+        r = run('--output', mods); assert r.returncode == 0 and 'Warning' in r.stdout and 'vieux' in r.stdout, r.stdout
         r = run('--sims4', three); assert r.returncode == 1 and 'does not contain' in r.stdout, r.stdout
     print('OK    outil : %d animations, voix, numeros sans trou, fusion avec le mod, mauvais dossiers' % len(want))
 
@@ -137,5 +155,5 @@ def window():
 
 
 if __name__ == '__main__':
-    hands(); main()
+    hands(); homes(); main()
     if os.environ.get('EMOTIONS_ESSAI'): window()

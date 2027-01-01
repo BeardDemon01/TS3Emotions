@@ -384,8 +384,8 @@ namespace EmotionsTS3
             }
             foreach (Sim other in Drama.RoomMates(sim))
             {
-                bool parent = IsParent(sim, other);
-                if (!parent && !IsParent(other, sim)) continue;
+                bool parent = IsParent(d, other.SimDescription); // RoomMates a deja ecarte ceux qui ne ressentent rien
+                if (!parent && !IsParent(other.SimDescription, d)) continue;
                 FamilyView v = parent ? View(sim, other) : View(other, sim);
                 MixedFeeling m = parent ? FamilyRules.ParentFeels(v) : FamilyRules.KidFeels(v);
                 if (m == MixedFeeling.None) continue;

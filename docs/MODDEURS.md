@@ -1,10 +1,10 @@
-# Classer tes moodlets, ajouter des émotions et des souvenirs
+# Classer tes moodlets, ajouter des émotions, des souvenirs et des animations
 
 *[English version](MODDERS.en.md) · [Retour au README](../README.fr.md)*
 
 EmotionsTS3 transforme les moodlets en émotions. Sans indication, un moodlet inconnu est classé d'après l'humeur : positif = Joyeux (un bonus de moins de +18 n'est que du confort), négatif = Triste, En colère, Tendu ou Mal à l'aise. Avec un petit fichier XML, ton mod choisit lui-même l'émotion et sa force. Il n'y a rien à compiler, et ton mod ne dépend pas d'EmotionsTS3 : sans lui, le jeu ignore ce fichier.
 
-Le même fichier peut aussi [ajouter de nouvelles émotions](#ajouter-une-émotion) et [de nouveaux souvenirs](#ajouter-un-souvenir). Pour lire l'émotion d'un Sim depuis un mod de script, voir [DEVELOPPEURS.md](DEVELOPPEURS.md).
+Le même fichier peut aussi [ajouter de nouvelles émotions](#ajouter-une-émotion), [de nouveaux souvenirs](#ajouter-un-souvenir) et [de nouvelles animations](#ajouter-une-animation). Pour lire l'émotion d'un Sim depuis un mod de script, voir [DEVELOPPEURS.md](DEVELOPPEURS.md).
 
 ## En bref
 1. Copie [`exemple/Exemple_Moodlets.xml`](exemple/Exemple_Moodlets.xml) et renomme la copie avec un nom unique, par exemple `MonPseudo_MonMod.xml`.
@@ -118,7 +118,7 @@ Exemple complet : [`exemple/Exemple_Souvenir.xml`](exemple/Exemple_Souvenir.xml)
 | Balise | Contenu |
 |---|---|
 | `Key` | Son nom unique, avec ton pseudo et un `_`. Ne le change plus après publication. |
-| `Emotion` | L'émotion qu'il ravive : une des 20, ou une émotion ajoutée. |
+| `Emotion` | L'émotion qu'il ravive : une des 26, ou une émotion ajoutée. |
 | `Strength` | Sa force, de 1 à 10. Vide : 5. Il s'atténue avec le temps. À partir de 6, il a un anniversaire et une ligne dans la frise de vie. Les plus faibles s'effacent les premiers quand la place manque. |
 | `Nature` | `Good` : un bon souvenir (par défaut). `Painful` : un mauvais souvenir. `Grudge` : un tort causé par l'autre Sim, qui nourrit la rancune. |
 | `Days` | Nombre de jours avant de pouvoir revivre le même. Vide : 1. |
@@ -140,6 +140,42 @@ Exemple complet : [`exemple/Exemple_Souvenir.xml`](exemple/Exemple_Souvenir.xml)
 
 **Si ton mod est retiré**, le souvenir garde son titre et son émotion, et s'efface avec le temps. Les conversations disparaissent.
 
+## Ajouter une animation
+Quand un Sim exprime son émotion avec l'[action qui lui est réservée](ACTIONS.md), par le menu ou de lui-même, il fait un geste des Sims 3. Tu peux ajouter les tiens, sous tes propres noms et sans limite de nombre : ceux de plusieurs mods s'additionnent. Exemple complet : [`exemple/Exemple_Animation.xml`](exemple/Exemple_Animation.xml).
+
+```xml
+<?xml version="1.0"?>
+<EmotionsTS3_Map>
+  <CustomAnimation>
+    <Clip>a_MonPseudo_Sigh_x</Clip>
+    <Emotion>Sad, Lonely</Emotion>
+  </CustomAnimation>
+  <CustomAnimation>
+    <Clip>c_trait_virtuoso_x</Clip>
+    <Emotion>Inspired</Emotion>
+    <Gender>Female</Gender>
+  </CustomAnimation>
+</EmotionsTS3_Map>
+```
+
+| Balise | Contenu |
+|---|---|
+| `Clip` | Le nom de l'animation. Il commence par `a_` (ados et plus) ou `c_` (enfants), finit par `_x`, et n'a que des lettres sans accent, des chiffres et des `_`. Mets-y ton pseudo. |
+| `Emotion` | Une ou plusieurs émotions, séparées par des virgules : une des 26, ou une émotion ajoutée, la tienne ou celle d'un autre mod. |
+| `Gender` | `Female` ou `Male` pour la réserver à un genre. Vide : les deux. |
+
+**Ton fichier.** Pose `a_MonPseudo_Sigh_x.clip` à côté du XML : `tools/make_addon.py` le met dans le package, sous le bon identifiant. C'est la ressource CLIP (`0x6B20C4F3`) telle que S3PE l'exporte, à renommer. L'animation se joue une fois, debout, avec un seul Sim.
+
+**Une animation du jeu de base** marche aussi, par son nom et sans fichier, comme `c_trait_virtuoso_x` ci-dessus. Ne mets pas dans ton package une animation extraite du jeu : elle appartient à EA. Celles des extensions ne sont pas trouvées par leur nom.
+
+**Ce que le mod fait ensuite.** Une fois sur deux, il choisit au hasard une animation ajoutée, y compris celles [des Sims 4](ANIMATIONS.md). Sinon, il joue un geste du jeu. Il évite de rejouer aussitôt la même. Une émotion ajoutée qui a ses propres animations ne joue que celles-là et les gestes de son modèle ; sinon, elle prend aussi les animations du modèle.
+
+**Âges.** Le squelette des enfants est différent, d'où un fichier à part. Un enfant ne joue jamais `Flirty` ni une émotion d'adulte.
+
+**Si l'animation manque ou si ton mod est retiré**, le Sim fait les gestes du jeu. Rien n'est écrit dans la sauvegarde.
+
+**Ce qui n'est pas possible :** changer l'animation d'une [activité en solo](ACTIONS.md), comme crier dans un oreiller. Les objets tenus en main y sont réglés sur celle du mod. Les noms en `a_EmotionsTS3_` sont réservés au mod et à l'outil des animations des Sims 4.
+
 ## Si deux classements parlent du même moodlet
 Le classement d'un autre mod passe avant celui d'EmotionsTS3. Entre deux autres mods, celui dont la ressource a la plus grande instance gagne, et le rapport ci-dessous le signale.
 
@@ -149,7 +185,8 @@ Dans `EmotionsTS3.package`, ouvre la ressource `EmotionsTS3.Main` avec S3PE et m
 - « Classements d'autres mods : 0 » : la ressource n'a pas le bon type ou le bon groupe.
 - `unknown moodlet` : le nom n'existe pas dans le jeu, ou l'identifiant est mal écrit.
 - `unknown emotion` : le nom de l'émotion est mal écrit, ou le mod qui l'ajoute est absent.
-- `emotion ... refused` ou `memory ... refused` : la suite du message dit ce qui ne va pas.
+- `emotion ... refused`, `memory ... refused` ou `animation ... refused` : la suite du message dit ce qui ne va pas.
+- `animation ...: no such clip` : le jeu ne trouve pas cette animation. Vérifie son nom et son identifiant.
 
 ## Sans l'outil Python
 Avec S3PE, importe le XML dans ton package comme ressource :
@@ -160,6 +197,8 @@ Avec S3PE, importe le XML dans ton package comme ressource :
 | Groupe | `0x454D4F54` |
 | Instance | le FNV64 d'un nom unique, par exemple `MonPseudo_MonMod` |
 
-Pour une nouvelle émotion ou un souvenir, commence aussi par une `<CustomEmotion>` ou une `<CustomMemory>` vide, avec les mêmes balises, pour la même raison que la première `<Entry>`. Ajoute tes images comme ressources `0x2F7D0004`, groupe 0, avec pour instance le FNV64 de leur nom sans `.png`, et mets ta `Key` dans `Icon`.
+Pour une nouvelle émotion, un souvenir ou une animation, commence aussi par une `<CustomEmotion>`, une `<CustomMemory>` ou une `<CustomAnimation>` vide, avec les mêmes balises, pour la même raison que la première `<Entry>`. Ajoute tes images comme ressources `0x2F7D0004`, groupe 0, avec pour instance le FNV64 de leur nom sans `.png`, et mets ta `Key` dans `Icon`.
+
+Une animation est une ressource `0x6B20C4F3`, groupe 0. Son instance est le FNV64 de son nom, avec le bit de poids fort à 0. Pour un enfant, prends le FNV64 du nom écrit avec `a_` au lieu de `c_`, mets le bit de poids fort à 0, puis applique un XOR avec `0x8300000000000000`. Le « FNV64 CLIP » de S3PE devrait donner la même valeur.
 
 Le groupe est ce qui permet à EmotionsTS3 de trouver ton fichier. Deux mods avec la même instance s'écraseraient, d'où le nom unique.

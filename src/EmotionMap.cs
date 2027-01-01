@@ -23,6 +23,7 @@ namespace EmotionsTS3
             sMap = table.Entries;
             Emotions.Clear();
             CustomMemories.Clear();
+            CustomAnimations.Clear();
             Read(table, XmlDbData.ReadData("EmotionsTS3_Map"));
             int count = table.Entries.Count;
             try
@@ -53,7 +54,7 @@ namespace EmotionsTS3
                 {
                     XmlDbData data = XmlDbData.ReadData(key, false);
                     bool found = CustomEmotions.Read(table, data);
-                    if (!found && Rows(data, "Entry") == null && Rows(data, "CustomMemory") == null) table.Problem("no <Entry>, <CustomEmotion> or <CustomMemory> found");
+                    if (!found && Rows(data, "Entry") == null && Rows(data, "CustomMemory") == null && Rows(data, "CustomAnimation") == null) table.Problem("no <Entry>, <CustomEmotion>, <CustomMemory> or <CustomAnimation> found");
                     names.Add(name);
                     files.Add(data);
                 }
@@ -68,6 +69,8 @@ namespace EmotionsTS3
                 table.Resume(names[i]);
                 try { CustomMemories.Read(table, files[i]); }
                 catch (Exception ex) { table.Problem("unreadable memories"); Log.Error(ex); }
+                try { CustomAnimations.Read(table, files[i]); }
+                catch (Exception ex) { table.Problem("unreadable animations"); Log.Error(ex); }
                 Read(table, files[i]);
             }
         }
@@ -128,9 +131,9 @@ namespace EmotionsTS3
             }
             if (table.Problems.Count > 5) first += "\n(+" + (table.Problems.Count - 5) + ")";
             Log.Write("Not an error: moodlet table report, asked by kMapReport.", table.Entries.Count + " moodlets, "
-                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them, " + Emotions.CustomCount + " emotions added, " + CustomMemories.Count + " memories added." + all);
+                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them, " + Emotions.CustomCount + " emotions added, " + CustomMemories.Count + " memories added, " + CustomAnimations.Count + " animations added." + all);
             Main.Notify(null, EmotionText.Get("MapReport", table.Entries.Count.ToString(), table.Extensions.ToString(),
-                table.ExtensionEntries.ToString(), first, Emotions.CustomCount.ToString(), CustomMemories.Count.ToString()));
+                table.ExtensionEntries.ToString(), first, Emotions.CustomCount.ToString(), CustomMemories.Count.ToString(), CustomAnimations.Count.ToString()));
         }
 
         // Renvoie null si le moodlet n'a pas de portee emotionnelle.

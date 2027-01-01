@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- Deux animations du jeu de base, que les Sims joueront pour exprimer ces emotions. Pour les tiennes, mets leur nom et pose le .clip a cote. Voir docs/MODDEURS.md. -->
+<EmotionsTS3_Map>
+  <CustomAnimation>
+    <Clip>a_trait_lovesOutdoors_x</Clip>
+    <Emotion>Happy, Relieved</Emotion>
+  </CustomAnimation>
+  <CustomAnimation>
+    <Clip>c_trait_virtuoso_x</Clip>
+    <Emotion>Inspired, Proud</Emotion>
+  </CustomAnimation>
+</EmotionsTS3_Map>

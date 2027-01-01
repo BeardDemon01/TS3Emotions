@@ -8,6 +8,7 @@ namespace EmotionsTS3
 {
     // Animations fournies par un package optionnel, reconnues a leur nom : a_EmotionsTS3_Sad_1_x, puis _2_x...
     // Reservees a un genre : a_EmotionsTS3_Flirty_F_1_x ou a_EmotionsTS3_Flirty_M_1_x. Elles alternent au hasard avec les gestes du jeu.
+    // L'outil des animations des Sims 4 utilise ces noms. Les autres mods declarent les leurs : voir CustomAnimations.
     public static class Clips
     {
         private const int kMax = 9;
@@ -44,9 +45,16 @@ namespace EmotionsTS3
         }
 
         // Vide si rien ne convient : le mod joue alors un geste du jeu. Le squelette des enfants est different.
-        public static List<string> For(Sim sim, Emotion e)
+        public static List<string> For(Sim sim, Emotion e) { return For(e, !sim.SimDescription.TeenOrAbove, sim.IsFemale); }
+
+        // Une emotion ajoutee joue ses propres animations ; si elle n'en a pas, celles de son modele.
+        public static List<string> For(Emotion e, bool child, bool female)
         {
-            return sim.SimDescription.TeenOrAbove ? For(e, sim.IsFemale) : new List<string>();
+            List<string> all = CustomAnimations.For(e, child, female);
+            Emotion like = Emotions.Base(e);
+            if (like != e) return all.Count > 0 ? all : For(like, child, female);
+            if (!child) all.InsertRange(0, For(e, female));
+            return all;
         }
 
         // Au hasard, mais ce que le Sim vient de jouer passe en dernier.

@@ -1,4 +1,4 @@
-// Exemple_Souvenir.xml doit etre dans le dossier, reecrit par tools/make_addon.py (modele vide).
+// Exemple_Souvenir.xml et Exemple_Animation.xml doivent etre dans le dossier, reecrits par tools/make_addon.py (modele vide).
 // Lit les classements d'autres mods avec le vrai lecteur XML du jeu. Se compile comme Bench.cs, dans le meme dossier, avec -main:ExtensionBench.
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Runtime.Remoting.Messaging; using System.Runtime.Remoting.Proxies;
 using Sims3.SimIFace; using Sims3.Gameplay.Utilities; using EmotionsTS3;
@@ -66,11 +66,23 @@ static class ExtensionBench {
     Ok(CustomMemories.Count == 1 && r.Problems.Count == 7, "souvenirs mal decrits : refuses et expliques : " + string.Join(" ; ", r.Problems.ToArray()));
     CustomMemories.Clear(); FakeResources.Files[new ResourceKey(9, EmotionMap.kXmlType, EmotionMap.kExtensionGroup)] = "<m>" + none + good + "</m>"; r = Load("<m>" + blank + string.Format(Memo, "B_6", "Banc_Nostalgique", "", "", "T") + "</m>");
     Ok(r.Problems.Count == 0 && CustomMemories.Find("B_6") != null && CustomMemories.Find("B_6").Emotion == added, "un souvenir peut porter l'emotion d'un autre mod"); FakeResources.Files.Remove(new ResourceKey(9, EmotionMap.kXmlType, EmotionMap.kExtensionGroup)); Emotions.Clear(); CustomMemories.Clear();
+    Func<Emotion, bool, bool, string> plays = (e, child, female) => string.Join(" ", Clips.For(e, child, female).ToArray());
+    EmotionsTS3.Main.kMapReport = true; Clips.Exists = n => !n.StartsWith("a_EmotionsTS3_") || n.StartsWith("a_EmotionsTS3_Happy_1") || n.StartsWith("a_EmotionsTS3_Sad_1");
+    CustomAnimations.Clear(); r = Load(File.ReadAllText("Exemple_Animation.xml"));
+    Ok(r.Problems.Count == 0 && r.Extensions == 1 && CustomAnimations.Count == 2, "animations ajoutees : lues depuis l'exemple : " + string.Join(" ; ", r.Problems.ToArray()));
+    Ok(plays(Emotion.Happy, false, true) == "a_EmotionsTS3_Happy_1_x a_trait_lovesOutdoors_x" && plays(Emotion.Relieved, false, false) == "a_trait_lovesOutdoors_x" && plays(Emotion.Happy, true, true) == "" && plays(Emotion.Proud, true, false) == "c_trait_virtuoso_x" && plays(Emotion.Proud, false, false) == "", "animations ajoutees : en plus de celles des Sims 4, et chaque age a les siennes");
+    const string Anim = "<CustomAnimation><Clip>{0}</Clip><Emotion>{1}</Emotion><Gender>{2}</Gender></CustomAnimation>"; string noAnim = string.Format(Anim, "", "", "");
+    CustomAnimations.Clear(); r = Load("<m>" + none + good + noAnim + string.Format(Anim, "a_B_Elle_x", "Banc_Nostalgique", "Female") + string.Format(Anim, "a_B_Lui_x", "Angry", "Male") + "</m>"); Emotions.TryFind("Banc_Nostalgique", out added);
+    Ok(r.Problems.Count == 0 && plays(added, false, true) == "a_B_Elle_x" && plays(added, false, false) == "a_EmotionsTS3_Sad_1_x" && plays(Emotion.Sad, false, true) == "a_EmotionsTS3_Sad_1_x" && plays(Emotion.Angry, false, true) == "" && plays(Emotion.Angry, false, false) == "a_B_Lui_x", "animations ajoutees : genre, et emotion d'un mod (sinon celles du modele)");
+    CustomAnimations.Clear(); Emotions.Clear(); Clips.Exists = n => n != "a_B_Absente_x";
+    r = Load("<m>" + noAnim + string.Format(Anim, "b_B_x", "Sad", "") + string.Format(Anim, "a_B_y", "Sad", "") + string.Format(Anim, "a_B_é_x", "Sad", "") + string.Format(Anim, "a_B1_x", "Triste", "") + string.Format(Anim, "a_B2_x", "Sad", "Fille") + string.Format(Anim, "c_B3_x", "Flirty, Sad", "") + string.Format(Anim, "C_b3_x", "Sad", "") + string.Format(Anim, "c_b3_X", "Sad", "") + string.Format(Anim, "a_B_Absente_x", "Curious, Fine", "") + "</m>");
+    Ok(CustomAnimations.Count == 2 && r.Problems.Count == 11 && plays(Emotion.Flirty, true, true) == "" && plays(Emotion.Curious, false, true).IndexOf("Absente") < 0, "animations mal decrites : refusees et expliquees, clip absent ignore : " + string.Join(" ; ", r.Problems.ToArray()));
+    CustomAnimations.Clear(); EmotionsTS3.Main.kMapReport = false; Clips.Exists = n => false;
     r = Load(null);
-    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%6|%4" : k;
+    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%6|%7|%4" : k;
     typeof(EmotionMap).GetMethod("Report", A).Invoke(null, new object[] { r });
     var waiting = (List<string>)typeof(EmotionsTS3.Main).GetField("sWaiting", A).GetValue(null);
-    Ok(waiting.Count == 1 && waiting[0] == "274|0|0|0|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
+    Ok(waiting.Count == 1 && waiting[0] == "274|0|0|0|0|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
     return fail;
   }
 }

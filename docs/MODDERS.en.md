@@ -1,10 +1,10 @@
-# Sorting your moodlets, adding emotions and memories
+# Sorting your moodlets, adding emotions, memories and animations
 
 *[Version française](MODDEURS.md) · [Back to the README](../README.md)*
 
 EmotionsTS3 turns moodlets into emotions. With no other information, an unknown moodlet is sorted by its mood: positive becomes Happy (a bonus under +18 only counts as comfort), negative becomes Sad, Angry, Tense or Uncomfortable. With a small XML file, your mod picks the emotion and its strength. There is nothing to compile, and your mod does not depend on EmotionsTS3: without it, the game ignores the file.
 
-The same file can also [add new emotions](#adding-an-emotion) and [new memories](#adding-a-memory). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
+The same file can also [add new emotions](#adding-an-emotion), [new memories](#adding-a-memory) and [new animations](#adding-an-animation). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
 
 ## In short
 1. Copy [`exemple/Exemple_Moodlets.xml`](exemple/Exemple_Moodlets.xml) and give the copy a unique name, for example `MyName_MyMod.xml`.
@@ -118,7 +118,7 @@ Full example: [`exemple/Exemple_Souvenir.xml`](exemple/Exemple_Souvenir.xml). `t
 | Tag | Content |
 |---|---|
 | `Key` | Its unique name, with your nickname and a `_`. Do not change it once published. |
-| `Emotion` | The emotion it brings back: one of the 20, or an added emotion. |
+| `Emotion` | The emotion it brings back: one of the 26, or an added emotion. |
 | `Strength` | Its strength, from 1 to 10. Empty: 5. It fades with time. From 6 up, it has an anniversary and a line in the life timeline. The weakest go first when room runs out. |
 | `Nature` | `Good`: a good memory (the default). `Painful`: a bad memory. `Grudge`: a wrong done by the other Sim, which feeds resentment. |
 | `Days` | Days before the same one can happen again. Empty: 1. |
@@ -140,6 +140,42 @@ Full example: [`exemple/Exemple_Souvenir.xml`](exemple/Exemple_Souvenir.xml). `t
 
 **If your mod is removed**, the memory keeps its title and emotion, and fades with time. The conversations disappear.
 
+## Adding an animation
+When a Sim expresses their emotion with the [action reserved for it](ACTIONS.en.md), from the menu or on their own, they play a Sims 3 gesture. You can add yours, under your own names and with no limit on their number: those of several mods add up. Full example: [`exemple/Exemple_Animation.xml`](exemple/Exemple_Animation.xml).
+
+```xml
+<?xml version="1.0"?>
+<EmotionsTS3_Map>
+  <CustomAnimation>
+    <Clip>a_MyName_Sigh_x</Clip>
+    <Emotion>Sad, Lonely</Emotion>
+  </CustomAnimation>
+  <CustomAnimation>
+    <Clip>c_trait_virtuoso_x</Clip>
+    <Emotion>Inspired</Emotion>
+    <Gender>Female</Gender>
+  </CustomAnimation>
+</EmotionsTS3_Map>
+```
+
+| Tag | Content |
+|---|---|
+| `Clip` | The animation's name. It starts with `a_` (teens and older) or `c_` (children), ends with `_x`, and only has unaccented letters, digits and `_`. Put your name in it. |
+| `Emotion` | One or more emotions, separated by commas: one of the 26, or an added emotion, yours or another mod's. |
+| `Gender` | `Female` or `Male` to keep it for one gender. Empty: both. |
+
+**Your file.** Put `a_MyName_Sigh_x.clip` next to the XML: `tools/make_addon.py` adds it to the package, with the right identifier. It is the CLIP resource (`0x6B20C4F3`) as S3PE exports it, renamed. The animation plays once, standing, with a single Sim.
+
+**A base game animation** works too, by its name and without a file, like `c_trait_virtuoso_x` above. Do not put an animation extracted from the game in your package: it belongs to EA. Animations from expansions are not found by name.
+
+**What the mod does next.** Half of the time, it picks an added animation at random, including the ones [from The Sims 4](ANIMATIONS.en.md). Otherwise it plays a game gesture. It avoids playing the same one twice in a row. An added emotion with its own animations only plays those and its model's gestures; without any, it also uses the model's animations.
+
+**Ages.** Children have a different skeleton, hence a separate file. A child never plays `Flirty` or an adult emotion.
+
+**If the animation is missing or your mod is removed**, the Sim plays the game's gestures. Nothing is written to the save.
+
+**What is not possible:** changing the animation of a [solo activity](ACTIONS.en.md), such as screaming into a pillow. The hand-held objects there are timed to the mod's own animation. Names starting with `a_EmotionsTS3_` are reserved for the mod and the Sims 4 animation tool.
+
 ## If two tables list the same moodlet
 A table from another mod overrides the EmotionsTS3 one. Between two other mods, the one whose resource has the highest instance wins, and the report below mentions it.
 
@@ -149,7 +185,8 @@ In `EmotionsTS3.package`, open the `EmotionsTS3.Main` resource with S3PE and set
 - "Tables from other mods: 0": the resource has the wrong type or group.
 - `unknown moodlet`: the name does not exist in the game, or the identifier is badly written.
 - `unknown emotion`: the emotion's name is misspelled, or the mod that adds it is missing.
-- `emotion ... refused` or `memory ... refused`: the rest of the message says what is wrong.
+- `emotion ... refused`, `memory ... refused` or `animation ... refused`: the rest of the message says what is wrong.
+- `animation ...: no such clip`: the game cannot find this animation. Check its name and identifier.
 
 ## Without the Python tool
 With S3PE, import the XML into your package as a resource:
@@ -160,6 +197,8 @@ With S3PE, import the XML into your package as a resource:
 | Group | `0x454D4F54` |
 | Instance | the FNV64 of a unique name, for example `MyName_MyMod` |
 
-For a new emotion or memory, also start with an empty `<CustomEmotion>` or `<CustomMemory>` holding the same tags, for the same reason as the first `<Entry>`. Add your images as `0x2F7D0004` resources, group 0, with the FNV64 of their name without `.png` as instance, and put your `Key` in `Icon`.
+For a new emotion, memory or animation, also start with an empty `<CustomEmotion>`, `<CustomMemory>` or `<CustomAnimation>` holding the same tags, for the same reason as the first `<Entry>`. Add your images as `0x2F7D0004` resources, group 0, with the FNV64 of their name without `.png` as instance, and put your `Key` in `Icon`.
+
+An animation is a `0x6B20C4F3` resource, group 0. Its instance is the FNV64 of its name, with the top bit set to 0. For a child, take the FNV64 of the name written with `a_` instead of `c_`, set the top bit to 0, then XOR with `0x8300000000000000`. S3PE's "FNV64 CLIP" should give the same value.
 
 The group is how EmotionsTS3 finds your file. Two mods with the same instance would overwrite each other, hence the unique name.

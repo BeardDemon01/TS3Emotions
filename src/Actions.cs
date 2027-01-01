@@ -124,7 +124,7 @@ namespace EmotionsTS3
 
         public static void Reset() { sClock.Reset(); sLast.Clear(); }
 
-        // Une emotion ajoutee par un autre mod a l'action de son modele. Seul endroit ou le numero sauvegarde est traduit.
+        // Une emotion ajoutee par un autre mod a l'action de son modele. Les animations, elles, peuvent lui etre propres (Play).
         public static Emotion Kind(SimState state) { return Emotions.Base((Emotion)state.Emotion); }
 
         // Du plus expressif au plus simple : le premier que l'age et la tenue du Sim permettent est joue.
@@ -171,7 +171,8 @@ namespace EmotionsTS3
             return new ReactionTypes[] { ReactionTypes.Stretch, ReactionTypes.WipeBrow, ReactionTypes.Think };
         }
 
-        // Avec le package d'animations : une fois sur deux une des siennes, sinon un geste du jeu, pour varier.
+        // Avec des animations ajoutees : une fois sur deux l'une d'elles, sinon un geste du jeu, pour varier.
+        // e : l'emotion ressentie, peut-etre ajoutee par un autre mod.
         public static void Play(Sim sim, Emotion e)
         {
             if (sim.IdleManager == null) return;
@@ -181,7 +182,7 @@ namespace EmotionsTS3
             List<string> clips = Clips.Shuffle(Clips.For(sim, e), last);
             if (clips.Count == 0 || RandomUtil.CoinFlip())
             {
-                IEnumerable<ReactionTypes> gestures = Gestures(e);
+                IEnumerable<ReactionTypes> gestures = Gestures(Emotions.Base(e));
                 if (clips.Count > 0) gestures = Clips.Shuffle(gestures, last);
                 foreach (ReactionTypes gesture in gestures)
                 {
@@ -292,7 +293,7 @@ namespace EmotionsTS3
                 SimState state = Store.Find(Actor.SimDescription.SimDescriptionId);
                 if (state == null || !SoloActs.Allowed(Actor)) return false; // l'emotion est passee pendant l'attente
                 StandardEntry();
-                try { SoloActs.Play(Actor, SoloActs.Kind(state)); }
+                try { SoloActs.Play(Actor, Emotions.Known((Emotion)state.Emotion)); }
                 finally { StandardExit(); }
                 if (Actor.HasExitReason(ExitReason.UserCanceled)) return false;
                 SoloActs.Complete(Actor);

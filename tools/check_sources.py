@@ -5,7 +5,7 @@ L'historique compte aussi : un fichier d'EA ajoute puis retire resterait telecha
 """
 import contextlib, glob, io, os, re, subprocess, sys
 import xml.etree.ElementTree as ET
-from check_package import own_clip, png_ok
+from check_package import own_clip, png_ok, props_errors
 from check_strings import fr
 from make_addon import check as check_addon, emotions, number
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -15,7 +15,7 @@ def read(*p):
     with open(os.path.join(ROOT, *p), encoding='utf-8') as f: return f.read()
 source = {os.path.basename(p): read('src', os.path.basename(p)) for p in glob.glob(os.path.join(ROOT, 'src', '*.cs'))}
 
-# Le depot ne contient que du texte, des images PNG et nos propres animations : ni DLL, ni package, ni animation ou son du jeu.
+# Le depot ne contient que du texte, des images PNG et nos propres animations et objets : ni DLL, ni package, ni animation ou son du jeu.
 git = ['git', '-C', ROOT]
 objects = subprocess.run(git + ['rev-list', '--objects', 'HEAD'], check=True, capture_output=True, text=True).stdout.splitlines()
 if subprocess.run(git + ['rev-parse', '--is-shallow-repository'], check=True, capture_output=True, text=True).stdout.strip() == 'true':
@@ -33,9 +33,10 @@ while at < len(p):
     if png_ok(data): continue
     folder, _, name = names[sha].rpartition('/')
     if folder == 'animations' and name.endswith('.clip') and own_clip(name[:-5], data): continue
+    if names[sha] == 'animations/objets.package' and not props_errors(data): continue
     try:
         if '\0' in data.decode('utf-8'): raise ValueError
-    except ValueError: errors.append('%s (%s) : ni texte, ni PNG, ni animation a nous. Les fichiers du jeu n\'ont pas leur place dans le depot, meme dans son historique' % (names[sha], sha[:10]))
+    except ValueError: errors.append('%s (%s) : ni texte, ni PNG, ni animation ou objet a nous. Les fichiers du jeu n\'ont pas leur place dans le depot, meme dans son historique' % (names[sha], sha[:10]))
 
 # Reglages : chaque [Tunable] a sa ligne dans le XML, et l'inverse
 code = set(re.findall(r'\[Tunable\][^;]*?\b(k\w+)\s*=', source['Main.cs']))

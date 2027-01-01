@@ -84,7 +84,7 @@ Every memory and its interactions: [ACTIONS.en.md](docs/ACTIONS.en.md#interactio
 - Rumors (`kRumors`): witnesses talk, mostly while gossiping, and the story fades or gets worse.
 - The mood at home (`kHomeMood`), from icy to radiant.
 - Hidden emotions (`kHiddenEmotions`): hovering over a Sim shows "Marc seems angry" (`kHoverHints`). The better the relationship, the more accurate it is.
-- Naturism (`kNaturism`): with a mod that lets Sims wear the nude body as an ordinary outfit, an adult living clothes-free feels confident, or happy outdoors if they love nature; a shy Sim is embarrassed in company. Young adults and older only, and nothing if anyone younger is in the room.
+- Naturism (`kNaturism`): with cmarNYC's GetNaked, or a mod that lets Sims wear the nude body as an ordinary outfit, an adult living clothes-free feels confident, or happy outdoors if they love nature; a shy Sim is embarrassed in company. Young adults and older only, and nothing if anyone younger is in the room.
 - Weather (`kWeather`, needs the Seasons expansion): rain that lasts more than six hours (`kLongRainHours`) weighs a little on Sims, the first snow of the year cheers them up for a day, and a clear summer night does good to those who are outside. Traits matter: Sims who love the cold enjoy the snow more, and rain does not bother a gardener.
 - A living town (`kTownSimsPerTick`): the rest of the town is updated in turns.
 - Rivalries (`kFeuds`): two Sims who keep arguing become rivals. They avoid each other, and it takes a [real gesture](docs/ACTIONS.en.md#rivalries-and-truces) to make up.

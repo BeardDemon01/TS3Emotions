@@ -152,6 +152,7 @@ namespace EmotionsTS3
                 HandProps.Clean();
                 Kitchen.Clean();
                 int count = EmotionMap.Load();
+                Naturism.Detect();
                 foreach (Sim sim in LotManager.Actors)
                 {
                     try

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.CAS;
@@ -8,8 +9,9 @@ using Sims3.UI.Hud;
 
 namespace EmotionsTS3
 {
-    // Mods de naturisme : ils laissent porter le corps nu du jeu comme une tenue ordinaire. Sans eux, aucune tenue
-    // ordinaire n'est nue, donc rien ne change. Jeunes adultes et plus ages seulement, et jamais devant un plus jeune.
+    // Mods de naturisme. GetNaked, de cmarNYC, met le Sim dans sa tenue nue jusqu'a ce qu'il se change ; d'autres laissent
+    // porter le corps nu comme une tenue ordinaire. Sans eux, rien ne change : ils ne sont que reconnus, jamais appeles.
+    // Jeunes adultes et plus ages seulement, et jamais devant un plus jeune.
     public static class Naturism
     {
         public const float Weight = 1.2f; // niveau 1, seul
@@ -33,12 +35,40 @@ namespace EmotionsTS3
             return below;
         }
 
+        private static bool sGetNaked; // le mod est installe
+
+        // A chaque monde charge : les mods sont alors tous la.
+        public static void Detect()
+        {
+            sGetNaked = false;
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                if (asm.GetType("cmarXmods.AddNaked", false) != null) { sGetNaked = true; return; }
+            }
+        }
+
+        // Se laver, nager ou dormir nu n'a rien de particulier.
+        public static bool Usual(object place)
+        {
+            if (place == null) return false;
+            string name = place.GetType().FullName;
+            return name.StartsWith("Sims3.Gameplay.Objects.Plumbing.") || name.StartsWith("Sims3.Gameplay.Objects.Beds.")
+                || name.StartsWith("Sims3.Gameplay.Pools.") || name.Contains("Tanning") || name.Contains("Massage") || name.Contains("Sauna");
+        }
+
+        private static bool Busy(Sim sim)
+        {
+            return sim.CurrentInteraction != null && Usual(sim.CurrentInteraction.Target) || sim.Posture != null && (Usual(sim.Posture) || Usual(sim.Posture.Container));
+        }
+
         private static bool Nude(Sim sim)
         {
             try
             {
                 OccultManager occult = sim.SimDescription.OccultManager;
-                if (occult != null && occult.HasOccultType(OccultTypes.Mermaid) || !Ordinary(sim.CurrentOutfitCategory)) return false; // la queue de sirene n'est pas une tenue
+                if (occult != null && occult.HasOccultType(OccultTypes.Mermaid) ) return false; // la queue de sirene n'est pas une tenue
+                if (sim.CurrentOutfitCategory == OutfitCategories.Naked) return sGetNaked && !Busy(sim);
+                if (!Ordinary(sim.CurrentOutfitCategory)) return false;
                 SimOutfit outfit = sim.CurrentOutfit;
                 return outfit != null && outfit.IsValid && Bare(outfit.Parts);
             }

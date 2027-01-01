@@ -84,7 +84,7 @@ Chaque souvenir et ses interactions : [ACTIONS.md](docs/ACTIONS.md#interactions-
 - Rumeurs (`kRumors`) : les témoins racontent, surtout en échangeant des potins ; l'histoire s'use ou empire.
 - Ambiance du foyer (`kHomeMood`), de glaciale à rayonnante.
 - Émotions cachées (`kHiddenEmotions`) : au survol d'un Sim, « Marc semble en colère » (`kHoverHints`) ; plus la relation est bonne, plus c'est vrai.
-- Naturisme (`kNaturism`) : avec un mod qui permet de porter le corps nu comme une tenue ordinaire, un adulte qui vit nu se sent confiant, ou joyeux dehors s'il aime la nature ; un timide est gêné en compagnie. Jeunes adultes et plus âgés seulement, et rien si un plus jeune est dans la pièce.
+- Naturisme (`kNaturism`) : avec GetNaked de cmarNYC, ou un mod qui permet de porter le corps nu comme une tenue ordinaire, un adulte qui vit nu se sent confiant, ou joyeux dehors s'il aime la nature ; un timide est gêné en compagnie. Jeunes adultes et plus âgés seulement, et rien si un plus jeune est dans la pièce.
 - Météo (`kWeather`, demande l'extension Saisons) : une pluie qui dure plus de six heures (`kLongRainHours`) pèse un peu sur les Sims, la première neige de l'année les réjouit pendant une journée, et une nuit d'été dégagée fait du bien à ceux qui sont dehors. Les traits comptent : qui aime le froid savoure la neige, et la pluie ne dérange pas un jardinier.
 - Ville vivante (`kTownSimsPerTick`) : le reste de la ville est recalculé à tour de rôle.
 - Rivalités (`kFeuds`) : deux Sims qui se disputent sans cesse deviennent rivaux. Ils s'évitent, et il faut un [vrai geste](docs/ACTIONS.md#rivalités-et-trêves) pour faire la paix.

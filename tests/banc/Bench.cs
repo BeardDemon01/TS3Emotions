@@ -57,6 +57,8 @@ static class B {
       Ok(Naturism.Bare(new[]{part(BodyTypes.UpperBody,nude),part(BodyTypes.LowerBody,nude)})&&Naturism.Bare(new[]{part(BodyTypes.FullBody,nude)}),"naturisme : tenue nue reconnue");
       Ok(!Naturism.Bare(new[]{part(BodyTypes.UpperBody,nude),part(BodyTypes.LowerBody,OutfitCategories.Swimwear)})&&!Naturism.Bare(new[]{part(BodyTypes.UpperBody,OutfitCategories.Everyday),part(BodyTypes.LowerBody,nude)})&&!Naturism.Bare(new[]{part(BodyTypes.UpperBody,nude)})&&!Naturism.Bare(new CASPart[0]),"naturisme : torse nu en maillot, vetement ou tenue illisible ne comptent pas");
       Ok(Naturism.Ordinary(OutfitCategories.Everyday)&&!Naturism.Ordinary(OutfitCategories.Naked)&&!Naturism.Ordinary(OutfitCategories.Special)&&!Naturism.Ordinary(OutfitCategories.None),"naturisme : ni douche ni tenue speciale");
+      Ok(Naturism.Usual(FormatterServices.GetUninitializedObject(typeof(Sims3.Gameplay.Pools.SwimmingInPool)))&&!Naturism.Usual(sim)&&!Naturism.Usual(null),"naturisme : nager nu ne compte pas");
+      Naturism.Detect(); Ok(!(bool)typeof(Naturism).GetField("sGetNaked",A).GetValue(null),"naturisme : sans GetNaked, la tenue nue du jeu ne compte pas");
       Func<bool,bool,List<Contribution>> go=(c,o)=>{ l.Clear(); Naturism.Add(sim,l,c,o); return l; };
       var tv=sim.TraitManager.mValues; var age=sim.SimDescription.Age; sim.SimDescription.Age=CASAgeGenderFlags.YoungAdult;
       Ok(go(true,false).Count==1&&l[0].Emotion==Emotion.Confident,"naturisme : confiant");

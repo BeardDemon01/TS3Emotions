@@ -3,7 +3,7 @@ name: Outil d'animations
 # Sur main, après le workflow Package : le joint à la release de la version en cours s'il n'y est pas encore.
 on:
   pull_request:
-    paths: [outil-animations/**, .github/workflows/outil.yml]
+    paths: [outil-animations/**, icons/emotionsts3_1_2.png, .github/workflows/outil.yml]
   workflow_run:
     workflows: [Package]
     types: [completed]

@@ -137,12 +137,17 @@ def images(custom, folder):
     if len(found) < len(IMAGES): found = {**draw(emotions().index(custom['Like']), custom.get('Color')), **found}
     return [(PNG, 0, fnv64(key + suffix), found[suffix]) for suffix in IMAGES]
 def main(argv):
-    if len(argv) not in (2, 3): sys.exit(__doc__)
+    xml_only = '--xml' in argv   # n'ecrit que le XML tel que le jeu le lira, pour le banc d'essai
+    argv = [a for a in argv if a != '--xml']
+    if len(argv) not in (2, 3) or xml_only and len(argv) != 3: sys.exit(__doc__)
     source = argv[1]
     name = os.path.splitext(os.path.basename(source))[0]
     with open(source, 'rb') as f: data = f.read()
     customs, memories, rows, errors = check(data)
     if errors: sys.exit('\n'.join(['%s refuse :' % source] + ['  ' + e for e in errors]))
+    if xml_only:
+        with open(argv[2], 'wb') as f: f.write(document(customs, memories, rows))
+        return
     out = argv[2] if len(argv) == 3 else os.path.splitext(source)[0] + '.package'
     resources = []
     for custom in customs:

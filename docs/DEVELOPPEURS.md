@@ -214,9 +214,26 @@ mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono 
 python3 tools/check_strings.py
 ```
 
-GitHub lance ces cinq contrôles à chaque pull request, et avant chaque release.
+Fichiers du dépôt et package compilé :
 
-Banc d'essai : `tests/banc` exécute le mod avec le vrai code de moodlets du jeu (`Pub.cs` prépare une copie locale des DLL). Il se lance à la main.
+```bash
+python3 tools/check_sources.py                              # réglages, classements, textes, version, aucun fichier d'EA (sauf le cri étouffé, voir SCREAM dans check_package.py)
+python3 tools/check_package.py build/EmotionsTS3.package    # après ./build.sh
+```
+
+Banc d'essai : `tests/banc` exécute le mod avec les vraies classes du jeu, sans le jeu. Il demande aussi le paquet `libmono-cecil-private-cil`.
+
+```bash
+tests/banc/lancer.sh regles                            # le comportement du mod
+tests/banc/lancer.sh sauvegardes                       # une partie de chaque release se recharge
+BASE=origin/main tests/banc/lancer.sh extremes         # cas absurdes : temps et mémoire comparés à main
+```
+
+GitHub lance tout cela à chaque pull request. Avant chaque release, il relance tout sauf les cas extrêmes. Une fois par semaine, il essaie les cas extrêmes en plus grand (`extremes.yml`).
+
+**Ce que GitHub ne voit pas :** l'affichage, les menus, les animations, le chargement du package par le jeu et une vraie sauvegarde. Les durées du banc comparent deux versions, elles ne prédisent pas le jeu.
+
+**Données sauvegardées :** ne renomme pas un champ `[Persistable]` et ne change pas l'ordre de ses énumérations. Une liste ajoutée doit être recréée dans `SimState.Repair`. Le cas `sauvegardes` le vérifie.
 
 ### Publier une version
 1. Change le numéro dans `src/Log.cs` et `src/AssemblyInfo.cs`.

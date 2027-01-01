@@ -214,9 +214,26 @@ mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono 
 python3 tools/check_strings.py
 ```
 
-GitHub runs these five checks on every pull request, and before every release.
+Repository files and built package:
 
-Test bench: `tests/banc` runs the mod with the game's real moodlet code (`Pub.cs` prepares a local copy of the DLLs). It is run by hand.
+```bash
+python3 tools/check_sources.py                              # settings, tables, texts, version, no EA files (except the muffled scream, see SCREAM in check_package.py)
+python3 tools/check_package.py build/EmotionsTS3.package    # after ./build.sh
+```
+
+Test bench: `tests/banc` runs the mod with the game's real classes, without the game. It also needs the `libmono-cecil-private-cil` package.
+
+```bash
+tests/banc/lancer.sh regles                            # how the mod behaves
+tests/banc/lancer.sh sauvegardes                       # a game from every release loads again
+BASE=origin/main tests/banc/lancer.sh extremes         # absurd cases: time and memory compared with main
+```
+
+GitHub runs all of this on every pull request. Before every release, it runs everything again except the extreme cases. Once a week, it tries the extreme cases at a larger size (`extremes.yml`).
+
+**What GitHub cannot see:** the display, menus, animations, the game loading the package, and a real save. Bench timings compare two versions, they do not predict the game.
+
+**Saved data:** do not rename a `[Persistable]` field or change the order of its enumerations. A list you add must be recreated in `SimState.Repair`. The `sauvegardes` case checks this.
 
 ### Releasing a version
 1. Change the number in `src/Log.cs` and `src/AssemblyInfo.cs`.

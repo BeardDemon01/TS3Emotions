@@ -126,7 +126,7 @@ def pen(col):
 
 SPOON_UP = np.array([0.5, -0.35, 0.79])
 def spoon():
-    d = N(gestes.AXIS); q = gestes.GRIP + d * 6.2; m = Mesh(); m.rod(gestes.GRIP - d * 8, q - d * 1.4, .3, .18, (0, 0, .4, 1), 6)
+    d = N(gestes.AXIS); q = gestes.TIPS['spoon']; m = Mesh(); m.rod(gestes.GRIP - d * 8.5, q - d * 1.4, .3, .18, (0, 0, .4, 1), 6)
     k = -SPOON_UP; k = N(k - d * (k @ d)); n = np.cross(d, k)               # le creux regarde vers le haut quand la cuillere est a la bouche
     for s in (1, -1):
         m.grid(lambda i, j, s=s: q + (d * np.cos(i * np.pi) * 2.2 + n * np.sin(i * np.pi) * np.cos(j * np.pi) * 1.45) - k * np.sin(i * np.pi) * np.sin(j * np.pi) * (.75 if s > 0 else .6), (.5, 0, 1, 1), 8, 6, s)
@@ -135,8 +135,8 @@ def spoon():
 
 
 def tub():
-    return Mesh().lathe((8.5, 1.9, 0), (0, 1, 0), [(0, 0), (3.5, 0), (4.3, 7.8), (4.6, 7.9), (4.6, 8.7), (4.25, 8.7), (4.1, 7.9)], (0, 0, 1, .6), 20).grid(
-        lambda s, t: np.array([8.5, 9.6, 0]) + np.array([1, 0, 0]) * 4.15 * t * np.cos(-6.2832 * s) + np.array([0, 0, 1]) * 4.15 * t * np.sin(-6.2832 * s) * -1 + np.array([0, 1, 0]) * (1.5 * (1 - t ** 2.2) - .9 + .35 * np.sin(9 * s * 6.2832 // 1 + t * 9) * (t < .95) * (t > .1)), (0, .65, 1, 1), 16, 5, 1)
+    return Mesh().lathe((7.2, 1.9, 0), (0, 1, 0), [(0, 0), (3.5, 0), (4.3, 7.8), (4.6, 7.9), (4.6, 8.7), (4.25, 8.7), (4.1, 7.9)], (0, 0, 1, .6), 20).grid(
+        lambda s, t: np.array([7.2, 9.6, 0]) + np.array([1, 0, 0]) * 4.15 * t * np.cos(-6.2832 * s) + np.array([0, 0, 1]) * 4.15 * t * np.sin(-6.2832 * s) * -1 + np.array([0, 1, 0]) * (1.5 * (1 - t ** 2.2) - .9 + .35 * np.sin(9 * s * 6.2832 // 1 + t * 9) * (t < .95) * (t > .1)), (0, .65, 1, 1), 16, 5, 1)
 
 
 def glass():
@@ -164,9 +164,10 @@ def choco(eaten=0):
 
 
 def sandwich():
-    x, y, z = np.array((-.86, .26, .44)), np.array((.51, .41, .76)), np.array((-.02, -.87, .49)); c = np.array([11.9, 1.4, 4.4]) - x * 3.6; m = Mesh(); h = -2.1
-    for col, t, k in ((0, 1.1, 1), (1, .35, 1.08), (2, .5, .95), (3, .3, 1.1), (4, .45, .93), (1, .35, 1.1), (0, 1.1, 1)):
-        u = col * .125; m.box(c + y * (h + t / 2), x, -z, (11.5 * k, 10 * k, t - .02), (.0, 0, .5, .5) if col == 0 else (u, .6, u + .1, .7), (.0, 0, .5, .5) if col == 0 else (u, .6, u + .1, .7), (.55, .05, .95, .15) if col == 0 else (u, .6, u + .1, .7)); h += t
+    """Tenu par le coin : les doigts dessous, le pouce dessus (voir BUN dans gestes.py)."""
+    x, y = N((1, 1, 0)), N((-1, 1, 0)); z = np.array([0, 0, 1.]); c = np.array([9.0, 1.8, 0]) + x * 5.75 + y * 5; m = Mesh(); h = 5.0
+    for col, t, k in ((0, .95, 1), (1, .27, 1.05), (2, .4, .95), (3, .25, 1.06), (4, .36, .93), (1, .27, 1.05), (0, .95, 1)):
+        u = col * .125; t *= 3.6 / 3.45; m.box(c + z * (h + t / 2), x, y, (11.5 * k, 10 * k, t - .02), *[(.0, 0, .5, .5) if col == 0 else (u, .6, u + .1, .7)] * 2, (.55, .05, .95, .15) if col == 0 else (u, .6, u + .1, .7)); h += t
     return m
 
 

@@ -3,7 +3,7 @@
 import os
 from PIL import Image, ImageChops, ImageDraw
 from make_icons import OUT
-S, K, R = 16, 8, 8   # taille en jeu (ActionCorners.kSize), echelle de dessin, arrondi des boutons du jeu
+S, K, R = 16, 8, 8   # taille en jeu (ActionCorners.kSize), echelle de dessin, arrondi des boutons du jeu (9) moins le pixel de bord
 
 def corner():
     def triangle(leg): # coin en haut a gauche

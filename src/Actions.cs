@@ -243,19 +243,22 @@ namespace EmotionsTS3
         public static readonly InteractionDefinition Singleton = new Definition();
 
         [DoesntRequireTuning]
-        private sealed class Definition : InteractionDefinition<Sim, Sim, SoloAction>
+        private sealed class Definition : InteractionDefinition<Sim, Sim, SoloAction>, IFeltAction
         {
             private readonly string mMenu = "", mName = "";
+            private readonly Emotion mFeeling = Emotion.Fine;
 
             public Definition() { }
-            private Definition(string menu, string name) { mMenu = menu; mName = name; }
+            private Definition(string menu, string name, Emotion feeling) { mMenu = menu; mName = name; mFeeling = feeling; }
+
+            public Emotion Feeling { get { return mFeeling; } }
 
             // Au clic : une entree au nom de l'emotion du moment, ou rien.
             public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
             {
                 if (a != target || !SoloActs.Allowed(a)) return;
                 SimState s = Store.Get(a.SimDescription.SimDescriptionId);
-                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, s), Name(s)), target, iop.Tuning));
+                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, s), Name(s), EmotionMenu.FeelingOf(a)), target, iop.Tuning));
             }
 
             private static string Name(SimState s) { return EmotionText.Get("Solo" + (int)SoloActs.Kind(s)); }

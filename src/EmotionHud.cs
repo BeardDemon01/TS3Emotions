@@ -32,7 +32,7 @@ namespace EmotionsTS3
         {
             Close();
             sFailed = false;
-            if (Main.kShowBanner || Main.kTintMoodBar || Main.kHoverHints || Main.kMoodTooltip || EmotionColors.Wanted) sTask = Simulator.AddObject(new EmotionHud());
+            if (Main.kShowBanner || Main.kTintMoodBar || Main.kHoverHints || Main.kMoodTooltip || EmotionColors.Wanted || Main.kActionCorners) sTask = Simulator.AddObject(new EmotionHud());
         }
 
         public static void Close()
@@ -42,6 +42,7 @@ namespace EmotionsTS3
             Insight.Hide();
             MoodTip.Remove();
             EmotionColors.Close(false);
+            ActionCorners.Close();
             Hide();
             Restore();
             Forget();
@@ -57,6 +58,7 @@ namespace EmotionsTS3
                 {
                     if (turn++ % 3 == 0 && (Main.kShowBanner || Main.kTintMoodBar)) Refresh();
                     EmotionColors.Refresh(); // apres la plaque, qui deplace le portrait
+                    ActionCorners.Install();
                     MoodTip.Install();
                     Insight.Refresh();
                 }

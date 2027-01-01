@@ -39,6 +39,13 @@ namespace EmotionsTS3
             return new Vector3((r - low) * k, (g - low) * k, (b - low) * k);
         }
 
+        // La couleur du plumbob, pour les coins du menu : les boutons du jeu sont bleu clair, une couleur douce s'y perd.
+        public static Color VividColor(Emotion e)
+        {
+            Vector3 v = Vivid(e);
+            return new Color(0xFF000000 | ((uint)(v.x * 255f) << 16) | ((uint)(v.y * 255f) << 8) | (uint)(v.z * 255f));
+        }
+
         // Version foncee, lisible sur le bleu clair des infobulles.
         public static Color Dark(Emotion e)
         {

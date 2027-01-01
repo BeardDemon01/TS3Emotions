@@ -98,17 +98,20 @@ namespace EmotionsTS3
         public static readonly InteractionDefinition Singleton = new Definition();
 
         [DoesntRequireTuning]
-        private sealed class Definition : InteractionDefinition<Sim, Sim, PrivateTimeAction>
+        private sealed class Definition : InteractionDefinition<Sim, Sim, PrivateTimeAction>, IFeltAction
         {
             private readonly string mMenu = "";
+            private readonly Emotion mFeeling = Emotion.Fine;
 
             public Definition() { }
-            private Definition(string menu) { mMenu = menu; }
+            private Definition(string menu, Emotion feeling) { mMenu = menu; mFeeling = feeling; }
+
+            public Emotion Feeling { get { return mFeeling; } }
 
             public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
             {
                 if (a != target || !PrivateTime.Allowed(a)) return;
-                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, Store.Get(a.SimDescription.SimDescriptionId))), target, iop.Tuning));
+                results.Add(new InteractionObjectPair(new Definition(EmotionMenu.Path(a, Store.Get(a.SimDescription.SimDescriptionId)), EmotionMenu.FeelingOf(a)), target, iop.Tuning));
             }
 
             public override string[] GetPath(bool isFemale) { return new string[] { mMenu }; }

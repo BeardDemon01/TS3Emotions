@@ -145,7 +145,7 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - In CAS, the same button opens the Sim's attraction and orientation.
 
 ## Interface
-A plate built into the panel, under the portrait, which moves up along with the sun and moon. A glow behind the portrait (`kHalo`), the plumbob (`kTintPlumbBob`) and the background of the household portraits (`kTintHousehold`) in the color of each Sim's emotion. A mood bar in the same color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`.
+A plate built into the panel, under the portrait, which moves up along with the sun and moon. A glow behind the portrait (`kHalo`), the plumbob (`kTintPlumbBob`) and the background of the household portraits (`kTintHousehold`) in the color of each Sim's emotion. A corner of the same color on emotion actions in the interaction menu (`kActionCorners`). A mood bar in the same color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`, `kCornerOffsetX`, `kCornerOffsetY`.
 
 ## Settings
 **Pace of emotions**, in game: "..." button > "EmotionsTS3...". The choice is kept in the save and applies to the whole town.

@@ -166,7 +166,7 @@ namespace EmotionsTS3
         {
             List<AloneRule> all = Find(sim);
             if (all.Count == 0) return false;
-            InteractionInstance i = new AloneAction.Definition(RandomUtil.GetRandomObjectFromList(all).Id, "").CreateInstance(sim, sim, new InteractionPriority(InteractionPriorityLevel.Autonomous), true, true);
+            InteractionInstance i = new AloneAction.Definition(RandomUtil.GetRandomObjectFromList(all).Id, "", Emotion.Fine).CreateInstance(sim, sim, new InteractionPriority(InteractionPriorityLevel.Autonomous), true, true);
             return i != null && i.Test() && sim.InteractionQueue.Add(i);
         }
     }
@@ -176,19 +176,22 @@ namespace EmotionsTS3
         public static readonly InteractionDefinition Singleton = new Definition();
 
         [DoesntRequireTuning]
-        public sealed class Definition : InteractionDefinition<Sim, Sim, AloneAction>
+        public sealed class Definition : InteractionDefinition<Sim, Sim, AloneAction>, IFeltAction
         {
             public readonly int Id;
             private readonly string mMenu = "";
+            private readonly Emotion mFeeling = Emotion.Fine;
 
             public Definition() { }
-            public Definition(int id, string menu) { Id = id; mMenu = menu; }
+            public Definition(int id, string menu, Emotion feeling) { Id = id; mMenu = menu; mFeeling = feeling; }
+
+            public Emotion Feeling { get { return mFeeling; } }
 
             public override void AddInteractions(InteractionObjectPair iop, Sim a, Sim target, List<InteractionObjectPair> results)
             {
                 if (a != target) return;
                 foreach (AloneRule r in AloneActs.Find(a))
-                    results.Add(new InteractionObjectPair(new Definition(r.Id, EmotionMenu.Path(a, Store.Get(a.SimDescription.SimDescriptionId))), target, iop.Tuning));
+                    results.Add(new InteractionObjectPair(new Definition(r.Id, EmotionMenu.Path(a, Store.Get(a.SimDescription.SimDescriptionId)), EmotionMenu.FeelingOf(a)), target, iop.Tuning));
             }
 
             public override string[] GetPath(bool isFemale) { return new string[] { mMenu }; }

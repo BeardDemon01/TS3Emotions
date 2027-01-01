@@ -89,6 +89,15 @@
     <kMoves value="True" />
     <!-- Un adulte en manque et sans partenaire peut s'accorder un moment d'intimite, hors champ -->
     <kPrivateTime value="True" />
+    <!-- Liens parent-enfant : confiance, rancoeur, culpabilite, et interactions "En famille..." -->
+    <kFamilyBonds value="True" />
+    <!-- Crise d'adolescence, et chance de depart (en % par jour, avant les liens et le caractere) -->
+    <kTeenCrisis value="True" />
+    <kCrisisChance value="12" />
+    <!-- Caractere des bambins, enfants et ados : manieres, responsabilite, empathie, maitrise de soi, conflits -->
+    <kGrowth value="True" />
+    <!-- Questions posees au parent : une tous les tant de jours environ, pour tout le foyer (0 = aucune) -->
+    <kQuestionDays value="2" />
     <!-- Souvenirs gardes par un Sim non joue -->
     <kMaxTownMemories value="8" />
     <!-- Les bons et les mauvais souvenirs donnent un fond d'humeur -->

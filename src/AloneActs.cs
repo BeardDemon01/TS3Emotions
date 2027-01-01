@@ -55,7 +55,7 @@ namespace EmotionsTS3
         }
 
         // Les objets utilisables, du plus proche au plus loin. Le miroir sert partout ; le reste, chez soi.
-        private static List<GameObject> Near(Sim sim, AlonePlace place)
+        internal static List<GameObject> Near(Sim sim, AlonePlace place)
         {
             List<GameObject> all = new List<GameObject>();
             Lot lot = sim.LotCurrent;

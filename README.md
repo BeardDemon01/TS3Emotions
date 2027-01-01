@@ -126,6 +126,8 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - An offer to change a trait after repeated events (`kEvolution`), and family grudges (`kGrudges`).
 - Other Sims react according to their personality (`kNpcReactions`).
 - A life timeline, several interactions between Sims based on their mood (`kMoves`), off-screen private time for an adult without a partner (`kPrivateTime`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
+- Parent-child bonds with mixed feelings, and a teen crisis (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
+- Character of toddlers, children and teens in five values, and occasional questions for the parent (`kGrowth`, `kQuestionDays`).
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions

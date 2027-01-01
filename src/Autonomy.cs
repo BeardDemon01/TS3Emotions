@@ -26,6 +26,7 @@ namespace EmotionsTS3
             float now = EmotionEngine.Now();
             if (now - state.LastNudge < kCooldownHours) return;
             if (MemoryTalks.Spontaneous(sim, state, now)) { state.LastNudge = now; return; }
+            if (Family.Spontaneous(sim, state)) { state.LastNudge = now; return; }
             if (Care(sim, state)) { state.LastNudge = now; return; }
             if (state.Level == 0) return;
             if (!RandomUtil.RandomChance(Main.kNudgeChancePerLevel * state.Level)) return;

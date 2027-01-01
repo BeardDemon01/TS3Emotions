@@ -9,7 +9,10 @@ from dbpf import XML, fnv64
 from fetch_dlls import FILES
 from make_addon import emotions
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SCRIPT, TEXTS, PNG = 0x073FAA07, 0x220557DA, 0x2F7D0004
+sys.path.append(os.path.join(ROOT, 'outil-animations', 'ts3renderer'))
+from engine.pkg import refpack
+SCRIPT, TEXTS, PNG, CLIP = 0x073FAA07, 0x220557DA, 0x2F7D0004, 0x6B20C4F3
+REFPACK = 0xFFFF
 LANGUAGES = 23
 
 def read_package(data):
@@ -21,9 +24,12 @@ def read_package(data):
     for n in range(count):
         t, g, high, low, pos, packed, full, compressed, _ = struct.unpack_from('<IIIIIIIHH', data, at + 4 + 32 * n)
         packed &= 0x7FFFFFFF
-        if compressed or packed != full or pos != used or pos + full > at: raise ValueError('ressource %d mal placee' % n)
-        used += full
-        out.append((t, g, high << 32 | low, data[pos:pos + full]))
+        if pos != used or pos + packed > at: raise ValueError('ressource %d mal placee' % n)
+        d = data[pos:pos + packed]
+        # Seuls les clips sont compresses ; clip_name les decompresse.
+        if compressed not in ((0, REFPACK) if t == CLIP else (0,)) or full != (int.from_bytes(d[2:5], 'big') if compressed else packed): raise ValueError('ressource %d : taille ou compression fausse' % n)
+        used += packed
+        out.append((t, g, high << 32 | low, d))
     return out
 
 def read_texts(d):
@@ -39,6 +45,21 @@ def read_texts(d):
 
 def png_ok(d): return d[:8] == b'\x89PNG\r\n\x1a\n' and d[-12:] == b'\0\0\0\0IEND\xaeB`\x82'
 
+def clip_name(d):
+    """Le nom ecrit dans une animation par l'outil qui l'a faite ; None si ce n'est pas un clip lisible."""
+    try:
+        if d[:2] == b'\x10\xfb':
+            size, d = int.from_bytes(d[2:5], 'big'), refpack(d)
+            if len(d) != size: return None
+        at = d.index(b'_pilC3S_')
+        start = at + struct.unpack_from('<I', d, at + 40)[0]
+        return d[start:d.index(b'\0', start)].decode('ascii')
+    except (IndexError, ValueError, struct.error): return None
+
+def own_clip(name, d):
+    """Nos animations s'appellent a_EmotionsTS3_..., dans le fichier comme dans le clip : celles du jeu gardent leur propre nom."""
+    return name.startswith('a_EmotionsTS3_') and clip_name(d) == name
+
 def check(data):
     errors = []
     try: resources = read_package(data)
@@ -48,7 +69,7 @@ def check(data):
         if (t, g, i) in seen: errors.append('ressource en double : %08X-%08X-%016X' % (t, g, i))
         seen.add((t, g, i))
         by_type.setdefault(t, {})[i] = d
-    for t in set(by_type) - {SCRIPT, XML, TEXTS, PNG}: errors.append('type de ressource inattendu : %08X (si c\'est voulu, l\'ajouter a check_package.py)' % t)
+    for t in set(by_type) - {SCRIPT, XML, TEXTS, PNG, CLIP}: errors.append('type de ressource inattendu : %08X (si c\'est voulu, l\'ajouter a check_package.py)' % t)
 
     # Script : notre DLL, et rien d'EA
     scripts = by_type.get(SCRIPT, {})
@@ -93,6 +114,16 @@ def check(data):
         with open(os.path.join(ROOT, 'src', name), encoding='utf-8') as f: source = f.read()
         for used in re.findall(r'"(emotionsts3_\w+)"', source):
             if not any(icon.startswith(used.lower()) for icon in icons): errors.append('%s demande une image absente : %s' % (name, used))
+
+    # Animations : exactement celles de animations/
+    clips, folder, expected = by_type.get(CLIP, {}), os.path.join(ROOT, 'animations'), set()
+    for n in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not n.endswith('.clip'): continue
+        i = fnv64(n[:-5]) & 0x7FFFFFFFFFFFFFFF
+        expected.add(i)
+        if i not in clips: errors.append('animation %s absente' % n)
+        elif not own_clip(n[:-5], clips[i]): errors.append('animation %s illisible, ou pas a nous' % n)
+    for i in sorted(clips.keys() - expected): errors.append('animation 0x%016X inconnue de animations/' % i)
     return errors, len(resources)
 
 def main(argv):

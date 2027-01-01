@@ -9,7 +9,7 @@ namespace EmotionsTS3
     // Le jeu impose le nom : ScriptError_*.xml, dans Documents/Electronic Arts/Les Sims 3.
     public static class Log
     {
-        public const string Version = "0.17.5";
+        public const string Version = "0.18.0";
         private const int kMaxFiles = 5;
         private static readonly List<string> sSeen = new List<string>();
 

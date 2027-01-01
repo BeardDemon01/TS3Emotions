@@ -52,6 +52,8 @@ Click the game's "..." button (the one with Save and Options) > "EmotionsTS3..."
 - Fifteen emotions for everyone: Happy, Confident, Energized, Flirty, Focused, Inspired, Playful, Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable. Five more for adults: Hot and Bothered, In Love, Jealous, Craving Touch, Satisfied.
 - Three levels each, such as Angry, Very Angry and Furious. The emotion comes from the Sim's moodlets, memories and surroundings, and fades little by little (`kHalfLifeHours`). A second emotion can mix with the first.
 - Each emotion nudges some skills up or down while it lasts (`kSkillBonusPerLevel`), and gives idle Sims ideas that match it (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
+- Joy is earned (`kComfortCap`): comfort alone, such as nice decor, a meal or a good bed, leaves a Sim calm. It only adds to real joy.
+- Deep sorrow lasts: while its cause is still there, calming down only takes away one level.
 - Strong emotions spread within a room (`kContagion`).
 - Heat-of-the-moment choices at level 3 for anger, sadness, tension and embarrassment (`kChoices`, `kChoiceCooldownHours`).
 - Bottled-up feelings: holding things in fills a gauge, and above 80% the Sim may snap. Sport, meditation, painting, writing and talking with a friend bring it down.
@@ -151,7 +153,7 @@ A plate built into the panel, under the portrait, which moves up along with the 
 | Fast | a little over 1 in-game hour |
 | Immediate | 10 in-game minutes at most |
 
-Emotions change more slowly than in The Sims 4 on purpose: a feeling lingers after its cause is gone, whether the need was filled by a meal or by a cheat. The pace changes how long it lingers, and how much stronger another emotion must be to take over. The times given here are for a Sim who is otherwise content.
+Emotions change more slowly than in The Sims 4 on purpose: a feeling lingers after its cause is gone, whether the need was filled by a meal or by a cheat. The pace changes how long it lingers, and how much stronger another emotion must be to take over. The times given here are for a Sim who otherwise has a real reason to be happy.
 
 **Everything else**, in the file: with S3PE, open the `EmotionsTS3.Main` resource in `EmotionsTS3.package`. Every `k...` setting named here is in it, most of them with a comment in French. The pace chosen in game combines with `kHalfLifeHours` and `kSwitchMargin`. Setting `kStacking` and `kSwitchMargin` to 1 brings the mod closer to The Sims 4.
 

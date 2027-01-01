@@ -147,8 +147,8 @@ namespace EmotionsTS3
             }
             if (value == 0) return null;
 
-            // Moodlet inconnu (autre mod...) : on se rabat sur l'axe d'humeur du jeu.
-            if (value > 0) return new Contribution(EmotionText.Moodlet(sim, buff), Emotion.Happy, auto, true);
+            // Moodlet inconnu (autre mod...) : on se rabat sur l'axe d'humeur du jeu. Un petit bonus n'est que du confort.
+            if (value > 0) return new Contribution(EmotionText.Moodlet(sim, buff), Emotion.Happy, auto, auto < 1.5f);
             Emotion bad = Emotion.Sad;
             switch (buff.mAxisEffected)
             {

@@ -15,6 +15,7 @@ namespace EmotionsTS3
         {
             ResolverSettings s = new ResolverSettings();
             s.Stacking = Main.kStacking;
+            s.ComfortCap = Main.kComfortCap;
             s.SwitchMargin = Main.kSwitchMargin;
             s.HalfLifeHours = Main.kHalfLifeHours;
             s.Apply((Pace)Store.sPace);
@@ -83,14 +84,12 @@ namespace EmotionsTS3
             Intimacy.AddContributions(sim, state, now, hours, list);
             Feelings.AddContributions(state, now, list);
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
-            foreach (Contribution c in list)
-            {
-                c.Weight *= TraitFactor(sim, c.Emotion);
-                if (now < state.DampUntil && (int)c.Emotion == state.DampEmotion) c.Weight *= state.DampFactor;
-            }
+            ResolverSettings settings = Settings();
+            foreach (Contribution c in list) c.Weight *= TraitFactor(sim, c.Emotion);
+            if (now < state.DampUntil) EmotionResolver.Calm(list, (Emotion)state.DampEmotion, state.DampFactor, settings);
             if (now < state.BurstUntil) list.Add(new Contribution(EmotionText.Get("BurstLabel"), Emotion.Angry, 7f, false));
 
-            EmotionResult r = EmotionResolver.Resolve(list, (Emotion)state.Emotion, state.Score, hours, Settings());
+            EmotionResult r = EmotionResolver.Resolve(list, (Emotion)state.Emotion, state.Score, hours, settings);
 
             if (state.Cause == null || state.Cause.StartsWith("Gameplay/")) state.Cause = ""; // sauvegardes d'avant la 0.4
             int oldEmotion = state.Emotion, oldLevel = state.Level;

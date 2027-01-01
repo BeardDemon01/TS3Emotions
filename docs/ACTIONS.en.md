@@ -89,7 +89,7 @@ Click another Sim. The "Attraction..." menu only appears between young adults an
 - The game's ordinary flirting counts too: it works better coming from someone with a turn-on, and worse from someone with the turn-off.
 
 ## Activities that affect emotions
-An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion.
+An activity first soothes the current emotion, if it can. Otherwise, it gives its own emotion. While the emotion's cause is still there, soothing only takes away one level.
 
 - When a minimum time is shown, a shorter session does nothing.
 - The same activity works at most once every 6 hours.

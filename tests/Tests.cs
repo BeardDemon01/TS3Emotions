@@ -8,14 +8,23 @@ static class T {
   static EmotionResult R(List<Contribution> l, Emotion p, float ps, float h) { return EmotionResolver.Resolve(l, p, ps, h, S); }
   // Minutes de jeu pour redevenir joyeux apres une faim extreme, avec une mise a jour toutes les 10 minutes.
   static int Recovery(Pace p) {
-    var s = new ResolverSettings(); s.Apply(p); var well = L(Emotion.Happy,2,true); Emotion e = Emotion.Uncomfortable; float score = 6; int m = 0;
+    var s = new ResolverSettings(); s.Apply(p); var well = L(Emotion.Happy,2,false); Emotion e = Emotion.Uncomfortable; float score = 6; int m = 0;
     while (e != Emotion.Happy && m < 6000) { var r = EmotionResolver.Resolve(well, e, score, 1f/6, s); e = r.Primary; score = r.Score; m += 10; }
     return m;
   }
   static int Main() {
     Ok(R(L(), Emotion.Fine, 0, 0).Primary == Emotion.Fine, "rien : serein");
     var r = R(L(Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,3,true, Emotion.Happy,3,true), Emotion.Fine, 0, 0);
-    Ok(r.Primary == Emotion.Happy && r.Level == 1, "le confort seul plafonne au niveau 1");
+    Ok(r.Primary == Emotion.Fine && r.Level == 0, "le confort seul laisse serein");
+    r = R(L(Emotion.Happy,1,true, Emotion.Happy,1,true, Emotion.Happy,2.5,false), Emotion.Fine, 0, 0);
+    Ok(r.Primary == Emotion.Happy && r.Level == 2, "le confort renforce une vraie joie");
+    var calm = L(Emotion.Sad,6,false); EmotionResolver.Calm(calm, Emotion.Sad, 0.4f, S);
+    Ok(R(calm, Emotion.Sad, 2.4f, 1f/6).Level == 2, "apaiser un deuil : un seul niveau de moins tant que la cause est la");
+    calm.AddRange(L(Emotion.Confident,2.5,false, Emotion.Confident,1.8,false));
+    Ok(R(calm, Emotion.Sad, 2.4f, 1f/6).Primary == Emotion.Sad, "une bonne journee et un compliment n'effacent pas un deuil apaise");
+    calm = L(Emotion.Sad,3,false, Emotion.Sad,2,false); EmotionResolver.Calm(calm, Emotion.Sad, 0.3f, S); Ok(R(calm, Emotion.Fine, 0, 0).Level == 1, "niveau 2 : il en reste au moins 1, meme avec plusieurs causes");
+    calm = L(Emotion.Tense,1.5,false); EmotionResolver.Calm(calm, Emotion.Tense, 0.6f, S); Ok(R(calm, Emotion.Fine, 0, 0).Level == 0, "une petite tension disparait avec une douche");
+    calm = L(); EmotionResolver.Calm(calm, Emotion.Sad, 0.4f, S); Ok(R(calm, Emotion.Sad, 2.4f, 1.5f).Level == 1, "cause disparue : l'apaisement garde tout son effet");
     r = R(L(Emotion.Happy,3,true, Emotion.Sad,6,false), Emotion.Fine, 0, 0);
     Ok(r.Primary == Emotion.Sad && r.Level == 3, "un beau decor n'efface pas un deuil");
     r = R(L(Emotion.Sad,3,false, Emotion.Angry,3.2,false), Emotion.Sad, 3, 0.1f);

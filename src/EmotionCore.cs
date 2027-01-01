@@ -149,7 +149,7 @@ namespace EmotionsTS3
     public class ResolverSettings
     {
         public float Stacking = 0.6f;        // chaque moodlet de plus sur la meme emotion compte moins
-        public float ComfortCap = 2f;        // le confort seul ne depasse jamais le niveau 1
+        public float ComfortCap = 0.9f;      // sous Level1 : le confort seul laisse le Sim serein, il renforce seulement une vraie joie
         public float SwitchMargin = 1.25f;   // une nouvelle emotion doit etre 25 % plus forte
         public float HalfLifeHours = 1.5f;   // une emotion s'attenue au lieu de disparaitre d'un coup
         public float SpecificOverHappy = 0.6f;
@@ -222,6 +222,18 @@ namespace EmotionsTS3
             }
             for (int i = 0; i < count; i++) scores[i] += Math.Min(comfort[i], s.ComfortCap);
             return scores;
+        }
+
+        // Apaise une emotion. Tant que sa cause est la (input), elle ne perd qu'un niveau : un deuil ne s'efface pas d'un geste.
+        public static void Calm(List<Contribution> input, Emotion e, float factor, ResolverSettings s)
+        {
+            float raw = Scores(input, s, new string[Emotions.Slots])[Emotions.SlotOf(e)];
+            if (raw <= 0f) return;
+            int level = LevelOf(raw, s);
+            float floor = level == 3 ? s.Level2 : level == 2 ? s.Level1 : 0f;
+            // Un rien au-dessus du seuil : les arrondis ne doivent pas couter un niveau de plus.
+            float kept = Math.Min(1f, Math.Max(factor, floor * 1.001f / raw));
+            foreach (Contribution c in input) if (c.Emotion == e) c.Weight *= kept;
         }
 
         public static EmotionResult Resolve(List<Contribution> input, Emotion previous,

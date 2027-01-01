@@ -4,6 +4,8 @@
     <kInstantiator value="True" />
     <!-- Poids de chaque moodlet supplementaire sur la meme emotion (1 = Sims 4) -->
     <kStacking value="0.6" />
+    <!-- Ce que le petit confort (decor, repas, bon lit) ajoute au plus a la joie. Sous 1, il ne rend pas joyeux a lui seul (2 = avant la 0.17) -->
+    <kComfortCap value="0.9" />
     <!-- Avance necessaire pour changer d'emotion (1 = Sims 4) -->
     <kSwitchMargin value="1.25" />
     <!-- Heures de jeu pour qu'une emotion perde la moitie de sa force -->

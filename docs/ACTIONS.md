@@ -89,7 +89,7 @@ Clique sur un autre Sim. Le menu « Attirances... » n'apparaît qu'entre jeunes
 - La drague ordinaire du jeu compte aussi : elle plaît davantage venant de quelqu'un qui a ce qui attire, et moins venant de quelqu'un qui a ce qui refroidit.
 
 ## Activités qui agissent sur l'émotion
-Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne.
+Une activité apaise d'abord l'émotion en cours, si elle le peut. Sinon, elle donne la sienne. Tant que la cause de l'émotion est là, apaiser ne fait perdre qu'un niveau.
 
 - Quand une durée minimum est indiquée, une séance plus courte ne fait rien.
 - Une même activité agit au plus une fois toutes les 6 heures.

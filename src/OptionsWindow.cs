@@ -12,7 +12,7 @@ namespace EmotionsTS3
     // Images : tools/make_option_icons.py.
     public static class OptionsWindow
     {
-        private const float kFrameWidth = 610f, kFrameHeight = 486f;
+        private const float kFrameWidth = 610f, kFrameHeight = 578f;
         private const float kLeft = 34f, kWidth = 542f, kLabelX = 30f, kFirst = 68f;
 
         private class Mark { public Text Box; public string Off, On; public bool Shown; }
@@ -21,9 +21,9 @@ namespace EmotionsTS3
         private static Layout sLayout;
         private static Text sRoot, sInfo;
         private static Mark[] sPaceMarks;
-        private static Mark sBookMark, sSwitchMark;
+        private static Mark sBookMark, sHardMark, sSwitchMark;
         private static int sPace;                        // choix en attente de validation
-        private static bool sBook, sSwitch;
+        private static bool sBook, sHard, sSwitch;
 
         // Vrai si la fenetre n'a pas pu s'ouvrir.
         public static bool Failed;
@@ -34,7 +34,7 @@ namespace EmotionsTS3
         private static void Forget()
         {
             sLayout = null; sRoot = null; sInfo = null;
-            sPaceMarks = null; sBookMark = null; sSwitchMark = null;
+            sPaceMarks = null; sBookMark = null; sHardMark = null; sSwitchMark = null;
         }
 
         public static void Close()
@@ -66,6 +66,7 @@ namespace EmotionsTS3
                 Close();
                 sPace = Store.sPace;
                 sBook = !Store.sNoBook;
+                sHard = !Store.sNoHardship;
                 sSwitch = false;
                 sRoot = TastePanel.Frame(UICategory.NewHUD, "emotionsts3_opt_panel", kFrameWidth, kFrameHeight, out sLayout);
                 if (sRoot == null) throw new InvalidOperationException("Options window: no window");
@@ -99,6 +100,12 @@ namespace EmotionsTS3
                     Heading("OptBook", y);
                     if (MemoryBook.GameAllows) sBookMark = Choice("emotionsts3_opt_check", EmotionText.Get("OptWrite"), 0f, y + 46f, kWidth, delegate { sBook = !sBook; });
                     else Under(Label("", 0f, 0f, kWidth), EmotionText.Get("BookOff"), y + 30f);
+                    y += 92f;
+                }
+                if (Main.kHardship)
+                {
+                    Heading("OptHard", y);
+                    sHardMark = Choice("emotionsts3_opt_check", EmotionText.Get("OptHardOn"), 0f, y + 46f, kWidth, delegate { sHard = !sHard; });
                     y += 92f;
                 }
             }
@@ -182,6 +189,7 @@ namespace EmotionsTS3
             for (int i = 0; sPaceMarks != null && i < sPaceMarks.Length; i++) Set(sPaceMarks[i], sPace == (int)EmotionMenu.Paces[i]);
             if (sInfo != null) Under(sInfo, EmotionText.Get("PaceInfo" + (Pace)sPace), kFirst + 66f);
             Set(sBookMark, sBook);
+            Set(sHardMark, sHard);
             Set(sSwitchMark, sSwitch);
         }
 
@@ -197,17 +205,17 @@ namespace EmotionsTS3
         private static void Accept()
         {
             int pace = sPace;
-            bool book = sBook, toggle = sSwitch;
+            bool book = sBook, hard = sHard, toggle = sSwitch;
             Close();
             // Les questions s'ouvrent dans leur propre tache, jamais dans un clic.
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
             {
-                try { if (GameStates.IsLiveState) Apply(pace, book, toggle); }
+                try { if (GameStates.IsLiveState) Apply(pace, book, hard, toggle); }
                 catch (Exception ex) { Main.Error(ex); }
             }));
         }
 
-        public static void Apply(int pace, bool book, bool toggle)
+        public static void Apply(int pace, bool book, bool hard, bool toggle)
         {
             if (toggle)
             {
@@ -217,6 +225,7 @@ namespace EmotionsTS3
             }
             if (Store.sDisabled) return;
             Store.sPace = pace;
+            Store.sNoHardship = !hard;
             if (book == Store.sNoBook) EmotionMenu.ToggleBook();
         }
     }

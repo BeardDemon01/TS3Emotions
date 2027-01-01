@@ -175,7 +175,8 @@ Optional, without which the emotion exists but has no particular effect:
 | Effect | Where |
 |---|---|
 | Moodlets that cause it | `tools/make_map.py` |
-| Influence of traits, skills | `TraitFactor` and `ApplySkills` in `src/EmotionEngine.cs` |
+| Influence of traits (strength, duration), skills | `TraitFactor`, `LingerFactor` and `ApplySkills` in `src/EmotionEngine.cs` |
+| Cost of a negative emotion | `IsHeavy` in `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Spontaneous actions | `Choose` in `src/Autonomy.cs` |
 | Own interactions, walk style | `src/Moves.cs`, and the `Move21` text |
 | Contagion, work, value of works of art | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` in `src/EmotionCore.cs` |

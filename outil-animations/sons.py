@@ -11,7 +11,7 @@ SNR, AUDT, PROPS, GROUP = 0x01A527DB, 0x8070223D, 0xFD04E3BE, 0x001407EC
 VOICES = {'_fa': '_fa', '_fb': '_fc', '_fc': '_fd', '_ma': '_ma', '_mb': '_mb', '_mc': '_mc'}     # Sims 3 : Sims 4
 VOICE_MODEL, EFFECT_MODEL = 'vo_react_pump_fistA', 'hands_slap'
 SAMPLES = bytes.fromhex('701ed91e03e8009c')        # propriete AUDT : la liste des sons
-SCREAM, PILLOW, LOUDER = 'vo_fire_panic_lpaA', 'vo_EmotionsTS3_pillowA', 4     # le cri dans un oreiller : source, nom connu du mod (src/Clips.cs), volume
+SCREAM, PILLOW, LOUDER = 'vo_fire_panic_lpaA', 'vo_EmotionsTS3_pillowA', 2     # le cri dans un oreiller : source, nom connu du mod (src/Clips.cs), volume
 TAKES = 3                                          # prises gardees par voix, sur quatre a sept
 # Bruits de pas : les Sims 3 ont presque les memes noms.
 FEET = {'foot_step': 'foot_step', 'foot_run': 'foot_run', 'foot_slide': 'foot_slide', 'foot_stomp': 'foot_stomp', 'foot_scuff': 'foot_turn',

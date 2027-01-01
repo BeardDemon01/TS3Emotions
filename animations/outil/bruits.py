@@ -13,7 +13,7 @@ SONS = {
  10: [(.9, 'vo_idle_carryA'), (4.4, 'vo_react_awkwardA'), (7.0, 'vo_idle_carrycA')],
  11: [(.9, 'washerknob_oper'), (2.0, 'washerknob_oper'), (5.3, 'vo_react_startled_sitA'), (6.5, 'vo_react_sigh_standA')],
  12: [(.4, 'vo_trait_cowardA'), (2.7, 'vo_phone_talk_chat_medA'), (5.2, 'vo_idle_neu_biglaughA')],
- 13: [(.6, 'vo_trait_lvsoutdoorsA'), (5.6, 'vo_idle_rockoutaA'), (7.9, 'vo_idle_neu_chuckleA')],
+ 13: [(5.6, 'vo_idle_rockoutaA'), (7.9, 'vo_idle_neu_chuckleA')],
  14: [(1.2, 'book_open'), (1.8, 'hwork_write_table'), (2.8, 'vo_comp_type_chinrubA'), (4.3, 'hwork_write_table'), (6.1, 'vo_trait_dreamerA')],
  15: [(.8, 'vo_phone_talk_chataA'), (3.2, 'vo_phone_talk_chat_excA'), (6.8, 'vo_react_cheerbA')],
  16: [(.7, 'vo_phone_talk_chatbA'), (3.3, 'trait_material_coin_tossa'), (4.65, 'hand_slap'), (6.9, 'vo_react_pump_fistA')],

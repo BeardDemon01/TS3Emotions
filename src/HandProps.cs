@@ -38,31 +38,37 @@ namespace EmotionsTS3
             sItems[1] = new Item[] { new Item("Pillow", true, 0, -1) };
             sItems[2] = new Item[] { new Item("Letter", false, 0, 2), new Item("Pen", true, 0, 1), new Item("LetterLeft", false, 2, 3), new Item("LetterRight", true, 2, 3), new Item("Ball", true, 3, 4) };
             sItems[3] = new Item[] { new Item("Tub", false, 0, -1), new Item("Spoon", true, 0, -1) };
-            sItems[7] = new Item[] { new Item("NotebookShut", false, 0, 2), new Item("NotebookHalf", false, 2, 3), new Item("Notebook", false, 3, -1), new Item("Pen", true, 1, -1) };
+            sItems[7] = new Item[] { new Item("NotebookShut", false, 0, 2), new Item("NotebookLift", false, 2, 3), new Item("NotebookHalf", false, 3, 4), new Item("NotebookFall", false, 4, 5), new Item("Notebook", false, 5, -1), new Item("Pen", true, 1, -1) };
             sItems[13] = new Item[] { new Item("Brush", true, 0, -1) };
-            sItems[14] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookHalf", false, 1, 2), new Item("Notebook", false, 2, -1), new Item("Pen", true, 0, 3) };
-            sItems[19] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookHalf", false, 1, 2), new Item("Notebook", false, 2, -1), new Item("Pen", true, 0, 3) };
+            sItems[14] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookLift", false, 1, 2), new Item("NotebookHalf", false, 2, 3), new Item("NotebookFall", false, 3, 4), new Item("Notebook", false, 4, -1), new Item("Pen", true, 0, 5) };
+            sItems[19] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookLift", false, 1, 2), new Item("NotebookHalf", false, 2, 3), new Item("NotebookFall", false, 3, 4), new Item("Notebook", false, 4, -1), new Item("Pen", true, 0, 5) };
             sItems[22] = new Item[] { new Item("Sandwich", false, 1, -1) };
             sItems[23] = new Item[] { new Item("Glass", true, 0, -1) };
             sItems[25] = new Item[] { new Item("Bubble", false, 0, -1) };
-            sItems[30] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookHalf", false, 1, 2), new Item("Notebook", false, 2, -1), new Item("Pen", true, 0, 3) };
+            sItems[30] = new Item[] { new Item("NotebookShut", false, 0, 1), new Item("NotebookLift", false, 1, 2), new Item("NotebookHalf", false, 2, 3), new Item("NotebookFall", false, 3, 4), new Item("Notebook", false, 4, -1), new Item("Pen", true, 0, 5) };
             sItems[33] = new Item[] { new Item("Lens", true, 1, 2) };
             sItems[34] = new Item[] { new Item("Photo", false, 0, 1), new Item("PhotoLeft", false, 1, 2), new Item("PhotoRight", true, 1, 2) };
             sItems[35] = new Item[] { new Item("Chocolate", false, 0, 1), new Item("ChocolateBitten", false, 1, 2), new Item("ChocolateEnd", false, 2, -1) };
         }
 
+        // Chanter (13) : la voix du jeu sous la douche, en boucle entre ces deux changements. Une animation ne saurait pas l'arreter.
+        public const string Song = "vo_shower_singA";
+        public static bool Sings(int id, int step) { return id == 13 && step == 1; }
+
         public static Item[] Of(int id) { Item[] all; return sItems.TryGetValue(id, out all) ? all : sNone; }
 
         public static int Steps(int id)
         {
-            int last = 0;
+            int last = id == 13 ? 2 : 0;
             foreach (Item i in Of(id)) last = Math.Max(last, Math.Max(i.From, i.To));
             return last;
         }
 
         private readonly List<Item> mItems = new List<Item>();
         private readonly List<GameObject> mObjects = new List<GameObject>();
-        private int mStep;
+        private int mStep, mId;
+        private Sim mSim;
+        private ObjectSound mSong;
 
         public int Count { get { return mObjects.Count; } }
 
@@ -93,6 +99,8 @@ namespace EmotionsTS3
         // Un objet absent ou refuse par le jeu n'empeche jamais l'animation.
         public void Take(Sim sim, int id)
         {
+            mSim = sim;
+            mId = id;
             foreach (Item i in Of(id))
             {
                 GameObject o = null;
@@ -116,8 +124,25 @@ namespace EmotionsTS3
         {
             if (step <= mStep) return;
             mStep = step;
+            if (Sings(mId, step)) Sing(); else Hush();
             for (int k = 0; k < mObjects.Count; k++)
                 if (!mObjects[k].HasBeenDestroyed) mObjects[k].SetHiddenFlags(mItems[k].Shown(step) ? HiddenFlags.Nothing : HiddenFlags.Model);
+        }
+
+        private void Sing()
+        {
+            if (mSong != null || mSim == null) return;
+            mSong = new ObjectSound(mSim.ObjectId, Song);
+            mSong.StartLoop();
+        }
+
+        private void Hush()
+        {
+            if (mSong == null) return;
+            ObjectSound song = mSong;
+            mSong = null;
+            song.Stop();
+            song.Dispose();
         }
 
         private static void Remove(GameObject o)
@@ -129,6 +154,9 @@ namespace EmotionsTS3
 
         public void Drop()
         {
+            try { Hush(); }
+            catch (ResetException) { throw; }
+            catch (Exception ex) { Main.Error(ex); }
             foreach (GameObject o in mObjects)
                 try { Remove(o); }
                 catch (ResetException) { throw; }
@@ -154,7 +182,7 @@ namespace EmotionsTS3
             {
                 sim.LoopIdle();
                 props.Take(sim, id);
-                if (props.Count == 0) { Clips.Play(sim, clip); return; }
+                if (props.Count == 0 && !Sings(id, 1)) { Clips.Play(sim, clip); return; }
                 // Comme Sim.PlaySoloAnimation, mais en ecoutant les evenements de l'animation.
                 StateMachineClient machine = StateMachineClient.Acquire(sim, "solo_generic");
                 machine.SetParameter("AnimationName", clip, ProductVersion.BaseGame);

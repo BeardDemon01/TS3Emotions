@@ -28,3 +28,56 @@ jobs:
       - name: Attirances et orientation
         if: ${{ !cancelled() }}
         run: mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono t4.exe
+
+  depot:
+    name: Fichiers du dépôt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # un fichier du jeu ajouté puis retiré reste dans l'historique
+          persist-credentials: false
+      - name: Réglages, classements, textes, version, et aucun fichier d'EA
+        run: python3 tools/check_sources.py
+
+  # Le mod avec les vraies classes du jeu, sans le jeu. Les DLL restent sur la machine : ni publiées, ni mises en cache.
+  banc:
+    name: Banc d'essai (${{ matrix.cas }})
+    strategy:
+      fail-fast: false
+      matrix:
+        cas: [regles, sauvegardes]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # les tags : une partie de chaque release est relue
+          persist-credentials: false
+      - name: Installer Mono
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mono-mcs mono-runtime libmono-cecil-private-cil
+      - name: Télécharger les DLL du jeu
+        run: python3 tools/fetch_dlls.py "$RUNNER_TEMP/dll"
+      - name: Essayer
+        run: tests/banc/lancer.sh ${{ matrix.cas }} "$RUNNER_TEMP/dll"
+
+  # Seulement sur les pull requests : une mesure de temps ne doit jamais bloquer une release.
+  extremes:
+    name: Cas extrêmes
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Installer Mono
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mono-mcs mono-runtime libmono-cecil-private-cil
+      - name: Télécharger les DLL du jeu
+        run: python3 tools/fetch_dlls.py "$RUNNER_TEMP/dll"
+      - name: Comparer avec la branche visée
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: tests/banc/lancer.sh extremes "$RUNNER_TEMP/dll"

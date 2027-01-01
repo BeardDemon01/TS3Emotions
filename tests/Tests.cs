@@ -70,7 +70,13 @@ static class T {
     Ok(Emotions.Known(c.Id) == Emotion.Sad && Emotions.Known(hot.Id) == Emotion.Desire && Emotions.IsAdult(hot.Id), "mod retire : on revient au modele");
     r = EmotionResolver.Resolve(L(), c.Id, 6, 1.5f, S); Ok(r.Primary == Emotion.Sad && r.Level == 2 && r.Lingering, "mod retire : l'emotion en cours continue sous la forme de son modele");
     Ok(Emotions.Known((Emotion)500) == Emotion.Fine && Emotions.Known((Emotion)(-3)) == Emotion.Fine && Emotions.Known((Emotion)0x7FFFFFFF) == Emotion.Fine, "numero incomprehensible : serein");
-    bool same = true; for (int i = 0; i < EmotionResolver.Count; i++) same &= (int)Emotions.Known((Emotion)i) == i && Emotions.SlotOf((Emotion)i) == i; Ok(same, "les 21 emotions gardent leur numero");
+    bool same = true; for (int i = 0; i < EmotionResolver.Count; i++) same &= (int)Emotions.Known((Emotion)i) == i && Emotions.SlotOf((Emotion)i) == i; Ok(same, "les 27 emotions gardent leur numero");
+    bool open = true; for (int i = 21; i < EmotionResolver.Count; i++) open &= !Emotions.IsAdult((Emotion)i) && EmotionResolver.Public((Emotion)i) == (Emotion)i && EmotionResolver.Young((Emotion)i, true) == (Emotion)i;
+    Ok(open && Emotions.IsAdult(Emotion.Desire) && Emotions.IsAdult(Emotion.Fulfilled) && !Emotions.IsAdult(Emotion.Uncomfortable), "nouvelles emotions : pour tous les ages, sans ouvrir celles des adultes");
+    Ok(EmotionResolver.Count <= 32, "le numero des emotions ajoutees garde 5 bits pour le modele");
+    Ok(EmotionResolver.ReliefWeight(Emotion.Scared, 1) == 0 && EmotionResolver.ReliefWeight(Emotion.Scared, 3) > EmotionResolver.ReliefWeight(Emotion.Scared, 2) && EmotionResolver.ReliefWeight(Emotion.Uncomfortable, 2) == 0 && EmotionResolver.ReliefWeight(Emotion.Sad, 3) == 0, "soulagement : apres une forte peur, pas apres un chagrin");
+    Ok(EmotionResolver.Aged(Emotion.Happy, false, 12, false) == Emotion.Nostalgic && EmotionResolver.Aged(Emotion.Happy, false, 7, false) == Emotion.Happy && EmotionResolver.Aged(Emotion.Happy, false, 7, true) == Emotion.Nostalgic
+      && EmotionResolver.Aged(Emotion.Angry, true, 50, true) == Emotion.Angry && EmotionResolver.Aged(Emotion.InLove, false, 50, true) == Emotion.InLove, "nostalgie : bons souvenirs anciens seulement, plus tot chez un aine");
     return fail;
   }
 }

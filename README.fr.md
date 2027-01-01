@@ -9,7 +9,7 @@
 **C'est un prototype :** toutes les fonctions n'ont pas encore été essayées en jeu. Utilise une nouvelle partie ou une copie de ta sauvegarde.
 
 ## Ce que le mod ajoute
-- **[20 émotions](#émotions)** à trois niveaux, qui changent l'apprentissage et le comportement des Sims, et se transmettent dans une pièce.
+- **[26 émotions](#émotions)** à trois niveaux, qui changent l'apprentissage et le comportement des Sims, et se transmettent dans une pièce.
 - **[Des souvenirs](#souvenirs)** dans le livre du jeu, qui reviennent d'eux-mêmes comme dans Les Sims 2, et dont les Sims peuvent parler.
 - **[Attirances, répulsions et orientation](#attirances-répulsions-et-orientation)** pour les adultes, à choisir par icônes dans le CAS.
 - **[Désir et jalousie](#désir-et-jalousie)** entre adultes.
@@ -35,7 +35,7 @@ En français, en anglais et en espagnol ; les autres langues affichent l'anglais
 ## Installer
 Télécharge `EmotionsTS3.package` depuis les [releases](https://github.com/BeardDemon01/TS3Emotions/releases) et copie-le dans `Documents/Electronic Arts/Les Sims 3/Mods/Packages`. Pour une mise à jour, remplace l'ancien fichier.
 
-Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite avec la 0.12.0 ou plus récente. Revenir à la 0.12.1 avec une sauvegarde faite avec la 0.13 n'a pas été testé : garde une copie. Ne reviens pas à la 0.14.5 ou plus ancienne avec une sauvegarde qui contient un souvenir ajouté par un autre mod, ni à la 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod.
+Ne reviens pas à la version 0.11.0 ou plus ancienne avec une sauvegarde faite avec la 0.12.0 ou plus récente. Revenir à la 0.12.1 avec une sauvegarde faite avec la 0.13 n'a pas été testé : garde une copie. Ne reviens pas à la 0.14.5 ou plus ancienne avec une sauvegarde qui contient un souvenir ajouté par un autre mod, ni à la 0.7.0 ou plus ancienne avec une sauvegarde qui contient une émotion ajoutée par un autre mod. Les émotions Fier, Nostalgique, Curieux, Soulagé, Coupable et Seul sont inconnues des versions 0.16.1 et plus anciennes : ne rouvre pas avec elles une sauvegarde qui en contient.
 
 ## Vérifier
 1. Clique sur la plaque de l'émotion, sous le portrait : une fenêtre s'ouvre avec son état. Pour un adulte, choisis d'abord « État de... ».
@@ -49,7 +49,7 @@ En cas d'erreur, le mod écrit un fichier `ScriptError_*.xml` dans `Documents/El
 Clique sur le bouton « ... » du jeu (celui de Sauvegarder et Options) > « EmotionsTS3... » > « Préparer la désinstallation d'EmotionsTS3 », valide, confirme, sauvegarde, quitte, puis retire le package.
 
 ## Émotions
-- Quinze émotions pour tous : Joyeux, Confiant, Énergique, Séducteur, Concentré, Inspiré, Enjoué, En colère, Ennuyé, Étourdi, Gêné, Triste, Effrayé, Tendu, Mal à l'aise. Cinq de plus pour les adultes : Troublé, Amoureux, Jaloux, En manque, Comblé.
+- Vingt et une émotions pour tous : Joyeux, Confiant, Énergique, Séducteur, Concentré, Inspiré, Enjoué, En colère, Ennuyé, Étourdi, Gêné, Triste, Effrayé, Tendu, Mal à l'aise, Fier, Nostalgique, Curieux, Soulagé, Coupable, Seul. Cinq de plus pour les adultes : Troublé, Amoureux, Jaloux, En manque, Comblé.
 - Trois niveaux chacune, comme En colère, Très en colère et Furieux. L'émotion vient des moodlets du Sim, de ses souvenirs et de ce qui l'entoure, et retombe peu à peu (`kHalfLifeHours`). Une seconde émotion peut se mêler à la première.
 - Chaque émotion fait monter ou baisser certaines compétences tant qu'elle dure (`kSkillBonusPerLevel`), et donne aux Sims inoccupés des idées qui lui ressemblent (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
 - La joie se mérite (`kComfortCap`) : le confort seul, comme un beau décor, un repas ou un bon lit, laisse un Sim serein. Il renforce seulement une vraie joie.

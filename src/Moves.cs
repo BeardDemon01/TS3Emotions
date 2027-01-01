@@ -39,6 +39,12 @@ namespace EmotionsTS3
                 case Emotion.Craving: return new string[] { "Whisper in Ear", "Confess Attraction", "Flirt" };
                 case Emotion.InLove: return new string[] { "Gaze Into Eyes", "Confess Attraction", "Flirt" };
                 case Emotion.Fulfilled: return new string[] { "Cuddle", "Friendly Hug" };
+                case Emotion.Proud: return new string[] { "Brag", "Chat" };
+                case Emotion.Nostalgic: return new string[] { "Tell Dramatic Story", "Chat" };
+                case Emotion.Curious: return new string[] { "Chat" };
+                case Emotion.Relieved:
+                case Emotion.Lonely: return new string[] { "Friendly Hug", "Chat" };
+                case Emotion.Guilty: return new string[] { "Reveal Secret", "Chat" };
             }
             return null;
         }
@@ -70,6 +76,7 @@ namespace EmotionsTS3
         {
             if (r.Tone == MoveTone.Heat || Romantic(r.Mood) && r.Mood != Emotion.Jealous) return Intimacy.Compatible(actor, target);
             if (r.Mood == Emotion.Jealous) return Intimacy.Adult(actor) && Intimacy.Adult(target) && actor.SimDescription.Partner == target.SimDescription;
+            if (r.Id == MoveRules.Pardon) return Echoes.Wronged(actor, target);
             return r.Id != 46 || Grown(actor, target);
         }
 
@@ -145,6 +152,8 @@ namespace EmotionsTS3
             if (now > s.MoveUntil) return;
             sClock.Use(actor.SimDescription.SimDescriptionId, Key(rule == null ? (int)Emotions.Base((Emotion)s.MoveEmotion) : rule.Id, target), now, MoveRules.Cooldown);
             if (rule == null) { Effect(actor, s, target, (Emotion)s.MoveEmotion); return; }
+            // Des excuses acceptees ont deja pu effacer le tort : ne plus le verifier.
+            if (rule.Id == MoveRules.Pardon) { Apply(actor, s, target, rule, accepted); return; }
             if (!Suitable(actor, target, rule)) return;
             // Une dispute n'est jamais "acceptee" : seule la chance decide.
             bool well = (accepted || rule.Tone == MoveTone.Vent) && RandomUtil.RandomChance(ChanceOf(actor, target, rule));
@@ -258,6 +267,8 @@ namespace EmotionsTS3
                 case Emotion.Sad:
                 case Emotion.Scared:
                 case Emotion.Tense:
+                case Emotion.Guilty:
+                case Emotion.Lonely:
                 case Emotion.Embarrassed:
                     Drama.AddPressure(s, -20f);
                     s.DampEmotion = (int)e; s.DampFactor = 0.5f; s.DampUntil = now + 6f;
@@ -265,7 +276,8 @@ namespace EmotionsTS3
                     result = "MoveRelief";
                     break;
                 default:
-                    Feelings.Add(o, e, 2.8f, 4f, EmotionText.Get("ContagionLabel", actor.FirstName));
+                    // On se rejouit pour quelqu'un de fier ou de soulage, sans l'etre soi-meme.
+                    Feelings.Add(o, like == Emotion.Proud || like == Emotion.Relieved ? Emotion.Happy : e, 2.8f, 4f, EmotionText.Get("ContagionLabel", actor.FirstName));
                     if (rel != null) rel.LTR.UpdateLiking(4f);
                     break;
             }
@@ -405,8 +417,10 @@ namespace EmotionsTS3
             switch (Emotions.Base(e))
             {
                 case Emotion.Sad:
+                case Emotion.Guilty:
                 case Emotion.Embarrassed: return Has(BuffNames.WalkOfShame) ? Sim.WalkStyle.WalkOfShameWalk : Sim.WalkStyle.AutoSelect;
                 case Emotion.Confident:
+                case Emotion.Proud:
                 case Emotion.Fulfilled: return Has(BuffNames.StrideOfPride) ? Sim.WalkStyle.StrideOfPrideWalk : Sim.WalkStyle.AutoSelect;
                 case Emotion.Angry:
                 case Emotion.Jealous:

@@ -426,6 +426,7 @@ namespace EmotionsTS3
                 }
                 if (!social.WasRecipient)
                 {
+                    if (social.SocialName == "Apologize") Echoes.Ease(state, other.FirstName);
                     if (EmotionEngine.CanFeel(other)) Moves.OnSocial(sim, state, other, social.SocialName, true);
                     if (Intimacy.IsAmorous(social.SocialName))
                     {

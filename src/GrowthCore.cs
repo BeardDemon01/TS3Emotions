@@ -113,6 +113,7 @@ namespace EmotionsTS3
                 case Emotion.Tense: return 1f - 0.1f * Part(v, GrowthValue.Control, grown) - 0.15f * Part(v, GrowthValue.Conflict, grown);
                 case Emotion.Focused: return 1f + 0.15f * Part(v, GrowthValue.Responsibility, grown);
                 case Emotion.Bored: return 1f - 0.15f * Part(v, GrowthValue.Responsibility, grown);
+                case Emotion.Guilty: return 1f + 0.5f * Part(v, GrowthValue.Empathy, grown); // comme Guilt
                 case Emotion.Confident: return 1f + 0.1f * Part(v, GrowthValue.Manners, grown);
             }
             return 1f;
@@ -251,11 +252,11 @@ namespace EmotionsTS3
                 case 1: return v.Hour >= 9f && v.Hour < 20f && !quiet;
                 case 7: return v.Phase == CrisisPhase.Revolt || v.Phase == CrisisPhase.Brewing || v.KidMood == Emotion.Angry;
                 case 8: return v.Hour >= 19f;
-                case 12: return v.Trust < 40f || v.Phase == CrisisPhase.Opening || v.KidMood == Emotion.Sad;
-                case 15: return v.ParentMood == Emotion.Angry || v.ParentMood == Emotion.Sad;
+                case 12: return v.Trust < 40f || v.Phase == CrisisPhase.Opening || v.KidMood == Emotion.Sad || v.KidMood == Emotion.Lonely || v.KidMood == Emotion.Guilty;
+                case 15: return v.ParentMood == Emotion.Angry || v.ParentMood == Emotion.Sad || v.ParentMood == Emotion.Lonely || v.ParentMood == Emotion.Guilty;
                 case 16: return quiet;
                 case 106: return v.Hour >= 18f;
-                case 109: return v.ParentMood == Emotion.Sad;
+                case 109: return v.ParentMood == Emotion.Sad || v.ParentMood == Emotion.Lonely;
             }
             return !quiet; // replie sur lui-meme, il ne vient pas demander conseil
         }

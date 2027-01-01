@@ -128,7 +128,18 @@ namespace EmotionsTS3
                     return friendly ? "Gossip" : null;
                 case Emotion.Inspired:
                 case Emotion.Energized:
+                case Emotion.Proud:
+                case Emotion.Nostalgic:
                     return friendly ? "Chat" : null;
+                case Emotion.Curious:
+                    return friendly ? "Gossip" : null;
+                case Emotion.Relieved:
+                    return friendly ? "Friendly Hug" : null;
+                case Emotion.Lonely:
+                    return liked != null && best > -1f ? "Chat" : null; // une simple connaissance suffit
+                case Emotion.Guilty:
+                    target = Drama.RoomMates(sim).Find(delegate(Sim o) { return !o.IsSleeping && Echoes.Wronged(sim, o); });
+                    return target == null ? null : "Apologize";
             }
             return null; // gene, peur, concentration... : le Sim reste dans son coin
         }

@@ -22,7 +22,7 @@ Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.
 | Modifier ou effacer les souvenirs d'EmotionsTS3 | Non | |
 | **Ajouter une nouvelle émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-émotion) |
 | Donner à une nouvelle émotion un comportement inédit | Non | Elle suit son modèle ; il faut modifier EmotionsTS3 |
-| Changer une des 21 émotions du mod | Non | Il faut modifier EmotionsTS3 |
+| Changer une des 27 émotions du mod | Non | Il faut modifier EmotionsTS3 |
 
 ## Comment une émotion est calculée
 1. `EmotionMap` transforme chaque moodlet du Sim en `Contribution` : une émotion, un poids, et « petit confort » ou non.
@@ -61,6 +61,8 @@ public static int EmotionOf(Sim sim)
 | 5 | Focused | 12 | Sad | 19 | Craving |
 | 6 | Inspired | 13 | Scared | 20 | Fulfilled |
 | 7 | Playful | 14 | Tense | | |
+| 21 | Proud | 22 | Nostalgic | 23 | Curious |
+| 24 | Relieved | 25 | Guilty | 26 | Lonely |
 
 Ces numéros sont écrits dans les sauvegardes : ils ne changeront pas. Les émotions 16 à 20 sont réservées aux jeunes adultes et plus.
 
@@ -146,7 +148,7 @@ Tout le reste est interne, même les classes marquées `public` (`Store`, `SimSt
 
 ## Comment marche une émotion ajoutée
 Son numéro contient trois choses : un bit qui dit « ajoutée par un mod », 25 bits tirés de sa `Key`, et 5 bits pour son modèle. Conséquences :
-1. **Le format des sauvegardes ne change pas.** Le numéro va dans les mêmes champs que les 21 autres, et les parties existantes restent lisibles.
+1. **Le format des sauvegardes ne change pas.** Le numéro va dans les mêmes champs que les 27 autres, et les parties existantes restent lisibles.
 2. **Le numéro est le même partout**, quel que soit l'ordre des mods. Si deux émotions tombaient sur le même, la seconde serait refusée et signalée par `kMapReport`.
 3. **Le modèle survit au retrait du mod**, puisqu'il est dans le numéro.
 
@@ -155,20 +157,20 @@ Dans le code, `Emotions.Base(e)` donne le modèle. Utilise-le dans chaque `switc
 Une version d'EmotionsTS3 plus ancienne ne connaît pas ces numéros : ne rouvre pas avec elle une sauvegarde qui contient une émotion ajoutée.
 
 ## Ajouter une émotion dans le code du mod
-Pour une émotion au comportement inédit, il faut modifier EmotionsTS3. Son numéro doit être le suivant, 21, à la fin de l'énumération.
+Pour une émotion au comportement inédit, il faut modifier EmotionsTS3. Son numéro doit être le suivant, 27, à la fin de l'énumération.
 
 Obligatoire, sinon le mod plante ou affiche des clés brutes :
 
 | Fichier | À faire |
 |---|---|
-| `src/EmotionCore.cs` | L'ajouter à la fin de `Emotion`, passer `Count` à 22, ajouter une ligne à `sConfused` |
+| `src/EmotionCore.cs` | L'ajouter à la fin de `Emotion`, passer `Count` à 28 (32 au plus), ajouter une ligne à `sConfused` |
 | `src/EmotionStyle.cs` | Ajouter sa couleur à `sColors` |
-| `strings/fr.txt`, `strings/en.txt` | `Name21`, `Effect21`, `Art21`, `Pie21` |
-| `tools/make_icons.py` | Couleur dans `C`, dessin, et les deux nombres qui supposent 20 émotions |
-| `tools/make_plates.py` | `range(21)` devient `range(22)` |
-| `tests/banc/Bench.cs` | Les vérifications qui comptent 20 moodlets ou 21 émotions |
+| `strings/fr.txt`, `strings/en.txt`, `strings/sp.txt` | `Name27`, `Effect27`, `Art27`, `Pie27` |
+| `tools/make_icons.py` | Couleur dans `C`, dessin dans `later` |
+| `tools/make_plates.py` | Rien à changer, à relancer |
+| `tests/banc/Bench.cs` | Les vérifications qui comptent 26 moodlets ou 27 émotions |
 
-Attention : `Emotions.IsAdult` considère tout numéro à partir de `FirstAdult` (16) comme réservé aux adultes. Pour une émotion tout public, il faut d'abord changer cette méthode. Pour une émotion d'adulte, il faut l'ajouter à `EmotionResolver.Public`, qui protège les plus jeunes.
+Attention : `Emotions.IsAdult` ne couvre que les numéros de `FirstAdult` (16) à `LastAdult` (20). Une nouvelle émotion est donc tout public. Pour une émotion d'adulte, il faut changer cette méthode et l'ajouter à `EmotionResolver.Public`, qui protège les plus jeunes.
 
 Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 
@@ -178,10 +180,10 @@ Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 | Influence des traits (force, durée), compétences | `TraitFactor`, `LingerFactor` et `ApplySkills` dans `src/EmotionEngine.cs` |
 | Conséquences d'une émotion négative | `IsHeavy` dans `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Actions spontanées | `Choose` dans `src/Autonomy.cs` |
-| Interactions propres, démarche | `src/Moves.cs`, et le texte `Move21` |
+| Interactions propres, démarche | `src/Moves.cs`, et le texte `Move27` |
 | Contagion, travail, valeur des œuvres | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` dans `src/EmotionCore.cs` |
 | Envies du moment | `Wishes.For` dans `src/Life.cs` |
-| Action en solo réservée à l'émotion | `Solo` dans `src/ActionCore.cs`, `Gestures` dans `src/Actions.cs`, et les textes `Solo21`, `SoloDone21` |
+| Action en solo réservée à l'émotion | `Solo` dans `src/ActionCore.cs`, `Gestures` dans `src/Actions.cs`, et les textes `Solo27`, `SoloDone27` |
 | Activités qui la donnent ou l'apaisent | `sRules` dans `src/ActionCore.cs` |
 | Ambiance du foyer | `HomeMood.Radiate` dans `src/Society.cs` |
 

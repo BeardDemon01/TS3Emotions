@@ -175,12 +175,6 @@
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
-    <Moodlet>GoodMemories</Moodlet>
-    <Emotion>Happy</Emotion>
-    <Weight>2</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
     <Moodlet>CuddleTime</Moodlet>
     <Emotion>Happy</Emotion>
     <Weight>2</Weight>
@@ -241,36 +235,6 @@
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
-    <Moodlet>ProudParent</Moodlet>
-    <Emotion>Confident</Emotion>
-    <Weight>3</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>Proud</Moodlet>
-    <Emotion>Confident</Emotion>
-    <Weight>3</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>IGraduated</Moodlet>
-    <Emotion>Confident</Emotion>
-    <Weight>4</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>HonorStudent</Moodlet>
-    <Emotion>Confident</Emotion>
-    <Weight>3</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>Valedictorian</Moodlet>
-    <Emotion>Confident</Emotion>
-    <Weight>4</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
     <Moodlet>IAmBeautiful</Moodlet>
     <Emotion>Confident</Emotion>
     <Weight>3</Weight>
@@ -292,12 +256,6 @@
     <Moodlet>FeelingImportant</Moodlet>
     <Emotion>Confident</Emotion>
     <Weight>2</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>WithFlyingColors</Moodlet>
-    <Emotion>Confident</Emotion>
-    <Weight>3</Weight>
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
@@ -398,12 +356,6 @@
   </Entry>
   <Entry>
     <Moodlet>WideAwake</Moodlet>
-    <Emotion>Energized</Emotion>
-    <Weight>2</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>Adventuring</Moodlet>
     <Emotion>Energized</Emotion>
     <Weight>2</Weight>
     <Comfort>false</Comfort>
@@ -547,18 +499,6 @@
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
-    <Moodlet>Intrigued</Moodlet>
-    <Emotion>Focused</Emotion>
-    <Weight>2</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>Fascinated</Moodlet>
-    <Emotion>Focused</Emotion>
-    <Weight>2</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
     <Moodlet>PowerStudy</Moodlet>
     <Emotion>Focused</Emotion>
     <Weight>3</Weight>
@@ -590,12 +530,6 @@
   </Entry>
   <Entry>
     <Moodlet>Tranquil</Moodlet>
-    <Emotion>Focused</Emotion>
-    <Weight>2</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>IntriguedByGreatLecture</Moodlet>
     <Emotion>Focused</Emotion>
     <Weight>2</Weight>
     <Comfort>false</Comfort>
@@ -1069,12 +1003,6 @@
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
-    <Moodlet>CaughtCheating</Moodlet>
-    <Emotion>Embarrassed</Emotion>
-    <Weight>3</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
     <Moodlet>FootInMouth</Moodlet>
     <Emotion>Embarrassed</Emotion>
     <Weight>2</Weight>
@@ -1117,18 +1045,6 @@
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
-    <Moodlet>Lonely</Moodlet>
-    <Emotion>Sad</Emotion>
-    <Weight>3</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>Desolate</Moodlet>
-    <Emotion>Sad</Emotion>
-    <Weight>4</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
     <Moodlet>Disappointed</Moodlet>
     <Emotion>Sad</Emotion>
     <Weight>2</Weight>
@@ -1144,12 +1060,6 @@
     <Moodlet>Downtrodden</Moodlet>
     <Emotion>Sad</Emotion>
     <Weight>3</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>BeingIgnored</Moodlet>
-    <Emotion>Sad</Emotion>
-    <Weight>2</Weight>
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
@@ -1210,12 +1120,6 @@
     <Moodlet>Defeat</Moodlet>
     <Emotion>Sad</Emotion>
     <Weight>2</Weight>
-    <Comfort>false</Comfort>
-  </Entry>
-  <Entry>
-    <Moodlet>Remembering</Moodlet>
-    <Emotion>Sad</Emotion>
-    <Weight>1.5</Weight>
     <Comfort>false</Comfort>
   </Entry>
   <Entry>
@@ -1449,6 +1353,120 @@
   <Entry>
     <Moodlet>Grounded</Moodlet>
     <Emotion>Tense</Emotion>
+    <Weight>2</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>ProudParent</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>ProudSibling</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>ProudGrandparent</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Proud</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>IGraduated</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>4</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>HonorStudent</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Valedictorian</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>4</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>WithFlyingColors</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>SchoolPride</Moodlet>
+    <Emotion>Proud</Emotion>
+    <Weight>2</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>GoodMemories</Moodlet>
+    <Emotion>Nostalgic</Emotion>
+    <Weight>2</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Remembering</Moodlet>
+    <Emotion>Nostalgic</Emotion>
+    <Weight>1.5</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Intrigued</Moodlet>
+    <Emotion>Curious</Emotion>
+    <Weight>2</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Fascinated</Moodlet>
+    <Emotion>Curious</Emotion>
+    <Weight>2</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>IntriguedByGreatLecture</Moodlet>
+    <Emotion>Curious</Emotion>
+    <Weight>2</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Adventuring</Moodlet>
+    <Emotion>Curious</Emotion>
+    <Weight>2</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>CaughtCheating</Moodlet>
+    <Emotion>Guilty</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Lonely</Moodlet>
+    <Emotion>Lonely</Emotion>
+    <Weight>3</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>Desolate</Moodlet>
+    <Emotion>Lonely</Emotion>
+    <Weight>4</Weight>
+    <Comfort>false</Comfort>
+  </Entry>
+  <Entry>
+    <Moodlet>BeingIgnored</Moodlet>
+    <Emotion>Lonely</Emotion>
     <Weight>2</Weight>
     <Comfort>false</Comfort>
   </Entry>

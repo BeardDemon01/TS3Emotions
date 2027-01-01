@@ -42,6 +42,12 @@ By default the Sim plays one of the game's gestures. A separate package can supp
 | Jealous | Talk Yourself Down | Soothes it and eases the doubt, but bottles up some feelings |
 | Craving | Think of Something Else | Soothes it, but bottles up some feelings |
 | Fulfilled | Bask in the Glow | Prolongs it and warms the mood at home |
+| Proud | Applaud Yourself Silently | Prolongs it |
+| Nostalgic | Replay the Past | Prolongs it |
+| Curious | Wonder Why | Gives inspiration |
+| Relieved | Breathe Out at Last | Prolongs it, releases bottled-up feelings |
+| Guilty | Promise to Do Better | Soothes it, releases some bottled-up feelings |
+| Lonely | Keep Yourself Company | Soothes it |
 
 ### Solo activities
 Each emotion also has one or two activities, each with its own effect and a small risk. The number is the minimum level. Each one can be used once a day (24 in-game hours), and only shows up if the Sim has what it takes nearby. Sims also do them on their own.
@@ -84,6 +90,18 @@ Each emotion also has one or two activities, each with its own effect and a smal
 | Jealous (2) | Tear Up an Old Photo | - | soothes, Confident | 30%: Sad |
 | Craving (1) | Find Comfort in Chocolate | a fridge, at home | soothes, Happy | 30%: Uncomfortable |
 | Fulfilled (1) | Share Your Bliss With the Plants | - | Happy | if someone is there: Embarrassed |
+| Proud (1) | Put Achievements on the Fridge | a fridge, at home | Happy | 25%: Embarrassed |
+| Proud (2) | Imagine Your Biography | - | Inspired | 30%: Dazed |
+| Nostalgic (1) | Hum an Old Song | - | Happy | 25%: Sad |
+| Nostalgic (1) | Make a Childhood Snack | a fridge, at home | Happy | 30%: Sad |
+| Curious (1) | Watch a Bug Up Close | - | Focused | 30%: Scared |
+| Curious (1) | Solve the Mystery at the Back of the Fridge | a fridge, at home | Playful | 35%: Uncomfortable |
+| Relieved (1) | Do a Little Victory Dance | - | Playful | if someone is there: Embarrassed |
+| Relieved (2) | Laugh at the Fright | - | Confident | 20%: Tense |
+| Guilty (1) | Rehearse an Apology in the Mirror | a mirror | soothes, Confident | 30%: Tense |
+| Guilty (2) | Search Your Conscience | - | soothes, Focused | 35%: Sad |
+| Lonely (1) | Chat With Your Reflection | a mirror | soothes, Playful | if someone is there: Embarrassed |
+| Lonely (1) | Make Up a Travel Companion | - | soothes, Happy | 30%: Sad |
 
 - Some also change needs: ice cream fills the stomach, dancing is fun but tiring.
 - If it goes wrong, the emotion is only half soothed.
@@ -93,6 +111,21 @@ Each emotion also has one or two activities, each with its own effect and a smal
 ### Extra actions for some Sims
 - **Teens only:** "Daydream About a Crush", "Write in a Diary" and "Listen to Music to Calm Down", depending on the emotion.
 - **Young adults and older only:** "Take Some Private Time", for a Sim with a craving (or feeling desire) and no partner. They must be at home, with a free bed in an empty room. Everything happens off screen, for 40 minutes. The craving and the pressure drop, but if someone walks in, embarrassment follows (`kPrivateTime`).
+
+## Proud, Nostalgic, Curious, Relieved, Guilty and Lonely
+Six emotions for all ages. The choice is inspired by Lumpinou's Mood Pack (Sims 4). No text, image or code is taken from it.
+
+| Emotion | Where it comes from |
+|---|---|
+| Proud | Graduating, a promotion, a relative's graduation, a skill level, a good day at work, a work of art made under a strong emotion |
+| Nostalgic | A good memory at least ten days old that comes back, in thought, in a dream or where it happened. Five days are enough for an elder. Bad memories and love stories keep their own emotion |
+| Curious | A fresh rumor, a discovery, an intriguing lecture, an adventure |
+| Relieved | The cause of a painful emotion is gone. The Sim must have been at least "Very scared", "Very tense" or "Very guilty", or at level 3 of "Uncomfortable". Grief brings no relief |
+| Guilty | Having argued or fought with someone the Sim likes or lives with, or having cheated. It shows once the anger has passed. Mean-spirited and evil Sims feel none after an argument |
+| Lonely | The game's own lack of company, or being ignored |
+
+- "Ask for Forgiveness" only appears for a Sim who still remembers the wrong. An accepted apology, even the game's own, clears the guilt toward that Sim.
+- Between a parent and their child, arguments do not give this emotion: the bond already has its own [guilt gauge](#parents-children-and-the-teen-crisis).
 
 ## Interactions based on mood
 Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood Pack. None of its text, images or code is used.
@@ -119,6 +152,12 @@ Click another Sim (`kMoves`). The idea comes from The Sims 4 and Lumpinou's Mood
 | Jealous | Demand Answers | Ask for Reassurance | Make a Bitter Remark |
 | Craving | Admit the Craving | Ask for Tenderness | Drop a Hint |
 | Fulfilled | Snuggle Up | Give Tender Thanks | Share a Private Joke |
+| Proud | Share the Pride | Share the Credit | Show Off an Achievement |
+| Nostalgic | Talk About the Good Old Days | Ask if Paul Remembers | Admit What Is Missed From Before |
+| Curious | Ask a Thousand Questions | Ask for Their Life Story | Ask a Nosy Question |
+| Relieved | Fall Into Their Arms | Tell How It All Ended | Thank for the Support |
+| Guilty | Admit What Weighs on the Mind | Ask About Hard Feelings. Also: Ask Paul for Forgiveness | - |
+| Lonely | Ask for Some Company | Ask How Things Are Going | Suggest Spending Time Together |
 
 If the other Sim is feeling bad and the two know each other, one interaction appears directly, without a submenu:
 
@@ -132,6 +171,8 @@ If the other Sim is feeling bad and the two know each other, one interaction app
 | Scared | Reassure Paul |
 | Tense | Help Paul Unwind |
 | Uncomfortable | Take Care of Paul |
+| Guilty | Ease Paul's Conscience |
+| Lonely | Keep Paul Company |
 
 - The other Sim may take it well or badly, depending on your relationship, their mood and their personality. An angry Sim rarely enjoys a joke. Their reaction changes their emotions, your Sim's, and the relationship.
 - The same interaction with the same Sim comes back after 4 hours.
@@ -251,15 +292,15 @@ An activity first soothes the current emotion, if it can. Otherwise, it gives it
 | Activity | Minimum | Soothes | Otherwise gives |
 |---|---|---|---|
 | Working out | 30 min | Angry, Tense, Jealous, Craving | Energized |
-| Meditating | 30 min | Angry, Tense, Scared, Sad, Jealous, Dazed | Focused |
+| Meditating | 30 min | Angry, Tense, Scared, Sad, Jealous, Dazed, Guilty | Focused |
 | Swimming | 20 min | Tense, Angry, Bored | Energized |
 | Dancing | 20 min | Sad, Bored, Tense | Playful |
-| Slow dancing | - | Sad, Tense | Happy |
+| Slow dancing | - | Sad, Tense, Lonely | Happy |
 | Bath or shower | 8 min | Uncomfortable, Dazed, Tense, Desire | - |
 | Reading | - | Bored, Tense | Focused |
 | Painting | 45 min | Sad, Bored | Inspired |
 | Playing an instrument | 30 min | Sad, Angry, Bored, Craving | Inspired |
-| Gardening | - | Tense, Angry, Sad | Happy |
+| Gardening | - | Tense, Angry, Sad, Guilty | Happy |
 | Fishing | 45 min | Tense, Angry, Scared | Focused |
 | Winning a game | - | Embarrassed, Bored | Confident |
 | Losing a game | - | - | Tense |
@@ -268,14 +309,15 @@ An activity first soothes the current emotion, if it can. Otherwise, it gives it
 | Video or computer games | 45 min | Bored, Sad | Playful |
 | Watching TV | 60 min | Bored, Tense | - |
 | Stargazing | - | Tense, Scared, Bored | Inspired |
-| Cleaning | - | Angry, Tense | - |
-| Gaining a skill level | - | Bored, Embarrassed | Confident |
+| Cleaning | - | Angry, Tense, Guilty | - |
+| Gaining a skill level | - | Bored, Embarrassed | Proud |
+| Exploring or finding something: a rock, metal, bug or shell, a star, a tomb, a cave... | - | Bored | Curious |
 | Practicing a speech | - | Embarrassed, Scared | Confident |
 | Playing with a toy | 20 min | Bored, Sad, Scared | Playful |
 | Mourning a Sim | - | Sad | - |
-| Receiving a friendly hug | - | Sad, Scared, Tense, Embarrassed | Happy |
-| Being cheered up | - | Sad, Tense, Bored, Scared | Happy |
+| Receiving a friendly hug | - | Sad, Scared, Tense, Embarrassed, Guilty, Lonely | Happy |
+| Being cheered up | - | Sad, Tense, Bored, Scared, Guilty, Lonely | Happy |
 | Receiving a compliment | - | Embarrassed | Confident |
-| Hearing a joke | - | Bored, Tense | Playful |
+| Hearing a joke | - | Bored, Tense, Lonely | Playful |
 
 The exact strengths and durations are in [`src/ActionCore.cs`](../src/ActionCore.cs). To change them, see the [developer documentation](DEVELOPERS.en.md).

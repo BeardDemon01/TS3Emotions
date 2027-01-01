@@ -45,6 +45,12 @@ static class GrowthTests {
     v.Hour = 20; Ok(can(8), "le soir : la peur du noir"); v.Hour = 12;
     v.Toddler = true; Ok(QuestionRules.Find(v, recent).TrueForAll(q => q.Id > 100) && can(101) && !can(106) && !can(109), "bambin : ses propres situations");
     v.ParentMood = Emotion.Sad; Ok(QuestionRules.Find(v, recent).Count == 1 && can(109), "parent triste : le doudou d'abord"); recent.Add(109); Ok(!can(109) && can(101), "pas deux fois de suite"); recent.Clear();
+    v.ParentMood = Emotion.Lonely; Ok(can(109), "parent seul : le doudou aussi");
+    v = new QuestionView(); v.Hour = 12; v.Trust = 80; v.ParentMood = Emotion.Guilty; Ok(can(15), "parent coupable : l'enfant s'inquiete"); v.ParentMood = Emotion.Fine; v.KidMood = Emotion.Lonely; Ok(can(12), "enfant seul : il doute"); v.KidMood = Emotion.Guilty; Ok(can(12), "enfant coupable : il doute"); v.KidMood = Emotion.Proud; Ok(!can(12), "enfant fier : rien a demander de tel");
+    FamilyView fam = new FamilyView(); fam.Trust = 60; fam.ParentTrust = 50; Func<Emotion, int, bool> fits = (e, id) => { fam.KidMood = e; return FamilyRules.Fits(FamilyRules.Of(id), fam); };
+    Ok(fits(Emotion.Guilty, FamilyRules.Listen) && fits(Emotion.Lonely, FamilyRules.Listen) && fits(Emotion.Lonely, FamilyRules.AskAttention) && !fits(Emotion.Guilty, FamilyRules.Proud) && fits(Emotion.Proud, FamilyRules.Proud), "coupable et seul se reconfortent, fier se felicite");
+    Func<Emotion, int, float> odds = (e, id) => { fam.KidMood = e; return FamilyRules.Chance(FamilyRules.Of(id), fam, 0f); }; Ok(odds(Emotion.Lonely, FamilyRules.Listen) > odds(Emotion.Fine, FamilyRules.Listen) && odds(Emotion.Guilty, FamilyRules.Punish) < odds(Emotion.Fine, FamilyRules.Punish), "seul ou coupable : ecouter aide, punir non");
+    Ok(GrowthRules.Feel(V(0, 0, 100, 0, 0), Emotion.Guilty, false) > 1 && GrowthRules.Feel(V(0, 0, -100, 0, 0), Emotion.Guilty, false) < 1, "empathie : on s'en veut plus, ou moins");
     v = new QuestionView(); v.Teen = true; v.Hour = 12; v.Trust = 80; Ok(can(1) && !can(16) && !can(8) && !can(10), "ado : ses questions");
     v.Phase = CrisisPhase.Revolt; Ok(QuestionRules.Find(v, recent).TrueForAll(q => q.Id == 7), "revolte : « Tu ne comprends rien ! »"); v.Phase = CrisisPhase.Distance; Ok(QuestionRules.Find(v, recent).TrueForAll(q => q.Id == 16), "repli : le silence");
     // Il reste toujours une question ordinaire, meme quand les cinq dernieres sont exclues.

@@ -9,7 +9,7 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 **This is a prototype:** not every feature has been tried in game yet. Use a new game or a copy of your save.
 
 ## What the mod adds
-- **[20 emotions](#emotions)** with three levels each, which change how Sims learn and behave, and spread through a room.
+- **[26 emotions](#emotions)** with three levels each, which change how Sims learn and behave, and spread through a room.
 - **[Memories](#memories)** in the game's own memory book, that come back on their own as in The Sims 2, and that Sims can talk about.
 - **[Turn-ons, turn-offs and orientation](#turn-ons-turn-offs-and-orientation)** for adults, chosen from icons in CAS.
 - **[Desire and jealousy](#desire-and-jealousy)** between adults.
@@ -35,7 +35,7 @@ In English, French and Spanish; every other language shows English.
 ## Installing
 Download `EmotionsTS3.package` from the [releases](https://github.com/BeardDemon01/TS3Emotions/releases) and copy it into `Documents/Electronic Arts/The Sims 3/Mods/Packages`. To update, replace the old file.
 
-Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later. Going back to 0.12.1 with a save made with 0.13 has not been tested, so keep a copy. Do not go back to 0.14.5 or older with a save that contains a memory added by another mod, or to 0.7.0 or older with one that contains an emotion added by another mod.
+Do not go back to version 0.11.0 or older with a save made with 0.12.0 or later. Going back to 0.12.1 with a save made with 0.13 has not been tested, so keep a copy. Do not go back to 0.14.5 or older with a save that contains a memory added by another mod, or to 0.7.0 or older with one that contains an emotion added by another mod. The Proud, Nostalgic, Curious, Relieved, Guilty and Lonely emotions are unknown to versions 0.16.1 and older: do not reopen a save that contains them with those.
 
 ## Checking that it works
 1. Click the emotion plate under the portrait: a window opens with their state. For an adult, choose "...'s state" first.
@@ -49,7 +49,7 @@ When something goes wrong, the mod writes a `ScriptError_*.xml` file in `Documen
 Click the game's "..." button (the one with Save and Options) > "EmotionsTS3..." > "Prepare to uninstall EmotionsTS3", accept, confirm, save, quit, then remove the package.
 
 ## Emotions
-- Fifteen emotions for everyone: Happy, Confident, Energized, Flirty, Focused, Inspired, Playful, Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable. Five more for adults: Hot and Bothered, In Love, Jealous, Craving Touch, Satisfied.
+- Twenty-one emotions for everyone: Happy, Confident, Energized, Flirty, Focused, Inspired, Playful, Angry, Bored, Dazed, Embarrassed, Sad, Scared, Tense, Uncomfortable, Proud, Nostalgic, Curious, Relieved, Guilty, Lonely. Five more for adults: Hot and Bothered, In Love, Jealous, Craving Touch, Satisfied.
 - Three levels each, such as Angry, Very Angry and Furious. The emotion comes from the Sim's moodlets, memories and surroundings, and fades little by little (`kHalfLifeHours`). A second emotion can mix with the first.
 - Each emotion nudges some skills up or down while it lasts (`kSkillBonusPerLevel`), and gives idle Sims ideas that match it (`kNudgeChancePerLevel`, `kNudgeActiveHousehold`).
 - Joy is earned (`kComfortCap`): comfort alone, such as nice decor, a meal or a good bed, leaves a Sim calm. It only adds to real joy.

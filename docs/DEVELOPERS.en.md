@@ -22,7 +22,7 @@ If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md)
 | Change or erase EmotionsTS3's own memories | No | |
 | **Add a new emotion** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-emotion) |
 | Give a new emotion a brand new behaviour | No | It follows its model; EmotionsTS3 itself must be changed |
-| Change one of the mod's 21 emotions | No | EmotionsTS3 itself must be changed |
+| Change one of the mod's 27 emotions | No | EmotionsTS3 itself must be changed |
 
 ## How an emotion is worked out
 1. `EmotionMap` turns each of the Sim's moodlets into a `Contribution`: an emotion, a weight, and whether it is a small comfort.
@@ -61,6 +61,8 @@ public static int EmotionOf(Sim sim)
 | 5 | Focused | 12 | Sad | 19 | Craving |
 | 6 | Inspired | 13 | Scared | 20 | Fulfilled |
 | 7 | Playful | 14 | Tense | | |
+| 21 | Proud | 22 | Nostalgic | 23 | Curious |
+| 24 | Relieved | 25 | Guilty | 26 | Lonely |
 
 These numbers are written in save files, so they will not change. Emotions 16 to 20 are reserved for young adults and older.
 
@@ -146,7 +148,7 @@ Everything else is internal, even classes marked `public` (`Store`, `SimState`, 
 
 ## How an added emotion works
 Its number holds three things: one bit meaning "added by a mod", 25 bits derived from its `Key`, and 5 bits for its model. As a result:
-1. **The save format does not change.** The number goes in the same fields as the other 21, and existing saves stay readable.
+1. **The save format does not change.** The number goes in the same fields as the other 27, and existing saves stay readable.
 2. **The number is the same everywhere**, whatever the order of the mods. If two emotions landed on the same one, the second would be refused and reported by `kMapReport`.
 3. **The model survives the mod's removal**, since it is in the number.
 
@@ -155,20 +157,20 @@ In the code, `Emotions.Base(e)` gives the model. Use it in every `switch` or arr
 An older version of EmotionsTS3 does not know these numbers: do not reopen with it a save that contains an added emotion.
 
 ## Adding an emotion in the mod's own code
-An emotion with a brand new behaviour means changing EmotionsTS3. Its number must be the next one, 21, at the end of the enumeration.
+An emotion with a brand new behaviour means changing EmotionsTS3. Its number must be the next one, 27, at the end of the enumeration.
 
 Required, otherwise the mod crashes or shows raw keys:
 
 | File | What to do |
 |---|---|
-| `src/EmotionCore.cs` | Add it at the end of `Emotion`, change `Count` to 22, add a row to `sConfused` |
+| `src/EmotionCore.cs` | Add it at the end of `Emotion`, change `Count` to 28 (32 at most), add a row to `sConfused` |
 | `src/EmotionStyle.cs` | Add its colour to `sColors` |
-| `strings/fr.txt`, `strings/en.txt`, `strings/sp.txt`| `Name21`, `Effect21`, `Art21`, `Pie21` |
-| `tools/make_icons.py` | Colour in `C`, drawing, and the two numbers that assume 20 emotions |
-| `tools/make_plates.py` | `range(21)` becomes `range(22)` |
-| `tests/banc/Bench.cs` | The checks that count 20 moodlets or 21 emotions |
+| `strings/fr.txt`, `strings/en.txt`, `strings/sp.txt`| `Name27`, `Effect27`, `Art27`, `Pie27` |
+| `tools/make_icons.py` | Colour in `C`, drawing in `later` |
+| `tools/make_plates.py` | Nothing to change, just run it again |
+| `tests/banc/Bench.cs` | The checks that count 26 moodlets or 27 emotions |
 
-Careful: `Emotions.IsAdult` treats every number from `FirstAdult` (16) up as adults only. For an all-ages emotion, change that method first. For an adult emotion, add it to `EmotionResolver.Public`, which protects younger Sims.
+Careful: `Emotions.IsAdult` only covers numbers `FirstAdult` (16) to `LastAdult` (20). A new emotion is therefore for all ages. For an adult emotion, change that method and add it to `EmotionResolver.Public`, which protects younger Sims.
 
 Optional, without which the emotion exists but has no particular effect:
 
@@ -178,10 +180,10 @@ Optional, without which the emotion exists but has no particular effect:
 | Influence of traits (strength, duration), skills | `TraitFactor`, `LingerFactor` and `ApplySkills` in `src/EmotionEngine.cs` |
 | Cost of a negative emotion | `IsHeavy` in `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Spontaneous actions | `Choose` in `src/Autonomy.cs` |
-| Own interactions, walk style | `src/Moves.cs`, and the `Move21` text |
+| Own interactions, walk style | `src/Moves.cs`, and the `Move27` text |
 | Contagion, work, value of works of art | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` in `src/EmotionCore.cs` |
 | Wishes | `Wishes.For` in `src/Life.cs` |
-| Solo action reserved for the emotion | `Solo` in `src/ActionCore.cs`, `Gestures` in `src/Actions.cs`, and the texts `Solo21`, `SoloDone21` |
+| Solo action reserved for the emotion | `Solo` in `src/ActionCore.cs`, `Gestures` in `src/Actions.cs`, and the texts `Solo27`, `SoloDone27` |
 | Activities that give or soothe it | `sRules` in `src/ActionCore.cs` |
 | Home mood | `HomeMood.Radiate` in `src/Society.cs` |
 

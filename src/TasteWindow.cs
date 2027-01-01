@@ -14,6 +14,9 @@ namespace EmotionsTS3
     {
         private static bool sOpen;
 
+        // Nouveau monde : la tache qui tenait la fenetre n'existe plus.
+        public static void Reset() { sOpen = false; }
+
         public static void Open(SimDescription d)
         {
             if (sOpen || d == null) return;

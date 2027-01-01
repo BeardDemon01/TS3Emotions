@@ -524,7 +524,7 @@ namespace EmotionsTS3
             {
                 if (CASPuck.Instance == null) { Reset(); return; }
                 sScan++;
-                if (sMen == null || sScan % 8 == 0) // une fouille complete une image sur huit : le reste du temps, l'ancre connue
+                if (!Alive(sMen) || sScan % 8 == 0) // une fouille complete une image sur huit : le reste du temps, l'ancre connue
                 {
                     Button found = UIManager.GetMainWindow().GetChildByID(kMenButton, true) as Button;
                     if (found == null) { Reset(); return; }
@@ -559,6 +559,14 @@ namespace EmotionsTS3
                 }
             }
             catch (Exception ex) { Fail(ex); }
+        }
+
+        // Le panneau peut se fermer sans que le CAS se ferme. Le jeu reprend alors l'enveloppe du bouton, parfois pour une autre fenetre.
+        private static bool Alive(Button men)
+        {
+            if (men == null || men.Disposed || men.ID != kMenButton) return false;
+            WindowBase label = men.Parent;
+            return label != null && label.ID == kLabel && label.Parent != null;
         }
 
         private static void Light(Button b, bool on) { if (b.Selected != on) b.Selected = on; }
@@ -735,7 +743,7 @@ namespace EmotionsTS3
                     float top = Top(w), ratio = r.Width / panel.Area.Width;
                     bool frame = delta > 0f && w.Visible && ratio > 0.7f && ratio < 1.5f && r.Height > 300f * scale && top < line && top + r.Height > line;
                     original = frame ? r.Height : 0f;
-                    sStretched[w] = original; // meme sans etre un cadre : Top(w) n'a plus a etre recalcule
+                    if (frame || w.Visible) sStretched[w] = original; // meme sans etre un cadre : Top(w) n'a plus a etre recalcule
                 }
                 if (original > 0f && Math.Abs(r.Height - original - delta) > 0.5f)
                     w.Area = EmotionHud.Box(r.TopLeft.x, r.TopLeft.y, r.Width, original + delta);
@@ -821,6 +829,7 @@ namespace EmotionsTS3
             }
             foreach (KeyValuePair<WindowBase, float> stretched in sStretched)
             {
+                if (stretched.Value <= 0f) continue; // pas un cadre : jamais etire
                 Rect r = stretched.Key.Area;
                 if (Math.Abs(r.Height - stretched.Value) > 0.5f) stretched.Key.Area = EmotionHud.Box(r.TopLeft.x, r.TopLeft.y, r.Width, stretched.Value);
             }

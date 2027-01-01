@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Sims3.Gameplay.Actors;
+using Sims3.Gameplay.CAS;
 using Sims3.Gameplay.ActorSystems;
 using Sims3.Gameplay.Autonomy;
 using Sims3.Gameplay.Core;
@@ -77,6 +78,12 @@ namespace EmotionsTS3
             return best;
         }
 
+        // Son partenaire, ou un flirt si les deux sont libres.
+        public static bool MayFlirt(SimDescription a, SimDescription b)
+        {
+            return a.CanHaveRomanceWith(b) && (a.Partner == b || a.Partner == null && b.Partner == null);
+        }
+
         private static string Choose(Sim sim, SimState state, float now, out Sim target)
         {
             Sim liked = null, disliked = null;
@@ -106,7 +113,7 @@ namespace EmotionsTS3
                     return friendly ? "Friendly Hug" : null;
                 case Emotion.Flirty:
                     if (!friendly || !sim.SimDescription.TeenOrAbove || !liked.SimDescription.TeenOrAbove) return null;
-                    return Relationship.Get(sim, liked, false).AreRomantic() ? "Flirt" : null; // couples et flirts existants
+                    return MayFlirt(sim.SimDescription, liked.SimDescription) && Relationship.Get(sim, liked, false).AreRomantic() ? "Flirt" : null; // couples et flirts existants
                 case Emotion.Desire:
                 case Emotion.Craving:
                 case Emotion.InLove:

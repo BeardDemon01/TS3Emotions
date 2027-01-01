@@ -143,9 +143,13 @@ namespace EmotionsTS3
                 int count = EmotionMap.Load();
                 foreach (Sim sim in LotManager.Actors)
                 {
-                    EmotionMenu.AddTo(sim);
-                    SimState hidden = sim.SimDescription == null ? null : Store.Find(sim.SimDescription.SimDescriptionId);
-                    if (hidden != null) PrivateTime.Return(sim, hidden);
+                    try
+                    {
+                        EmotionMenu.AddTo(sim);
+                        SimState hidden = sim.SimDescription == null ? null : Store.Find(sim.SimDescription.SimDescriptionId);
+                        if (hidden != null) PrivateTime.Return(sim, hidden);
+                    }
+                    catch (Exception ex) { Error(ex); } // un Sim abime n'empeche pas le mod de demarrer
                 }
                 EventTracker.AddListener(EventTypeId.kSimInstantiated, new ProcessEventDelegate(OnSimInstantiated));
                 EventTracker.AddListener(EventTypeId.kGotBuff, new ProcessEventDelegate(OnGotBuff));
@@ -162,6 +166,7 @@ namespace EmotionsTS3
                 EventTracker.AddListener(EventTypeId.kScrappedPainting, new ProcessEventDelegate(OnParted));
                 EventTracker.AddListener(EventTypeId.kWentToWork, new ProcessEventDelegate(OnWentToWork));
                 EventTracker.AddListener(EventTypeId.kFinishedWork, new ProcessEventDelegate(OnFinishedWork));
+                EventTracker.AddListener(EventTypeId.kFinishedSchool, new ProcessEventDelegate(OnFinishedSchool));
                 Later.Listen(EventTypeId.kWooHooed, new ProcessEventDelegate(OnWoohoo));
                 EventTracker.AddListener(EventTypeId.kEventCareerPromotion, new ProcessEventDelegate(OnPromotion));
                 EventTracker.AddListener(EventTypeId.kCareerFired, new ProcessEventDelegate(OnFired));
@@ -371,7 +376,8 @@ namespace EmotionsTS3
         }
 
         private static ListenerAction OnWentToWork(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Start(s); }); }
-        private static ListenerAction OnFinishedWork(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Finish(s); }); }
+        private static ListenerAction OnFinishedWork(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Finish(s, false); }); }
+        private static ListenerAction OnFinishedSchool(Event e) { return With(e, delegate(Sim s, Event x) { WorkDay.Finish(s, true); }); }
         private static ListenerAction OnWoohoo(Event e) { return With(e, delegate(Sim s, Event x) { Intimacy.OnWoohoo(s, x.TargetObject as Sim); }); }
         private static ListenerAction OnPromotion(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifePromotion", s.Occupation == null ? "" : s.Occupation.CareerName); Memories.Add(s, MemoryKind.Promoted, 0, s.Occupation == null ? "" : s.Occupation.CareerName); }); }
         private static ListenerAction OnFired(Event e) { return With(e, delegate(Sim s, Event x) { Timeline.Add(s, "LifeFired", ""); Memories.Add(s, MemoryKind.Fired, 0, ""); Memories.TellFamily(s, MemoryKind.FamilyFired); }); }

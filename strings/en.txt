@@ -1244,3 +1244,7 @@ KidAsk110C=Sneak out
 KidAskDone110A=A wave through the window, as promised. %1 waits for %2's return, and believes in it.
 KidAskDone110B=The hug lasts, and %2's leaving is only harder for %1.
 KidAskDone110C=%1 looks for %2 in every room. Next time, that door will need watching.
+FirstSnow=It's the first snow of the year! It lifts everyone's spirits.
+RainLabel=The rain that won't stop
+SnowLabel=The first snow of the year
+SummerNightLabel=A lovely summer night outside

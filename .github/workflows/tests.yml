@@ -71,7 +71,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mono-mcs mono-runtime
       - name: Calcul des émotions
         if: ${{ !cancelled() }}
-        run: mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs && mono t.exe
+        run: mcs -out:t.exe tests/Tests.cs src/EmotionCore.cs src/ClimateCore.cs && mono t.exe
       - name: Lecture des classements
         if: ${{ !cancelled() }}
         run: mcs -out:t2.exe tests/TableTests.cs src/EmotionTable.cs src/EmotionCore.cs && mono t2.exe

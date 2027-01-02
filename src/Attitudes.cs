@@ -150,6 +150,8 @@ namespace EmotionsTS3
         private static bool WalksSadly(Sim sim)
         {
             if (Main.kSadPace <= 0 || !sim.IsRouting || sim.Posture == null || sim.Posture != sim.Standing || StyleOf(sim) != "Sad") return false;
+            // Une conversation ou un geste du jeu par-dessus la marche passe d'abord : la tristesse s'efface, puis revient.
+            if (sim.Conversation != null || sim.OverlayComponent != null && sim.OverlayComponent.mActiveOverlayInstances != null && sim.OverlayComponent.mActiveOverlayInstances.Count > 0) return false;
             SimRoutingComponent r = sim.SimRoutingComponent;
             Sim.WalkStyle want = Main.kSadPace == 1 ? Sim.WalkStyle.Walk : Sim.WalkStyle.FastWalk;
             if (r == null || r.SimWalkStyle != want) return false;
@@ -179,7 +181,7 @@ namespace EmotionsTS3
             if (style == null || sim.Posture == null || !sim.Posture.AllowsOverlays()) return true;
             string clip = now == null ? Flat : Clip(style, Climbs(sim, now));
             if (!Clips.Exists(clip)) return true;
-            if (sim.OverlayComponent != null) sim.OverlayComponent.StopAllOverlays(); // un geste deja lance prendrait le dessus
+            if (now != null && sim.OverlayComponent != null) sim.OverlayComponent.StopAllOverlays(); // un geste deja lance prendrait le dessus
             StateMachineClient machine = OverlayData.GetGenericStateMachine(sim, false, false, true, true);
             if (machine == null) return true;
             trip.Machine = machine;

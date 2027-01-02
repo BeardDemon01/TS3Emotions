@@ -297,6 +297,19 @@ def choreography(c):
         hands[s] = h
     steps = {}
     for n, t, v in c.get('step', ()): steps.setdefault(n, {0: (0, 0, 0)})[t] = v
+    PLACE = {'p': (0, 1.02, 0), 'c': (0, 1.30, 0), 'h': (0, 1.56, 0), 'w': (0, 0, 0)}; fast = {}
+    energy = c.get('energy', 1); energy = energy if isinstance(energy, list) else [(0, energy)]
+    for s in 'lr':                                                         # un bras attend, puis part vite : vitesses de pointe proches de celles des animations du jeu
+        for i, (a, b) in enumerate(zip(hands[s], hands[s][1:])):
+            e = [v for t, v in energy if t <= b[0] + 1e-9][-1]
+            if not e or a[1] not in PLACE or b[1] not in PLACE: continue
+            d = np.linalg.norm(np.array(PLACE[b[1]]) - PLACE[a[1]] + np.array([b[2] - a[2], b[3] - a[3], b[4] - a[4]]) * .01)
+            last = i == len(hands[s]) - 2
+            if d > .12: fast[s, a[0], b[0]] = max(.3, 1.875 * d / min(2.5, (.45 + 2.6 * d) * (min(e, 1) if last else e))), last
+    for (s, a, b), v in list(fast.items()):                                # deux mains qui bougent ensemble restent ensemble
+        o = fast.get(('r' if s == 'l' else 'l', a, b))
+        if o: fast[s, a, b] = max(v[0], o[0]), v[1] and o[1]
+        elif any(h[0] == a and k[0] == b for h, k in zip(hands['r' if s == 'l' else 'l'], hands['r' if s == 'l' else 'l'][1:])) and c['prop']: del fast[s, a, b]   # un objet tenu a deux mains
     S = {}
     for n, v in steps.items():                                             # deplacement bref vers chaque point, puis pause
         d = {}; last = (0, 0, 0)
@@ -316,10 +329,12 @@ def choreography(c):
         o, r, up = objets.lying(9, .30, 15, 20, lift=3.1) if c['prop'] == 'book' else objets.lying(9, .17, 14, 20, lift=1.9); n = objets.cross(r, up); objets.HAND[0] = keep
         return o + n * (.43 if c['prop'] == 'book' else .1), r, up, n
 
-    def way(ra, rb, w, other):
-        v = (ra.inv() * rb).as_rotvec(); n = np.linalg.norm(v)             # other : par l'autre cote, quand le poignet ferait un tour impossible
+    def way(ra, rb, w, key):
+        v = (ra.inv() * rb).as_rotvec(); n = np.linalg.norm(v); other = key in LONGWAY   # other : par l'autre cote, quand le poignet ferait un tour impossible
+        u = SENSE.setdefault(key, v / max(n, 1e-9))
+        if n > 1.6 and v @ u < 0: v = v * (1 - 2 * np.pi / n); n = np.linalg.norm(v)      # poses presque opposees : le plus court chemin change de sens en route, et la main sauterait
         return ra * Ro.from_rotvec(v * w * ((1 - 2 * np.pi / n) if other and n > 1.2 else 1))
-    LONGWAY = set()
+    LONGWAY, SENSE = set(), {}
 
     def pose(t):
         g = lambda n, d=0: F[n](max(0, t - d)) + wave(n, t, len(F[n](0)))
@@ -358,7 +373,9 @@ def choreography(c):
 
         def span(s):
             h = hands[s]; n = max(i for i in range(len(h)) if h[i][0] <= t + 1e-9); a = h[n]; b = h[min(n + 1, len(h) - 1)]
-            return a, b, ease(np.clip((t - a[0]) / max(b[0] - a[0], 1e-6), 0, 1))
+            D = max(b[0] - a[0], 1e-6); M, last = fast.get((s, a[0], b[0]), (D, 0))
+            if M >= D: return a, b, ease(np.clip((t - a[0]) / D, 0, 1))
+            return a, b, ease(np.clip((t - (a[0] if last else b[0] - M)) / M, 0, 1) ** .85)   # arriver a l'heure (sons, objets) ; au retour, partir a l'heure
         for s in 'lr':
             a, b, w = span(s); two = lambda v: np.array((tuple(v) + (0, 0))[:4] if isinstance(v, tuple) else (v, v, 0, 0), float)
             v = two(a[6]) * (1 - w) + two(b[6]) * w; k['curl_' + s], k['pinch_' + s], k['bun_' + s] = v[:2], v[2], v[3]
@@ -374,8 +391,8 @@ def choreography(c):
                 m = unit(unit(da) + unit(db) + .9 * B.apply([x * .75, 0, .65])); d = unit(unit(da) * (1 - w) ** 2 + 2 * w * (1 - w) * m + unit(db) * w * w)
                 at = at * (1 - turn) + turn * (S0 + d * (la * (1 - w) + lb * w))
             if s == 'r' and a[1] == b[1] == 'f':                           # l'ecriture suit la page : droite, haut, face
-                _, r_, u_, n_ = page(); return at + k['hand']('l', R, P, rig)[1].apply(palm_frame(rig, 'l') @ (r_ * extra[0] + u_ * extra[1] + n_ * extra[2]) / 100 * HANDS), way(ra, rb, w, (s, a[0]) in LONGWAY)
-            return at + extra * np.array([x * .01, .01, .01]) * BODY, way(ra, rb, w, (s, a[0]) in LONGWAY)
+                _, r_, u_, n_ = page(); return at + k['hand']('l', R, P, rig)[1].apply(palm_frame(rig, 'l') @ (r_ * extra[0] + u_ * extra[1] + n_ * extra[2]) / 100 * HANDS), way(ra, rb, w, (s, a[0]))
+            return at + extra * np.array([x * .01, .01, .01]) * BODY, way(ra, rb, w, (s, a[0]))
         for s in 'lr': k['pole_' + s] = F['pole' + s](t)
         k['hand'] = hand; k['elbow'] = (.6, -.8, -.35); k['swing'] = 1
         return k
@@ -409,6 +426,6 @@ def one(n):
 
 if __name__ == '__main__':
     from multiprocessing import Pool
-    os.makedirs(sys.argv[3], exist_ok=True); ids = [int(x) for x in sys.argv[5:]] or sorted(every())
+    os.makedirs(sys.argv[3], exist_ok=True); ids = [n for n in [int(x) for x in sys.argv[5:]] or sorted(every()) if not (KID and 29 <= n <= 36)]   # 29 a 36 : reserves aux adultes, jamais pour un enfant
     with Pool(4) as p:
         for l in p.imap(one, ids): print(l, flush=True)

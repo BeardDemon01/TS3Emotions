@@ -124,7 +124,7 @@ namespace EmotionsTS3
             Text none = NewLabel();
             sTraits.Add(none);
             Rect box = TasteBoard.Fit(none, EmotionText.Get("GrowthNoTrait"), kFrameWidth - 70f);
-            none.Area = EmotionHud.Box(35f, 438f, box.Width + 1f, box.Height);
+            none.Area = UiScale.Box(35f, 438f, box.Width + 1f, box.Height);
         }
 
         private static void Trait(int value, bool high, float x, float y)
@@ -132,7 +132,7 @@ namespace EmotionsTS3
             string key = (high ? "High" : "Low") + value, tip = EmotionText.Get("MarkTip" + key);
             Text icon = Picture("emotionsts3_growth_" + (high ? "high_" : "low_") + value, x, y, kTrait), name = NewLabel();
             Rect box = TasteBoard.Fit(name, EmotionText.Get("Mark" + key), 180f);
-            name.Area = EmotionHud.Box(x + kTrait + 7f, (float)Math.Round(y + (kTrait - box.Height) / 2f), box.Width + 1f, box.Height);
+            name.Area = UiScale.Box(x + kTrait + 7f, (float)Math.Round(y + (kTrait - box.Height) / 2f), box.Width + 1f, box.Height);
             foreach (Text t in new Text[] { icon, name })
             {
                 t.IgnoreMouse = false;
@@ -151,7 +151,7 @@ namespace EmotionsTS3
         private static void Centered(Text t, string caption, float x, float middle, float width)
         {
             Rect box = TasteBoard.Fit(t, caption, width);
-            t.Area = EmotionHud.Box((float)Math.Round(x - box.Width / 2f), (float)Math.Round(middle - box.Height / 2f), box.Width + 1f, box.Height);
+            t.Area = UiScale.Box((float)Math.Round(x - box.Width / 2f), (float)Math.Round(middle - box.Height / 2f), box.Width + 1f, box.Height);
         }
 
         private static Text Picture(string png, float x, float y, float size)
@@ -159,7 +159,7 @@ namespace EmotionsTS3
             Text t = EmotionHud.CreateShown(sRoot);
             t.Caption = "";
             if (png != null) EmotionHud.SetBackground(t, png);
-            t.Area = EmotionHud.Box(x, y, size, size);
+            t.Area = UiScale.Box(x, y, size, size);
             return t;
         }
     }

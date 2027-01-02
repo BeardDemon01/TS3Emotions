@@ -72,7 +72,7 @@ namespace EmotionsTS3
                     label.TextStyle = buttons[i].TextStyle;
                     label.TextColor = new Color(0xFF0B236D);
                     label.TooltipText = "";
-                    sizes[i] = TasteBoard.Fit(label, captions[i], areas[i].Width * (1f - 2f * kSide));
+                    sizes[i] = TasteBoard.Measure(label, captions[i], areas[i].Width * (1f - 2f * kSide));
                     if (!(sizes[i].Width > 1f && sizes[i].Height > 1f)) throw new InvalidOperationException("Choice: empty label"); // un bouton sans texte serait pire
                     tallest = Math.Max(tallest, sizes[i].Height);
                 }

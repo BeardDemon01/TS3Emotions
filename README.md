@@ -154,6 +154,8 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 ## Interface
 A plate built into the panel, under the portrait, which moves up along with the sun and moon. A glow behind the portrait (`kHalo`), the plumbob (`kTintPlumbBob`) and the background of the household portraits (`kTintHousehold`) in the color of each Sim's emotion. A corner of the same color on emotion actions in the interaction menu (`kActionCorners`). A mood bar in the same color, whose tooltip separates the emotion from well-being and needs (`kMoodTooltip`). Icons for each emotion and level. Notifications for the big moments (`kNotifications`, `kNotificationPortraits`). Settings: `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`, `kCornerOffsetX`, `kCornerOffsetY`.
 
+**With Tiny UI Fix**: if [Tiny UI Fix](https://github.com/just-harry/tiny-ui-fix-for-ts3) enlarges the interface, this mod's windows, plate, glow and corners follow its scale by themselves (`UiScale.cs`). Without it, nothing changes. Coming from version 0.19.0 or earlier with the EmotionsTS3 compatibility patch for Tiny UI Fix: run Tiny UI Fix again after updating, because its package holds an old copy of this mod that would replace the new one. That patch is no longer needed.
+
 ## Settings
 **Pace of emotions**, in game: "..." button > "EmotionsTS3...". The choice is kept in the save and applies to the whole town.
 
@@ -181,3 +183,4 @@ Another mod can sort its own moodlets, add emotions, memories and animations, an
 
 ## Thanks
 - [TS3Renderer](https://github.com/XSauroxPlayer/TS3Renderer) by XSauroxPlayer (MIT licence), an offline replica of The Sims 3's animation engine, checked against the game. It helped us read and check the Sim animations used by the mod.
+- [Tiny UI Fix](https://github.com/just-harry/tiny-ui-fix-for-ts3) by Harry Gillanders (Boost Software License 1.0), for its way of giving its scale to other mods. None of its code is included.

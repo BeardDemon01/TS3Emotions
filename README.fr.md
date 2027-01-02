@@ -154,6 +154,8 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 ## Interface
 Plaque intégrée au panneau, sous le portrait, qui remonte avec le soleil et la lune, halo derrière le portrait (`kHalo`), plumbob (`kTintPlumbBob`) et fond des portraits du foyer (`kTintHousehold`) à la couleur de l'émotion de chaque Sim, coin de la même couleur sur les actions d'émotion dans le menu des interactions (`kActionCorners`), jauge d'humeur de la même couleur, dont l'infobulle sépare l'émotion du bien-être et des besoins (`kMoodTooltip`), icônes propres à chaque émotion et niveau, notifications pour les grands moments (`kNotifications`, `kNotificationPortraits`). Réglages : `kShowBanner`, `kLiftPortrait`, `kPlateWidth`, `kPlateHeight`, `kTintMoodBar`, `kBannerOffsetX`, `kBannerOffsetY`, `kHaloOffsetX`, `kHaloOffsetY`, `kCornerOffsetX`, `kCornerOffsetY`.
 
+**Avec Tiny UI Fix** : si [Tiny UI Fix](https://github.com/just-harry/tiny-ui-fix-for-ts3) agrandit l'interface, les fenêtres, la plaque, le halo et les coins du mod suivent son échelle tout seuls (`UiScale.cs`). Sans lui, rien ne change. En venant de la version 0.19.0 ou d'une plus ancienne avec le correctif de compatibilité EmotionsTS3 pour Tiny UI Fix : relancer Tiny UI Fix après la mise à jour, car son package contient une ancienne copie du mod qui remplacerait la nouvelle. Ce correctif n'est plus nécessaire.
+
 ## Régler
 **Rythme des émotions**, en jeu : bouton « ... » > « EmotionsTS3... ». Le choix est gardé dans la sauvegarde et vaut pour toute la ville.
 
@@ -181,3 +183,4 @@ Un autre mod peut classer ses propres moodlets, ajouter des émotions, des souve
 
 ## Remerciements
 - [TS3Renderer](https://github.com/XSauroxPlayer/TS3Renderer) de XSauroxPlayer (licence MIT), une réplique hors ligne du moteur d'animation des Sims 3, vérifiée contre le jeu. Il nous a aidés à lire et à contrôler les animations de Sims utilisées par le mod.
+- [Tiny UI Fix](https://github.com/just-harry/tiny-ui-fix-for-ts3) de Harry Gillanders (Boost Software License 1.0), pour sa façon de donner son échelle aux autres mods. Aucun de ses fichiers n'est repris.

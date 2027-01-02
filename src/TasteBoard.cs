@@ -114,7 +114,7 @@ namespace EmotionsTS3
 
         private Rect Place(float x, float y, float width, float height)
         {
-            return EmotionHud.Box((float)Math.Round(mX + x), (float)Math.Round(mY + y), width, height);
+            return UiScale.Box((float)Math.Round(mX + x), (float)Math.Round(mY + y), width, height);
         }
 
         private Text NewLabel(bool heading) { return Style(New(), heading); }
@@ -128,12 +128,21 @@ namespace EmotionsTS3
         }
 
         // Taille du texte sur une ligne, ou sur plusieurs s'il depasse la largeur.
+        // Pour nos fenetres : largeur et resultat en pixels d'une interface normale, comme UiScale.Box.
         public static Rect Fit(Text t, string caption, float width)
+        {
+            float s = UiScale.Now;
+            Rect real = Measure(t, caption, width * s);
+            return s == 1f ? real : EmotionHud.Box(0f, 0f, real.Width / s, real.Height / s);
+        }
+
+        // Le meme calcul en pixels de l'ecran, pour un texte pose dans une fenetre du jeu.
+        public static Rect Measure(Text t, string caption, float width)
         {
             t.WordWrap = Text.TextWrapModes.kTWOn;
             t.Caption = caption;
             t.Area = EmotionHud.Box(0f, 0f, width, 10f);
-            t.AutoSize(false);
+            UiScale.FitWidth(t);
             if (t.Area.Width > width) t.Area = EmotionHud.Box(0f, 0f, width, 10f);
             t.AutoSize(true);
             return t.Area;
@@ -239,7 +248,7 @@ namespace EmotionsTS3
                 for (int i = 0; i <= kOrientation; i++)
                 {
                     Rect r = mTop[i].Slot.Area;
-                    Center(mTop[i].Name, i < kOrientation ? ShortName(now[i]) : EmotionText.Get((mTeen ? "TeenShort" : "ShortAttracted") + attracted), r.TopLeft.x - mX + kCell / 2f, r.TopLeft.y - mY + kCell + 7f, kNameX);
+                    Center(mTop[i].Name, i < kOrientation ? ShortName(now[i]) : EmotionText.Get((mTeen ? "TeenShort" : "ShortAttracted") + attracted), r.TopLeft.x / UiScale.Now - mX + kCell / 2f, r.TopLeft.y / UiScale.Now - mY + kCell + 7f, kNameX);
                 }
                 // La facon d'aimer n'a pas de case : ecrite quand elle change quelque chose.
                 See(mStyle, !mTeen && Orientation.StyleOf(s) != LoveStyle.Full && attracted != (int)Attracted.Nobody);
@@ -379,14 +388,14 @@ namespace EmotionsTS3
                 if (sRoot == null) { Close(); return false; }
                 Text title = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
                 Rect box = TasteBoard.Fit(title, EmotionText.Get("PickTitle", d.FirstName), kWidth - 70f);
-                title.Area = EmotionHud.Box((float)Math.Round((kWidth - box.Width) / 2f), (float)Math.Round(18f - box.Height / 2f), box.Width + 1f, box.Height);
+                title.Area = UiScale.Box((float)Math.Round((kWidth - box.Width) / 2f), (float)Math.Round(18f - box.Height / 2f), box.Width + 1f, box.Height);
                 sBoard = new TasteBoard(sRoot, 24f, 42f, !sCas);
                 sBoard.Show(d);
 
                 Text close = EmotionHud.CreateShown(sRoot);
                 EmotionHud.SetBackground(close, "emotionsts3_close");
                 close.Caption = "";
-                close.Area = EmotionHud.Box(kWidth - 30f, 6f, 24f, 24f);
+                close.Area = UiScale.Box(kWidth - 30f, 6f, 24f, 24f);
                 close.IgnoreMouse = false;
                 close.TooltipText = EmotionText.Get("PickClose");
                 close.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; Close(); };
@@ -395,7 +404,7 @@ namespace EmotionsTS3
                 {
                     Text look = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
                     Rect size = TasteBoard.Fit(look, EmotionText.Get("CasLook", d.FirstName, seen), kWidth - 24f);
-                    look.Area = EmotionHud.Box((float)Math.Round((kWidth - size.Width) / 2f), (float)Math.Round(height - 26f - size.Height / 2f), size.Width + 1f, size.Height);
+                    look.Area = UiScale.Box((float)Math.Round((kWidth - size.Width) / 2f), (float)Math.Round(height - 26f - size.Height / 2f), size.Width + 1f, size.Height);
                 }
                 sSim = d;
                 sRoot.MoveToFront();
@@ -417,7 +426,9 @@ namespace EmotionsTS3
             root.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; };
             root.MouseDown += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; };
             Rect screen = UIManager.GetMainWindow().Area;
-            root.Area = EmotionHud.Box((float)Math.Round((screen.Width - width) / 2f), (float)Math.Round((screen.Height - height) / 2f), width, height);
+            width = UiScale.Px(width);
+            height = UiScale.Px(height);
+            root.Area = EmotionHud.Box((float)Math.Round((screen.Width - width) / 2f), (float)Math.Max(0d, Math.Round((screen.Height - height) / 2f)), width, height);
             return root;
         }
 
@@ -549,8 +560,9 @@ namespace EmotionsTS3
             sTab.Caption = "";
             // Sous le troisieme onglet, avec le meme ecart qu'entre les deux derniers.
             Rect last = tabs[2].Area;
-            float x = last.TopLeft.x + Main.kCasButtonOffsetX, y = last.TopLeft.y + (last.TopLeft.y - tabs[1].Area.TopLeft.y) + Main.kCasButtonOffsetY;
-            sTab.Area = EmotionHud.Box((float)Math.Round(x + (last.Width - 36f) / 2f), (float)Math.Round(y + (last.Height - 38f) / 2f), 36f, 38f);
+            float wide = UiScale.Px(36f), tall = UiScale.Px(38f);
+            float x = last.TopLeft.x + UiScale.Px(Main.kCasButtonOffsetX), y = last.TopLeft.y + (last.TopLeft.y - tabs[1].Area.TopLeft.y) + UiScale.Px(Main.kCasButtonOffsetY);
+            sTab.Area = EmotionHud.Box((float)Math.Round(x + (last.Width - wide) / 2f), (float)Math.Round(y + (last.Height - tall) / 2f), wide, tall);
             sTab.TooltipText = EmotionText.Get(BetterCas.Present ? "PlateTastesOnly" : "PlateTastes");
             sTab.IgnoreMouse = false;
             sTab.MouseUp += new UIEventHandler<UIMouseEventArgs>(OnTab);
@@ -603,8 +615,8 @@ namespace EmotionsTS3
             Window voices = sPanel.mVoicesWindow;
             sPanel.mWindowFavoriteFood.Visible = sPanel.mWindowFavoriteMusic.Visible = sPanel.mWindowFavoriteColor.Visible = false;
             Rect all = Place(voices, sPanel), color = Place(sPanel.mButtonFavoriteColor, sPanel), slider = Place(sPanel.mPitchSlider, sPanel);
-            float top = color.TopLeft.y - 38f; // le titre "Preferences" ; au-dessus, le titre du panneau reste
-            if (sBoard == null) sBoard = new TasteBoard(voices, slider.TopLeft.x - 48f - all.TopLeft.x, top + 6f - all.TopLeft.y, false);
+            float top = color.TopLeft.y - UiScale.Px(38f); // le titre "Preferences" ; au-dessus, le titre du panneau reste
+            if (sBoard == null) sBoard = new TasteBoard(voices, (slider.TopLeft.x - all.TopLeft.x) / UiScale.Now - 48f, (top - all.TopLeft.y) / UiScale.Now + 6f, false);
             else sBoard.Hide();
             sOpen = true;
             PutAway(voices, top, 4);
@@ -638,7 +650,7 @@ namespace EmotionsTS3
         {
             if (r.BottomRight.y <= top) return -1;
             if (r.TopLeft.y >= top) return 1;
-            if (r.Height > 60f) return 0;
+            if (r.Height > UiScale.Px(60f)) return 0;
             return (r.TopLeft.y + r.BottomRight.y) / 2f >= top ? 1 : -1; // petit element : selon son milieu
         }
 

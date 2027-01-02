@@ -139,8 +139,8 @@ namespace EmotionsTS3
             Text corner = sCorners[i];
             Rect text = label.Area;
             float width = button.Area.Width, middle = (float)Math.Round((text.TopLeft.y + text.BottomRight.y) / 2f);
-            float x = left ? kLeft : width - (i == 12 ? kCenter : kRight) - kSize; // 12 : le bouton du milieu, pour revenir
-            corner.Area = EmotionHud.Box(x + Main.kCornerOffsetX * (left ? -1f : 1f), middle - kAbove + Main.kCornerOffsetY, kSize, kSize);
+            float size = UiScale.Px(kSize), x = left ? UiScale.Px(kLeft) : width - UiScale.Px(i == 12 ? kCenter : kRight) - size; // 12 : le bouton du milieu, pour revenir
+            corner.Area = EmotionHud.Box(x + UiScale.Px(Main.kCornerOffsetX) * (left ? -1f : 1f), middle - UiScale.Px(kAbove) + UiScale.Px(Main.kCornerOffsetY), size, size);
             corner.ShadeColor = color;
             corner.Visible = true;
             corner.MoveToFront();

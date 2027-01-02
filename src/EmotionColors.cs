@@ -148,10 +148,11 @@ namespace EmotionsTS3
             }
             Vector2 corner = hud.ScreenToWindow(bust.WindowToScreen(new Vector2(0f, 0f)));
             Rect portrait = bust.Area;
-            float x = (float)Math.Round(corner.x + (portrait.Width - kHaloSize) / 2f + Main.kHaloOffsetX);
-            float y = (float)Math.Round(corner.y + portrait.Height - kHeadHeight - kHaloSize / 2f + Main.kHaloOffsetY);
+            float size = UiScale.Px(kHaloSize);
+            float x = (float)Math.Round(corner.x + (portrait.Width - size) / 2f + UiScale.Px(Main.kHaloOffsetX));
+            float y = (float)Math.Round(corner.y + portrait.Height - UiScale.Px(kHeadHeight) - size / 2f + UiScale.Px(Main.kHaloOffsetY));
             Rect old = sHalo.Area;
-            if (old.TopLeft.x != x || old.TopLeft.y != y || old.Width != kHaloSize) sHalo.Area = EmotionHud.Box(x, y, kHaloSize, kHaloSize);
+            if (old.TopLeft.x != x || old.TopLeft.y != y || old.Width != size) sHalo.Area = EmotionHud.Box(x, y, size, size);
             if (!sHalo.Visible) sHalo.Visible = true;
         }
 

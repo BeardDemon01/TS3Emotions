@@ -58,7 +58,7 @@ namespace EmotionsTS3
         }
 
         // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
-        // Son etat ; pour un adulte, ses attirances et son orientation (a voir seulement) ; puis son caractere, et celui des jeunes du foyer s'il est adulte.
+        // Son etat ; des l'adolescence, ses attirances et son orientation (a voir seulement) ; puis son caractere, et celui des jeunes du foyer s'il est adulte.
         public static void OpenPlate()
         {
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
@@ -67,7 +67,7 @@ namespace EmotionsTS3
                 {
                     Sim sim = Sim.ActiveActor;
                     if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.CanFeel(sim)) return;
-                    bool tastes = Main.kAttraction && Intimacy.Adult(sim);
+                    bool tastes = Main.kAttraction && sim.SimDescription.TeenOrAbove;
                     List<Sim> young = PlateSims(sim);
                     List<string> lines = new List<string>();
                     lines.Add(EmotionText.Get("PlateState", sim.FirstName));

@@ -34,7 +34,7 @@ namespace EmotionsTS3
         private SimDescription mSim;
         private int mSlot, mGroup;
         // Ce qui est affiche a l'ecran : des champs a comparer, plutot qu'une cle a refabriquer a chaque image.
-        private bool mShownAny;
+        private bool mShownAny, mTeen;
         private int mShownSlot, mShownGroup, mShownOne, mShownTwo, mShownThree, mShownFour, mShownOff, mShownOffTwo, mShownAttracted, mShownLove;
 
         // Tout est cree cache : Show l'affiche.
@@ -214,21 +214,24 @@ namespace EmotionsTS3
         {
             SimState s = Tastes.StateOf(d);
             int[] now = Tastes.Of(d);
-            int attracted = (int)Orientation.Of(s), love = (int)Orientation.StyleOf(s);
+            bool teen = Tastes.Young(d);
+            int attracted = (int)Orientation.Shown(d, s), love = (int)Orientation.StyleOf(s);
             // Rien n'a bouge : ne rien refaire. Un tirage non choisi ne change pas non plus : il ne depend que du numero du Sim.
-            if (mShownAny && mSim == d && mSlot == mShownSlot && mGroup == mShownGroup
+            if (mShownAny && mSim == d && teen == mTeen && mSlot == mShownSlot && mGroup == mShownGroup
                 && now[0] == mShownOne && now[1] == mShownTwo && now[2] == mShownThree && now[3] == mShownFour
                 && now[4] == mShownOff && now[5] == mShownOffTwo && attracted == mShownAttracted && love == mShownLove) return;
             if (mSim == null) foreach (Text t in mAll) See(t, true);
             mSim = d;
             mShownAny = true;
+            mTeen = teen;
+            if (mTeen && mGroup < 3) mGroup = 3;
             mShownSlot = mSlot; mShownGroup = mGroup;
             mShownOne = now[0]; mShownTwo = now[1]; mShownThree = now[2]; mShownFour = now[3];
             mShownOff = now[4]; mShownOffTwo = now[5];
             mShownAttracted = attracted; mShownLove = love;
 
             for (int i = 0; i < kOrientation; i++) Fill(mTop[i], TasteIcon(now[i]), mSlot == i, EmotionText.Get(i >= TasteRules.Likes ? "CasOff" : "CasLike", Tastes.Name(now[i])));
-            if (mTop[kOrientation] != null) Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, EmotionText.Get("OrientationNow", Orientation.Describe(s)));
+            if (mTop[kOrientation] != null) Fill(mTop[kOrientation], "emotionsts3_orient_" + attracted, mSlot == kOrientation, EmotionText.Get("OrientationNow", Orientation.Describe(d, s)));
             foreach (Cell c in mTop) if (c != null) See(c.Badge, false); // les titres suffisent
 
             if (mReadOnly)
@@ -236,19 +239,25 @@ namespace EmotionsTS3
                 for (int i = 0; i <= kOrientation; i++)
                 {
                     Rect r = mTop[i].Slot.Area;
-                    Center(mTop[i].Name, i < kOrientation ? ShortName(now[i]) : EmotionText.Get("ShortAttracted" + attracted), r.TopLeft.x - mX + kCell / 2f, r.TopLeft.y - mY + kCell + 7f, kNameX);
+                    Center(mTop[i].Name, i < kOrientation ? ShortName(now[i]) : EmotionText.Get((mTeen ? "TeenShort" : "ShortAttracted") + attracted), r.TopLeft.x - mX + kCell / 2f, r.TopLeft.y - mY + kCell + 7f, kNameX);
                 }
                 // La facon d'aimer n'a pas de case : ecrite quand elle change quelque chose.
-                See(mStyle, Orientation.StyleOf(s) != LoveStyle.Full && attracted != (int)Attracted.Nobody);
+                See(mStyle, !mTeen && Orientation.StyleOf(s) != LoveStyle.Full && attracted != (int)Attracted.Nobody);
                 if (mStyle.Visible) Center(mStyle, Orientation.Describe(s), Width / 2f, 187f + kGap / 2f, Width);
                 return;
             }
 
-            bool tastes = mSlot != kOrientation, styles = !tastes && attracted != (int)Attracted.Nobody;
+            bool tastes = mSlot != kOrientation, styles = !tastes && !mTeen && attracted != (int)Attracted.Nobody;
             for (int i = 0; i < mGroups.Length; i++)
             {
-                See(mGroups[i], tastes);
-                See(mGroupIcons[i], tastes);
+                int at = mTeen ? i - 3 : i; // un ado n'a que les deux dernieres categories
+                See(mGroups[i], tastes && at >= 0);
+                See(mGroupIcons[i], tastes && at >= 0);
+                if (at >= 0)
+                {
+                    mGroups[i].Area = Place(4f + at * kStepX, 149f, kCell, 28f);
+                    mGroupIcons[i].Area = Place(15f + at * kStepX, 152f, 22f, 22f);
+                }
                 if (tastes) EmotionHud.SetBackground(mGroups[i], i == mGroup ? "emotionsts3_group_on" : "emotionsts3_group");
             }
             See(mGroupName, tastes);
@@ -262,11 +271,11 @@ namespace EmotionsTS3
             if (tastes)
             {
                 PutTaste(used++, -1, now);
-                foreach (int taste in TasteRules.Groups[mGroup]) PutTaste(used++, taste, now);
+                foreach (int taste in TasteRules.Groups[mGroup]) if (!mTeen || TasteRules.ForTeen(taste)) PutTaste(used++, taste, now);
             }
             else
             {
-                for (int i = 0; i < 5; i++) Put(used++, i, 26f + i * 54f, 177f, 54f, "emotionsts3_orient_" + i, i == attracted, EmotionText.Get("ShortAttracted" + i), EmotionText.Get("Attracted" + i) + "\n" + EmotionText.Get("AttractedTip" + i), null);
+                for (int i = 0; i < 5; i++) Put(used++, i, 26f + i * 54f, 177f, 54f, "emotionsts3_orient_" + i, i == attracted, EmotionText.Get((mTeen ? "TeenShort" : "ShortAttracted") + i), mTeen ? EmotionText.Get("TeenAttracted" + i) : EmotionText.Get("Attracted" + i) + "\n" + EmotionText.Get("AttractedTip" + i), null);
                 for (int i = 0; styles && i < 3; i++) Put(used++, 10 + i, 44f + i * 90f, 263f, 90f, "emotionsts3_love_" + i, i == love, EmotionText.Get("Love" + i), EmotionText.Get("LoveTip" + i), null);
             }
             for (; used < kCells; used++) See(mCells[used], false);
@@ -381,7 +390,7 @@ namespace EmotionsTS3
                 close.IgnoreMouse = false;
                 close.TooltipText = EmotionText.Get("PickClose");
                 close.MouseUp += delegate(WindowBase sender, UIMouseEventArgs args) { args.Handled = true; Close(); };
-                string seen = d.CreatedSim == null ? "" : Tastes.LookText(d.CreatedSim);
+                string seen = d.CreatedSim == null || Tastes.Young(d) ? "" : Tastes.LookText(d.CreatedSim);
                 if (seen.Length > 0)
                 {
                     Text look = TasteBoard.Style(EmotionHud.CreateShown(sRoot), false);
@@ -463,7 +472,7 @@ namespace EmotionsTS3
         private static bool sOpen, sFailed;
         private static string sTabShown = "";
 
-        // Le Sim en cours de creation ou de modification, s'il a l'age.
+        // Le Sim en cours de creation ou de modification, des l'adolescence.
         public static SimDescription Current()
         {
             CASLogic cas = CASLogic.Instance;
@@ -472,7 +481,7 @@ namespace EmotionsTS3
             SimDescription d = cas.mSimDescEditExisting != null ? cas.mSimDescEditExisting : cas.CurrentSimDescription as SimDescription;
             if (d == null || d.SimDescriptionId == 0 || !d.IsHuman || d.IsEP11Bot) return null;
             CASAgeGenderFlags age = cas.Age;
-            return age == CASAgeGenderFlags.YoungAdult || age == CASAgeGenderFlags.Adult || age == CASAgeGenderFlags.Elder ? d : null;
+            return age == CASAgeGenderFlags.Teen || age == CASAgeGenderFlags.YoungAdult || age == CASAgeGenderFlags.Adult || age == CASAgeGenderFlags.Elder ? d : null;
         }
 
         // Appele a chaque image par GameMenus.

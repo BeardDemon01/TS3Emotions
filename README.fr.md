@@ -93,6 +93,8 @@ Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 
 **Attirances et répulsions** (`kAttraction`) : jusqu'à quatre choses qui plaisent et deux qui refroidissent, parmi 38 critères en cinq catégories.
 
+**Ados** : ils ont aussi une orientation et des attirances, limitées au caractère et aux talents (rien de physique). Sans choix de ta part, ils découvrent ce qui leur plaît par des béguins entre ados, notés dans leur état (`kTeenDiscovery`). Les béguins ne créent ni désir ni geste romantique.
+
 | Catégorie | Critères |
 |---|---|
 | Cheveux | blonds, bruns, noirs, roux, gris ou blancs, de couleur vive |

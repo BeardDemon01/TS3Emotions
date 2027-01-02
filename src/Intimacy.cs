@@ -94,7 +94,7 @@ namespace EmotionsTS3
 
         public static void AddContributions(Sim sim, SimState state, float now, float hours, List<Contribution> list)
         {
-            if (!Adult(sim)) { state.Libido = 0f; state.Doubt = 0f; return; }
+            if (!Adult(sim)) { state.Libido = 0f; state.Doubt = 0f; TeenHearts.Update(sim, state, now); return; }
             Sim partner = PartnerOf(sim);
             if (state.LastUpdate < 0f) state.Libido = EmotionResolver.Mix(sim.SimDescription.SimDescriptionId, 5) % 50; // tout le monde ne part pas du meme point
             if (Main.kLibido && Orientation.Desires(state)) Grow(sim, state, hours); else state.Libido = 0f;
@@ -270,7 +270,7 @@ namespace EmotionsTS3
 
         public static string Journal(Sim sim, SimState state)
         {
-            if (!Adult(sim)) return "";
+            if (!Adult(sim)) return TeenHearts.Journal(sim, state);
             string text = "";
             if (Main.kAttraction)
             {

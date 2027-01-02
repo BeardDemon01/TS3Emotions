@@ -93,6 +93,8 @@ Only for young adults and older, and never between blood relatives.
 
 **Turn on, turn off** (`kAttraction`): up to four things a Sim likes and two that put them off, from 38 criteria in five categories.
 
+**Teens** also have an orientation and turn-ons, limited to character and talents (nothing physical). With no choice from you, they find out who they like through crushes between teens, shown in their state (`kTeenDiscovery`). Crushes create no desire and no romantic action.
+
 | Category | Criteria |
 |---|---|
 | Hair | blond, brown, black, red, gray or white, brightly colored |

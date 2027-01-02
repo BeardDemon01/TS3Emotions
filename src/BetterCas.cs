@@ -251,7 +251,7 @@ namespace EmotionsTS3
         // =====================================================================
 
         // Les combinaisons exactes +/-50 que BetterCAS ecrit lui-meme.
-        private static byte FromCounters(SimDescription sim)
+        internal static byte FromCounters(SimDescription sim)
         {
             try
             {
@@ -535,6 +535,7 @@ namespace EmotionsTS3
                 if (label != sHost) Create(label, panel);
 
                 SimDescription d = CasTastes.Current();
+                if (d != null && Tastes.Young(d)) d = null; // chez les ados, la ligne reste celle de Better CAS
                 bool shown = d != null && label.Visible;
                 foreach (WindowBase row in sRows) row.Visible = shown;
                 Arrange(panel, label, men, shown);

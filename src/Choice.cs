@@ -38,6 +38,9 @@ namespace EmotionsTS3
         private static void Fit(WindowBase window, params string[] captions)
         {
             List<Text> labels = new List<Text>();
+            List<WindowBase> children = new List<WindowBase>();
+            List<Rect> before = new List<Rect>();
+            Rect frame = new Rect();
             try
             {
                 if (window == null) return;
@@ -46,8 +49,7 @@ namespace EmotionsTS3
                 for (int i = 0; i < buttons.Length; i++) buttons[i] = window.GetChildByID((uint)(i + 2), false) as Button;
                 if (prompt == null || Array.IndexOf(buttons, null) >= 0) return;
 
-                List<WindowBase> children = new List<WindowBase>();
-                List<Rect> before = new List<Rect>();
+                frame = window.Area;
                 for (uint i = 0; i < 64; i++)
                 {
                     WindowBase child = window.GetChildByIndex(i);
@@ -55,7 +57,7 @@ namespace EmotionsTS3
                     children.Add(child);
                     before.Add(child.Area);
                 }
-                Rect frame = window.Area, message = prompt.Area, row = buttons[0].Area;
+                Rect message = prompt.Area, row = buttons[0].Area;
                 Rect[] areas = new Rect[buttons.Length], sizes = new Rect[buttons.Length];
 
                 float tallest = 0f;
@@ -70,6 +72,7 @@ namespace EmotionsTS3
                     label.TextColor = new Color(0xFF0B236D);
                     label.TooltipText = "";
                     sizes[i] = TasteBoard.Fit(label, captions[i], areas[i].Width - 2f * kSide);
+                    if (!(sizes[i].Width > 1f && sizes[i].Height > 1f)) throw new InvalidOperationException("Choice: empty label"); // un bouton sans texte serait pire
                     tallest = Math.Max(tallest, sizes[i].Height);
                 }
                 prompt.AutoSize(true);
@@ -97,7 +100,10 @@ namespace EmotionsTS3
             }
             catch (Exception ex)
             {
+                // Tout remettre comme le jeu l'avait fait : ses boutons repondent toujours.
                 foreach (Text label in labels) label.Visible = false;
+                if (children.Count > 0) window.Area = frame;
+                for (int i = 0; i < before.Count; i++) children[i].Area = before[i];
                 for (int i = 0; i < captions.Length && window != null; i++)
                 {
                     WindowBase button = window.GetChildByID((uint)(i + 2), false);

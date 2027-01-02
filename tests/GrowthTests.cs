@@ -61,12 +61,14 @@ static class GrowthTests {
     Func<float, int, double> every = (days, kids) => { var rnd = new Random(7); double last = -1000; int n = 0; for (int t = 0; t < 600 * 144; t++) { double h = t / 6.0; if (h % 24 < 7 || h % 24 >= 22 || h - last < QuestionRules.Gap(days)) continue; for (int k = 0; k < kids; k++) if (rnd.NextDouble() < 0.02) { last = h; n++; break; } } return 600.0 / n; };
     double one = every(2, 1), three = every(2, 3); Ok(one > 1.8 && one < 2.4 && three > 1.5 && three < 2.2 && every(5, 1) > 4, "une question tous les deux jours environ : " + one.ToString("0.0") + " avec un enfant, " + three.ToString("0.0") + " avec trois");
 
+    Ok(GrowthRules.Step(-100, 20) == 0 && GrowthRules.Step(0, 20) == 20 && GrowthRules.Step(100, 20) == 40 && GrowthRules.Step(1, 20) == 21 && GrowthRules.Step(-1, 20) == 19 && GrowthRules.Step(50, 20) == 30, "jauges : zero au milieu, un point se voit deja");
+    bool drawn = true; for (int i = 0; i <= 40; i++) drawn &= File.Exists("icons/emotionsts3_growth_gauge_" + i + ".png"); for (int i = 0; i < 5; i++) foreach (string k in new[] { "value_", "high_", "low_" }) drawn &= File.Exists("icons/emotionsts3_growth_" + k + i + ".png"); Ok(drawn, "toutes les images sont la");
     // ----- Textes -----
     string missing = "";
     foreach (string lang in new[] { "fr", "en", "sp" }) {
       var keys = new HashSet<string>(); foreach (string line in File.ReadAllLines("strings/" + lang + ".txt")) { int eq = line.IndexOf('='); if (eq > 0) keys.Add(line.Substring(0, eq)); }
-      var need = new List<string> { "GrowthNow", "GrowthKept", "GrowthOf", "GrowthStep", "KidAskPhone", "KidAskBad0", "KidAskBad1", "KidAskBad2", "KidAskBad3", "KidAskBadSmall" };
-      for (int i = 0; i < 5; i++) foreach (string k in new[] { "Value", "ValueHigh", "ValueLow", "EvolveHigh", "EvolveLow" }) need.Add(k + i);
+      var need = new List<string> { "GrowthNow", "GrowthKept", "GrowthOf", "GrowthTitle", "GrowthSee", "GrowthTraits", "GrowthNoTrait", "GrowthHint", "GrowthEarned", "GrowthStep", "KidAskPhone", "KidAskBad0", "KidAskBad1", "KidAskBad2", "KidAskBad3", "KidAskBadSmall" };
+      for (int i = 0; i < 5; i++) foreach (string k in new[] { "Value", "ValueTip", "MarkHigh", "MarkLow", "MarkTipHigh", "MarkTipLow", "ValueHigh", "ValueLow", "EvolveHigh", "EvolveLow" }) need.Add(k + i);
       foreach (Question q in QuestionRules.All) { need.Add("KidAsk" + q.Id); foreach (char c in "ABC") { need.Add("KidAsk" + q.Id + c); need.Add("KidAskDone" + q.Id + c); } }
       foreach (string k in need) if (!keys.Contains(k)) missing += lang + ":" + k + " ";
     }

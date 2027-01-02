@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Sims3.Gameplay;
 using Sims3.Gameplay.Actors;
 using Sims3.Gameplay.Autonomy;
@@ -28,6 +29,7 @@ namespace EmotionsTS3
             sim.AddInteraction(TasteTalkAction.Singleton, true);
             sim.AddInteraction(FamilyAction.Singleton, true);
             sim.AddInteraction(CrisisAction.Singleton, true);
+            sim.AddInteraction(GrowthAction.Singleton, true);
             sim.AddInteraction(FeudAction.Singleton, true);
             sim.AddInteraction(SoloAction.Singleton, true);
             sim.AddInteraction(AloneAction.Singleton, true);
@@ -56,7 +58,7 @@ namespace EmotionsTS3
         }
 
         // Une boite de dialogue doit s'ouvrir dans sa propre tache, jamais dans un clic de l'interface.
-        // Pour un adulte, deux lignes : son etat, ou ses attirances et son orientation (a voir seulement). Les autres n'ont que leur etat.
+        // Son etat ; pour un adulte, ses attirances et son orientation (a voir seulement) ; puis son caractere, et celui des jeunes du foyer s'il est adulte.
         public static void OpenPlate()
         {
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
@@ -65,16 +67,33 @@ namespace EmotionsTS3
                 {
                     Sim sim = Sim.ActiveActor;
                     if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.CanFeel(sim)) return;
-                    if (Main.kAttraction && Intimacy.Adult(sim))
+                    bool tastes = Main.kAttraction && Intimacy.Adult(sim);
+                    List<Sim> young = PlateSims(sim);
+                    List<string> lines = new List<string>();
+                    lines.Add(EmotionText.Get("PlateState", sim.FirstName));
+                    if (tastes) lines.Add(EmotionText.Get("PlateTastes"));
+                    foreach (Sim one in young) lines.Add(EmotionText.Get("GrowthTitle", one.FirstName));
+                    if (lines.Count > 1)
                     {
-                        int choice = PopupMenu.Show(new string[] { EmotionText.Get("PlateState", sim.FirstName), EmotionText.Get("PlateTastes") }, UIManager.GetCursorPosition());
-                        if (choice == 1) TasteWindow.Open(sim.SimDescription);
+                        int choice = PopupMenu.Show(lines.ToArray(), UIManager.GetCursorPosition());
+                        if (choice == 1 && tastes) TasteWindow.Open(sim.SimDescription);
+                        else if (choice > 0 && choice < lines.Count) GrowthWindow.Open(young[choice - (tastes ? 2 : 1)]);
                         if (choice != 0) return;
                     }
                     SimpleMessageDialog.Show(EmotionText.Get("Title"), Journal(sim));
                 }
                 catch (Exception ex) { Main.Error(ex); }
             }));
+        }
+
+        // Ceux dont la plaque de ce Sim montre le caractere.
+        public static List<Sim> PlateSims(Sim sim)
+        {
+            List<Sim> all = new List<Sim>();
+            if (Growth.Shown(sim)) all.Add(sim);
+            if (sim.SimDescription.YoungAdultOrAbove && sim.Household != null)
+                foreach (Sim other in sim.Household.Sims) if (other != sim && Growth.Young(other)) all.Add(other);
+            return all;
         }
 
         // Emotion du moment, rumeurs et frise de vie.

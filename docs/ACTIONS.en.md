@@ -341,7 +341,23 @@ Making peace ends the crisis and strengthens the bond. If nobody makes the first
 **As an adult**, the way the Sim was raised (gentle, strict, attentive with boundaries, absent) leaves a light, lasting mark on some emotions, and a line in their life timeline.
 
 ### Character, point by point
-Setting: `kGrowth`. A toddler, child or teen builds five values, from -100 to +100. Click the Sim's plate to see them. A toddler's values are shown on their parents' plate.
+Setting: `kGrowth`. A toddler, child or teen builds five values, from -100 to +100.
+
+**The character panel** shows a gauge and an icon for each value, and the traits already earned. To open it:
+- Click the young Sim, then "See Character". This works for a toddler too.
+- Or click the emotion plate of an adult in the household, and pick the young Sim in the list.
+
+The gauge starts at the bottom: it rises in green on the right, in orange on the left. Hover over it to see what moves it. Past the white mark (50), it gives a trait:
+
+| Value | Good trait | Bad trait |
+|---|---|---|
+| Manners | Polished | No Filter |
+| Responsibility | Dependable | Scatterbrain |
+| Empathy | Big Heart | Closed Heart |
+| Self-control | Cool Head | Hot Temper |
+| Conflict resolution | Peacemaker | Stubborn Streak |
+
+These traits belong to the mod. They take no slot among the game's traits. Those that hold until adulthood stay, and the adult's panel still shows them.
 
 | Value | Goes up with | Goes down with | What it changes |
 |---|---|---|---|

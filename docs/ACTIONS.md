@@ -341,7 +341,23 @@ Faire la paix met fin à la crise et renforce le lien. Si personne ne fait le pr
 **À l'âge adulte**, la façon dont le Sim a été élevé (tendre, stricte, à l'écoute avec des limites, absente) laisse une trace légère et durable sur certaines émotions, et une ligne dans sa frise de vie.
 
 ### Le caractère, point par point
-Réglage : `kGrowth`. Un bambin, un enfant ou un ado construit cinq valeurs, de -100 à +100. Un clic sur la plaque du Sim les montre. Celles d'un bambin se lisent sur la plaque de ses parents.
+Réglage : `kGrowth`. Un bambin, un enfant ou un ado construit cinq valeurs, de -100 à +100.
+
+**Le panneau du caractère** montre une jauge et une icône par valeur, et les traits déjà gagnés. Pour l'ouvrir :
+- Clique sur le jeune Sim, puis « Voir le caractère ». Cela marche aussi pour un bambin.
+- Ou clique sur la plaque d'émotion d'un adulte du foyer, et choisis le jeune Sim dans la liste.
+
+La jauge part du bas : elle monte en vert à droite, en orange à gauche. Passe la souris dessus pour savoir ce qui la fait bouger. Au-delà du repère blanc (50), elle donne un trait :
+
+| Valeur | Trait en bien | Trait en mal |
+|---|---|---|
+| Manières | Savoir-vivre | Sans filtre |
+| Responsabilité | Sens du devoir | Tête en l'air |
+| Empathie | Grand cœur | Cœur fermé |
+| Maîtrise de soi | Tête froide | Sang chaud |
+| Gestion des conflits | Esprit de paix | Tête de mule |
+
+Ces traits sont ceux du mod. Ils ne prennent pas de place parmi les traits du jeu. Ceux qui tiennent jusqu'à l'âge adulte restent, et le panneau de l'adulte les montre encore.
 
 | Valeur | Monte avec | Baisse avec | Ce qu'elle change |
 |---|---|---|---|

@@ -4,6 +4,7 @@
   python3 attitudes.py <TS3Renderer> <reference-ts3.zip> <dossier de sortie> [noms]
 
 Attentes : a_EmotionsTS3_Idle_<emotion>_x, corps entier, pieds poses.
+Demarche triste a plat : a_EmotionsTS3_Walk_Sad_x, fait comme les escaliers.
 Escaliers : a_EmotionsTS3_StairsUp_<allure>_x et StairsDown_<allure>_x, sans jambes, ni bassin, ni position : le jeu garde ses propres pas.
 """
 import os, struct, sys
@@ -86,6 +87,20 @@ def sad(up):
         shrug={0: -6, 4.2: -6, 5.1: 5, 6.0: -8, 11: -6, 12: 4, 13: -8, LONG: -6}, lids={0: .45, 8: .5, LONG: .45}, frown={0: -.7}, smile={0: -.8}, jaw={0: 0, 4.6: 0, 5.3: .22, 6.3: .05, 7: 0, 11.5: 0, 12.2: .2, 13: 0})
 
 
+def sad_walk():
+    """La demarche triste a plat : la meme tristesse, qui se releve un peu a chaque soupir. Le debut et la fin se rejoignent."""
+    lean, low, L = 20, 27, 48.0; spine, head, shrug, jaw = {0: (lean, 0, 0)}, {0: (low, 0, 0)}, {0: -6}, {0: 0}
+    for i, t in enumerate((6, 17, 28, 39)):
+        x = 4 if i % 2 else -5
+        spine.update({t: (lean, 0, 0), t + .9: (lean - 6, 0, 0), t + 2: (lean + 3, 0, 0), t + 5: (lean, 0, 0)})
+        head.update({t: (low, 0, 0), t + .9: (low - 9, 0, 0), t + 2: (low + 3, x, 0), t + 4.5: (low - 2, -x, 3), t + 7: (low, 0, 0)})
+        shrug.update({t: -6, t + .9: 5, t + 1.8: -8, t + 5: -6}); jaw.update({t + .4: 0, t + 1.1: .2, t + 2.1: .04, t + 3: 0})
+    spine[L], head[L], shrug[L], jaw[L] = spine[0], head[0], shrug[0], 0
+    return act(L, hold(side(20, -19, 8, 30), 0, L), hold(side(20, -19, 7, 30), 0, L),
+        [('hl', 0, L, .5, (.6, 0, 3), 0), ('hr', 0, L, .5, (.6, 0, 3), 2.7), ('head', 0, L, .25, (1.5, 3, 2), 0), ('spine', 0, L, .25, (1.2, 0, 1.8), 1)],
+        spine=spine, head=head, shrug=shrug, jaw=jaw, lids={0: .45}, frown={0: -.7}, smile={0: -.8})
+
+
 def proud(up):
     """Le torse bombe, le menton haut, une main sur la hanche, l'autre bras ample. En descendant, un regard vers les marches."""
     lean, high = (-3, -9) if up else (-7, 1)
@@ -104,7 +119,7 @@ def fast(up):
 
 
 STAIRS = dict(Sad=sad, Proud=proud, Fast=fast)
-ALL = {**{'a_EmotionsTS3_Idle_%s_x' % n: (c, False) for n, c in IDLE.items()}, **{'a_EmotionsTS3_Stairs%s_%s_x' % (way, n): (f(way == 'Up'), True) for n, f in STAIRS.items() for way in ('Up', 'Down')}}
+ALL = {**{'a_EmotionsTS3_Idle_%s_x' % n: (c, False) for n, c in IDLE.items()}, **{'a_EmotionsTS3_Stairs%s_%s_x' % (way, n): (f(way == 'Up'), True) for n, f in STAIRS.items() for way in ('Up', 'Down')}, 'a_EmotionsTS3_Walk_Sad_x': (sad_walk(), True)}
 LOWER = ('root', 'pelvis', 'thigh', 'calf', 'foot', 'toe', 'skirt', 'legexport')
 
 

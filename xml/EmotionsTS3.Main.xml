@@ -147,6 +147,8 @@
     <kTherapyCost value="150" />
     <!-- Demarches selon l'emotion -->
     <kWalkStyles value="True" />
+    <!-- Allure d'un Sim triste, coupable ou gene. 0 : la demarche trainante du jeu (lente, demande son extension) ; 1 : pas normaux, dos rond ; 2 : pas rapides, dos rond -->
+    <kSadPace value="1" />
     <!-- True : une emotion poussee a bout pendant des heures peut tuer -->
     <kEmotionalDeaths value="False" />
     <!-- Pour les moddeurs : au chargement, dire combien de classements ont ete lus et ce qui a ete refuse -->

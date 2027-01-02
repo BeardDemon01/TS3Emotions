@@ -137,6 +137,7 @@ namespace EmotionsTS3
             }
             else if (simple != null) simple.Image = image;
             else return false;
+            UiScale.Stretch(window);
             window.Invalidate();
             return true;
         }
@@ -261,7 +262,7 @@ namespace EmotionsTS3
             int level = feeling ? state.Level : 1;
             string name = state != null && state.Asleep ? EmotionText.Get(sim.IsFemale ? "AsleepF" : "AsleepM") : EmotionText.Name(e, 1, sim.IsFemale);
             string key = name + level;
-            float width = Main.kPlateWidth, height = Main.kPlateHeight;
+            float width = UiScale.Px(Main.kPlateWidth), height = UiScale.Px(Main.kPlateHeight);
             if (sShown != key)
             {
                 sShown = key;
@@ -269,20 +270,20 @@ namespace EmotionsTS3
                 if (!SetBackground(sPlate, EmotionStyle.Plate(e, level)) && !SetBackground(sPlate, EmotionStyle.Plate(Emotions.Base(e), level))) sPlate.ShadeColor = EmotionStyle.Pastel(e);
                 sLabel.TextColor = new Color(0xFF1C2C55);
                 sLabel.Caption = name;
-                sLabel.Area = Box(0f, 0f, 180f, 10f);
-                sLabel.AutoSize(false);
+                sLabel.Area = Box(0f, 0f, UiScale.Px(180f), 10f);
+                UiScale.FitWidth(sLabel);
                 sLabel.AutoSize(true);
             }
 
-            if (Main.kLiftPortrait) Lift(hud, height - 2f); else Restore();
+            if (Main.kLiftPortrait) Lift(hud, height - UiScale.Px(2f)); else Restore();
             Vector2 corner = hud.ScreenToWindow(bust.WindowToScreen(new Vector2(0f, 0f)));
             Rect portrait = bust.Area, box = sLabel.Area;
-            float x = (float)Math.Round(corner.x + (portrait.Width - width) / 2f + Main.kBannerOffsetX);
+            float x = (float)Math.Round(corner.x + (portrait.Width - width) / 2f + UiScale.Px(Main.kBannerOffsetX));
             // Emplacement d'origine du bas du portrait.
-            float y = (float)Math.Round(corner.y + sLift + portrait.Height - height + Main.kBannerOffsetY);
+            float y = (float)Math.Round(corner.y + sLift + portrait.Height - height + UiScale.Px(Main.kBannerOffsetY));
             sPlate.Area = Box(x, y, width, height);
             float lx = (float)Math.Round(x + (width - box.Width) / 2f);
-            float ly = (float)Math.Round(y + (height - box.Height) / 2f - (feeling ? 3f : 0f)); // place pour les points
+            float ly = (float)Math.Round(y + (height - box.Height) / 2f - (feeling ? UiScale.Px(3f) : 0f)); // place pour les points
             sLabel.Area = Box(lx, ly, box.Width, box.Height);
             sPlate.Visible = true;
             sLabel.Visible = true;

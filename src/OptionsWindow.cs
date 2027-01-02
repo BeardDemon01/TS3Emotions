@@ -185,10 +185,10 @@ namespace EmotionsTS3
                     foreach (Text t in sSections[i].Pages[k]) t.Visible = i == sSection && k == sPage;
             Section s = sSections[sSection];
             Rect box = TasteBoard.Fit(sTitle, s.Pages.Count > 1 ? s.Title + " (" + (sPage + 1) + "/" + s.Pages.Count + ")" : s.Title, kWidth);
-            sTitle.Area = EmotionHud.Box((float)Math.Round((kFrameWidth - box.Width) / 2f), (float)Math.Round(23f - box.Height / 2f), box.Width + 1f, box.Height);
+            sTitle.Area = UiScale.Box((float)Math.Round((kFrameWidth - box.Width) / 2f), (float)Math.Round(23f - box.Height / 2f), box.Width + 1f, box.Height);
             if (sWhere == null) return;
             box = TasteBoard.Fit(sWhere, sSection == 0 ? EmotionText.Get("OptMore") : (sSection + 1) + " / " + sSections.Count, 380f);
-            sWhere.Area = EmotionHud.Box(kLeft + 70f, (float)Math.Round(kFrameHeight - 26f - box.Height / 2f), box.Width + 1f, box.Height);
+            sWhere.Area = UiScale.Box(kLeft + 70f, (float)Math.Round(kFrameHeight - 26f - box.Height / 2f), box.Width + 1f, box.Height);
         }
 
         // Un mod dont les reglages ne s'affichent pas n'empeche pas les autres.
@@ -207,7 +207,7 @@ namespace EmotionsTS3
                     List<Text> page = s.Pages[s.Pages.Count - 1];
                     if (y + height > kLast && page.Count > 0)
                     {
-                        foreach (Text t in sPart) t.Position = new Vector2(t.Position.x, t.Position.y + kFirst - 14f - y);
+                        foreach (Text t in sPart) t.Position = new Vector2(t.Position.x, t.Position.y + UiScale.Px(kFirst - 14f - y));
                         y = kFirst - 14f;
                         page = new List<Text>();
                         s.Pages.Add(page);
@@ -256,7 +256,7 @@ namespace EmotionsTS3
                 {
                     Rect box = TasteBoard.Fit(value, Pending(c), 74f);
                     // Le bouton dit ou est la ligne : elle a pu passer a la page suivante.
-                    value.Area = EmotionHud.Box((float)Math.Round(right - 65f - box.Width / 2f), (float)Math.Round(minus.Position.y + 13f - box.Height / 2f), box.Width + 1f, box.Height);
+                    value.Area = UiScale.Box((float)Math.Round(right - 65f - box.Width / 2f), (float)Math.Round(minus.Position.y / UiScale.Now + 13f - box.Height / 2f), box.Width + 1f, box.Height);
                 });
             }
             else
@@ -291,7 +291,7 @@ namespace EmotionsTS3
         {
             Text t = New();
             EmotionHud.SetBackground(t, png);
-            t.Area = EmotionHud.Box(x, y, size, size);
+            t.Area = UiScale.Box(x, y, size, size);
             if (tip != null) t.TooltipText = EmotionText.Get(tip);
             Listen(t, action);
             return t;
@@ -302,7 +302,7 @@ namespace EmotionsTS3
             Text t = TasteBoard.Style(New(), false);
             t.TextColor = new Color(0xFF0B236D); // celle des options du jeu
             Rect box = TasteBoard.Fit(t, caption, width);
-            t.Area = EmotionHud.Box(kLeft + x, (float)Math.Round(middle - box.Height / 2f), box.Width + 1f, box.Height);
+            t.Area = UiScale.Box(kLeft + x, (float)Math.Round(middle - box.Height / 2f), box.Width + 1f, box.Height);
             return t;
         }
 
@@ -314,7 +314,7 @@ namespace EmotionsTS3
         private static float Under(Text t, string caption, float x, float top, float width)
         {
             Rect box = TasteBoard.Fit(t, caption, width);
-            t.Area = EmotionHud.Box(kLeft + x, (float)Math.Round(top), box.Width + 1f, box.Height);
+            t.Area = UiScale.Box(kLeft + x, (float)Math.Round(top), box.Width + 1f, box.Height);
             return box.Height;
         }
 
@@ -323,7 +323,7 @@ namespace EmotionsTS3
             Label(EmotionText.Get(key), 0f, middle, kWidth);
             Text line = New();
             EmotionHud.SetBackground(line, "emotionsts3_opt_line");
-            line.Area = EmotionHud.Box(kLeft, middle + 11f, kWidth, 3f);
+            line.Area = UiScale.Box(kLeft, middle + 11f, kWidth, 3f);
         }
 
         // Chaque element passe par ici, pour etre range dans sa page.
@@ -343,7 +343,7 @@ namespace EmotionsTS3
             m.On = png + "_on";
             m.Box = New();
             EmotionHud.SetBackground(m.Box, m.Off);
-            m.Box.Area = EmotionHud.Box(kLeft + x, middle - 13f, 26f, 26f);
+            m.Box.Area = UiScale.Box(kLeft + x, middle - 13f, 26f, 26f);
             return m;
         }
 

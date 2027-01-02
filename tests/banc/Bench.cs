@@ -129,6 +129,16 @@ static class B {
         put(ed,TasteRules.Beard,4,7); of(ed); Ok(x==24&&y==4&&z==7&&Tastes.LikesText(ed)=="la barbe, l'intelligence","gouts choisis : "+Tastes.LikesText(ed));
         Tastes.Choose(ed,4,4); of(ed); Ok(x==24&&y==-1&&z==4,"gouts : la meme chose ne peut pas plaire et refroidir"); put(ed,0,-1,-1); of(ed); Ok(x==0&&y==-1&&z==-1&&Tastes.OffText(ed)=="rien de particulier","gouts : rien est un choix possible");
         Set(ld,"mOldSimDescriptionId",701UL); Store.Remove(711); Orientation.Choose(ed,es,Attracted.Women); of(ld); Ok(x==0&&y==-1&&Store.Find(711).Attracted==(int)Attracted.Women&&ld.mGenderPreferenceFemale>0,"Sim cree dans le CAS : ses choix suivent son nouveau numero"); string drawn=Tastes.LikesText(ld)+Tastes.OffText(ld); Tastes.Shuffle(ld); of(ld); Ok(Store.Find(711).TastesSet&&Tastes.LikesText(ld)+Tastes.OffText(ld)!=drawn,"de : de nouveaux gouts, gardes"); Set(ld,"mOldSimDescriptionId",0UL);
+        { var hook=typeof(TinyUIFixForTS3Integration).GetField("getUIScale",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static); // comme Tiny UI Fix le cherche
+          Ok(typeof(TinyUIFixForTS3Integration).FullName=="EmotionsTS3.TinyUIFixForTS3Integration"&&hook!=null&&hook.FieldType.IsSubclassOf(typeof(Delegate))&&hook.FieldType.GetMethod("Invoke").ReturnType==typeof(float)&&hook.FieldType.GetMethod("Invoke").GetParameters().Length==0,"Tiny UI Fix : point d'attache reconnu");
+          var normal=(TinyUIFixForTS3Integration.FloatGetter)hook.GetValue(null); Rect plain=UiScale.Box(10.4f,20,610,578.5f);
+          Ok(UiScale.Now==1f&&UiScale.Px(13.7f)==13.7f&&plain.TopLeft.x==10.4f&&plain.BottomRight.y==598.5f,"sans Tiny UI Fix : aucune taille ne change"); bool fits=true;
+          foreach(float f in new[]{.8f,1.1f,1.25f,1.33f,1.5f,1.77f,2f,3f}) { float now=f; hook.SetValue(null,(TinyUIFixForTS3Integration.FloatGetter)delegate{ return now; });
+            for(int real=5;real<700;real+=7) { Rect b=UiScale.Box(34,real/f,real/f,real/f); fits&=b.Width>=real-.02f&&b.Width<=real+1.02f&&b.Height>=real-.02f&&b.Height<=real+1.02f; }
+            fits&=UiScale.Px(100)==(float)Math.Round(100*f)&&UiScale.Box(0,0,610,578).Width>=610*f-.02f; }
+          Ok(fits,"interface agrandie : aucun texte rogne, a huit echelles"); bool safe=true;
+          foreach(var wrong in new TinyUIFixForTS3Integration.FloatGetter[]{null,delegate{ throw new Exception("panne"); },delegate{ return 0f; },delegate{ return float.NaN; },delegate{ return float.PositiveInfinity; },delegate{ return -2f; }}) { hook.SetValue(null,wrong); safe&=UiScale.Now==1f; }
+          hook.SetValue(null,normal); Ok(safe&&UiScale.Now==1f,"echelle absente, fausse ou en panne : taille normale"); }
         { bool same=true; foreach(float scale in new[]{1f,1.1f,1.25f,1.33f,1.5f,1.77f,2f,3f}) foreach(float off in new[]{-1f,-.3f,0f,.3f,1f}) { // trois boutons alignes a un pixel pres
             Func<float,float,float,Rect> box=(bx,by,bh)=>new Rect(new Vector2(bx*scale,by*scale),new Vector2((bx+190)*scale,(by+bh)*scale)); Rect message=box(0,50,186), row=box(0,250,46);
             row=ChoiceRules.Around(row,new Rect(new Vector2(200*scale,250*scale-off),new Vector2(390*scale,296*scale+off))); Func<float,float> edge=v=>ChoiceRules.Moved(v,ChoiceRules.Middle(message),ChoiceRules.Middle(row),20,30);

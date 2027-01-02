@@ -694,7 +694,7 @@ namespace EmotionsTS3
             }
 
             float delta = shown ? kExtra * scale : 0f;
-            float limit = own.TopLeft.y + men.Area.BottomRight.y - 4f;
+            float limit = own.TopLeft.y + men.Area.BottomRight.y - 4f * scale;
             sMove.Clear();
             sTo.Clear();
             for (uint i = 0; i < 300; i++)

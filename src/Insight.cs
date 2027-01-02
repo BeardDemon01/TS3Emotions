@@ -103,7 +103,7 @@ namespace EmotionsTS3
             WindowBase win = sTip.TooltipWindow;
             if (win == null || win.Parent == null) return;
             win.IgnoreMouse = true;
-            win.Position = win.Parent.ScreenToWindow(new Vector2(cursor.x + 18f, cursor.y + 22f));
+            win.Position = win.Parent.ScreenToWindow(new Vector2(cursor.x + UiScale.Px(18f), cursor.y + UiScale.Px(22f)));
             win.Visible = true;
         }
     }

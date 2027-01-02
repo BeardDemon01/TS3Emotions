@@ -131,8 +131,8 @@ namespace EmotionsTS3
         private static List<object> Ask(string title, List<ObjectPicker.RowInfo> rows, int count, List<ObjectPicker.RowInfo> before, string left, string right)
         {
             List<ObjectPicker.HeaderInfo> headers = new List<ObjectPicker.HeaderInfo>();
-            headers.Add(new ObjectPicker.HeaderInfo(EmotionText.Prefix + left, EmotionText.Prefix + left, 260));
-            headers.Add(new ObjectPicker.HeaderInfo(EmotionText.Prefix + right, EmotionText.Prefix + right, 330));
+            headers.Add(new ObjectPicker.HeaderInfo(EmotionText.Prefix + left, EmotionText.Prefix + left, (int)UiScale.Px(260f)));
+            headers.Add(new ObjectPicker.HeaderInfo(EmotionText.Prefix + right, EmotionText.Prefix + right, (int)UiScale.Px(330f)));
             List<ObjectPicker.TabInfo> tabs = new List<ObjectPicker.TabInfo>();
             tabs.Add(new ObjectPicker.TabInfo("shop_all_r2", title, rows));
             List<ObjectPicker.RowInfo> result = ObjectPickerDialog.Show(true, CASPuck.Instance == null ? ModalDialog.PauseMode.PauseSimulator : ModalDialog.PauseMode.PauseTask, title,

@@ -36,6 +36,7 @@ namespace EmotionsTS3
             foreach (ReactionTypes g in gestures)
             {
                 if (!sim.IdleManager.TestReactionAnimation(g, false, false)) continue;
+                Idles.Leave(sim);
                 sim.LoopIdle();
                 if (sim.IdleManager.PlayReactionAnimation(g)) return;
             }

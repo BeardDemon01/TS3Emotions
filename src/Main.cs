@@ -151,6 +151,7 @@ namespace EmotionsTS3
                 EmotionText.Reset();
                 EmotionBuff.Register();
                 Idles.Register();
+                Idles.Reset();
                 StairWalks.Start();
                 HandProps.Clean();
                 Kitchen.Clean();

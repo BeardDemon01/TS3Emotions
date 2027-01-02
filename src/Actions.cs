@@ -187,6 +187,7 @@ namespace EmotionsTS3
                 foreach (ReactionTypes gesture in gestures)
                 {
                     if (!sim.IdleManager.TestReactionAnimation(gesture, false, false)) continue;
+                    Idles.Leave(sim);
                     sim.LoopIdle();
                     if (!sim.IdleManager.PlayReactionAnimation(gesture)) continue;
                     sLast[id] = gesture.ToString();

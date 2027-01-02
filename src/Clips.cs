@@ -86,6 +86,7 @@ namespace EmotionsTS3
 
         public static void Play(Sim sim, string clip)
         {
+            Idles.Leave(sim);
             sim.LoopIdle();
             sim.PlaySoloAnimation(clip, true, ProductVersion.BaseGame, true);
         }

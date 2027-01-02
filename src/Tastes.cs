@@ -71,6 +71,19 @@ namespace EmotionsTS3
             }
         }
 
+        // Ce que la fenetre montre : notre choix, sinon celui fait dans Better CAS, sinon rien.
+        public static Attracted Shown(SimDescription d, SimState s)
+        {
+            Attracted a = Of(s);
+            return a != Attracted.Auto || !BetterCas.Present ? a : (Attracted)BetterCas.FromCounters(d);
+        }
+
+        public static string Describe(SimDescription d, SimState s)
+        {
+            if (!Tastes.Young(d)) return Describe(s);
+            return EmotionText.Get("TeenAttracted" + (int)Shown(d, s));
+        }
+
         public static string Describe(SimState s)
         {
             string text = EmotionText.Get("Attracted" + (int)Of(s));
@@ -112,11 +125,23 @@ namespace EmotionsTS3
             s.TurnOff = t[4] + 1; s.TurnOffTwo = t[5] + 1;
         }
 
+        // Ado ? Dans le CAS, c'est l'age affiche qui compte pour le Sim en cours.
+        public static bool Young(SimDescription d) { return TastePanel.InCas ? YoungInCas(d) : d.Teen; }
+
+        // A part : les champs du CAS ne sont touches que lorsqu'il est ouvert.
+        private static bool YoungInCas(SimDescription d)
+        {
+            CASLogic cas = CASLogic.Instance;
+            if (cas != null && (d == cas.mSimDescEditExisting || (object)d == (object)cas.CurrentSimDescription)) return cas.Age == CASAgeGenderFlags.Teen;
+            return d.Teen;
+        }
+
         // Une case par gout, dans l'ordre de TasteRules ; -1 : rien.
         public static int[] Of(SimDescription d)
         {
             SimState s = StateOf(d);
-            return s == null || !s.TastesSet ? TasteRules.Draw(d.SimDescriptionId) : Saved(s);
+            int[] t = s == null || !s.TastesSet ? TasteRules.Draw(d.SimDescriptionId) : Saved(s);
+            return Young(d) ? TasteRules.Teen(t) : t;
         }
 
         // Le choix du joueur. Un critere ne compte qu'une fois : pris dans une autre case, il change de place.
@@ -140,7 +165,7 @@ namespace EmotionsTS3
             for (int i = 0; i < 5; i++)
             {
                 ulong seed = ((ulong)(uint)RandomUtil.GetInt(int.MaxValue - 1) << 32) | (uint)RandomUtil.GetInt(int.MaxValue - 1);
-                Save(s, TasteRules.Draw(seed));
+                Save(s, Young(d) ? TasteRules.Teen(TasteRules.Draw(seed)) : TasteRules.Draw(seed));
                 if (LikesText(d) + OffText(d) != before) break;
             }
             Intimacy.Reset();

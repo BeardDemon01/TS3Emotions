@@ -219,6 +219,10 @@ namespace EmotionsTS3
         public int LikeOne, LikeTwo, TurnOff;
         public int LikeThree, LikeFour, TurnOffTwo; // apres la 0.12.1 ; vides dans les choix plus anciens
         public int Attracted, LoveStyle;
+        public int Felt;                // ados : 1 a deja eu un beguin pour un garcon, 2 pour une fille
+        public ulong CrushId;
+        public string CrushName;
+        public float CrushAt;
         public int OldMale, OldFemale;  // preference du jeu avant le choix du joueur
         public List<ulong> KnownTastes = new List<ulong>();      // Sims dont il connait les gouts
         public List<ulong> KnownOrientation = new List<ulong>(); // Sims qui lui en ont parle

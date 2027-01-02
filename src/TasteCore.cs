@@ -41,6 +41,15 @@ namespace EmotionsTS3
 
         public static bool IsLook(int taste) { return taste >= 0 && taste <= 2 || taste >= Hair && taste <= Dressy; }
 
+        // Un ado ne choisit que du caractere et des talents : rien de physique, rien de l'audace en amour.
+        public static bool ForTeen(int taste) { int g = GroupOf(taste); return g >= 3 && taste != 12; }
+
+        public static int[] Teen(int[] t)
+        {
+            for (int i = 0; i < t.Length; i++) if (t[i] >= 0 && !ForTeen(t[i])) t[i] = -1;
+            return t;
+        }
+
         public const int Likes = 4, Slots = 6; // cases 0 a 3 : ce qui plait ; 4 et 5 : ce qui refroidit
 
         // Trois ou quatre attirances, une ou deux repulsions ; -1 : case vide.

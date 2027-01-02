@@ -34,7 +34,7 @@ namespace EmotionsTS3
             SimState s = Tastes.StateOf(d);
             if (s == null) s = Store.Get(d.SimDescriptionId);
             SimpleMessageDialog.Show(EmotionText.Get("PickTitle", d.FirstName), EmotionText.Get("Tastes", Tastes.LikesText(d), Tastes.OffText(d))
-                + "\n" + EmotionText.Get("OrientationNow", Orientation.Describe(s)) + "\n\n" + EmotionText.Get("PickReadOnly"));
+                + "\n" + EmotionText.Get("OrientationNow", Orientation.Describe(d, s)) + "\n\n" + EmotionText.Get("PickReadOnly"));
         }
 
         // Un choix ramene a la liste ; la fermer termine.
@@ -48,9 +48,9 @@ namespace EmotionsTS3
                 rows.Add(Row(0, EmotionText.Get("PickLikes"), Tastes.LikesText(d)));
                 rows.Add(Row(1, EmotionText.Get("PickOff"), Tastes.OffText(d)));
                 if (!BetterCas.Present) rows.Add(Row(2, EmotionText.Get("PickAttracted"), EmotionText.Get("Attracted" + s.Attracted)));
-                if (!BetterCas.Present) rows.Add(Row(3, EmotionText.Get("PickLove"), EmotionText.Get("Love" + s.LoveStyle)));
+                if (!BetterCas.Present && !Tastes.Young(d)) rows.Add(Row(3, EmotionText.Get("PickLove"), EmotionText.Get("Love" + s.LoveStyle)));
                 rows.Add(Row(4, EmotionText.Get("PickRandom"), ""));
-                string seen = d.CreatedSim == null ? "" : Tastes.LookText(d.CreatedSim);
+                string seen = d.CreatedSim == null || Tastes.Young(d) ? "" : Tastes.LookText(d.CreatedSim);
                 if (seen.Length > 0) rows.Add(Row(5, EmotionText.Get("PickLook"), seen));
                 List<object> picked = Ask(EmotionText.Get("PickTitle", d.FirstName), rows, 1, null, "PickSetting", "PickNow");
                 if (picked == null) break;
@@ -75,21 +75,21 @@ namespace EmotionsTS3
         private static void PickTastes(SimDescription d, bool likes)
         {
             int from = likes ? 0 : TasteRules.Likes, to = likes ? TasteRules.Likes : TasteRules.Slots;
-            List<object> picked = AskTastes(EmotionText.Get(likes ? "AskLikes" : "AskOff", d.FirstName), to - from, Tastes.Of(d), from, to);
+            List<object> picked = AskTastes(EmotionText.Get(likes ? "AskLikes" : "AskOff", d.FirstName), to - from, Tastes.Of(d), from, to, Tastes.Young(d));
             if (picked == null) return;
             picked.RemoveAll(delegate(object o) { return (int)o < 0; });
             for (int i = from; i < to; i++) Tastes.Choose(d, i, -1);
             for (int i = from; i < to && i - from < picked.Count; i++) Tastes.Choose(d, i, (int)picked[i - from]);
         }
 
-        private static List<object> AskTastes(string title, int count, int[] now, int from, int to)
+        private static List<object> AskTastes(string title, int count, int[] now, int from, int to, bool teen)
         {
             List<ObjectPicker.RowInfo> rows = new List<ObjectPicker.RowInfo>(), before = new List<ObjectPicker.RowInfo>();
             rows.Add(Row(-1, Tastes.Name(-1), ""));
             foreach (bool look in new bool[] { true, false })
                 for (int i = 0; i < TasteRules.Count; i++)
                 {
-                    if (TasteRules.IsLook(i) != look) continue;
+                    if (TasteRules.IsLook(i) != look || teen && !TasteRules.ForTeen(i)) continue;
                     ObjectPicker.RowInfo row = Row(i, Tastes.Name(i), EmotionText.Get(look ? "GroupLook" : "GroupInside"));
                     rows.Add(row);
                     for (int k = from; k < to; k++) if (now[k] == i) before.Add(row);
@@ -100,7 +100,7 @@ namespace EmotionsTS3
 
         private static void PickAttracted(SimDescription d, SimState s)
         {
-            object picked = PickOne("PickAttracted", "Attracted", 5, s.Attracted);
+            object picked = PickOne("PickAttracted", Tastes.Young(d) ? "TeenAttracted" : "Attracted", 5, s.Attracted);
             if (picked != null) Orientation.Choose(d, s, (Attracted)(int)picked);
         }
 
@@ -113,7 +113,7 @@ namespace EmotionsTS3
         private static object PickOne(string title, string key, int count, int now)
         {
             List<ObjectPicker.RowInfo> rows = new List<ObjectPicker.RowInfo>(), before = new List<ObjectPicker.RowInfo>();
-            for (int i = 0; i < count; i++) rows.Add(Row(i, EmotionText.Get(key + i), EmotionText.Get(key + "Tip" + i)));
+            for (int i = 0; i < count; i++) rows.Add(Row(i, EmotionText.Get(key + i), key == "TeenAttracted" ? "" : EmotionText.Get(key + "Tip" + i)));
             if (now >= 0 && now < count) before.Add(rows[now]);
             List<object> picked = Ask(EmotionText.Get(title), rows, 1, before, "PickSetting", "PickEffect");
             return picked == null ? null : picked[0];

@@ -54,6 +54,7 @@ namespace EmotionsTS3
             {
                 string key = row.GetString("Key");
                 if (string.IsNullOrEmpty(key)) continue;
+                if (!CustomSettings.Allows(table, row, "memory " + key)) continue;
                 CustomMemory c = new CustomMemory();
                 c.Key = key;
                 string problem = Emotions.CheckKey(key), nature = CustomEmotions.Text(row, "Nature", null);

@@ -39,6 +39,7 @@ namespace EmotionsTS3
             {
                 string clip = CustomEmotions.Text(row, "Clip", null);
                 if (clip == null) continue;
+                if (!CustomSettings.Allows(table, row, "animation " + clip)) continue;
                 string problem = CheckClip(clip), gender = CustomEmotions.Text(row, "Gender", null), emotions = CustomEmotions.Text(row, "Emotion", null);
                 if (problem == null && Find(clip) != null) problem = "already declared";
                 if (problem == null && gender != null && gender != "Female" && gender != "Male") problem = "Gender must be Female, Male or empty";

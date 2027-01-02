@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. Adding animations from another mod has been tried in game. The C# examples compile against the game's DLLs.
+**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. Adding animations from another mod has been tried in game. Settings from other mods and `SettingApi` have not been yet, only on the test bench. The C# examples compile against the game's DLLs.
 
 ## What another mod can do
 
@@ -20,6 +20,7 @@ If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md)
 | **Add a memory** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-a-memory), then a moodlet or `MemoryApi` |
 | Read a Sim's memories, or be told about a new one | Yes | `MemoryApi`, [see below](#connecting-to-memories) |
 | **Add an emotion animation** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-animation) |
+| **Add settings to the mod's window** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-settings), then `If` or `SettingApi` |
 | Change or erase EmotionsTS3's own memories | No | |
 | **Add a new emotion** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-emotion) |
 | Give a new emotion a brand new behaviour | No | It follows its model; EmotionsTS3 itself must be changed |
@@ -136,13 +137,54 @@ private static void OnMemory(object[] m)
 
 An older version does not know these memories: do not reopen with it a save that contains some.
 
+## Reading your settings
+First describe your settings in the [XML file](MODDERS.en.md#adding-settings). A file with nothing but settings works too. Then call `SettingApi` through reflection, without referencing EmotionsTS3:
+
+```csharp
+// using System; using System.Reflection;
+private static object Setting(string method, params object[] args)
+{
+    Type api = Type.GetType("EmotionsTS3.SettingApi, EmotionsTS3");
+    return api == null ? null : api.GetMethod(method).Invoke(null, args); // null: EmotionsTS3 missing or too old
+}
+
+public static bool JazzIsOn()
+{
+    object on = Setting("IsOn", "MyName_Jazz");
+    return on == null || (bool)on; // without EmotionsTS3, the original value
+}
+
+public static void Start()
+{
+    Setting("Listen", new Action<object[]>(OnSetting)); // once is enough
+}
+
+private static void OnSetting(object[] s)
+{
+    string key = (string)s[0], value = (string)s[1]; // "MyName_Price", "60"
+}
+```
+
+| Method | What it does |
+|---|---|
+| `string Get(string key)` | The value: `true` or `false`, one of the `Choices`, or a number with a decimal point. `null` if the setting does not exist. |
+| `bool IsOn(string key)` | True if the box is checked. |
+| `float Number(string key)` | The number, or 0 if it is not one. |
+| `bool Set(string key, string value)` | Changes the value, as the player would. False if it is not allowed. |
+| `void Listen(Action<object[]> heard)` | Calls `heard` on every change, with the setting's name and its new value. |
+
+- Read values once the save has loaded: before that, you only get the original ones. `Listen` does not call you on loading.
+- When the player accepts several choices, all of them are written before the first call.
+- An exception in `heard` is logged to a `ScriptError_*.xml` file and blocks nothing.
+
 ## What is stable
 You can rely on:
-- the XML file format, including the `CustomEmotion`, `CustomMemory` and `CustomAnimation` tags, its type `0x0333406C` and its group `0x454D4F54`;
+- the XML file format, including the `CustomEmotion`, `CustomMemory`, `CustomAnimation`, `CustomSetting` and `If` tags, its type `0x0333406C` and its group `0x454D4F54`;
 - the emotions' English names and numbers;
 - the emotion moodlets' identifiers;
 - `EmotionApi.NameOf` and `EmotionApi.LevelOf`;
 - the methods of `MemoryApi` and the names of the memories;
+- the methods of `SettingApi`;
 - an added emotion's number, derived from its `Key` and `Like`.
 
 Everything else is internal, even classes marked `public` (`Store`, `SimState`, `EmotionEngine`...).

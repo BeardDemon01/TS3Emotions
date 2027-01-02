@@ -28,7 +28,7 @@ En français, en anglais et en espagnol ; les autres langues affichent l'anglais
 |---|---|---|
 | Jouer : actions et activités liées aux émotions | [ACTIONS.md](docs/ACTIONS.md) | [ACTIONS.en.md](docs/ACTIONS.en.md) |
 | Animations des Sims 4 pour tes Sims (outil facultatif) | [ANIMATIONS.md](docs/ANIMATIONS.md) | [ANIMATIONS.en.md](docs/ANIMATIONS.en.md) |
-| Classer les moodlets de ton mod, ajouter une émotion, un souvenir ou une animation, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
+| Classer les moodlets de ton mod, ajouter une émotion, un souvenir, une animation ou des réglages, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
 | Écrire un mod de script, modifier, compiler ou publier EmotionsTS3 | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) |
 | Nouveautés de chaque version | | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) |
 
@@ -148,7 +148,7 @@ Liste complète : [ACTIONS.md](docs/ACTIONS.md).
 - Sur un autre Sim : les actions de l'émotion sont dans les catégories du jeu (Amical, Drôle, Romantique, Méchant), avec un coin à sa couleur. Il y a aussi « Souvenirs... », seulement si les deux ont un souvenir dont parler ; « Attirances... », seulement entre adultes qui ont quelque chose à s'en dire.
 - État du Sim : un clic sur la plaque de l'émotion, sous le portrait, ouvre une fenêtre avec l'émotion, sa cause, les rumeurs et la frise de vie. Pour un adulte, elle propose aussi ses attirances et son orientation.
 - Souvenirs : dans le livre « Souvenirs » du jeu.
-- Bouton « ... » du jeu > « EmotionsTS3... » : une fenêtre pour choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), couper les conséquences des émotions négatives, préparer la désinstallation, ou réactiver le mod. Rien ne change avant la coche.
+- Bouton « ... » du jeu > « EmotionsTS3... » : une fenêtre pour choisir le [rythme des émotions](#régler), couper ou remettre les souvenirs du mod dans le livre (tu choisis d'effacer ou non ceux déjà écrits), couper les conséquences des émotions négatives, préparer la désinstallation, ou réactiver le mod. Si d'autres mods complètent celui-ci, les flèches du bas mènent à leurs réglages. Rien ne change avant la coche.
 - Dans le CAS, le même bouton ouvre les attirances et l'orientation du Sim.
 
 ## Interface
@@ -171,7 +171,7 @@ Les émotions changent volontairement moins vite que dans Les Sims 4 : une émot
 Pour changer les textes, le classement des moodlets ou les images, voir la [documentation pour développeurs](docs/DEVELOPPEURS.md#compiler-tester-et-publier).
 
 ## Pour les moddeurs
-Un autre mod peut classer ses propres moodlets, ajouter des émotions, des souvenirs et des animations, sans code et sans toucher à celui-ci : voir [MODDEURS.md](docs/MODDEURS.md). Un mod de script peut aussi lire l'émotion et les souvenirs d'un Sim, ou lui donner un souvenir : voir [DEVELOPPEURS.md](docs/DEVELOPPEURS.md).
+Un autre mod peut classer ses propres moodlets, ajouter des émotions, des souvenirs et des animations, et mettre ses réglages dans la fenêtre de ce mod, sans code et sans toucher à celui-ci : voir [MODDEURS.md](docs/MODDEURS.md). Un mod de script peut aussi lire l'émotion et les souvenirs d'un Sim, ou lui donner un souvenir : voir [DEVELOPPEURS.md](docs/DEVELOPPEURS.md).
 
 ## Limites
 - Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.

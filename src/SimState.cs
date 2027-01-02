@@ -353,6 +353,10 @@ namespace EmotionsTS3
         [PersistableStatic]
         public static bool sNoHardship;
 
+        // Choix du joueur pour les reglages d'autres mods (CustomSettings) : cle en minuscules, valeur.
+        [PersistableStatic]
+        public static Dictionary<string, string> sSettings;
+
         [PersistableStatic]
         private static Dictionary<ulong, float> sLotMoods;
 
@@ -438,7 +442,7 @@ namespace EmotionsTS3
             return sStates == null ? new List<ulong>() : new List<ulong>(sStates.Keys);
         }
 
-        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0;
+        public static void Clear() { sStates = null; sLotMoods = null; sAuras = null; sLastDaily = 0f; sNoBook = false; sNoHardship = false; sPace = 0; sSettings = null;
             sClimateHour = 0f; sWetHours = 0f; sFirstSnow = 0f; sLastSnow = 0f; sSnowSeen = false; }
     }
 }

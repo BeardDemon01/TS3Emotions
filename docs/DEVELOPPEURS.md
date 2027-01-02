@@ -4,7 +4,7 @@
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les souvenirs d'autres mods et `MemoryApi` n'ont pas encore été essayés en jeu, seulement au banc d'essai. L'ajout d'animations par un autre mod a été essayé en jeu. Les réglages d'autres mods et `SettingApi` ne l'ont pas encore été, seulement au banc d'essai. Les exemples C# compilent avec les DLL du jeu.
+**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les souvenirs d'autres mods et `MemoryApi` n'ont pas encore été essayés en jeu, seulement au banc d'essai. L'ajout d'animations par un autre mod a été essayé en jeu. Les réglages et les attirances d'autres mods, `SettingApi` et `TasteApi` ne l'ont pas encore été, seulement au banc d'essai. Les exemples C# compilent avec les DLL du jeu.
 
 ## Ce qu'un autre mod peut faire
 
@@ -20,6 +20,7 @@ Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.
 | **Ajouter un souvenir** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-un-souvenir), puis un moodlet ou `MemoryApi` |
 | Lire les souvenirs d'un Sim, ou être prévenu d'un nouveau | Oui | `MemoryApi`, [voir plus bas](#se-brancher-sur-les-souvenirs) |
 | **Ajouter une animation d'émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-animation) |
+| **Ajouter des attirances, ou changer leur calcul** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-attirance), puis [`TasteApi`](#se-brancher-sur-les-attirances) |
 | **Ajouter des réglages à la fenêtre du mod** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-des-réglages), puis `If` ou `SettingApi` |
 | Modifier ou effacer les souvenirs d'EmotionsTS3 | Non | |
 | **Ajouter une nouvelle émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-émotion) |
@@ -137,6 +138,42 @@ private static void OnMemory(object[] m)
 
 Une version plus ancienne ne connaît pas ces souvenirs : ne rouvre pas avec elle une sauvegarde qui en contient.
 
+## Se brancher sur les attirances
+Décris d'abord ton attirance dans le [fichier XML](MODDEURS.md#ajouter-une-attirance), même sans condition. `TasteApi` s'appelle ensuite par réflexion :
+
+```csharp
+// using System; using Sims3.Gameplay.Actors;
+public static void Start()
+{
+    Type api = Type.GetType("EmotionsTS3.TasteApi, EmotionsTS3");
+    if (api == null) return; // EmotionsTS3 absent ou trop ancien
+    api.GetMethod("Test").Invoke(null, new object[] { "MonPseudo_Vampires", new Predicate<Sim>(IsNightOwl) });
+    api.GetMethod("Adjust").Invoke(null, new object[] { new Converter<Sim[], float>(SameHousehold) });
+}
+
+// s'ajoute aux conditions du XML
+private static bool IsNightOwl(Sim sim) { return sim.TraitManager.HasElement(Sims3.Gameplay.ActorSystems.TraitNames.NightOwlTrait); }
+
+// { celui qui regarde, l'autre } : des points en plus ou en moins
+private static float SameHousehold(Sim[] pair) { return pair[0].Household == pair[1].Household ? 10f : 0f; }
+```
+
+| Méthode | Ce qu'elle fait |
+|---|---|
+| `bool Test(string key, Predicate<Sim> test)` | `test` dit si un Sim correspond à ton attirance. Un seul par attirance, le dernier compte ; `null` l'enlève. Faux si le nom est mal formé. |
+| `void Adjust(Converter<Sim[], float> rule)` | Ajoute ou retire des points d'attirance entre deux Sims. Toutes les règles ensemble comptent pour 30 points au plus, dans un sens ou dans l'autre. |
+| `float Attraction(Sim who, Sim other)` | Ce que `who` ressent pour `other`, de 0 à 100. À partir de 60, c'est du désir. L'inverse peut être très différent. |
+| `string[] LikesOf(Sim sim)` | Ce qui lui plaît. |
+| `string[] TurnOffsOf(Sim sim)` | Ce qui le refroidit. |
+| `bool Matches(Sim sim, string key)` | Vrai si ce Sim correspond à cette attirance. |
+
+- Adultes seulement : avec un Sim plus jeune, les listes sont vides, l'attirance est de 0, et tes règles ne sont pas appelées.
+- Tes règles ne sont appelées que si l'âge, la famille et l'orientation le permettent déjà. Elles ne peuvent pas passer outre.
+- L'attirance est gardée en mémoire une heure de jeu : un changement peut mettre ce temps à se voir.
+- `Test` et `Adjust` sont souvent appelés : fais court. Une exception est notée dans un fichier `ScriptError_*.xml` et ne bloque rien.
+- Appelle-les une fois, au démarrage de ton mod. Rien n'en est écrit dans la sauvegarde.
+- Noms des attirances du mod : `Fit`, `Curvy`, `Slim`, `Funny`, `Smart`, `Artistic`, `BadStreak`, `Kind`, `Charismatic`, `GoodCook`, `Ambitious`, `Shy`, `Bold`, `BlondHair`, `BrownHair`, `BlackHair`, `RedHair`, `GrayHair`, `BrightHair`, `BlueEyes`, `GreenEyes`, `BrownEyes`, `GrayEyes`, `UnusualEyes`, `Beard`, `Glasses`, `Jewelry`, `Makeup`, `FormalWear`, `Musical`, `Nature`, `Neat`, `Famous`, `Rich`, `Successful`, `Supernatural`, `Sloppy`, `Grumpy`.
+
 ## Lire tes réglages
 Décris d'abord tes réglages dans le [fichier XML](MODDEURS.md#ajouter-des-réglages). Un fichier qui ne contient que des réglages marche aussi. Ensuite, `SettingApi` s'appelle par réflexion, sans référencer EmotionsTS3 :
 
@@ -179,12 +216,13 @@ private static void OnSetting(object[] s)
 
 ## Ce qui est stable
 Tu peux compter sur ces éléments :
-- le format du fichier XML, balises `CustomEmotion`, `CustomMemory`, `CustomAnimation`, `CustomSetting` et `If` comprises, son type `0x0333406C` et son groupe `0x454D4F54` ;
+- le format du fichier XML, balises `CustomEmotion`, `CustomMemory`, `CustomAnimation`, `CustomTaste`, `CustomSetting` et `If` comprises, son type `0x0333406C` et son groupe `0x454D4F54` ;
 - les noms anglais des émotions et leurs numéros ;
 - les identifiants des moodlets d'émotion ;
 - `EmotionApi.NameOf` et `EmotionApi.LevelOf` ;
 - les méthodes de `MemoryApi` et les noms des souvenirs ;
 - les méthodes de `SettingApi` ;
+- les méthodes de `TasteApi` et les noms des attirances ;
 - le numéro d'une émotion ajoutée, tiré de sa `Key` et de son `Like`.
 
 Tout le reste est interne, même les classes marquées `public` (`Store`, `SimState`, `EmotionEngine`...).

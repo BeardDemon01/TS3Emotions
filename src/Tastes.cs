@@ -105,17 +105,25 @@ namespace EmotionsTS3
             s = Store.Get(d.SimDescriptionId);
             s.TastesRead = true;
             s.TastesSet = from.TastesSet;
-            Save(s, Saved(from));
+            Save(s, Raw(from));
             s.LoveStyle = from.LoveStyle;
             Orientation.Choose(d, s, Orientation.Of(from));
             if (from.Attracted != 0) { s.OldMale = from.OldMale; s.OldFemale = from.OldFemale; } // la copie arrive avec la preference deja forcee
             return s;
         }
 
-        private static int[] Saved(SimState s)
+        // Tel qu'ecrit, avec les attirances dont le mod est absent : elles reviennent avec lui.
+        private static int[] Raw(SimState s)
         {
             int[] t = new int[] { s.LikeOne, s.LikeTwo, s.LikeThree, s.LikeFour, s.TurnOff, s.TurnOffTwo };
-            for (int i = 0; i < t.Length; i++) t[i] = t[i] > 0 && t[i] <= TasteRules.Count ? t[i] - 1 : -1;
+            for (int i = 0; i < t.Length; i++) t[i] = t[i] > 0 && t[i] <= TasteRules.Count || TasteRules.IsCustom(t[i] - 1) ? t[i] - 1 : -1;
+            return t;
+        }
+
+        private static int[] Saved(SimState s)
+        {
+            int[] t = Raw(s);
+            for (int i = 0; i < t.Length; i++) if (TasteRules.IsCustom(t[i]) && CustomTastes.Find(t[i]) == null) t[i] = -1;
             return t;
         }
 
@@ -140,17 +148,22 @@ namespace EmotionsTS3
         public static int[] Of(SimDescription d)
         {
             SimState s = StateOf(d);
-            int[] t = s == null || !s.TastesSet ? TasteRules.Draw(d.SimDescriptionId) : Saved(s);
-            return Young(d) ? TasteRules.Teen(t) : t;
+            return s == null || !s.TastesSet ? Drawn(d, d.SimDescriptionId) : Young(d) ? TasteRules.Teen(Saved(s)) : Saved(s);
+        }
+
+        private static int[] Drawn(SimDescription d, ulong seed)
+        {
+            return Young(d) ? TasteRules.Teen(TasteRules.Draw(seed)) : CustomTastes.Fill(TasteRules.Draw(seed), seed);
         }
 
         // Le choix du joueur. Un critere ne compte qu'une fois : pris dans une autre case, il change de place.
         public static void Choose(SimDescription d, int slot, int taste)
         {
-            int[] t = Of(d);
+            SimState s = StateOf(d);
+            int[] t = s != null && s.TastesSet && !Young(d) ? Raw(s) : Of(d);
             for (int i = 0; i < t.Length; i++) if (t[i] == taste) t[i] = -1;
             t[slot] = taste;
-            SimState s = Store.Get(d.SimDescriptionId);
+            s = Store.Get(d.SimDescriptionId);
             s.TastesRead = s.TastesSet = true;
             Save(s, t);
             Intimacy.Reset();
@@ -165,13 +178,18 @@ namespace EmotionsTS3
             for (int i = 0; i < 5; i++)
             {
                 ulong seed = ((ulong)(uint)RandomUtil.GetInt(int.MaxValue - 1) << 32) | (uint)RandomUtil.GetInt(int.MaxValue - 1);
-                Save(s, Young(d) ? TasteRules.Teen(TasteRules.Draw(seed)) : TasteRules.Draw(seed));
+                Save(s, Drawn(d, seed));
                 if (LikesText(d) + OffText(d) != before) break;
             }
             Intimacy.Reset();
         }
 
-        public static string Name(int taste) { return EmotionText.Get(taste < 0 ? "TasteNone" : "Taste" + taste); }
+        public static string Name(int taste)
+        {
+            if (!TasteRules.IsCustom(taste)) return EmotionText.Get(taste < 0 ? "TasteNone" : "Taste" + taste);
+            CustomTaste c = CustomTastes.Find(taste);
+            return c == null ? EmotionText.Get("TasteNone") : c.Name;
+        }
 
         public static string LikesText(SimDescription d) { return Names(Of(d), 0, TasteRules.Likes); }
         public static string OffText(SimDescription d) { return Names(Of(d), TasteRules.Likes, TasteRules.Slots); }
@@ -220,6 +238,7 @@ namespace EmotionsTS3
 
         public static bool Has(Sim sim, int taste)
         {
+            if (TasteRules.IsCustom(taste)) return CustomTastes.Has(sim, taste);
             TraitManager t = sim.TraitManager;
             SimDescription d = sim.SimDescription;
             if (taste >= TasteRules.Hair && taste < TasteRules.Eyes) return LookOf(sim).Hair == taste;

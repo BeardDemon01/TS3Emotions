@@ -61,6 +61,8 @@ def plumbob():   # laisser le jeu decider : le cristal du jeu, pour ne pas le co
     return im
 def none():
     im = new(S); ImageDraw.Draw(im).rounded_rectangle((S*.28, S*.45, S*.72, S*.55), int(.05*S), fill=(120, 140, 180, 255)); return im
+def more():   # page suivante
+    im = new(S); ImageDraw.Draw(im).line([(S*.34, S*.18), (S*.66, S*.5), (S*.34, S*.82)], fill=(68, 79, 170, 255), width=int(.13*S), joint='curve'); return im
 def heart(im, c, broken):
     n = im.width; d = ImageDraw.Draw(im)
     def shape(k, f): d.polygon([(n*.5 + n*k*16*math.sin(t)**3, n*.47 - n*k*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))) for t in [i*math.pi/60 for i in range(120)]], fill=f)
@@ -108,6 +110,7 @@ if __name__ == '__main__':
         save('taste_%d' % i, im, ICON)
     save('taste_none', none(), ICON); save('orient_0', plumbob(), ICON)
     for i in range(1, 5): save('orient_%d' % i, gender(i), ICON)
+    save('taste_custom', emoji('💘'), ICON); save('taste_more', more(), ICON); save('group_5', emoji('🧩'), 22)
     save('slot', slot(), SLOT); save('slot_on', slot(True), SLOT)
     for i, e in enumerate((hair(HAIR[14]), eye(EYES[19]), emoji('👗'), emoji('😄'), emoji('🏆'))): save('group_%d' % i, e, 22)
     put('group', box(44, 28, 6, *LIGHT), 44, 28); put('group_on', box(44, 28, 6, *ON), 44, 28)

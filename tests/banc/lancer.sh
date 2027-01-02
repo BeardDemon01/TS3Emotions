@@ -34,6 +34,7 @@ case "$CASE" in
     python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Souvenir.xml" Exemple_Souvenir.xml
     python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Animation.xml" Exemple_Animation.xml
     python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Reglages.xml" Exemple_Reglages.xml
+    python3 "$ROOT/tools/make_addon.py" --xml "$ROOT/docs/exemple/Exemple_Attirances.xml" Exemple_Attirances.xml
     build Bench.exe B "$ROOT/src" Bench.cs Extensions.cs; build Extensions.exe ExtensionBench "$ROOT/src" Bench.cs Extensions.cs; build Deuil.exe GriefBench "$ROOT/src" Monde.cs Sauvegarde.cs Deuil.cs; build Petits.exe LittleBench "$ROOT/src" Monde.cs Sauvegarde.cs Petits.cs
     status=0; mono --debug Bench.exe || status=1; mono --debug Extensions.exe || status=1; mono --debug Deuil.exe || status=1; mono --debug Petits.exe || status=1; exit $status ;;
   rivaux)

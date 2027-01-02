@@ -28,7 +28,7 @@ En français, en anglais et en espagnol ; les autres langues affichent l'anglais
 |---|---|---|
 | Jouer : actions et activités liées aux émotions | [ACTIONS.md](docs/ACTIONS.md) | [ACTIONS.en.md](docs/ACTIONS.en.md) |
 | Animations des Sims 4 pour tes Sims (outil facultatif) | [ANIMATIONS.md](docs/ANIMATIONS.md) | [ANIMATIONS.en.md](docs/ANIMATIONS.en.md) |
-| Classer les moodlets de ton mod, ajouter une émotion, un souvenir, une animation ou des réglages, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
+| Classer les moodlets de ton mod, ajouter une émotion, un souvenir, une animation, une attirance ou des réglages, sans code | [MODDEURS.md](docs/MODDEURS.md) | [MODDERS.en.md](docs/MODDERS.en.md) |
 | Écrire un mod de script, modifier, compiler ou publier EmotionsTS3 | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) |
 | Nouveautés de chaque version | | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) |
 
@@ -91,7 +91,7 @@ Chaque souvenir et ses interactions : [ACTIONS.md](docs/ACTIONS.md#interactions-
 ## Attirances, répulsions et orientation
 Réservé aux jeunes adultes et plus, jamais entre Sims du même sang.
 
-**Attirances et répulsions** (`kAttraction`) : jusqu'à quatre choses qui plaisent et deux qui refroidissent, parmi 38 critères en cinq catégories.
+**Attirances et répulsions** (`kAttraction`) : jusqu'à quatre choses qui plaisent et deux qui refroidissent, parmi 38 critères en cinq catégories. D'autres mods peuvent en ajouter.
 
 **Ados** : ils ont aussi une orientation et des attirances, limitées au caractère et aux talents (rien de physique). Sans choix de ta part, ils découvrent ce qui leur plaît par des béguins entre ados, notés dans leur état (`kTeenDiscovery`). Les béguins ne créent ni désir ni geste romantique.
 
@@ -173,7 +173,7 @@ Les émotions changent volontairement moins vite que dans Les Sims 4 : une émot
 Pour changer les textes, le classement des moodlets ou les images, voir la [documentation pour développeurs](docs/DEVELOPPEURS.md#compiler-tester-et-publier).
 
 ## Pour les moddeurs
-Un autre mod peut classer ses propres moodlets, ajouter des émotions, des souvenirs et des animations, et mettre ses réglages dans la fenêtre de ce mod, sans code et sans toucher à celui-ci : voir [MODDEURS.md](docs/MODDEURS.md). Un mod de script peut aussi lire l'émotion et les souvenirs d'un Sim, ou lui donner un souvenir : voir [DEVELOPPEURS.md](docs/DEVELOPPEURS.md).
+Un autre mod peut classer ses propres moodlets, ajouter des émotions, des souvenirs, des animations et des attirances, et mettre ses réglages dans la fenêtre de ce mod, sans code et sans toucher à celui-ci : voir [MODDEURS.md](docs/MODDEURS.md). Un mod de script peut aussi lire l'émotion et les souvenirs d'un Sim, ou lui donner un souvenir : voir [DEVELOPPEURS.md](docs/DEVELOPPEURS.md).
 
 ## Limites
 - Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.

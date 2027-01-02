@@ -26,6 +26,7 @@ namespace EmotionsTS3
             Emotions.Clear();
             CustomMemories.Clear();
             CustomAnimations.Clear();
+            CustomTastes.Clear();
             CustomSettings.Clear();
             Read(table, XmlDbData.ReadData("EmotionsTS3_Map"));
             int count = table.Entries.Count;
@@ -75,7 +76,7 @@ namespace EmotionsTS3
                     XmlDbData data = XmlDbData.ReadData(key, false);
                     bool found = CustomSettings.Read(table, data);
                     found |= CustomEmotions.Read(table, data);
-                    if (!found && Rows(data, "Entry") == null && Rows(data, "CustomMemory") == null && Rows(data, "CustomAnimation") == null) table.Problem("no <Entry>, <CustomEmotion>, <CustomMemory>, <CustomAnimation> or <CustomSetting> found");
+                    if (!found && Rows(data, "Entry") == null && Rows(data, "CustomMemory") == null && Rows(data, "CustomAnimation") == null && Rows(data, "CustomTaste") == null) table.Problem("no <Entry>, <CustomEmotion>, <CustomMemory>, <CustomAnimation>, <CustomTaste> or <CustomSetting> found");
                     names.Add(name);
                     files.Add(data);
                 }
@@ -93,6 +94,8 @@ namespace EmotionsTS3
                 catch (Exception ex) { table.Problem("unreadable memories"); Log.Error(ex); }
                 try { CustomAnimations.Read(table, files[i]); }
                 catch (Exception ex) { table.Problem("unreadable animations"); Log.Error(ex); }
+                try { CustomTastes.Read(table, files[i]); }
+                catch (Exception ex) { table.Problem("unreadable attractions"); Log.Error(ex); }
                 Read(table, files[i]);
             }
         }
@@ -154,9 +157,9 @@ namespace EmotionsTS3
             }
             if (table.Problems.Count > 5) first += "\n(+" + (table.Problems.Count - 5) + ")";
             Log.Write("Not an error: moodlet table report, asked by kMapReport.", table.Entries.Count + " moodlets, "
-                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them, " + Emotions.CustomCount + " emotions added, " + CustomMemories.Count + " memories added, " + CustomAnimations.Count + " animations added, " + CustomSettings.Count + " settings added." + all);
+                + table.Extensions + " tables from other mods, " + table.ExtensionEntries + " entries read from them, " + Emotions.CustomCount + " emotions added, " + CustomMemories.Count + " memories added, " + CustomAnimations.Count + " animations added, " + CustomSettings.Count + " settings added, " + CustomTastes.Count + " attractions added." + all);
             Main.Notify(null, EmotionText.Get("MapReport", table.Entries.Count.ToString(), table.Extensions.ToString(),
-                table.ExtensionEntries.ToString(), first, Emotions.CustomCount.ToString(), CustomMemories.Count.ToString(), CustomAnimations.Count.ToString(), CustomSettings.Count.ToString()));
+                table.ExtensionEntries.ToString(), first, Emotions.CustomCount.ToString(), CustomMemories.Count.ToString(), CustomAnimations.Count.ToString(), CustomSettings.Count.ToString(), CustomTastes.Count.ToString()));
         }
 
         // Renvoie null si le moodlet n'a pas de portee emotionnelle.

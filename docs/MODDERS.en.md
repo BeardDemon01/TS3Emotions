@@ -1,10 +1,10 @@
-# Sorting your moodlets, adding emotions, memories, animations and settings
+# Sorting your moodlets, adding emotions, memories, animations, attractions and settings
 
 *[Version française](MODDEURS.md) · [Back to the README](../README.md)*
 
 EmotionsTS3 turns moodlets into emotions. With no other information, an unknown moodlet is sorted by its mood: positive becomes Happy (a bonus under +18 only counts as comfort), negative becomes Sad, Angry, Tense or Uncomfortable. With a small XML file, your mod picks the emotion and its strength. There is nothing to compile, and your mod does not depend on EmotionsTS3: without it, the game ignores the file.
 
-The same file can also [add new emotions](#adding-an-emotion), [new memories](#adding-a-memory), [new animations](#adding-an-animation) and [settings for the player](#adding-settings). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
+The same file can also [add new emotions](#adding-an-emotion), [new memories](#adding-a-memory), [new animations](#adding-an-animation), [new attractions](#adding-an-attraction) and [settings for the player](#adding-settings). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
 
 ## In short
 1. Copy [`exemple/Exemple_Moodlets.xml`](exemple/Exemple_Moodlets.xml) and give the copy a unique name, for example `MyName_MyMod.xml`.
@@ -176,6 +176,67 @@ When a Sim expresses their emotion with the [action reserved for it](ACTIONS.en.
 
 **What is not possible:** changing the animation of a [solo activity](ACTIONS.en.md), such as screaming into a pillow. The hand-held objects there are timed to the mod's own animation. Names starting with `a_EmotionsTS3_` are reserved for the mod and the Sims 4 animation tool.
 
+## Adding an attraction
+Players can pick it in CAS, as a turn on or a turn off. It then counts like the mod's own: attraction, flirting, compliments and conversations. Full example: [`exemple/Exemple_Attirances.xml`](exemple/Exemple_Attirances.xml).
+
+```xml
+<?xml version="1.0"?>
+<EmotionsTS3_Map>
+  <CustomTaste>
+    <Key>MyName_Vampires</Key>
+    <Category>Creatures of the night</Category>
+    <Category_fr>Créatures de la nuit</Category_fr>
+    <Name>vampires</Name>
+    <Name_fr>les vampires</Name_fr>
+    <Short>Vampires</Short>
+    <Occults>Vampire</Occults>
+  </CustomTaste>
+  <CustomTaste>
+    <Key>MyName_Handy</Key>
+    <Category>Life</Category>
+    <Name>skillful hands</Name>
+    <Name_fr>les mains habiles</Name_fr>
+    <Short>Handy</Short>
+    <Short_fr>Bricoleur</Short_fr>
+    <Traits>Handy</Traits>
+    <Skills>Handiness, Inventing</Skills>
+    <SkillLevel>6</SkillLevel>
+    <Random>Like</Random>
+  </CustomTaste>
+</EmotionsTS3_Map>
+```
+
+| Tag | Content |
+|---|---|
+| `Key` | Its unique name, with your name and a `_`. Do not change it after release: players' choices are kept under this name. |
+| `Category` | One of the mod's categories: `Hair`, `Eyes`, `Look` (appearance), `Character` (personality) or `Life` (talents and life). Any other text creates your own category. |
+| `Name` | Its name inside a sentence, like "vampires". |
+| `Short` | Its name under the icon, about twelve letters at most. Empty: `Name`. |
+| `Traits` | The game's traits, separated by commas. |
+| `Skills`, `SkillLevel` | Skills, and the level needed, from 1 to 10. Empty: 5. |
+| `Careers` | Jobs, like `Medical` or `Firefighter`. |
+| `Occults` | `Vampire`, `Werewolf`, `Fairy`, `Witch`, `Genie`, `Mermaid`, `PlantSim`, `Ghost`, `Mummy`, `Robot`... |
+| `Moodlets` | Moodlets the other Sim has right now. |
+| `Random` | `Like`: can also be drawn at random as a turn on. `Off`: as a turn off. Empty: only if the player picks it. |
+| `If` | Optional: a [setting](#adding-settings). |
+
+**One condition is enough.** A Sim with the `Handy` trait, or with level 6 in `Handiness`, is a match. For something from another mod, use its `0x...` identifier instead of a name.
+
+**A freer rule.** A script mod can decide by itself who matches, or change the attraction between two Sims: see [DEVELOPERS.en.md](DEVELOPERS.en.md#connecting-to-attraction).
+
+**The picture.** Put `MyName_Vampires.png` (32x32) next to your XML file, and the tool adds it to the package. Without a picture, it is a heart.
+
+**What the mod keeps to itself.**
+- Adults only: a teen never sees added attractions.
+- Age, family and orientation come first.
+- Chance only fills empty slots, and a player's choice is never replaced.
+- `Random` cannot be `Off` for looks (`Hair`, `Eyes`, `Look`) or occults (`Occults`).
+- Skin color is deliberately not one of the mod's criteria. Please do not add one.
+
+**If your mod is removed.** The slot looks empty and nothing else changes. The choice comes back with your mod, unless the player has filled the slot in the meantime.
+
+**Versions.** EmotionsTS3 0.19.1 and older versions ignore `<CustomTaste>`.
+
 ## Adding settings
 Players find them in the EmotionsTS3 window: the game's "..." button > "EmotionsTS3...", then the arrows at the bottom. Each mod has its own page, or several if it has many settings. Your mod does not need its own menu. Full example: [`exemple/Exemple_Reglages.xml`](exemple/Exemple_Reglages.xml).
 
@@ -231,7 +292,7 @@ Players find them in the EmotionsTS3 window: the game's "..." button > "Emotions
 | `ChoiceNames` | The names shown, in the same order. Empty: those in `Choices`. |
 | `Min`, `Max`, `Step` | For `Number`: the limits, between -100000 and 100000, and the step of the buttons. Empty `Step`: 1. |
 
-**Without code: `If`.** Add `<If>` to an `Entry`, a `CustomMemory` or a `CustomAnimation`, and it only counts when the setting has that value: `MyName_Jazz` (box checked), `MyName_Jazz=false` or `MyName_Frequency=Often`. You can sort the same moodlet twice with two different `If`s. An added emotion has no `If`, because saves depend on it.
+**Without code: `If`.** Add `<If>` to an `Entry`, a `CustomMemory`, a `CustomAnimation` or a `CustomTaste`, and it only counts when the setting has that value: `MyName_Jazz` (box checked), `MyName_Jazz=false` or `MyName_Frequency=Often`. You can sort the same moodlet twice with two different `If`s. An added emotion has no `If`, because saves depend on it.
 
 **With a script mod.** `SettingApi` reads the value and tells you when it changes: see [DEVELOPERS.en.md](DEVELOPERS.en.md#reading-your-settings).
 
@@ -252,8 +313,9 @@ In `EmotionsTS3.package`, open the `EmotionsTS3.Main` resource with S3PE and set
 - "Tables from other mods: 0": the resource has the wrong type or group.
 - `unknown moodlet`: the name does not exist in the game, or the identifier is badly written.
 - `unknown emotion`: the emotion's name is misspelled, or the mod that adds it is missing.
-- `emotion ... refused`, `memory ... refused`, `animation ... refused` or `setting ... refused`: the rest of the message says what is wrong.
+- `emotion ... refused`, `memory ... refused`, `animation ... refused`, `attraction ... refused` or `setting ... refused`: the rest of the message says what is wrong.
 - `unknown setting`: the setting named in an `<If>` does not exist, or its mod is missing. The row is ignored.
+- `attraction ...: unknown name in ...`: that trait, skill or job does not exist. The other conditions still count.
 - `animation ...: no such clip`: the game cannot find this animation. Check its name and identifier.
 
 ## Without the Python tool
@@ -265,7 +327,7 @@ With S3PE, import the XML into your package as a resource:
 | Group | `0x454D4F54` |
 | Instance | the FNV64 of a unique name, for example `MyName_MyMod` |
 
-For a new emotion, memory, animation or setting, also start with an empty `<CustomEmotion>`, `<CustomMemory>`, `<CustomAnimation>` or `<CustomSetting>` holding the same tags, for the same reason as the first `<Entry>`. Add your images as `0x2F7D0004` resources, group 0, with the FNV64 of their name without `.png` as instance, and put your `Key` in `Icon`.
+For a new emotion, memory, animation, attraction or setting, also start with an empty `<CustomEmotion>`, `<CustomMemory>`, `<CustomAnimation>`, `<CustomTaste>` or `<CustomSetting>` holding the same tags, for the same reason as the first `<Entry>`. Add your images as `0x2F7D0004` resources, group 0, with the FNV64 of their name without `.png` as instance, and put your `Key` in `Icon`.
 
 An animation is a `0x6B20C4F3` resource, group 0. Its instance is the FNV64 of its name, with the top bit set to 0. For a child, take the FNV64 of the name written with `a_` instead of `c_`, set the top bit to 0, then XOR with `0x8300000000000000`. S3PE's "FNV64 CLIP" should give the same value.
 

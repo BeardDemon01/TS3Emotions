@@ -67,7 +67,7 @@ namespace EmotionsTS3
             if (mine.TryGetValue(to, out k) && now >= k.Hour && now - k.Hour < 1f) return k.Value;
             k.Value = Measure(a, b);
             k.Hour = now;
-            mine[to] = k;
+            if (!TasteApi.Busy) mine[to] = k; // demande par la regle d'un autre mod : calcul sans les regles, a ne pas garder
             return k.Value;
         }
 
@@ -79,9 +79,10 @@ namespace EmotionsTS3
             Tastes.Compare(a, b, out likes, out dislikes);
             Relationship rel = Relationship.Get(a, b, false);
             float chemistry = (EmotionResolver.Mix(id, b.SimDescription.SimDescriptionId) % 1000) / 1000f;
-            return EmotionResolver.Attraction(chemistry, rel != null && rel.AreAttracted,
+            float value = EmotionResolver.Attraction(chemistry, rel != null && rel.AreAttracted,
                 likes, dislikes,
                 rel == null ? 0f : rel.LTR.Liking, rel != null && rel.AreRomantic());
+            return Math.Max(0f, Math.Min(100f, value + TasteApi.Bonus(a, b))); // regles d'autres mods
         }
 
         public static Sim PartnerOf(Sim sim)

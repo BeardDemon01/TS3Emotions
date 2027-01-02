@@ -4,7 +4,7 @@
 
 If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md) guide is enough. This page explains how the mod works, what another mod can do with it, and what is not possible yet.
 
-**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. Adding animations from another mod has been tried in game. Settings from other mods and `SettingApi` have not been yet, only on the test bench. The C# examples compile against the game's DLLs.
+**Status:** loading a table supplied by another mod has been tried in game. So has an emotion added by another mod. Removing that mod has only been checked on the test bench. Memories from other mods and `MemoryApi` have not been tried in game yet, only on the test bench. Adding animations from another mod has been tried in game. Settings and attractions from other mods, `SettingApi` and `TasteApi` have not been yet, only on the test bench. The C# examples compile against the game's DLLs.
 
 ## What another mod can do
 
@@ -20,6 +20,7 @@ If you only want to sort your mod's moodlets, the [MODDERS.en.md](MODDERS.en.md)
 | **Add a memory** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-a-memory), then a moodlet or `MemoryApi` |
 | Read a Sim's memories, or be told about a new one | Yes | `MemoryApi`, [see below](#connecting-to-memories) |
 | **Add an emotion animation** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-animation) |
+| **Add attractions, or change how they are worked out** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-attraction), then [`TasteApi`](#connecting-to-attraction) |
 | **Add settings to the mod's window** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-settings), then `If` or `SettingApi` |
 | Change or erase EmotionsTS3's own memories | No | |
 | **Add a new emotion** | **Yes** | Same file, [MODDERS.en.md](MODDERS.en.md#adding-an-emotion) |
@@ -137,6 +138,42 @@ private static void OnMemory(object[] m)
 
 An older version does not know these memories: do not reopen with it a save that contains some.
 
+## Connecting to attraction
+First describe your attraction in the [XML file](MODDERS.en.md#adding-an-attraction), even without a condition. Then call `TasteApi` through reflection:
+
+```csharp
+// using System; using Sims3.Gameplay.Actors;
+public static void Start()
+{
+    Type api = Type.GetType("EmotionsTS3.TasteApi, EmotionsTS3");
+    if (api == null) return; // EmotionsTS3 missing or too old
+    api.GetMethod("Test").Invoke(null, new object[] { "MyName_Vampires", new Predicate<Sim>(IsNightOwl) });
+    api.GetMethod("Adjust").Invoke(null, new object[] { new Converter<Sim[], float>(SameHousehold) });
+}
+
+// adds to the XML conditions
+private static bool IsNightOwl(Sim sim) { return sim.TraitManager.HasElement(Sims3.Gameplay.ActorSystems.TraitNames.NightOwlTrait); }
+
+// { the one looking, the other }: points to add or remove
+private static float SameHousehold(Sim[] pair) { return pair[0].Household == pair[1].Household ? 10f : 0f; }
+```
+
+| Method | What it does |
+|---|---|
+| `bool Test(string key, Predicate<Sim> test)` | `test` says whether a Sim matches your attraction. One per attraction, the last one counts; `null` removes it. False if the name is malformed. |
+| `void Adjust(Converter<Sim[], float> rule)` | Adds or removes attraction points between two Sims. All rules together count for 30 points at most, either way. |
+| `float Attraction(Sim who, Sim other)` | What `who` feels for `other`, from 0 to 100. From 60 on, it is desire. The reverse can be very different. |
+| `string[] LikesOf(Sim sim)` | Their turn ons. |
+| `string[] TurnOffsOf(Sim sim)` | Their turn offs. |
+| `bool Matches(Sim sim, string key)` | True if this Sim matches that attraction. |
+
+- Adults only: with a younger Sim, the lists are empty, attraction is 0, and your rules are not called.
+- Your rules are only called when age, family and orientation already allow it. They cannot override them.
+- Attraction is remembered for one in-game hour: a change can take that long to show.
+- `Test` and `Adjust` are called often: keep them short. An exception is logged to a `ScriptError_*.xml` file and blocks nothing.
+- Call them once, when your mod starts. Nothing about them is written to the save.
+- Names of the mod's own attractions: `Fit`, `Curvy`, `Slim`, `Funny`, `Smart`, `Artistic`, `BadStreak`, `Kind`, `Charismatic`, `GoodCook`, `Ambitious`, `Shy`, `Bold`, `BlondHair`, `BrownHair`, `BlackHair`, `RedHair`, `GrayHair`, `BrightHair`, `BlueEyes`, `GreenEyes`, `BrownEyes`, `GrayEyes`, `UnusualEyes`, `Beard`, `Glasses`, `Jewelry`, `Makeup`, `FormalWear`, `Musical`, `Nature`, `Neat`, `Famous`, `Rich`, `Successful`, `Supernatural`, `Sloppy`, `Grumpy`.
+
 ## Reading your settings
 First describe your settings in the [XML file](MODDERS.en.md#adding-settings). A file with nothing but settings works too. Then call `SettingApi` through reflection, without referencing EmotionsTS3:
 
@@ -179,12 +216,13 @@ private static void OnSetting(object[] s)
 
 ## What is stable
 You can rely on:
-- the XML file format, including the `CustomEmotion`, `CustomMemory`, `CustomAnimation`, `CustomSetting` and `If` tags, its type `0x0333406C` and its group `0x454D4F54`;
+- the XML file format, including the `CustomEmotion`, `CustomMemory`, `CustomAnimation`, `CustomTaste`, `CustomSetting` and `If` tags, its type `0x0333406C` and its group `0x454D4F54`;
 - the emotions' English names and numbers;
 - the emotion moodlets' identifiers;
 - `EmotionApi.NameOf` and `EmotionApi.LevelOf`;
 - the methods of `MemoryApi` and the names of the memories;
 - the methods of `SettingApi`;
+- the methods of `TasteApi` and the names of the attractions;
 - an added emotion's number, derived from its `Key` and `Like`.
 
 Everything else is internal, even classes marked `public` (`Store`, `SimState`, `EmotionEngine`...).

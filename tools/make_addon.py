@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Verifie des emotions, des souvenirs, des animations, des reglages et un classement de moodlets, et en fait un .package lisible par EmotionsTS3.
+"""Verifie des emotions, des souvenirs, des animations, des reglages, des attirances et un classement de moodlets, et en fait un .package lisible par EmotionsTS3.
 
 Usage : python3 tools/make_addon.py MonPseudo_MonMod.xml [sortie.package]
 Le nom du fichier XML sert d'identifiant : il doit etre unique. Voir docs/MODDEURS.md.
 Images d'une emotion ajoutee : Cle_1.png a Cle_3.png (54x54) et Cle_plate_1.png a Cle_plate_3.png (96x30), a cote du XML.
 Sans elles, l'outil les dessine d'apres l'emotion modele et la couleur choisie (il faut alors Pillow).
+Image d'une attirance : Cle.png (32x32), a cote du XML. Facultative.
 Animations : a_MonPseudo_Soupir_x.clip, a cote du XML. Sans fichier, l'animation doit venir du jeu ou d'un autre package.
 """
 import io, math, os, re, sys
@@ -17,6 +18,9 @@ PNG = 0x2F7D0004
 FIELDS = ('Moodlet', 'Emotion', 'Weight', 'Comfort')
 SETTING = ('Key', 'Mod', 'Type', 'Name', 'Info', 'Default', 'Choices', 'ChoiceNames', 'Min', 'Max', 'Step')
 MAX_SETTINGS, MAX_CHOICES = 60, 8   # comme CustomSettings
+TASTE = ('Key', 'Category', 'Name', 'Short', 'Icon', 'Traits', 'Skills', 'SkillLevel', 'Careers', 'Occults', 'Moodlets', 'Random')
+RULES = ('Traits', 'Skills', 'Careers', 'Occults', 'Moodlets')
+OCCULTS = ('Mummy', 'Frankenstein', 'Vampire', 'ImaginaryFriend', 'Genie', 'Werewolf', 'Ghost', 'Fairy', 'Witch', 'PlantSim', 'Mermaid', 'Robot', 'TimeTraveler')
 CUSTOM = ('Key', 'Like', 'Color', 'Name', 'Effect', 'Art', 'SkillsUp', 'SkillsDown', 'Icon')
 MEMORY = ('Key', 'Emotion', 'Strength', 'Nature', 'Days', 'Moodlet', 'Title', 'Text', 'TalkWith', 'TalkAbout')
 ADULTS = ('Flirty', 'Desire', 'InLove', 'Jealous', 'Craving', 'Fulfilled')   # comme CustomAnimations.AdultOnly
@@ -33,11 +37,12 @@ def rows_xml(tag, fields, rows):
         out += '  <%s>\n' % tag + ''.join('    <%s>%s</%s>\n' % (f, escape(row.get(f, '')), f) for f in fields) + '  </%s>\n' % tag
     return out
 def columns(fields, rows): return fields + tuple(sorted({f for r in rows for f in r} - set(fields)))   # Name_fr, Effect_pt_br...
-def document(settings, customs, memories, animations, entries):
+def document(settings, customs, memories, animations, tastes, entries):
     body = rows_xml('CustomSetting', columns(SETTING, settings), settings) if settings else ''
     if customs: body += rows_xml('CustomEmotion', columns(CUSTOM, customs), customs)
     if memories: body += rows_xml('CustomMemory', columns(MEMORY, memories), memories)
     if animations: body += rows_xml('CustomAnimation', columns(ANIMATION, animations), animations)
+    if tastes: body += rows_xml('CustomTaste', columns(TASTE, tastes), tastes)
     if entries: body += rows_xml('Entry', columns(FIELDS, entries), entries)
     return ('<?xml version="1.0"?>\n<EmotionsTS3_Map>\n' + body + '</EmotionsTS3_Map>\n').encode('utf-8')
 def read(element): return {c.tag: (c.text or '').strip() for c in element if isinstance(c.tag, str)}
@@ -101,7 +106,7 @@ def check_settings(root, errors):
         rows.append(row)
     return rows, known
 def check_ifs(root, settings, errors):
-    for tag in ('Entry', 'CustomMemory', 'CustomAnimation'):
+    for tag in ('Entry', 'CustomMemory', 'CustomAnimation', 'CustomTaste'):
         for n, e in enumerate(root.findall(tag), 1):
             text = read(e).get('If', '')
             if not text: continue
@@ -158,10 +163,35 @@ def check_animations(root, names, customs, errors):
             elif clip.startswith('c_') and likes.get(emotion, emotion) in ADULTS: errors.append(where + 'un enfant ne joue jamais %s' % emotion)
         rows.append(row)
     return rows
+def check_tastes(root, errors):
+    rows, keys = [], set()
+    for n, e in enumerate(root.findall('CustomTaste'), 1):
+        row = read(e)
+        if not any(row.values()): continue
+        key = row.get('Key', '')
+        where = 'attirance %d (%s) : ' % (n, key)
+        for f in row:
+            if f != 'If' and f not in TASTE and not re.fullmatch(r'(Category|Name|Short)_[a-z]{2}(_[a-z]{2})?', f): errors.append(where + 'balise inconnue <%s>' % f)
+        if not re.fullmatch(r'[A-Za-z0-9]\w*_\w+', key, re.ASCII): errors.append(where + 'Key doit ressembler a MonPseudo_Vampires')
+        once = key.lower(), row.get('If', '')
+        if once in keys: errors.append(where + 'en double')
+        keys.add(once)
+        for f in ('Category', 'Name'):
+            if not row.get(f): errors.append(where + '<%s> manque (texte par defaut, en anglais)' % f)
+        for f in RULES:
+            for name in row.get(f, '').split(','):
+                if name.strip() and not moodlet_ok(name.strip()) or f == 'Occults' and re.fullmatch(r'[A-Za-z]+', name.strip()) and name.strip() not in OCCULTS:
+                    errors.append(where + '%s : "%s" n\'est ni un nom, ni un identifiant 0x...' % (f, name.strip()) + (' Possibles : ' + ', '.join(OCCULTS) if f == 'Occults' else ''))
+        if row.get('SkillLevel') and not re.fullmatch('[1-9]|10', row['SkillLevel']): errors.append(where + 'SkillLevel : nombre entier de 1 a 10')
+        if row.get('Random') not in (None, '', 'Like', 'Off'): errors.append(where + 'Random doit etre Like, Off ou vide')
+        if row.get('Random') == 'Off' and (row.get('Category') in ('Hair', 'Eyes', 'Look') or row.get('Occults')): errors.append(where + 'Random ne peut pas etre Off pour un physique ou un etre surnaturel')
+        if not any(row.get(f) for f in RULES): print(where + 'aucune regle dans ce fichier : un mod de script doit appeler TasteApi.Test')
+        rows.append(row)
+    return rows
 def check(data):
-    """Renvoie (emotions ajoutees, souvenirs ajoutes, lignes, erreurs, animations ajoutees, reglages)."""
+    """Renvoie (emotions ajoutees, souvenirs ajoutes, lignes, erreurs, animations ajoutees, reglages, attirances)."""
     try: root = ET.fromstring(data)
-    except ET.ParseError as e: return [], [], [], ['XML illisible : %s' % e], [], []
+    except ET.ParseError as e: return [], [], [], ['XML illisible : %s' % e], [], [], []
     known, errors, seen, rows = emotions(), [], set(), []
     customs = check_custom(root, known, errors)
     names = known + [c.get('Key', '') for c in customs]
@@ -169,6 +199,7 @@ def check(data):
     check_ifs(root, known_settings, errors)
     memories = check_memories(root, names, errors)
     animations = check_animations(root, names, customs, errors)
+    tastes = check_tastes(root, errors)
     for n, e in enumerate(root.findall('Entry'), 1):
         row = read(e)
         for f in row:
@@ -191,8 +222,8 @@ def check(data):
         if weight:
             if not number(weight, 0, 10): errors.append(where + 'poids "%s" : nombre de 0 a 10, avec un point' % weight)
         if comfort not in ('', 'true', 'false'): errors.append(where + 'Comfort doit etre true ou false')
-    if not settings and not customs and not memories and not animations and not rows and not errors: errors.append('ni <CustomEmotion>, ni <CustomMemory>, ni <CustomAnimation>, ni <CustomSetting>, ni <Entry>')
-    return customs, memories, rows, errors, animations, settings
+    if not settings and not customs and not memories and not animations and not tastes and not rows and not errors: errors.append('ni <CustomEmotion>, ni <CustomMemory>, ni <CustomAnimation>, ni <CustomTaste>, ni <CustomSetting>, ni <Entry>')
+    return customs, memories, rows, errors, animations, settings, tastes
 def draw(like, color):
     """Dessine les six images d'apres l'emotion modele."""
     try: import make_icons, make_plates
@@ -231,10 +262,10 @@ def main(argv):
     source = argv[1]
     name = os.path.splitext(os.path.basename(source))[0]
     with open(source, 'rb') as f: data = f.read()
-    customs, memories, rows, errors, animations, settings = check(data)
+    customs, memories, rows, errors, animations, settings, tastes = check(data)
     if errors: sys.exit('\n'.join(['%s refuse :' % source] + ['  ' + e for e in errors]))
     if xml_only:
-        with open(argv[2], 'wb') as f: f.write(document(settings, customs, memories, animations, rows))
+        with open(argv[2], 'wb') as f: f.write(document(settings, customs, memories, animations, tastes, rows))
         return
     out = argv[2] if len(argv) == 3 else os.path.splitext(source)[0] + '.package'
     resources, folder = [], os.path.dirname(os.path.abspath(source))
@@ -242,7 +273,14 @@ def main(argv):
         if custom.get('Icon'): continue   # images deja dans un autre package
         resources += images(custom, folder)
         custom['Icon'] = custom['Key']
+    for taste in tastes:
+        path = os.path.join(folder, taste.get('Key') + '.png')
+        if taste.get('Icon') or not os.path.exists(path): continue   # sans image : celle du mod
+        with open(path, 'rb') as f: png = f.read()
+        if png[:8] != b'\x89PNG\r\n\x1a\n': sys.exit('%s n\'est pas une image PNG' % path)
+        taste['Icon'] = taste['Key']
+        if (PNG, 0, fnv64(taste['Key']), png) not in resources: resources.append((PNG, 0, fnv64(taste['Key']), png))
     clips = [c for c in (clip(a['Clip'], folder) for a in animations) if c]
-    write_package(out, [(XML, GROUP, fnv64(name), document(settings, customs, memories, animations, rows))] + resources + clips)
-    print('%s : %d emotions ajoutees, %d souvenirs, %d animations (%d fichiers), %d reglages, %d moodlets, %d images, instance 0x%016X' % (out, len(customs), len(memories), len(animations), len(clips), len(settings), len(rows), len(resources), fnv64(name)))
+    write_package(out, [(XML, GROUP, fnv64(name), document(settings, customs, memories, animations, tastes, rows))] + resources + clips)
+    print('%s : %d emotions ajoutees, %d souvenirs, %d animations (%d fichiers), %d reglages, %d attirances, %d moodlets, %d images, instance 0x%016X' % (out, len(customs), len(memories), len(animations), len(clips), len(settings), len(tastes), len(rows), len(resources), fnv64(name)))
 if __name__ == '__main__': main(sys.argv)

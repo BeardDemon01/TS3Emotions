@@ -53,7 +53,7 @@ for key in sorted(fr.keys() & en.keys() & sp.keys()):
 
 # Les boutons passent le texte à la ligne (src/Choice.cs), mais pas au milieu d'un mot : chaque mot doit tenir en largeur.
 # Largeurs d'une police proche de celle du jeu, en centièmes de sa taille (56 pour les autres caractères).
-# Mesuré en jeu : un bouton fait environ 990, dont 90 de marges. Au-delà de 4 lignes, la fenêtre serait démesurée.
+# Mesuré en jeu : un bouton fait environ 990, dont 140 de marges. Au-delà de 4 lignes, la fenêtre serait démesurée.
 WIDTHS = {0: '\xad',
           24: "'",
           28: ' ,./I\\ijl|\xa0¦ÌÍÎÏìíîïĨĩĪīĬĭĮįİıĵĺļłſ‘’',
@@ -78,7 +78,7 @@ WIDTHS = {0: '\xad',
           98: '@',
           100: 'ÆŒ…'}
 WIDTH = {c: w for w, chars in WIDTHS.items() for c in chars}
-MAX_WIDTH = 900
+MAX_WIDTH = 850
 MAX_LINES = 4
 NAME = 'Maximilienne'  # un prénom long à la place de %1
 BUTTONS = re.compile(r'(KidAsk\d+[ABC]|(Vent|Hold|Pause)\d+|Letter[1-6]|Doubt(Confront|Trust|Silent)|Evolve(Yes|No)|Erase|BookKeep|Cancel)$')

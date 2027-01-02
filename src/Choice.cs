@@ -9,7 +9,7 @@ namespace EmotionsTS3
     // un texte long recouvre le bouton voisin. Le texte passe ici a la ligne, et les boutons et la fenetre grandissent vers le bas.
     public static class Choice
     {
-        private const float kSide = 9f, kAbove = 8f; // marge du texte dans un bouton
+        private const float kSide = 0.07f, kAbove = 0.18f; // marge du texte, en part de la largeur et de la hauteur du bouton : suit l'echelle de l'interface
 
         // Toute question du mod passe par ici (tools/check_strings.py le verifie). A appeler depuis une tache.
         public static ThreeButtonDialog.ButtonPressed Three(string text, string first, string second, string third)
@@ -58,6 +58,7 @@ namespace EmotionsTS3
                     before.Add(child.Area);
                 }
                 Rect message = prompt.Area, row = buttons[0].Area;
+                foreach (Button b in buttons) row = ChoiceRules.Around(row, b.Area); // l'arrondi des echelles decale un bouton d'un pixel
                 Rect[] areas = new Rect[buttons.Length], sizes = new Rect[buttons.Length];
 
                 float tallest = 0f;
@@ -71,13 +72,13 @@ namespace EmotionsTS3
                     label.TextStyle = buttons[i].TextStyle;
                     label.TextColor = new Color(0xFF0B236D);
                     label.TooltipText = "";
-                    sizes[i] = TasteBoard.Fit(label, captions[i], areas[i].Width - 2f * kSide);
+                    sizes[i] = TasteBoard.Fit(label, captions[i], areas[i].Width * (1f - 2f * kSide));
                     if (!(sizes[i].Width > 1f && sizes[i].Height > 1f)) throw new InvalidOperationException("Choice: empty label"); // un bouton sans texte serait pire
                     tallest = Math.Max(tallest, sizes[i].Height);
                 }
                 prompt.AutoSize(true);
                 float text = (float)Math.Ceiling(Math.Max(0f, prompt.Area.Height - message.Height));
-                float taller = (float)Math.Ceiling(Math.Max(0f, tallest + 2f * kAbove - row.Height));
+                float taller = (float)Math.Ceiling(Math.Max(0f, tallest + 2f * kAbove * row.Height - row.Height));
 
                 float half = (float)Math.Round((text + taller) / 2f);
                 window.Area = EmotionHud.Box(frame.TopLeft.x, Math.Max(0f, frame.TopLeft.y - half), frame.Width, frame.Height + text + taller);
@@ -85,16 +86,18 @@ namespace EmotionsTS3
                 for (int i = 0; i < children.Count; i++)
                 {
                     Rect a = before[i];
-                    float top = ChoiceRules.Moved(a.TopLeft.y, message.BottomRight.y, row.BottomRight.y, text, taller);
-                    float bottom = ChoiceRules.Moved(a.BottomRight.y, message.BottomRight.y, row.BottomRight.y, text, taller);
+                    float top = ChoiceRules.Moved(a.TopLeft.y, ChoiceRules.Middle(message), ChoiceRules.Middle(row), text, taller);
+                    float bottom = ChoiceRules.Moved(a.BottomRight.y, ChoiceRules.Middle(message), ChoiceRules.Middle(row), text, taller);
                     children[i].Area = EmotionHud.Box(a.TopLeft.x, top, a.Width, bottom - top);
                 }
                 for (int i = 0; i < buttons.Length; i++)
                 {
                     Rect a = areas[i];
+                    a = EmotionHud.Box(a.TopLeft.x, row.TopLeft.y + text, a.Width, row.Height + taller); // la meme hauteur pour tous
+                    buttons[i].Area = a;
                     buttons[i].Caption = "";
                     labels[i].Area = EmotionHud.Box((float)Math.Round(a.TopLeft.x + (a.Width - sizes[i].Width) / 2f),
-                        (float)Math.Round(a.TopLeft.y + text + (a.Height + taller - sizes[i].Height) / 2f), sizes[i].Width + 1f, sizes[i].Height);
+                        (float)Math.Round(a.TopLeft.y + (a.Height - sizes[i].Height) / 2f), sizes[i].Width + 1f, sizes[i].Height);
                     labels[i].MoveToFront();
                 }
             }
@@ -116,10 +119,20 @@ namespace EmotionsTS3
 
     public static class ChoiceRules
     {
-        // Ou va un bord (y) quand le message grandit de text et les boutons de taller : ce qui est au-dessus ne bouge pas.
-        public static float Moved(float y, float messageBottom, float buttonBottom, float text, float taller)
+        // Ou va un bord (y) quand le message grandit de text et les boutons de taller. Compare au milieu du message et des boutons,
+        // pas a leurs bords : avec une interface agrandie, des bords alignes different d'une fraction de pixel.
+        public static float Moved(float y, float messageMiddle, float buttonMiddle, float text, float taller)
         {
-            return y + (y >= messageBottom ? text : 0f) + (y >= buttonBottom ? taller : 0f);
+            return y + (y >= messageMiddle ? text : 0f) + (y >= buttonMiddle ? taller : 0f);
+        }
+
+        public static float Middle(Rect r) { return (r.TopLeft.y + r.BottomRight.y) / 2f; }
+
+        // Le plus petit rectangle qui contient les deux.
+        public static Rect Around(Rect a, Rect b)
+        {
+            return new Rect(new Vector2(Math.Min(a.TopLeft.x, b.TopLeft.x), Math.Min(a.TopLeft.y, b.TopLeft.y)),
+                new Vector2(Math.Max(a.BottomRight.x, b.BottomRight.x), Math.Max(a.BottomRight.y, b.BottomRight.y)));
         }
     }
 }

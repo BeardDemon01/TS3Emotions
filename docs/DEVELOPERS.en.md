@@ -224,6 +224,7 @@ Optional, without which the emotion exists but has no particular effect:
 | Weather and seasons | `src/ClimateCore.cs` (rules), `src/Climate.cs` |
 | Cost of a negative emotion | `IsHeavy` in `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Spontaneous actions | `Choose` in `src/Autonomy.cs` |
+| Standing idle, posture on stairs | `src/Attitudes.cs`, `animations/outil/attitudes.py` |
 | Own interactions, walk style | `src/Moves.cs`, and the `Move27` text |
 | Contagion, work, value of works of art | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` in `src/EmotionCore.cs` |
 | Wishes | `Wishes.For` in `src/Life.cs` |

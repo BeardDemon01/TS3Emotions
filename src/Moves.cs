@@ -459,23 +459,37 @@ namespace EmotionsTS3
             return all != null && all.TryGetValue((ulong)sign, out b) && b != null && b.mBuff != null && GameUtils.IsInstalled(b.mBuff.mInfo.mProductVersion);
         }
 
-        public static Sim.WalkStyle For(Emotion e, int level)
+        // L'allure d'une emotion assez forte, ou null. Elle donne aussi le nom des animations d'escalier (Attitudes.cs).
+        public static string Style(Emotion e, int level)
         {
-            if (level < 2) return Sim.WalkStyle.AutoSelect;
+            if (level < 2) return null;
             switch (Emotions.Base(e))
             {
                 case Emotion.Sad:
                 case Emotion.Guilty:
-                case Emotion.Embarrassed: return Has(BuffNames.WalkOfShame) ? Sim.WalkStyle.WalkOfShameWalk : Sim.WalkStyle.AutoSelect;
+                case Emotion.Embarrassed: return "Sad";
                 case Emotion.Confident:
                 case Emotion.Proud:
-                case Emotion.Fulfilled: return Has(BuffNames.StrideOfPride) ? Sim.WalkStyle.StrideOfPrideWalk : Sim.WalkStyle.AutoSelect;
+                case Emotion.Fulfilled: return "Proud";
                 case Emotion.Angry:
                 case Emotion.Jealous:
-                case Emotion.Energized: return Sim.WalkStyle.FastWalk;
+                case Emotion.Energized: return "Fast";
+            }
+            return null;
+        }
+
+        public static Sim.WalkStyle For(Emotion e, int level)
+        {
+            switch (Style(e, level))
+            {
+                case "Sad": return Has(BuffNames.WalkOfShame) ? Sim.WalkStyle.WalkOfShameWalk : Sim.WalkStyle.AutoSelect;
+                case "Proud": return Has(BuffNames.StrideOfPride) ? Sim.WalkStyle.StrideOfPrideWalk : Sim.WalkStyle.AutoSelect;
+                case "Fast": return Sim.WalkStyle.FastWalk;
             }
             return Sim.WalkStyle.AutoSelect;
         }
+
+        public static bool Fits(SimDescription d) { return Main.kWalkStyles && d.IsHuman && d.TeenOrAbove && !d.Elder && !d.IsPregnant; }
 
         public static void Clear(Sim sim, SimState state)
         {
@@ -489,7 +503,7 @@ namespace EmotionsTS3
         public static void Apply(Sim sim, SimState state)
         {
             SimDescription d = sim.SimDescription;
-            Sim.WalkStyle want = Main.kWalkStyles && d.TeenOrAbove && !d.Elder && !d.IsPregnant ? For((Emotion)state.Emotion, state.Level) : Sim.WalkStyle.AutoSelect;
+            Sim.WalkStyle want = Fits(d) ? For((Emotion)state.Emotion, state.Level) : Sim.WalkStyle.AutoSelect;
             SimRoutingComponent r = sim.SimRoutingComponent;
             if (r == null || r.mWalkStyleRequests == null) return;
             // Apres un chargement, le jeu a oublie la demande : la refaire.

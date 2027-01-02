@@ -150,6 +150,7 @@ namespace EmotionsTS3
                 EmotionBuff.Register();
                 HandProps.Clean();
                 Kitchen.Clean();
+                AloneActs.FreeLines();
                 int count = EmotionMap.Load();
                 foreach (Sim sim in LotManager.Actors)
                 {

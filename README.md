@@ -135,7 +135,7 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - Simple emotions for babies and toddlers, which also affect their parents (`kLittleOnes`).
 - Character of toddlers, children and teens in five values, and occasional questions for the parent (`kGrowth`, `kQuestionDays`).
 - Dogs and cats comfort a sad Sim they love, and hide when someone shouts (`kPets`, needs Pets).
-- Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
+- Walk styles, posture on straight stairs and standing idles for nine emotions, from level 2 (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
 - Actions reserved for an emotion (`kEmotionActions`): click your own Sim. The menu is named after the current emotion, such as "Sadness...", and only appears when an action is possible. Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply. A letter written in anger may be [found by someone at home](docs/ACTIONS.en.md#the-letter-that-was-found) (`kLetterChance`).
@@ -178,7 +178,7 @@ Another mod can sort its own moodlets, add emotions, memories and animations, an
 ## Known limits
 - Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.
 - Attraction choices stay in the save: a Sim exported to another game loses them.
-- Pronounced walk styles require the expansion pack that contains them.
+- Pronounced walk styles require the expansion pack that contains them. Standing idles and the posture on stairs work with the base game.
 - Memories made while traveling should now come home with the Sim, but this has not been tried in game yet.
 
 ## Thanks

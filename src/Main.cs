@@ -150,6 +150,8 @@ namespace EmotionsTS3
                 Rumors.Reset();
                 EmotionText.Reset();
                 EmotionBuff.Register();
+                Idles.Register();
+                StairWalks.Start();
                 HandProps.Clean();
                 Kitchen.Clean();
                 AloneActs.FreeLines();
@@ -208,6 +210,7 @@ namespace EmotionsTS3
         {
             try
             {
+                StairWalks.Stop();
                 GameMenus.Close();
                 EmotionHud.Close();
                 if (AlarmManager.Global != null)

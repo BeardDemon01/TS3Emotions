@@ -135,7 +135,7 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Émotions simples pour les bébés et les bambins, qui touchent aussi leurs parents (`kLittleOnes`).
 - Caractère des bambins, enfants et ados en cinq valeurs, et questions posées au parent de temps en temps (`kGrowth`, `kQuestionDays`).
 - Chiens et chats consolent un Sim triste qu'ils aiment, et se cachent quand on crie (`kPets`, demande Animaux & Cie).
-- Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
+- Démarches, allure dans les escaliers droits et attentes debout pour neuf émotions, à partir du niveau 2 (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions
 - Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim. Le menu porte le nom de l'émotion du moment, par exemple « Tristesse... », et n'apparaît que si une action est possible. Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément. Une lettre écrite sous la colère peut être [retrouvée par un proche](docs/ACTIONS.md#la-lettre-retrouvée) (`kLetterChance`).
@@ -178,7 +178,7 @@ Un autre mod peut classer ses propres moodlets, ajouter des émotions, des souve
 ## Limites
 - Les cadeaux ordinaires ne portent pas de souvenir : le jeu ne signale pas qui les a offerts. Seuls les tableaux comptent.
 - Les choix d'attirances restent dans la sauvegarde : un Sim exporté vers une autre partie les perd.
-- Les démarches marquées demandent l'extension qui les contient.
+- Les démarches marquées demandent l'extension qui les contient. Les attentes debout et l'allure dans les escaliers marchent avec le jeu de base.
 - Les souvenirs créés pendant un voyage devraient maintenant revenir avec le Sim, mais ce n'est pas encore essayé en jeu.
 
 ## Remerciements

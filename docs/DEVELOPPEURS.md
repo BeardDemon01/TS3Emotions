@@ -224,6 +224,7 @@ Facultatif, sans quoi l'émotion existe mais n'a pas d'effet particulier :
 | Météo et saisons | `src/ClimateCore.cs` (règles), `src/Climate.cs` |
 | Conséquences d'une émotion négative | `IsHeavy` dans `src/EmotionCore.cs`, `src/Hardship.cs` |
 | Actions spontanées | `Choose` dans `src/Autonomy.cs` |
+| Attente debout, allure dans les escaliers | `src/Attitudes.cs`, `animations/outil/attitudes.py` |
 | Interactions propres, démarche | `src/Moves.cs`, et le texte `Move27` |
 | Contagion, travail, valeur des œuvres | `Caught`, `WorkFactor`, `ArtBonus`, `Aura` dans `src/EmotionCore.cs` |
 | Envies du moment | `Wishes.For` dans `src/Life.cs` |

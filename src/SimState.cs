@@ -262,6 +262,7 @@ namespace EmotionsTS3
         public float FeudUntil;
         // Deuils en cours (Grief.cs)
         public List<GriefEntry> Griefs = new List<GriefEntry>();
+        public float DistressSince;     // un tout-petit va mal depuis cette heure (Little.cs), 0 = non
         public bool GriefKnown;         // faux : sauvegarde d'avant les etapes, un deuil peut deja etre en cours
 
         public SimState() { }
@@ -294,6 +295,7 @@ namespace EmotionsTS3
             CrisisPhaseStart = Moved(CrisisPhaseStart, gap);
             CrisisRest = Moved(CrisisRest, gap);
             LastUpdate = Moved(LastUpdate, gap);
+            DistressSince = Moved(DistressSince, gap);
             SleepStart = Moved(SleepStart, gap);
             ExtremeSince = Moved(ExtremeSince, gap);
             LastAffair = Moved(LastAffair, gap);

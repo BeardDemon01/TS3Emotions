@@ -12,7 +12,7 @@ namespace EmotionsTS3
 {
     public static class EmotionEngine
     {
-        private static ResolverSettings Settings()
+        internal static ResolverSettings Settings()
         {
             ResolverSettings s = new ResolverSettings();
             s.Stacking = Main.kStacking;
@@ -25,14 +25,19 @@ namespace EmotionsTS3
 
         public static float Now() { return SimClock.ElapsedTime(TimeUnit.Hours); }
 
+        // Un enfant ou plus. Ouvre tout le mod : activites, menus, souvenirs... Les tout-petits ont leur propre calcul (Little.cs).
         public static bool CanFeel(Sim sim)
         {
             return sim != null && !sim.HasBeenDestroyed && sim.SimDescription != null && sim.BuffManager != null
                 && sim.SimDescription.IsHuman && sim.SimDescription.ChildOrAbove && !sim.SimDescription.IsEP11Bot;
         }
 
+        // Une emotion a montrer, quel que soit l'age : plaque, couleurs, infobulles.
+        public static bool HasMood(Sim sim) { return CanFeel(sim) || Little.Feels(sim); }
+
         public static void Update(Sim sim)
         {
+            if (!Travels.Pending && Little.Is(sim)) { Little.Update(sim); return; }
             if (!CanFeel(sim) || Travels.Pending) return;
             Drama.BeginRoom(sim);
             try { Compute(sim); }
@@ -91,6 +96,7 @@ namespace EmotionsTS3
             Feelings.AddContributions(state, now, list);
             Family.AddContributions(sim, state, now, list);
             Feuds.AddContributions(sim, state, list);
+            Little.AddContributions(sim, list);
             if (!Intimacy.Adult(sim)) Intimacy.KeepSuitable(sim, list); else Orientation.KeepSuitable(state, list);
             ResolverSettings settings = Settings();
             settings.Personal(LingerFactor(sim, (Emotion)state.Emotion));
@@ -173,7 +179,7 @@ namespace EmotionsTS3
             state.Exposure[guid] = Math.Min(8f, v + 1f);
         }
 
-        private static float TraitFactor(Sim sim, SimState state, Emotion e)
+        internal static float TraitFactor(Sim sim, SimState state, Emotion e)
         {
             TraitManager t = sim.TraitManager;
             if (t == null) return 1f;
@@ -251,10 +257,10 @@ namespace EmotionsTS3
         }
 
         // Combien de temps ce Sim garde cette emotion : TraitFactor change sa force, ceci change sa duree.
-        private static float LingerFactor(Sim sim, Emotion e)
+        internal static float LingerFactor(Sim sim, Emotion e)
         {
             SimDescription d = sim.SimDescription;
-            float f = EmotionResolver.AgeLinger(d.Child, d.Teen, d.Elder);
+            float f = d.ToddlerOrBelow ? LittleRules.Linger : EmotionResolver.AgeLinger(d.Child, d.Teen, d.Elder);
             TraitManager t = sim.TraitManager;
             if (t == null) return f;
             e = Emotions.Base(e);
@@ -309,7 +315,7 @@ namespace EmotionsTS3
             return f;
         }
 
-        private static void Show(Sim sim, SimState state, bool lingering)
+        internal static void Show(Sim sim, SimState state, bool lingering)
         {
             BuffManager bm = sim.BuffManager;
             for (int i = 1; i < EmotionResolver.Count; i++)
@@ -330,7 +336,7 @@ namespace EmotionsTS3
             shown.SetKeys(); // moodlets sauvegardes par une version precedente
 
             string title = EmotionText.Name(e, state.Level, sim.IsFemale);
-            string detail = EmotionText.Effect(e);
+            string detail = Little.Is(sim) ? Little.Effect(e) : EmotionText.Effect(e);
             if (state.Cause.Length > 0) detail += "\n\n" + EmotionText.Get("MainCause", state.Cause);
             if (lingering) detail += "\n" + EmotionText.Get("Fading");
             if (state.Secondary != 0) detail += "\n" + EmotionText.Get("Mixed", EmotionText.Name((Emotion)state.Secondary, 1, sim.IsFemale));

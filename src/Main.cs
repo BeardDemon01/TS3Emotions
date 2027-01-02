@@ -67,6 +67,7 @@ namespace EmotionsTS3
         [Tunable] public static bool kFeuds = true;
         [Tunable] public static int kPeaceGiftCost = 50;
         [Tunable] public static bool kPets = true;
+        [Tunable] public static bool kLittleOnes = true;
         [Tunable] public static bool kGrowth = true;
         [Tunable] public static bool kGriefStages = true;
         [Tunable] public static float kGriefLength = 1f;
@@ -142,7 +143,7 @@ namespace EmotionsTS3
                 TasteTalks.Reset();
                 Keepsakes.Reset();
                 SoloActs.Reset();
-                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset(); Groups.Reset();
+                Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Little.Reset(); Questions.Reset(); Pets.Reset(); Groups.Reset();
                 ActionEffects.Reset();
                 Later.Reset();
                 Rumors.Reset();
@@ -188,6 +189,7 @@ namespace EmotionsTS3
                 ActionEffects.Listen();
                 Family.Listen();
                 Growth.Listen();
+                Little.Listen();
                 Grief.Listen();
                 sTick = AlarmManager.Global.AddAlarmRepeating(1f, TimeUnit.Minutes, new AlarmTimerCallback(OnTick),
                     1f, TimeUnit.Minutes, "EmotionsTS3Tick", AlarmType.NeverPersisted, null);
@@ -224,7 +226,7 @@ namespace EmotionsTS3
             TasteTalks.Reset();
             Keepsakes.Reset();
             SoloActs.Reset();
-            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Questions.Reset(); Pets.Reset(); Groups.Reset();
+            Moves.Reset(); TeenActs.Reset(); AloneActs.Reset(); Letters.Reset(); Family.Reset(); CrisisActs.Reset(); Growth.Reset(); Little.Reset(); Questions.Reset(); Pets.Reset(); Groups.Reset();
             ActionEffects.Reset();
             Later.Reset();
             Exports.Reset();
@@ -276,6 +278,7 @@ namespace EmotionsTS3
             catch (Exception ex) { Error(ex); }
             if (Store.sDisabled) return;
             Later.Run();
+            Little.Watch();
             try { if (sMinute == 0) BeginRound(); }
             catch (Exception ex) { Error(ex); }
 

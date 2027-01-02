@@ -106,6 +106,8 @@
     <!-- Rivalites et treves entre Sims qui se disputent sans cesse, et prix du cadeau de paix -->
     <kFeuds value="True" />
     <kPeaceGiftCost value="50" />
+    <!-- Emotions des bebes et des bambins, et leur effet sur les parents -->
+    <kLittleOnes value="True" />
     <!-- Caractere des bambins, enfants et ados : manieres, responsabilite, empathie, maitrise de soi, conflits -->
     <kGrowth value="True" />
     <!-- Avec Animaux &amp; Cie : chiens et chats viennent consoler un proche triste, et se cachent quand on crie -->

@@ -130,6 +130,7 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Réactions des autres Sims selon leur caractère (`kNpcReactions`).
 - Frise de vie, plusieurs interactions entre Sims selon leur humeur (`kMoves`), s'asseoir ou manger en groupe quand plusieurs Sims parlent ensemble (`kGroupActions`), moment d'intimité hors champ pour un adulte sans partenaire (`kPrivateTime`), thérapie à l'hôpital (`kTherapy`, `kTherapyCost`).
 - Liens parent-enfant avec des sentiments mêlés, et crise d'adolescence (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
+- Émotions simples pour les bébés et les bambins, qui touchent aussi leurs parents (`kLittleOnes`).
 - Caractère des bambins, enfants et ados en cinq valeurs, et questions posées au parent de temps en temps (`kGrowth`, `kQuestionDays`).
 - Chiens et chats consolent un Sim triste qu'ils aiment, et se cachent quand on crie (`kPets`, demande Animaux & Cie).
 - Démarches (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).

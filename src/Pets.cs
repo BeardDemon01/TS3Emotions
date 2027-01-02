@@ -141,6 +141,7 @@ namespace EmotionsTS3
         // Quelqu'un crie : les animaux de la piece se cachent, ou grondent s'ils sont hardis.
         public static void OnNoise(Sim loud, float noise)
         {
+            Little.OnNoise(loud); // les bebes et bambins de la piece aussi, meme sans animaux
             if (!Active || !EmotionEngine.CanFeel(loud)) return;
             Lot lot = loud.LotCurrent;
             if (lot == null || lot.IsWorldLot) return;

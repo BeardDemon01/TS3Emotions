@@ -219,13 +219,13 @@ namespace EmotionsTS3
             if (a.Tone == FamilyTone.Firm) mine.Strict += 0.7f; else if (a.Tone == FamilyTone.Tender) mine.Tender += 0.7f; else mine.Listen += 0.7f;
             if (well && a.Trust > 0f) mine.LastCare = theirs.LastCare = Math.Max(0.01f, EmotionEngine.Now());
             bool toddler = kid.SimDescription.Toddler;
-            if (!toddler && m.Kid != Emotion.Fine) Feelings.Add(k, m.Kid, 2f, 4f, EmotionText.Get("FamLabel", parent.FirstName));
+            if (m.Kid != Emotion.Fine) Feelings.Add(k, m.Kid, 2f, 4f, EmotionText.Get("FamLabel", parent.FirstName));
             string learned = Growth.Add(kid, QuestionRules.Learned(a, well));
             string text = EmotionText.Get(well ? "KidAskDone" + q.Id + "ABC"[index] : toddler ? "KidAskBadSmall" : "KidAskBad" + (int)a.Tone, kid.FirstName, parent.FirstName);
             Main.Notify(kid, text + (learned.Length > 0 ? "\n" + learned : ""), EmotionStyle.Icon(well ? Emotion.Happy : Emotion.Tense, 1));
             Relationship rel = Relationship.Get(parent, kid, true);
             if (rel != null && m.Liking != 0f) rel.LTR.UpdateLiking(m.Liking);
-            if (!toddler) EmotionEngine.Update(kid);
+            EmotionEngine.Update(kid);
         }
 
         // Un bon moment avec un bambin nourrit deja le lien.

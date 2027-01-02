@@ -63,6 +63,7 @@ namespace EmotionsTS3
             try
             {
                 TastePanel.Close();
+                GrowthWindow.Close();
                 Close();
                 sPace = Store.sPace;
                 sBook = !Store.sNoBook;

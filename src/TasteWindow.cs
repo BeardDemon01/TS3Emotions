@@ -23,7 +23,7 @@ namespace EmotionsTS3
             sOpen = true;
             Simulator.AddObject(new Sims3.Gameplay.OneShotFunctionTask(delegate
             {
-                try { if (!TastePanel.Open(d)) { if (TastePanel.InCas) Run(d); else View(d); } }
+                try { GrowthWindow.Close(); if (!TastePanel.Open(d)) { if (TastePanel.InCas) Run(d); else View(d); } }
                 catch (Exception ex) { Main.Error(ex); }
                 finally { sOpen = false; }
             }));

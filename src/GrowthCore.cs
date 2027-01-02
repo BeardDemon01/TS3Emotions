@@ -33,6 +33,14 @@ namespace EmotionsTS3
         // -1, 0 ou 1.
         public static int Side(float value) { return value >= Strong ? 1 : value <= -Strong ? -1 : 0; }
 
+        // L'image de la jauge : 0 pour -100, steps pour 0, deux fois steps pour 100. Un point, meme petit, se voit deja.
+        public static int Step(float value, int steps)
+        {
+            int n = (int)Math.Round(value * steps / 100f);
+            if (n == 0 && Math.Abs(value) >= 1f) n = value > 0f ? 1 : -1;
+            return Math.Max(0, Math.Min(2 * steps, n + steps));
+        }
+
         public static GrowthMark Of(Deed d)
         {
             switch (d)

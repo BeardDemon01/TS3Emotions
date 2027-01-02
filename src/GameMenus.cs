@@ -25,7 +25,7 @@ namespace EmotionsTS3
 
         // Chaque image, dans cet ordre. Les kVital premieres protegent la sauvegarde : elles sont toujours retentees.
         private const int kVital = 2;
-        private static readonly Function[] sSteps = new Function[] { Arrive, Exports.Watch, Hook, CasTastes.Refresh, BetterCas.Refresh, TastePanel.Refresh, OptionsWindow.Refresh };
+        private static readonly Function[] sSteps = new Function[] { Arrive, Exports.Watch, Hook, CasTastes.Refresh, BetterCas.Refresh, TastePanel.Refresh, OptionsWindow.Refresh, GrowthWindow.Refresh };
         private static readonly bool[] sBroken = new bool[sSteps.Length];
 
         private static void Arrive() { if (Travels.Pending && GameStates.IsLiveState) Travels.Arrive(); } // meme en pause : une sauvegarde peut suivre
@@ -54,6 +54,7 @@ namespace EmotionsTS3
             TastePanel.Reset();
             TasteWindow.Reset();
             OptionsWindow.Reset();
+            GrowthWindow.Reset();
         }
 
         public override void Simulate()

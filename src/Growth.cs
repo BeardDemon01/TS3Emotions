@@ -30,6 +30,15 @@ namespace EmotionsTS3
                 && (sim.SimDescription.Toddler || sim.SimDescription.Child || sim.SimDescription.Teen);
         }
 
+        // Son caractere peut se voir : encore jeune, ou adulte avec au moins un trait venu de l'enfance.
+        public static bool Shown(Sim sim)
+        {
+            if (Young(sim)) return true;
+            if (!On || !EmotionEngine.CanFeel(sim)) return false;
+            SimState s = Store.Find(sim.SimDescription.SimDescriptionId);
+            return s != null && s.Growth.Exists(delegate(float v) { return GrowthRules.Side(v) != 0; });
+        }
+
         // ----- Ce qui le fait bouger -----
 
         public static void Listen()
@@ -101,6 +110,7 @@ namespace EmotionsTS3
         {
             if (m == null || !Young(sim)) return "";
             SimState s = Store.Get(sim.SimDescription.SimDescriptionId);
+            if (!s.Growing && sim.IsSelectable) Main.Notify(sim, EmotionText.Get("GrowthHint", sim.FirstName), EmotionStyle.Icon(Emotion.Curious, 1));
             s.Growing = true;
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < GrowthRules.Count; i++)
@@ -111,12 +121,12 @@ namespace EmotionsTS3
                 if (shown != 0) sb.Append(sb.Length == 0 ? "" : ", ").Append(EmotionText.Get("Value" + i)).Append(' ').Append(Signed(shown));
                 int side = GrowthRules.Side(now);
                 if (side != 0 && side != GrowthRules.Side(old) && sim.IsSelectable)
-                    Main.Notify(sim, EmotionText.Get("GrowthStep", sim.FirstName, Word(i, side)), EmotionStyle.Icon(side > 0 ? Emotion.Confident : Emotion.Tense, 1));
+                    Main.Notify(sim, EmotionText.Get("GrowthStep", sim.FirstName, EmotionText.Get((side > 0 ? "MarkHigh" : "MarkLow") + i)), EmotionStyle.Icon(side > 0 ? Emotion.Confident : Emotion.Tense, 1));
             }
             return sb.ToString();
         }
 
-        private static string Signed(int n) { return n > 0 ? "+" + n : n.ToString(); }
+        public static string Signed(int n) { return n > 0 ? "+" + n : n.ToString(); }
         private static string Word(int i, int side) { return EmotionText.Get((side > 0 ? "ValueHigh" : "ValueLow") + i); }
 
         // ----- Ce qu'il change -----
@@ -138,6 +148,16 @@ namespace EmotionsTS3
         public static void GrowUp(Sim sim, SimState s)
         {
             s.Growing = false;
+            if (On && sim.IsSelectable)
+            {
+                string kept = "";
+                for (int i = 0; i < GrowthRules.Count; i++)
+                {
+                    int side = GrowthRules.Side(s.Growth[i]);
+                    if (side != 0) kept += (kept.Length == 0 ? "" : ", ") + EmotionText.Get((side > 0 ? "MarkHigh" : "MarkLow") + i);
+                }
+                if (kept.Length > 0) Main.Notify(sim, EmotionText.Get("GrowthEarned", sim.FirstName, kept), EmotionStyle.Icon(Emotion.Proud, 1));
+            }
             int best = GrowthRules.Strongest(s.Growth);
             if (!On || !Main.kEvolution || best < 0 || !sim.IsSelectable) return;
             bool high = s.Growth[best] > 0f;
@@ -159,7 +179,7 @@ namespace EmotionsTS3
             return all.ToString();
         }
 
-        private static string Lines(SimState s, bool grown, string who)
+        public static string Lines(SimState s, bool grown, string who)
         {
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < GrowthRules.Count; i++)

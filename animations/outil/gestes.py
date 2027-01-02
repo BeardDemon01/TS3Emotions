@@ -59,10 +59,10 @@ class Rig:
 
     def b(self, n): return self.i['b__%s__' % n.lower()]
 
-    def limb(self, S, T, a, b, pole):
+    def limb(self, S, T, a, b, pole, turn=0):
         """Directions des deux segments pour aller de S a T, le coude du cote de pole."""
         d = np.linalg.norm(T - S); self.short = max(self.short, d - (a + b) * .995); d = min(d, (a + b) * .995)
-        u = unit(T - S); n = unit(pole - u * np.dot(pole, u))
+        u = unit(T - S); n = unit(pole - u * np.dot(pole, u)); n = n * np.cos(turn) + np.cross(u, n) * np.sin(turn)
         x = (a * a - b * b + d * d) / (2 * d); h = np.sqrt(max(a * a - x * x, 0))
         M = S + u * x + n * h
         return unit(M - S), unit(S + u * d - M)
@@ -103,7 +103,8 @@ class Rig:
             if k.get('swing'):                                             # le coude suit le bras sans jamais basculer d'un coup
                 B = W[self.b('spine2')]; d = B.inv().apply(unit(T - P[a])); c0 = np.cross([0, 0, 1.], d)
                 pole = B.apply((Ro.from_rotvec(unit(c0) * np.arccos(np.clip(d[2], -1, 1))) if np.linalg.norm(c0) > 1e-6 else Ro.identity()).apply([x * .6, -.8, 0]) + np.array([x * 1.3, 0, 0]) * max(0, d[1]) + np.array(k.get('pole_' + s, (0, 0, 0))) * [x, 1, 1])
-            u, v = self.limb(P[a], T, la, lb, pole); u0, v0 = P0[b] - P0[a], P0[c] - P0[b]
+            if 'note' in k: k['note'][s] = dict(S=P[a].copy(), T=np.array(T, float), H=H, pole=pole, B=W[self.b('spine2')])
+            u, v = self.limb(P[a], T, la, lb, pole, k.get('turn_' + s, 0)); u0, v0 = P0[b] - P0[a], P0[c] - P0[b]
             n0, n = np.cross(u0, v0), np.cross(u, v)
             W[a] = frame(u, n) * frame(u0, n0).inv(); W[b] = frame(v, n) * frame(v0, n0).inv(); W[c] = H
         run()
@@ -246,10 +247,36 @@ def cri(t):
     return k
 
 
-def build(g, pose, length):
-    Q, T = [], []; g.short = 0
-    for f in range(int(round(length * FPS)) + 1):
-        q, p = g.solve(pose(f / FPS)); Q.append(q); T.append(p)
+def build(g, pose, length, tip=None, clamp=True):
+    """Calcule chaque image, puis rend les poignets naturels (articule.py) : d'abord la main gauche, car la droite la suit parfois."""
+    import articule
+    Q, T, done = [], [], {}; g.short = 0; g.cut = {}; g.size = BODY; N = int(round(length * FPS)) + 1
+
+    def at(f):
+        k = pose(f / FPS); first = k['hand']
+        k['hand'] = lambda s, R, P, rig: done[s][1][f] if s in done else first(s, R, P, rig)
+        for s in done: k['turn_' + s] = done[s][0][f]
+        return k
+    for s in 'lr':
+        def arm_of():
+            rec = []
+            for f in range(N): k = at(f); k['note'] = {}; g.solve(k); rec.append(k['note'][s])
+            return articule.Arm(g, s, rec)
+        arm = arm_of(); pivot = palm_frame(g, s) @ (TIPS[tip] if s == 'r' and tip in TIPS else np.array([9., 2., 0])) / 100 * HANDS
+        res = arm.natural(pivot, clamp)
+        for _ in range(4):                                                 # un tour complet du poignet entre deux poses : on passe par l'autre cote
+            if not clamp or arm.cut.max() < 45: break
+            t = arm.cut.argmax() / FPS; better = None
+            for x in [x for x in pose.starts[s] if x <= t][:-4:-1]:
+                pose.longway ^= {(s, x)}; new = arm_of(); r2 = new.natural(pivot); pose.longway ^= {(s, x)}
+                if new.cut.max() < (better[1].cut.max() if better else arm.cut.max() - 5): better = (s, x), new, r2
+                if better and better[1].cut.max() < 30: break
+            if not better: break
+            pose.longway ^= {better[0]}; arm, res = better[1:]
+        turn, t, h = res; done[s] = turn, [(t[f], h[f]) for f in range(N)]; g.cut[s] = (getattr(arm, 'cut', np.zeros(N)), np.degrees(turn))
+    g.short = 0
+    for f in range(N):
+        q, p = g.solve(at(f)); Q.append(q); T.append(p)
     return np.array(Q), np.array(T)
 
 
@@ -288,6 +315,11 @@ def choreography(c):
         keep = objets.HAND[0]; objets.HAND[0] = -1                         # la page tenue dans la main gauche : centre, droite, haut, face
         o, r, up = objets.lying(9, .30, 15, 20, lift=3.1) if c['prop'] == 'book' else objets.lying(9, .17, 14, 20, lift=1.9); n = objets.cross(r, up); objets.HAND[0] = keep
         return o + n * (.43 if c['prop'] == 'book' else .1), r, up, n
+
+    def way(ra, rb, w, other):
+        v = (ra.inv() * rb).as_rotvec(); n = np.linalg.norm(v)             # other : par l'autre cote, quand le poignet ferait un tour impossible
+        return ra * Ro.from_rotvec(v * w * ((1 - 2 * np.pi / n) if other and n > 1.2 else 1))
+    LONGWAY = set()
 
     def pose(t):
         g = lambda n, d=0: F[n](max(0, t - d)) + wave(n, t, len(F[n](0)))
@@ -342,11 +374,12 @@ def choreography(c):
                 m = unit(unit(da) + unit(db) + .9 * B.apply([x * .75, 0, .65])); d = unit(unit(da) * (1 - w) ** 2 + 2 * w * (1 - w) * m + unit(db) * w * w)
                 at = at * (1 - turn) + turn * (S0 + d * (la * (1 - w) + lb * w))
             if s == 'r' and a[1] == b[1] == 'f':                           # l'ecriture suit la page : droite, haut, face
-                _, r_, u_, n_ = page(); return at + k['hand']('l', R, P, rig)[1].apply(palm_frame(rig, 'l') @ (r_ * extra[0] + u_ * extra[1] + n_ * extra[2]) / 100 * HANDS), Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
-            return at + extra * np.array([x * .01, .01, .01]) * BODY, Slerp([0, 1], Ro.concatenate([ra, rb]))(w)
+                _, r_, u_, n_ = page(); return at + k['hand']('l', R, P, rig)[1].apply(palm_frame(rig, 'l') @ (r_ * extra[0] + u_ * extra[1] + n_ * extra[2]) / 100 * HANDS), way(ra, rb, w, (s, a[0]) in LONGWAY)
+            return at + extra * np.array([x * .01, .01, .01]) * BODY, way(ra, rb, w, (s, a[0]) in LONGWAY)
         for s in 'lr': k['pole_' + s] = F['pole' + s](t)
         k['hand'] = hand; k['elbow'] = (.6, -.8, -.35); k['swing'] = 1
         return k
+    pose.longway, pose.starts = LONGWAY, {s: [h[0] for h in hands[s]] for s in 'lr'}
     return pose
 
 
@@ -359,7 +392,7 @@ NAME = ('c' if KID else 'a') + '_EmotionsTS3_Alone%d_x'
 
 
 def clip_of(a):
-    g, n, c, out, mains = a; Q, T = build(g, c['pose'], c['length'])
+    g, n, c, out, mains = a; Q, T = build(g, c['pose'], c['length'], c.get('tip'), n > 1)
     push = 0
     if n > 1 and mains:                                                    # les mains ne traversent pas le tronc
         sys.path.insert(0, mains); import mains as M; from mains import Hands; from rotation import Rot
@@ -367,7 +400,7 @@ def clip_of(a):
         g2 = Hands(g.r, [Rot(x.as_quat()) for x in g.R0], g.P0); push = g2.clear(Q, T)
     name = NAME % n
     with open(os.path.join(out, name + '.clip'), 'wb') as f: f.write(g.write(name, Q, T))
-    return '%2d %-44s %.1f s  bras court %.1f cm  mains ecartees %.1f cm' % (n, c['name'], c['length'], g.short * 100, push * 100)
+    return '%2d %-44s %.1f s  bras court %.1f cm  mains ecartees %.1f cm  %s' % (n, c['name'], c['length'], g.short * 100, push * 100, '  '.join('%s main %d deg a %.1f s, coude %d..%d' % (s, c_.max(), c_.argmax() / FPS, e.min(), e.max()) for s, (c_, e) in g.cut.items()))
 
 
 def one(n):

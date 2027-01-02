@@ -219,6 +219,7 @@ mcs -out:t4.exe tests/TasteTests.cs src/TasteCore.cs src/EmotionCore.cs && mono 
 mcs -out:t7.exe tests/FeudTests.cs src/FeudCore.cs src/MoveCore.cs src/EmotionCore.cs && mono t7.exe
 mcs -out:t8.exe tests/GriefTests.cs src/GriefCore.cs src/EmotionCore.cs && mono t8.exe
 mcs -out:t9.exe tests/GroupTests.cs src/GroupCore.cs && mono t9.exe
+mcs -out:t10.exe tests/LittleTests.cs src/LittleCore.cs src/EmotionCore.cs && mono t10.exe
 python3 tools/check_strings.py
 ```
 

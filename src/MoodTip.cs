@@ -82,7 +82,7 @@ namespace EmotionsTS3
             if (sim == null || mDescriptionText == null || mBonusDescriptionText == null) return;
             float before = TooltipWindow.Area.Height;
 
-            if (EmotionEngine.CanFeel(sim))
+            if (EmotionEngine.HasMood(sim))
             {
                 SimState s = Store.Get(sim.SimDescription.SimDescriptionId);
                 Emotion e = s.Level > 0 ? (Emotion)s.Emotion : Emotion.Fine;
@@ -91,9 +91,9 @@ namespace EmotionsTS3
                     mMoodLine.Caption = s.Asleep ? EmotionText.Get(sim.IsFemale ? "AsleepF" : "AsleepM") : EmotionText.Name(e, s.Level, sim.IsFemale);
                     mMoodLine.TextColor = EmotionStyle.Dark(e);
                 }
-                mDescriptionText.Caption = MoodTip.About(s, e, sim.IsFemale);
+                mDescriptionText.Caption = MoodTip.About(s, e, sim.IsFemale, Little.Is(sim));
             }
-            else // bambins et animaux : pas d'emotion, mais des besoins
+            else // animaux, et tout-petits si kLittleOnes est coupe : pas d'emotion, mais des besoins
             {
                 UpdateMoodText(info);
                 mDescriptionText.Caption = EmotionText.Get("TipPlain");
@@ -153,7 +153,7 @@ namespace EmotionsTS3
             return sOriginal == null ? null : sOriginal(mouse, over, ref position);
         }
 
-        public static string About(SimState s, Emotion e, bool female)
+        public static string About(SimState s, Emotion e, bool female, bool little)
         {
             if (s.Asleep) return EmotionText.Get("TipAsleep");
             if (e == Emotion.Fine) return EmotionText.Get("TipFine");
@@ -161,7 +161,7 @@ namespace EmotionsTS3
             if (s.Cause.Length > 0) lines.Add(EmotionText.Get("MainCause", s.Cause));
             if (s.Secondary != 0) lines.Add(EmotionText.Get("Mixed", EmotionText.Name((Emotion)s.Secondary, 1, female)));
             if (s.Pressure >= 20f) lines.Add(EmotionText.Get("Pressure", ((int)s.Pressure).ToString()));
-            return lines.Count == 0 ? EmotionText.Effect(e) : string.Join("\n", lines.ToArray());
+            return lines.Count == 0 ? (little ? Little.Effect(e) : EmotionText.Effect(e)) : string.Join("\n", lines.ToArray());
         }
 
         // Hauteur visible de la jauge.

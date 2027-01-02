@@ -307,6 +307,28 @@ Click another Sim. The "Attraction..." menu only appears between young adults an
 - The two interactions in the middle respect both Sims' orientation.
 - The game's ordinary flirting counts too: it works better coming from someone with a turn-on, and worse from someone with the turn-off.
 
+## Babies and Toddlers
+Setting: `kLittleOnes`. Their emotions show like everyone else's (plate, halo, hover), never go past level 2 and fade faster.
+
+- **A baby** has four: happy, sad, scared, uncomfortable.
+- **A toddler** has ten: the same ones, plus playful, curious, proud, angry, bored and lonely.
+
+| What happens | What they feel |
+|---|---|
+| Hunger, tiredness, dirty diaper, loneliness (the game's moodlets) | Uncomfortable, sad or lonely |
+| Cuddle, rocking chair | Happy |
+| Toddler: tickles, tossing in the air, peekaboo | Playful |
+| Toddler: chatting, toys | Curious |
+| Toddler: progress in walking, talking, using the potty | Proud, and so are the parents |
+| A fall | Sad |
+| Shouting or a fight in the room, a big scare | Scared |
+| Stolen candy | Angry, or uncomfortable for a baby |
+| The mood at home and of the people around | They share a little of it |
+
+- A moment with a grown-up clears sorrow, fear, loneliness and anger. It does not replace a bottle, a clean diaper or a nap.
+- A parent in the same room shares their joy or worries about them. After three hours of distress, parents who are home and awake feel guilty.
+- They have no menu, activity or animation tied to an emotion. A bottle or a diaper change only counts through the need it solves, because the game does not report it.
+
 ## Parents, Children and the Teen Crisis
 The idea comes from The Sims 4 Parenthood. None of its text, images or code is used. Settings: `kFamilyBonds` for the bonds, `kTeenCrisis` and `kCrisisChance` for the crisis.
 

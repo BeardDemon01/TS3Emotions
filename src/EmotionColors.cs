@@ -42,7 +42,7 @@ namespace EmotionsTS3
         private static Emotion Current(Sim sim, out int level)
         {
             level = 0;
-            if (Store.sDisabled || !EmotionEngine.CanFeel(sim)) return Emotion.Fine;
+            if (Store.sDisabled || !EmotionEngine.HasMood(sim)) return Emotion.Fine;
             SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
             if (state == null || state.Level <= 0) return Emotion.Fine;
             level = state.Level;
@@ -240,7 +240,8 @@ namespace EmotionsTS3
                 if (guid != sGuids[i] || sPass % kScanEvery == 0) // nouveau Sim au portrait, ou releve periodique
                 {
                     int level;
-                    e = guid != ObjectGuid.InvalidObjectGuid ? Current(GameObject.GetObject<Sim>(guid), out level) : Emotion.Fine;
+                    Sim sim = guid != ObjectGuid.InvalidObjectGuid ? GameObject.GetObject<Sim>(guid) : null;
+                    e = Little.Crying(sim) ? Emotion.Fine : Current(sim, out level); // un bebe qui pleure garde la couleur d'alerte du jeu
                     sGuids[i] = guid;
                     sEmotions[i] = e;
                 }

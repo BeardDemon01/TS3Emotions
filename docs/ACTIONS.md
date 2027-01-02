@@ -307,6 +307,28 @@ Clique sur un autre Sim. Le menu « Attirances... » n'apparaît qu'entre jeunes
 - Les deux interactions du milieu respectent l'orientation des deux Sims.
 - La drague ordinaire du jeu compte aussi : elle plaît davantage venant de quelqu'un qui a ce qui attire, et moins venant de quelqu'un qui a ce qui refroidit.
 
+## Bébés et bambins
+Réglage : `kLittleOnes`. Leurs émotions s'affichent comme celles des autres (plaque, halo, survol), ne dépassent pas le niveau 2 et passent plus vite.
+
+- **Un bébé** en a quatre : joyeux, triste, effrayé, mal à l'aise.
+- **Un bambin** en a dix : les mêmes, plus espiègle, curieux, fier, en colère, ennuyé et seul.
+
+| Ce qui arrive | Ce qu'il ressent |
+|---|---|
+| Faim, fatigue, couche sale, solitude (les moodlets du jeu) | Mal à l'aise, triste ou seul |
+| Câlin, fauteuil à bascule | Joyeux |
+| Bambin : chatouilles, lancer en l'air, coucou caché | Espiègle |
+| Bambin : bavardage, jouets | Curieux |
+| Bambin : progrès pour marcher, parler, aller au pot | Fier, et ses parents aussi |
+| Chute | Triste |
+| Cris ou bagarre dans la pièce, grosse frayeur | Effrayé |
+| Bonbon volé | En colère, ou mal à l'aise pour un bébé |
+| Ambiance de la maison, humeur des gens autour | Il la partage un peu |
+
+- Un moment avec un adulte efface le chagrin, la peur, la solitude et la colère. Il ne remplace pas un biberon, une couche propre ou une sieste.
+- Un parent dans la même pièce partage sa joie ou s'inquiète pour lui. Après trois heures de détresse, ses parents présents et éveillés se sentent coupables.
+- Ils n'ont ni menu, ni activité, ni animation propres à une émotion. Un biberon ou une couche changée ne comptent que par le besoin qu'ils règlent, car le jeu ne les signale pas.
+
 ## Parents, enfants et crise d'adolescence
 L'idée vient du pack « Être parents » des Sims 4. Aucun texte, image ou code n'en est repris. Réglages : `kFamilyBonds` pour les liens, `kTeenCrisis` et `kCrisisChance` pour la crise.
 

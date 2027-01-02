@@ -23,7 +23,7 @@ namespace EmotionsTS3
 
         public static bool On { get { return Main.kFamilyBonds && Main.kGrowth; } }
 
-        // Un bambin n'a pas encore d'emotion dans le mod, mais son caractere commence deja.
+        // CanFeel est faux pour un bambin, mais son caractere commence deja.
         public static bool Young(Sim sim)
         {
             return On && sim != null && !sim.HasBeenDestroyed && sim.SimDescription != null && sim.SimDescription.IsHuman && !sim.SimDescription.IsEP11Bot
@@ -173,7 +173,7 @@ namespace EmotionsTS3
         {
             if (!On) return "";
             StringBuilder all = new StringBuilder(Lines(s, sim.SimDescription.YoungAdultOrAbove, ""));
-            // Un bambin n'a pas de plaque : son caractere se lit chez ses parents.
+            // Le caractere d'un bambin se lit aussi chez ses parents.
             if (sim.SimDescription.YoungAdultOrAbove && sim.Household != null) foreach (Sim small in sim.Household.Sims)
                 if (Young(small) && small.SimDescription.Toddler && Family.Raises(sim, small)) all.Append(Lines(Store.Get(small.SimDescription.SimDescriptionId), false, small.FirstName));
             return all.ToString();

@@ -17,8 +17,8 @@ namespace EmotionsTS3
         private static Vector2 sCursor;
         private static int sStill;
 
-        // On connait les emotions de sa famille ; celles des autres se devinent.
-        public static bool Transparent(Sim target) { return !Main.kHiddenEmotions || target.IsSelectable; }
+        // On connait les emotions de sa famille, et un tout-petit ne cache rien ; celles des autres se devinent.
+        public static bool Transparent(Sim target) { return !Main.kHiddenEmotions || target.IsSelectable || target.SimDescription.ToddlerOrBelow; }
 
         public static string Sentence(Sim viewer, Sim target)
         {
@@ -85,7 +85,7 @@ namespace EmotionsTS3
 
             IScriptProxy proxy = Simulator.GetProxy(new ObjectGuid(pick.mObjectId));
             Sim target = proxy == null ? null : proxy.Target as Sim;
-            if (target == null || target == viewer || !EmotionEngine.CanFeel(target)) { Hide(); return; }
+            if (target == null || target == viewer || !EmotionEngine.HasMood(target)) { Hide(); return; }
 
             if (sTarget != pick.mObjectId)
             {

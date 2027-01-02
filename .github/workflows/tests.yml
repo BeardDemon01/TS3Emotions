@@ -96,3 +96,6 @@ jobs:
       - name: Groupes de conversation
         if: ${{ !cancelled() }}
         run: mcs -out:t9.exe tests/GroupTests.cs src/GroupCore.cs && mono t9.exe
+      - name: Émotions des bébés et des bambins
+        if: ${{ !cancelled() }}
+        run: mcs -out:t10.exe tests/LittleTests.cs src/LittleCore.cs src/EmotionCore.cs && mono t10.exe

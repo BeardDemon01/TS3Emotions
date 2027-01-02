@@ -227,7 +227,7 @@ namespace EmotionsTS3
             SimDisplay hud = SimDisplay.Instance;
             Sim sim = Sim.ActiveActor;
             // Endormissement et reveil : reagir tout de suite, sans attendre le prochain calcul.
-            if (!Store.sDisabled && EmotionEngine.CanFeel(sim)
+            if (!Store.sDisabled && EmotionEngine.HasMood(sim)
                 && Store.Get(sim.SimDescription.SimDescriptionId).Asleep != sim.IsSleeping) EmotionEngine.Update(sim);
             SimState state = null;
             if (!Store.sDisabled && sim != null && sim.SimDescription != null) state = Store.Find(sim.SimDescription.SimDescriptionId);
@@ -238,7 +238,7 @@ namespace EmotionsTS3
 
             WindowBase bust = hud.mBustWin;
             // La plaque reste affichee meme "Serein" : le portrait ne saute pas a chaque changement.
-            if (!Main.kShowBanner || Store.sDisabled || bust == null || !EmotionEngine.CanFeel(sim)) { Hide(); Restore(); return; }
+            if (!Main.kShowBanner || Store.sDisabled || bust == null || !EmotionEngine.HasMood(sim)) { Hide(); Restore(); return; }
 
             if (sOwner == null || (object)sOwner != (object)hud)
             {

@@ -66,7 +66,7 @@ namespace EmotionsTS3
                 try
                 {
                     Sim sim = Sim.ActiveActor;
-                    if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.CanFeel(sim)) return;
+                    if (Store.sDisabled || !GameStates.IsLiveState || !EmotionEngine.HasMood(sim)) return;
                     bool tastes = Main.kAttraction && sim.SimDescription.TeenOrAbove;
                     List<Sim> young = PlateSims(sim);
                     List<string> lines = new List<string>();
@@ -101,6 +101,7 @@ namespace EmotionsTS3
         {
             EmotionEngine.Update(sim);
             SimState s = Store.Get(sim.SimDescription.SimDescriptionId);
+            if (Little.Is(sim)) return Little.Journal(sim, s);
             string text = EmotionText.Get("Now", sim.FirstName, s.Asleep
                 ? EmotionText.Get(sim.IsFemale ? "AsleepF" : "AsleepM")
                 : EmotionText.Name(s.Level > 0 ? (Emotion)s.Emotion : Emotion.Fine, s.Level, sim.IsFemale));

@@ -132,6 +132,7 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - Other Sims react according to their personality (`kNpcReactions`).
 - A life timeline, several interactions between Sims based on their mood (`kMoves`), sitting or eating as a group when several Sims talk together (`kGroupActions`), private time under the covers for an adult without a partner (`kPrivateTime`), and therapy at the hospital (`kTherapy`, `kTherapyCost`).
 - Parent-child bonds with mixed feelings, and a teen crisis (`kFamilyBonds`, `kTeenCrisis`, `kCrisisChance`).
+- Simple emotions for babies and toddlers, which also affect their parents (`kLittleOnes`).
 - Character of toddlers, children and teens in five values, and occasional questions for the parent (`kGrowth`, `kQuestionDays`).
 - Dogs and cats comfort a sad Sim they love, and hide when someone shouts (`kPets`, needs Pets).
 - Walk styles (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).

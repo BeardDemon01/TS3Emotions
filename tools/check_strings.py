@@ -51,6 +51,55 @@ for key in sorted(fr.keys() & en.keys() & sp.keys()):
         )
         errors.append('%s : valeurs différentes, %s' % (key, details))
 
+# Les boutons des fenêtres du jeu ont une largeur fixe : un texte trop long en sort et recouvre le bouton voisin.
+# Largeurs d'une police proche de celle du jeu, en centièmes de sa taille (56 pour les autres caractères). Mesuré en jeu :
+# « En parler avec Adulte » (1019) et « Demander des comptes » (1128) débordaient, le bouton fait environ 990.
+WIDTHS = {0: '\xad',
+          24: "'",
+          28: ' ,./I\\ijl|\xa0¦ÌÍÎÏìíîïĨĩĪīĬĭĮįİıĵĺļłſ‘’',
+          33: '!()-:;[]`ft¡¨²³´·¸¹ţŧ',
+          37: 'ªº',
+          39: '*r{}ľŕŗř',
+          40: '°',
+          47: '"',
+          48: 'ŀť',
+          50: 'zźżž“”',
+          55: '¯±÷',
+          58: '+<=>^~¬µ×',
+          61: '?FLTZbdghnopqu¿ßðñòóôõöøùúûüþđĝğġģĥħĹĻĽĿŁńņňŋōŏőŢŤŦũūŭůűųŹŻŽ',
+          67: 'EPSVXYÈÉÊËÝÞĒĔĖĘĚŚŜŞŠŶŸ',
+          71: 'ŉ',
+          72: '&ABCDHKNRUÀÁÂÃÄÅÇÐÑÙÚÛÜĀĂĄĆĈĊČĎďĐĤĦĶŃŅŇŊŔŖŘŨŪŬŮŰŲ',
+          74: '©®',
+          78: 'GOQwÒÓÔÕÖØĜĞĠĢĲŌŎŐŵ',
+          83: 'M¼½¾',
+          89: '%mæ',
+          94: 'WœŴ',
+          98: '@',
+          100: 'ÆŒ…'}
+WIDTH = {c: w for w, chars in WIDTHS.items() for c in chars}
+MAX_WIDTH = 900
+BUTTONS = re.compile(r'(KidAsk\d+[ABC]|(Vent|Hold|Pause)\d+|Letter[1-6]|Doubt(Confront|Trust|Silent)|Evolve(Yes|No)|Erase|BookKeep|Cancel)$')
+DIALOGS = 8  # appels de TwoButtonDialog.Show et ThreeButtonDialog.Show dans src/
+
+for lang, d in langs.items():
+    for key, text in d.items():
+        if not BUTTONS.match(key):
+            continue
+        width = sum(WIDTH.get(c, 56) for c in text)
+        if '%' in text:
+            errors.append('strings/%s.txt : %s est un bouton, et un prénom peut le faire déborder' % (lang, key))
+        elif width > MAX_WIDTH:
+            errors.append('strings/%s.txt : %s est trop long pour un bouton (%d, maximum %d)' % (lang, key, width, MAX_WIDTH))
+
+calls = 0
+for name in os.listdir(os.path.join(ROOT, 'src')):
+    if name.endswith('.cs'):
+        with open(os.path.join(ROOT, 'src', name), encoding='utf-8') as f:
+            calls += len(re.findall(r'(?:Two|Three)ButtonDialog\.Show\(', f.read()))
+if calls != DIALOGS:
+    errors.append('%d fenêtres à boutons dans src/, %d attendues : ajouter les textes des nouvelles à BUTTONS, puis corriger DIALOGS' % (calls, DIALOGS))
+
 for e in sorted(errors):
     print('ECHEC ' + e)
 if errors:

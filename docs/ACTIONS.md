@@ -120,10 +120,10 @@ Un Sim en colère a écrit une lettre qui ne partira jamais. Elle s'adresse à c
 | La lettre parle | Choix | Si l'auteur le prend bien | S'il le prend mal |
 |---|---|---|---|
 | de celui qui la trouve | En parler | les deux sont soulagés, l'auteur pardonne en partie, la relation monte | l'un est triste, l'autre gêné |
-| de celui qui la trouve | Demander des comptes | l'auteur se sent coupable | une vraie dispute |
+| de celui qui la trouve | Hausser le ton | l'auteur se sent coupable | une vraie dispute |
 | de celui qui la trouve | Ne rien dire | triste, et il garde tout pour lui | - |
 | d'un autre, ou de personne | Réconforter l'auteur | l'auteur est soulagé | l'auteur est gêné |
-| d'un autre qu'il connaît | La donner au destinataire | l'auteur lui en veut, et le destinataire choisit à son tour | - |
+| d'un autre qu'il connaît | La remettre au destinataire | l'auteur lui en veut, et le destinataire choisit à son tour | - |
 | d'un autre, ou de personne | Garder le secret | un peu tendu | - |
 
 - Pour parler, il attend d'être libre et sur le même terrain que l'autre, réveillé lui aussi. Au bout de 24 heures sans occasion, il garde tout pour lui.

@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- Quatre attirances, sans code : deux dans une nouvelle categorie, deux dans celles du mod. Voir docs/MODDEURS.md. -->
+<EmotionsTS3_Map>
+  <CustomTaste>
+    <Key>Exemple_Nuit_Vampires</Key>
+    <Category>Creatures of the night</Category>
+    <Category_fr>Créatures de la nuit</Category_fr>
+    <Name>vampires</Name>
+    <Name_fr>les vampires</Name_fr>
+    <Short>Vampires</Short>
+    <Occults>Vampire</Occults>
+  </CustomTaste>
+  <CustomTaste>
+    <Key>Exemple_Nuit_Loups</Key>
+    <Category>Creatures of the night</Category>
+    <Category_fr>Créatures de la nuit</Category_fr>
+    <Name>werewolves</Name>
+    <Name_fr>les loups-garous</Name_fr>
+    <Short>Werewolves</Short>
+    <Short_fr>Loups</Short_fr>
+    <Occults>Werewolf</Occults>
+  </CustomTaste>
+  <CustomTaste>
+    <Key>Exemple_Uniforme</Key>
+    <Category>Life</Category>
+    <Name>people who save lives</Name>
+    <Name_fr>les gens qui sauvent des vies</Name_fr>
+    <Short>Heroes</Short>
+    <Short_fr>Héros</Short_fr>
+    <Careers>Medical, Firefighter, Lifeguard</Careers>
+    <Traits>Brave</Traits>
+    <Random>Like</Random>
+  </CustomTaste>
+  <CustomTaste>
+    <Key>Exemple_Bricolage</Key>
+    <Category>Life</Category>
+    <Name>skillful hands</Name>
+    <Name_fr>les mains habiles</Name_fr>
+    <Short>Handy</Short>
+    <Short_fr>Bricoleur</Short_fr>
+    <Traits>Handy</Traits>
+    <Skills>Handiness, Inventing</Skills>
+    <SkillLevel>6</SkillLevel>
+    <Random>Like</Random>
+  </CustomTaste>
+</EmotionsTS3_Map>

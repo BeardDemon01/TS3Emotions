@@ -9,6 +9,14 @@ namespace EmotionsTS3
     // Comment il aime. Meme regle.
     public enum LoveStyle { Full = 0, Asexual, Aromantic }
 
+    // Les criteres du mod, dans l'ordre de leurs numeros. Noms publics (TasteApi) : ne plus les changer.
+    public enum TasteName
+    {
+        Fit = 0, Curvy, Slim, Funny, Smart, Artistic, BadStreak, Kind, Charismatic, GoodCook, Ambitious, Shy, Bold,
+        BlondHair, BrownHair, BlackHair, RedHair, GrayHair, BrightHair, BlueEyes, GreenEyes, BrownEyes, GrayEyes, UnusualEyes,
+        Beard, Glasses, Jewelry, Makeup, FormalWear, Musical, Nature, Neat, Famous, Rich, Successful, Supernatural, Sloppy, Grumpy
+    }
+
     // Ce qui peut plaire ou refroidir. Aucune reference au jeu : teste par tests/TasteTests.cs.
     // La couleur de peau n'est volontairement pas un critere, ni l'orientation : elle passe avant, dans Orientation.
     public static class TasteRules
@@ -37,6 +45,54 @@ namespace EmotionsTS3
         {
             for (int i = 0; i < Groups.Length; i++) if (System.Array.IndexOf(Groups[i], taste) >= 0) return i;
             return -1;
+        }
+
+        // ----- Attirances d'autres mods (CustomTastes) -----
+
+        public const int OtherGroup = 5;            // leurs propres categories
+        private const int kCustomBit = 0x40000000;  // loin des numeros du mod ; une version plus ancienne y voit une case vide
+
+        public static bool IsCustom(int taste) { return taste >= kCustomBit; }
+
+        // Ne jamais changer ce calcul : le numero est dans les sauvegardes.
+        public static int IdOf(string key)
+        {
+            uint h = 2166136261;
+            unchecked
+            {
+                foreach (char c in key.ToLowerInvariant()) h = (h ^ c) * 16777619;
+                h ^= h >> 15;
+            }
+            return kCustomBit | (int)(h & 0x1FFFFFFF);
+        }
+
+        // "Musical" ou "MonPseudo_Vampires" ; -1 : inconnu.
+        public static int Find(string key)
+        {
+            if (key.IndexOf('_') > 0) return IdOf(key);
+            for (int i = 0; i < Count; i++) if (string.Compare(((TasteName)i).ToString(), key, StringComparison.OrdinalIgnoreCase) == 0) return i;
+            return -1;
+        }
+
+        // Une case vide sur deux, jamais une case prise : installer un mod ne change pas les gouts qu'un Sim avait deja.
+        public static void Fill(int[] t, ulong id, int[] likes, int[] offs)
+        {
+            uint chance = EmotionResolver.Mix(id, 6) >> 8; // le tirage de Draw, sur d'autres bits
+            if (t[Likes - 1] < 0 && (chance & 1) != 0) t[Likes - 1] = Favorite(id, likes);
+            if (t[Slots - 1] < 0 && (chance & 2) != 0) t[Slots - 1] = Favorite(id, offs);
+        }
+
+        // Le plus grand tirage gagne : ajouter un mod ne redistribue pas tout.
+        private static int Favorite(ulong id, int[] from)
+        {
+            int best = -1;
+            uint top = 0;
+            foreach (int taste in from)
+            {
+                uint n = EmotionResolver.Mix(id, (ulong)taste);
+                if (best < 0 || n > top) { best = taste; top = n; }
+            }
+            return best;
         }
 
         public static bool IsLook(int taste) { return taste >= 0 && taste <= 2 || taste >= Hair && taste <= Dressy; }

@@ -1,4 +1,4 @@
-// Exemple_Souvenir.xml, Exemple_Animation.xml et Exemple_Reglages.xml doivent etre dans le dossier, reecrits par tools/make_addon.py (modele vide).
+// Exemple_Souvenir.xml, Exemple_Animation.xml Exemple_Reglages.xml et Exemple_Attirances.xml doivent etre dans le dossier, reecrits par tools/make_addon.py (modele vide).
 // Lit les classements d'autres mods avec le vrai lecteur XML du jeu. Se compile comme Bench.cs, dans le meme dossier, avec -main:ExtensionBench.
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Runtime.Remoting.Messaging; using System.Runtime.Remoting.Proxies;
 using Sims3.SimIFace; using Sims3.Gameplay.Utilities; using EmotionsTS3;
@@ -34,7 +34,7 @@ static class ExtensionBench {
   static string Map(string rows) { return "<EmotionsTS3_Map>" + Blank + rows + "</EmotionsTS3_Map>"; }
   static string Problems(EmotionTable r) { return string.Join(" ; ", r.Problems.ToArray()); }
   // Recharge comme le jeu : les listes sont videes d'abord.
-  static EmotionTable Fresh(string extension) { Emotions.Clear(); CustomMemories.Clear(); CustomAnimations.Clear(); CustomSettings.Clear(); return Load(extension); }
+  static EmotionTable Fresh(string extension) { Emotions.Clear(); CustomMemories.Clear(); CustomAnimations.Clear(); CustomSettings.Clear(); CustomTastes.Clear(); return Load(extension); }
   static Emotion Of(Sims3.Gameplay.ActorSystems.BuffNames b) { var map = (Dictionary<ulong, MapEntry>)typeof(EmotionMap).GetField("sMap", A).GetValue(null); return map[(ulong)b].Emotion; }
   static float WeightOf(Sims3.Gameplay.ActorSystems.BuffNames b) { var map = (Dictionary<ulong, MapEntry>)typeof(EmotionMap).GetField("sMap", A).GetValue(null); return map[(ulong)b].Weight; }
   static void Settings() {
@@ -69,6 +69,21 @@ static class ExtensionBench {
     r = Fresh("<m>" + blank + row("B_9", "M", "", "", "", "", "") + string.Format(condition, "B_9 = false") + "</m>"); Ok(r.Problems.Count == 0 && r.ExtensionEntries == 1, "condition <If> : Cle=false");
     string many = blank; for (int i = 0; i < 70; i++) many += row("B_n" + i, "M", "", "", "", "", ""); r = Fresh("<m>" + many + "</m>"); Ok(CustomSettings.Count == CustomSettings.kMaxPerMod && r.Problems.Count == 10, "reglages : " + CustomSettings.kMaxPerMod + " au plus par mod");
     Fresh(null); FakeResources.Locale = locale; Store.sSettings = null;
+  }
+  static void Attractions() {
+    EmotionText.Source = k => k;
+    string locale = FakeResources.Locale; FakeResources.Locale = "fr-fr"; var r = Fresh(File.ReadAllText("Exemple_Attirances.xml"));
+    var night = CustomTastes.Find(TasteRules.IdOf("exemple_nuit_vampires")); var hero = CustomTastes.Find(TasteRules.IdOf("Exemple_Uniforme")); var handy = CustomTastes.Find(TasteRules.IdOf("Exemple_Bricolage"));
+    Ok(r.Problems.Count == 0 && CustomTastes.Count == 4 && night.Name == "les vampires" && night.Short == "Vampires" && night.Group == TasteRules.OtherGroup && night.Title == "Créatures de la nuit" && night.Occults[0] == 4 && hero.Group == 4 && hero.Careers.Length == 3 && hero.Traits.Length == 1 && handy.Level == 6 && handy.Skills.Length == 2, "attirances ajoutees : lues depuis l'exemple, en francais : " + Problems(r));
+    var life = CustomTastes.Pages(4, false); var others = CustomTastes.Pages(5, false); int shown = 0; foreach (var p in life) shown += p.Tastes.Length;
+    Ok(life.Count == 2 && life[0].Tastes.Length == 8 && shown == 11 && others.Count == 1 && others[0].Tastes.Length == 2 && CustomTastes.Pages(5, true).Count == 0 && CustomTastes.Pages(2, true).Count == 0 && CustomTastes.Pages(4, true).Count == 2 && CustomTastes.Pages(3, true)[0].Tastes.Length == 8 && CustomTastes.ForTeen(hero.Id) && CustomTastes.ForTeen(handy.Id) && !CustomTastes.ForTeen(night.Id), "attirances ajoutees : pages de la grille, et un ado n'a que caractere et talents");
+    Func<string, string, string, string, string, string> row = (key, cat, name, rules, random) => "<CustomTaste><Key>" + key + "</Key><Category>" + cat + "</Category><Name>" + name + "</Name><Traits>" + rules + "</Traits><SkillLevel></SkillLevel><Occults></Occults><Random>" + random + "</Random><If></If></CustomTaste>";
+    string blank = row("", "", "", "", ""), off = row("B_6", "Nuit", "N", "", "Off").Replace("<Occults>", "<Occults>Vampire"), level = row("B_7", "Nuit", "N", "", "").Replace("<SkillLevel>", "<SkillLevel>11");
+    r = Fresh("<m>" + blank + row("SansTiret", "Life", "N", "", "") + row("B_1", "", "N", "", "") + row("B_2", "Life", "", "", "") + row("B_3", "Life", "N", "", "Peut-etre") + row("B_4", "Look", "N", "", "Off") + row("B_5", "Life", "N", "Nimporte, Brave, 12, 0xABCDEF0123", "Off") + row("b_5", "Life", "N", "", "") + off + level + "</m>");
+    Ok(CustomTastes.Count == 1 && r.Problems.Count == 10 && CustomTastes.All[0].Traits.Length == 2, "attirances mal decrites : refusees et expliquees : " + Problems(r));
+    string setting = "<CustomSetting><Key></Key><Mod></Mod><Name></Name><Default></Default></CustomSetting><CustomSetting><Key>B_Actif</Key><Mod>M</Mod><Name>N</Name><Default>true</Default></CustomSetting>", file = "<m>" + setting + blank + row("B_8", "Life", "N", "Brave", "Like").Replace("<If>", "<If>B_Actif") + "</m>";
+    Fresh(file); bool there = CustomTastes.Count == 1; SettingApi.Set("B_Actif", "false"); bool gone = CustomTastes.Count == 0; SettingApi.Set("B_Actif", "true"); Ok(there && gone && CustomTastes.Count == 1, "attirance : suit un reglage <If>");
+    Fresh(null); Ok(CustomTastes.Count == 0, "attirances : mod retire"); FakeResources.Locale = locale; Store.sSettings = null;
   }
   static int Main() {
     AppDomain.CurrentDomain.SetData("CASUtils", new FakeResources(typeof(Sims3.SimIFace.CAS.ICASUtils)).GetTransparentProxy());
@@ -117,6 +132,7 @@ static class ExtensionBench {
     Ok(CustomAnimations.Count == 2 && r.Problems.Count == 11 && plays(Emotion.Flirty, true, true) == "" && plays(Emotion.Curious, false, true).IndexOf("Absente") < 0, "animations mal decrites : refusees et expliquees, clip absent ignore : " + string.Join(" ; ", r.Problems.ToArray()));
     CustomAnimations.Clear(); EmotionsTS3.Main.kMapReport = false; Clips.Exists = n => false;
     Settings();
+    Attractions();
     r = Load(null);
     EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%6|%7|%8|%4" : k;
     typeof(EmotionMap).GetMethod("Report", A).Invoke(null, new object[] { r });

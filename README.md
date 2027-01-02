@@ -28,7 +28,7 @@ In English, French and Spanish; every other language shows English.
 |---|---|---|
 | Playing: emotion actions and activities | [ACTIONS.en.md](docs/ACTIONS.en.md) | [ACTIONS.md](docs/ACTIONS.md) |
 | Sims 4 animations for your Sims (optional tool) | [ANIMATIONS.en.md](docs/ANIMATIONS.en.md) | [ANIMATIONS.md](docs/ANIMATIONS.md) |
-| Sorting your mod's moodlets, adding an emotion, a memory, an animation or settings, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
+| Sorting your mod's moodlets, adding an emotion, a memory, an animation, an attraction or settings, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
 | Writing a script mod, or changing, building and releasing EmotionsTS3 | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) |
 | What is new in each version | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) | |
 
@@ -91,7 +91,7 @@ Every memory and its interactions: [ACTIONS.en.md](docs/ACTIONS.en.md#interactio
 ## Turn-ons, turn-offs and orientation
 Only for young adults and older, and never between blood relatives.
 
-**Turn on, turn off** (`kAttraction`): up to four things a Sim likes and two that put them off, from 38 criteria in five categories.
+**Turn on, turn off** (`kAttraction`): up to four things a Sim likes and two that put them off, from 38 criteria in five categories. Other mods can add more.
 
 **Teens** also have an orientation and turn-ons, limited to character and talents (nothing physical). With no choice from you, they find out who they like through crushes between teens, shown in their state (`kTeenDiscovery`). Crushes create no desire and no romantic action.
 
@@ -173,7 +173,7 @@ Emotions change more slowly than in The Sims 4 on purpose: a feeling lingers aft
 To change the texts, the moodlet table or the images, see the [developer documentation](docs/DEVELOPERS.en.md#building-testing-and-releasing).
 
 ## For modders
-Another mod can sort its own moodlets, add emotions, memories and animations, and put its settings in this mod's window, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md). A script mod can also read a Sim's emotion and memories, or give them a memory: see [DEVELOPERS.en.md](docs/DEVELOPERS.en.md).
+Another mod can sort its own moodlets, add emotions, memories, animations and attractions, and put its settings in this mod's window, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md). A script mod can also read a Sim's emotion and memories, or give them a memory: see [DEVELOPERS.en.md](docs/DEVELOPERS.en.md).
 
 ## Known limits
 - Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.

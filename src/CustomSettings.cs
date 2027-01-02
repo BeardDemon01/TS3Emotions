@@ -214,7 +214,7 @@ namespace EmotionsTS3
         // Les valeurs ont change : relire les lignes qui en dependent.
         public static void Refresh()
         {
-            try { if (sUsed) EmotionMap.Load(false); }
+            try { if (sUsed) { EmotionMap.Load(false); Intimacy.Reset(); } }
             catch (Exception ex) { Log.Error(ex); }
         }
 

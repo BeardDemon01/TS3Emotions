@@ -65,6 +65,20 @@ static class TasteTests {
     foreach (int[] g in TasteRules.Groups) most = Math.Max(most, g.Length);
     Ok(once && placed == TasteRules.Count && most <= 9 && TasteRules.GroupOf(-1) == -1, "categories : chaque critere une seule fois, et la grille suffit");
     Ok(TasteRules.AskChance(-100) == 25 && TasteRules.AskChance(100) == 95 && TasteRules.Shares(60) && !TasteRules.Shares(30), "reponses");
+    // Attirances d'autres mods.
+    int va = TasteRules.IdOf("Exemple_Nuit_Vampires"), vb = TasteRules.IdOf("B_2"), vo = TasteRules.IdOf("B_3");
+    Ok(va == 1498921357 && TasteRules.IdOf("exemple_NUIT_vampires") == va && TasteRules.IsCustom(va) && va + 1 > 0 && !TasteRules.IsCustom(37) && !TasteRules.IsCustom(-1), "attirance ajoutee : numero stable, il est dans les sauvegardes (" + va + ")");
+    bool keep = true, calm = true; int filled = 0, cooled = 0, moved = 0;
+    for (ulong i = 1; i <= (ulong)n0; i++) {
+      int[] old = TasteRules.Draw(i), t = TasteRules.Draw(i), u = TasteRules.Draw(i), same0 = TasteRules.Draw(i);
+      TasteRules.Fill(t, i, new[] { va }, new[] { vo }); TasteRules.Fill(u, i, new[] { va, vb }, new[] { vo }); TasteRules.Fill(same0, i, new int[0], new int[0]);
+      for (int k = 0; k < 6; k++) { if (old[k] >= 0 && t[k] != old[k] || old[k] != same0[k]) keep = false; if (t[k] != old[k] && k != 3 && k != 5) keep = false; }
+      if (t[3] == va) filled++; if (t[5] == vo) cooled++; if (u[3] != t[3]) { moved++; if (u[3] != vb) calm = false; }
+    }
+    Ok(keep && filled > n0 / 5 && filled < n0 * 3 / 10 && cooled > n0 / 5 && cooled < n0 * 3 / 10, "attirances ajoutees : seulement dans une case vide, pour un Sim sur quatre (" + filled + ", " + cooled + " sur " + n0 + ")");
+    Ok(calm && moved > filled / 3 && moved < filled * 2 / 3, "un mod de plus : les autres Sims gardent leur tirage (" + moved + " changent)");
+    bool names = Enum.GetValues(typeof(TasteName)).Length == TasteRules.Count; for (int i = 0; i < TasteRules.Count; i++) if (TasteRules.Find(((TasteName)i).ToString().ToLower()) != i) names = false;
+    Ok(names && (int)TasteName.BlondHair == TasteRules.Hair && (int)TasteName.BlueEyes == TasteRules.Eyes && (int)TasteName.Beard == TasteRules.Beard && (int)TasteName.FormalWear == TasteRules.Dressy && (int)TasteName.Grumpy == 37 && TasteRules.Find("Rien") == -1, "noms publics des attirances du mod");
     return fail;
   }
 }

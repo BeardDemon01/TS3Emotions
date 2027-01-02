@@ -94,6 +94,13 @@ namespace EmotionsTS3
                     rows.Add(row);
                     for (int k = from; k < to; k++) if (now[k] == i) before.Add(row);
                 }
+            foreach (CustomTaste c in CustomTastes.All)
+            {
+                if (teen && !CustomTastes.ForTeen(c.Id)) continue;
+                ObjectPicker.RowInfo row = Row(c.Id, c.Name, c.Group == TasteRules.OtherGroup ? c.Title : EmotionText.Get("Group" + c.Group));
+                rows.Add(row);
+                for (int k = from; k < to; k++) if (now[k] == c.Id) before.Add(row);
+            }
             if (before.Count == 0) before.Add(rows[0]);
             return Ask(title, rows, count, before, "PickTaste", "PickGroup");
         }

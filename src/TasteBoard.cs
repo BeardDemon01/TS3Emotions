@@ -18,7 +18,7 @@ namespace EmotionsTS3
         private const float kGap = 22f; // en jeu, la place des noms entre les deux rangees
         private const float kCell = 44f, kIcon = 32f, kBadge = 16f, kStepX = 52f, kNameX = 54f, kNameY = 60f, kRight = 160f;
         private const float kGrid = 202f;
-        private const int kCells = 10, kColumns = 5, kOrientation = TasteRules.Slots;
+        private const int kCells = 10, kColumns = 5, kNext = -2, kOrientation = TasteRules.Slots;
 
         private class Cell { public Text Slot, Icon, Badge, Name; public int Value; }
         private delegate void Clicked();
@@ -29,13 +29,13 @@ namespace EmotionsTS3
         private Text mStyle, mNote;
         private readonly List<Text> mAll = new List<Text>();
         private readonly Cell[] mTop = new Cell[kOrientation + 1], mCells = new Cell[kCells];
-        private readonly Text[] mGroups = new Text[TasteRules.Groups.Length], mGroupIcons = new Text[TasteRules.Groups.Length];
+        private readonly Text[] mGroups = new Text[TasteRules.OtherGroup + 1], mGroupIcons = new Text[TasteRules.OtherGroup + 1];
         private Text mGroupName, mHeadOne, mLineOne, mHeadTwo, mLineTwo;
         private SimDescription mSim;
-        private int mSlot, mGroup;
+        private int mSlot, mGroup, mPage;
         // Ce qui est affiche a l'ecran : des champs a comparer, plutot qu'une cle a refabriquer a chaque image.
         private bool mShownAny, mTeen;
-        private int mShownSlot, mShownGroup, mShownOne, mShownTwo, mShownThree, mShownFour, mShownOff, mShownOffTwo, mShownAttracted, mShownLove;
+        private int mShownSlot, mShownGroup, mShownPage, mShownOne, mShownTwo, mShownThree, mShownFour, mShownOff, mShownOffTwo, mShownAttracted, mShownLove;
 
         // Tout est cree cache : Show l'affiche.
         public TasteBoard(WindowBase parent, float x, float y, bool readOnly)
@@ -78,7 +78,7 @@ namespace EmotionsTS3
                 mGroups[i] = Picture("emotionsts3_group", 4f + i * kStepX, 149f, kCell, 28f);
                 mGroupIcons[i] = Picture("emotionsts3_group_" + i, 15f + i * kStepX, 152f, 22f, 22f);
                 mGroups[i].TooltipText = EmotionText.Get("Group" + i);
-                Listen(mGroups[i], delegate { mGroup = group; });
+                Listen(mGroups[i], delegate { mGroup = group; mPage = 0; });
             }
             mGroupName = NewLabel(true);
             mHeadOne = Heading("PickAttracted", 0f, 160f);
@@ -216,8 +216,19 @@ namespace EmotionsTS3
 
         // ----- Contenu -----
 
-        public static string TasteIcon(int taste) { return "emotionsts3_taste_" + (taste < 0 ? "none" : taste.ToString()); }
-        private static string ShortName(int taste) { return EmotionText.Get(taste < 0 ? "ShortNone" : "Short" + taste); }
+        public static string TasteIcon(int taste)
+        {
+            CustomTaste c = CustomTastes.Find(taste);
+            return c == null ? "emotionsts3_taste_" + (taste < 0 ? "none" : taste.ToString()) : c.Icon == null ? kCustomIcon : c.Icon;
+        }
+
+        private const string kCustomIcon = "emotionsts3_taste_custom"; // attirance d'un autre mod, sans image
+
+        private static string ShortName(int taste)
+        {
+            CustomTaste c = CustomTastes.Find(taste);
+            return c == null ? EmotionText.Get(taste < 0 ? "ShortNone" : "Short" + taste) : c.Short;
+        }
 
         public void Show(SimDescription d)
         {
@@ -226,15 +237,17 @@ namespace EmotionsTS3
             bool teen = Tastes.Young(d);
             int attracted = (int)Orientation.Shown(d, s), love = (int)Orientation.StyleOf(s);
             // Rien n'a bouge : ne rien refaire. Un tirage non choisi ne change pas non plus : il ne depend que du numero du Sim.
-            if (mShownAny && mSim == d && teen == mTeen && mSlot == mShownSlot && mGroup == mShownGroup
+            if (mShownAny && mSim == d && teen == mTeen && mSlot == mShownSlot && mGroup == mShownGroup && mPage == mShownPage
                 && now[0] == mShownOne && now[1] == mShownTwo && now[2] == mShownThree && now[3] == mShownFour
                 && now[4] == mShownOff && now[5] == mShownOffTwo && attracted == mShownAttracted && love == mShownLove) return;
             if (mSim == null) foreach (Text t in mAll) See(t, true);
             mSim = d;
             mShownAny = true;
             mTeen = teen;
-            if (mTeen && mGroup < 3) mGroup = 3;
-            mShownSlot = mSlot; mShownGroup = mGroup;
+            if (mTeen && (mGroup < 3 || mGroup == TasteRules.OtherGroup)) { mGroup = 3; mPage = 0; }
+            List<TastePage> pages = CustomTastes.Pages(mGroup, mTeen);
+            if (mPage >= pages.Count) mPage = 0;
+            mShownSlot = mSlot; mShownGroup = mGroup; mShownPage = mPage;
             mShownOne = now[0]; mShownTwo = now[1]; mShownThree = now[2]; mShownFour = now[3];
             mShownOff = now[4]; mShownOffTwo = now[5];
             mShownAttracted = attracted; mShownLove = love;
@@ -257,20 +270,22 @@ namespace EmotionsTS3
             }
 
             bool tastes = mSlot != kOrientation, styles = !tastes && !mTeen && attracted != (int)Attracted.Nobody;
+            bool more = !mTeen && CustomTastes.HasCategories; // une sixieme categorie : les boutons se serrent
+            float first = more ? 0f : 4f, step = more ? (Width - kCell) / TasteRules.OtherGroup : kStepX;
             for (int i = 0; i < mGroups.Length; i++)
             {
-                int at = mTeen ? i - 3 : i; // un ado n'a que les deux dernieres categories
+                int at = i == TasteRules.OtherGroup && !more ? -1 : mTeen ? i - 3 : i; // un ado n'a que caractere et talents
                 See(mGroups[i], tastes && at >= 0);
                 See(mGroupIcons[i], tastes && at >= 0);
                 if (at >= 0)
                 {
-                    mGroups[i].Area = Place(4f + at * kStepX, 149f, kCell, 28f);
-                    mGroupIcons[i].Area = Place(15f + at * kStepX, 152f, 22f, 22f);
+                    mGroups[i].Area = Place(first + at * step, 149f, kCell, 28f);
+                    mGroupIcons[i].Area = Place(first + 11f + at * step, 152f, 22f, 22f);
                 }
                 if (tastes) EmotionHud.SetBackground(mGroups[i], i == mGroup ? "emotionsts3_group_on" : "emotionsts3_group");
             }
             See(mGroupName, tastes);
-            if (tastes) Left(mGroupName, EmotionText.Get("Group" + mGroup), 0f, 189f);
+            if (tastes) Left(mGroupName, pages.Count == 0 ? EmotionText.Get("Group" + mGroup) : pages[mPage].Title, 0f, 189f);
             See(mHeadOne, !tastes);
             See(mLineOne, !tastes);
             See(mHeadTwo, styles);
@@ -280,7 +295,12 @@ namespace EmotionsTS3
             if (tastes)
             {
                 PutTaste(used++, -1, now);
-                foreach (int taste in TasteRules.Groups[mGroup]) if (!mTeen || TasteRules.ForTeen(taste)) PutTaste(used++, taste, now);
+                if (pages.Count > 0) foreach (int taste in pages[mPage].Tastes) PutTaste(used++, taste, now);
+                if (pages.Count > 1)
+                {
+                    for (; used < kCells - 1; used++) See(mCells[used], false);
+                    Put(used++, kNext, 26f + (kColumns - 1) * kNameX, kGrid + kNameY, kNameX, "emotionsts3_taste_more", false, EmotionText.Get("GroupMore"), pages[(mPage + 1) % pages.Count].Title, null);
+                }
             }
             else
             {
@@ -293,7 +313,7 @@ namespace EmotionsTS3
         private static void Fill(Cell c, string png, bool on, string tip)
         {
             EmotionHud.SetBackground(c.Slot, on ? "emotionsts3_slot_on" : "emotionsts3_slot");
-            EmotionHud.SetBackground(c.Icon, png);
+            if (!EmotionHud.SetBackground(c.Icon, png)) EmotionHud.SetBackground(c.Icon, kCustomIcon); // image absente du mod qui l'annonce
             c.Slot.TooltipText = tip;
         }
 
@@ -321,12 +341,17 @@ namespace EmotionsTS3
         // Ouvre la categorie de ce qui est deja choisi.
         private void ShowGroupOf(int slot)
         {
-            int group = TasteRules.GroupOf(Tastes.Of(mSim)[slot]);
-            if (group >= 0) mGroup = group;
+            int taste = Tastes.Of(mSim)[slot];
+            CustomTaste c = CustomTastes.Find(taste);
+            int group = c == null ? TasteRules.GroupOf(taste) : c.Group;
+            if (group < 0) return;
+            mGroup = group;
+            mPage = Math.Max(0, CustomTastes.Pages(group, mTeen).FindIndex(delegate(TastePage p) { return Array.IndexOf(p.Tastes, taste) >= 0; }));
         }
 
         private void Pick(int cell)
         {
+            if (mCells[cell].Value == kNext) { mPage++; return; } // Show revient a la premiere apres la derniere
             Choose(mSim, mSlot, mCells[cell].Value);
             Changed(mSim);
         }

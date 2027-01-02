@@ -288,7 +288,7 @@ GitHub runs all of this on every pull request. Before every release, it runs eve
 **Saved data:** do not rename a `[Persistable]` field or change the order of its enumerations. A list you add must be recreated in `SimState.Repair`. The `sauvegardes` case checks this.
 
 ### Releasing a version
-1. Change the number in `src/Log.cs` and `src/AssemblyInfo.cs`.
+1. Change the number in `src/Log.cs`. Leave `0.0.0.0` in `src/AssemblyInfo.cs`: otherwise, a mod compiled against another version of EmotionsTS3 crashes the game at startup.
 2. Write `notes/<version>.md`, in English.
 3. Merge into `main`. GitHub runs the tests, creates the tag and the release, and attaches the package.
 

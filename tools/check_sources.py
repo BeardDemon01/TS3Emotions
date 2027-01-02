@@ -74,7 +74,7 @@ for path in glob.glob(os.path.join(ROOT, 'docs', 'exemple', '*.xml')):
 # Version
 version = re.search(r'const string Version = "([0-9.]+)"', source['Log.cs']).group(1)
 assembly = re.search(r'AssemblyVersion\("([0-9.]+)"\)', source['AssemblyInfo.cs']).group(1)
-if assembly != version + '.0': errors.append('version %s dans src/Log.cs, mais %s dans src/AssemblyInfo.cs' % (version, assembly))
+if assembly != '0.0.0.0': errors.append('src/AssemblyInfo.cs doit garder la version 0.0.0.0, pas %s : sinon un mod compile avec une autre version fait planter le jeu' % assembly)
 if not os.path.exists(os.path.join(ROOT, 'notes', version + '.md')): errors.append('notes/%s.md manque' % version)
 
 for e in errors: print('ECHEC ' + e)

@@ -160,6 +160,7 @@ namespace EmotionsTS3
                 if (played == 2 || sim.HasExitReason(ExitReason.UserCanceled)) return;
                 ReactionTypes g = (ReactionTypes)Enum.Parse(typeof(ReactionTypes), name);
                 if (!sim.IdleManager.TestReactionAnimation(g, false, false)) continue;
+                Idles.Leave(sim);
                 sim.LoopIdle();
                 if (sim.IdleManager.PlayReactionAnimation(g)) played++;
             }

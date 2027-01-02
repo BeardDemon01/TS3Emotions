@@ -84,8 +84,13 @@ namespace EmotionsTS3
             return id == 1 && !child && Exists(pillow) && Heard("vo_EmotionsTS3_pillowA") ? pillow : name;
         }
 
+        // La derniere animation lancee par le mod, pour les outils de diagnostic.
+        public static string Last = "";
+
         public static void Play(Sim sim, string clip)
         {
+            Last = clip;
+            Idles.Leave(sim);
             sim.LoopIdle();
             sim.PlaySoloAnimation(clip, true, ProductVersion.BaseGame, true);
         }

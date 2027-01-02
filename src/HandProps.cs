@@ -194,8 +194,10 @@ namespace EmotionsTS3
         public static void Play(Sim sim, string clip, int id)
         {
             HandProps props = new HandProps();
+            Clips.Last = clip;
             try
             {
+                Idles.Leave(sim);
                 sim.LoopIdle();
                 props.Take(sim, id);
                 if (props.Count == 0 && !Sings(id, 1)) { Clips.Play(sim, clip); return; }

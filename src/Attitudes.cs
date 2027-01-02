@@ -20,7 +20,9 @@ namespace EmotionsTS3
     // une liste par moodlet : celles du mod s'y ajoutent, et le jeu les joue et les interrompt comme les siennes.
     public static class Idles
     {
-        public static string Clip(Emotion e) { return "a_EmotionsTS3_Idle_" + Emotions.Base(e) + "_x"; }
+        private const string kPrefix = "a_EmotionsTS3_Idle_";
+
+        public static string Clip(Emotion e) { return kPrefix + Emotions.Base(e) + "_x"; }
 
         public static void Register()
         {
@@ -41,13 +43,50 @@ namespace EmotionsTS3
             }
         }
 
-        // Appele par le jeu quand il choisit une attente. Jamais deux fois de suite la meme : il en prend alors une a lui.
+        // Une attente du mod au plus par demi-heure de jeu et par Sim : le reste du temps, celles du jeu (traits, humeur, moodlets).
+        private const float kRest = 30f;
+        // Sans rien faire depuis ce nombre de minutes : juste avant ou juste apres une activite, l'attente aurait l'air de la remplacer.
+        private const float kCalm = 15f;
+        private static readonly Dictionary<ulong, float> sLast = new Dictionary<ulong, float>();
+
+        public static void Reset() { sLast.Clear(); }
+
+        // Le jeu choisit aussi une attente au milieu des interactions, entre deux gestes, et en pleine conversation :
+        // celles du mod, longues et marquees, couvriraient ce qui suit. Elles attendent que le Sim n'ait vraiment rien a faire.
+        public static bool Free(Sim sim)
+        {
+            return sim.Conversation == null && !sim.IsRouting
+                && (sim.InteractionQueue == null || sim.InteractionQueue.GetCurrentInteraction() == null && sim.InteractionQueue.Count == 0);
+        }
+
+        // Avant une animation du mod : si une de ses attentes joue encore, la couper comme le jeu coupe les siennes. LoopIdle ne le
+        // fait pas quand le Sim attend deja.
+        public static void Leave(Sim sim)
+        {
+            if (sim.IdleManager == null || sim.IdleManager.LastIdle == null || !sim.IdleManager.LastIdle.StartsWith(kPrefix)) return;
+            BridgeOrigin origin = sim.BridgeOrigin;
+            if (origin == null || !sim.mIsAlreadyIdling) return;
+            sim.BridgeOrigin = null;
+            origin.MakeRequest();
+        }
+
+        // Appele par le jeu quand il choisit une attente. Refusee, il en prend une a lui.
         public static bool Fits(Sim sim)
         {
             if (Store.sDisabled || sim == null || sim.SimDescription == null || !Walks.Fits(sim.SimDescription)) return false;
             SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
             if (state == null || Walks.Style((Emotion)state.Emotion, state.Level) == null) return false;
-            return sim.IdleManager == null || sim.IdleManager.LastIdle != Clip((Emotion)state.Emotion);
+            if (!Free(sim)) return false;
+            if (sim.SocialComponent != null)
+            {
+                float calm = SimClock.ElapsedTime(TimeUnit.Minutes, sim.SocialComponent.LastInteractionFinishedWhen);
+                if (calm >= 0f && calm < kCalm) return false;
+            }
+            ulong id = sim.SimDescription.SimDescriptionId;
+            float now = SimClock.ElapsedTime(TimeUnit.Minutes), last;
+            if (sLast.TryGetValue(id, out last) && now >= last && now - last < kRest) return false;
+            sLast[id] = now;
+            return true;
         }
     }
 

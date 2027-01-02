@@ -227,7 +227,7 @@ Le joueur peut la choisir dans le CAS, parmi ce qui plaît ou ce qui refroidit. 
 **L'image.** Mets `MonPseudo_Vampires.png` (32x32) à côté de ton fichier XML, et l'outil l'ajoute au package. Sans image, c'est un cœur.
 
 **Ce que le mod garde pour lui.**
-- Adultes seulement : un ado ne voit jamais les attirances ajoutées.
+- Ados : ils ont les attirances ajoutées dans `Character` ou `Life` qui reposent sur `Traits`, `Skills` ou `Careers`, comme celles du mod. Elles servent aux béguins entre ados. Le reste (physique, `Occults`, nouvelles catégories, traits de séduction, règles de script) est réservé aux adultes.
 - L'âge, la famille et l'orientation passent avant.
 - Le hasard ne remplit que des cases vides, et un choix du joueur n'est jamais remplacé.
 - `Random` ne peut pas être `Off` pour un physique (`Hair`, `Eyes`, `Look`) ou un être surnaturel (`Occults`).

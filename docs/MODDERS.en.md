@@ -227,7 +227,7 @@ Players can pick it in CAS, as a turn on or a turn off. It then counts like the 
 **The picture.** Put `MyName_Vampires.png` (32x32) next to your XML file, and the tool adds it to the package. Without a picture, it is a heart.
 
 **What the mod keeps to itself.**
-- Adults only: a teen never sees added attractions.
+- Teens: they get attractions added to `Character` or `Life` that rely on `Traits`, `Skills` or `Careers`, like the mod's own. These feed crushes between teens. Everything else (looks, `Occults`, new categories, flirting traits, script rules) is for adults.
 - Age, family and orientation come first.
 - Chance only fills empty slots, and a player's choice is never replaced.
 - `Random` cannot be `Off` for looks (`Hair`, `Eyes`, `Look`) or occults (`Occults`).

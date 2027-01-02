@@ -148,19 +148,30 @@ namespace EmotionsTS3
         public static int[] Of(SimDescription d)
         {
             SimState s = StateOf(d);
-            return s == null || !s.TastesSet ? Drawn(d, d.SimDescriptionId) : Young(d) ? TasteRules.Teen(Saved(s)) : Saved(s);
+            return s == null || !s.TastesSet ? Drawn(d, d.SimDescriptionId) : Young(d) ? Teen(Saved(s)) : Saved(s);
         }
 
         private static int[] Drawn(SimDescription d, ulong seed)
         {
-            return Young(d) ? TasteRules.Teen(TasteRules.Draw(seed)) : CustomTastes.Fill(TasteRules.Draw(seed), seed);
+            int[] t = CustomTastes.Fill(TasteRules.Draw(seed), seed);
+            return Young(d) ? Teen(t) : t;
+        }
+
+        public static bool ForTeen(int taste) { return TasteRules.IsCustom(taste) ? CustomTastes.ForTeen(taste) : TasteRules.ForTeen(taste); }
+
+        // Vide ce qui ne convient pas a un ado. Une attirance dont le mod est absent reste ecrite, sans effet.
+        private static int[] Teen(int[] t)
+        {
+            for (int i = 0; i < t.Length; i++)
+                if (t[i] >= 0 && !ForTeen(t[i]) && !(TasteRules.IsCustom(t[i]) && CustomTastes.Find(t[i]) == null)) t[i] = -1;
+            return t;
         }
 
         // Le choix du joueur. Un critere ne compte qu'une fois : pris dans une autre case, il change de place.
         public static void Choose(SimDescription d, int slot, int taste)
         {
             SimState s = StateOf(d);
-            int[] t = s != null && s.TastesSet && !Young(d) ? Raw(s) : Of(d);
+            int[] t = s == null || !s.TastesSet ? Of(d) : Young(d) ? Teen(Raw(s)) : Raw(s);
             for (int i = 0; i < t.Length; i++) if (t[i] == taste) t[i] = -1;
             t[slot] = taste;
             s = Store.Get(d.SimDescriptionId);

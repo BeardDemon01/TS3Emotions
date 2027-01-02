@@ -245,7 +245,7 @@ namespace EmotionsTS3
             mShownAny = true;
             mTeen = teen;
             if (mTeen && (mGroup < 3 || mGroup == TasteRules.OtherGroup)) { mGroup = 3; mPage = 0; }
-            List<TastePage> pages = CustomTastes.Pages(mGroup, !mTeen);
+            List<TastePage> pages = CustomTastes.Pages(mGroup, mTeen);
             if (mPage >= pages.Count) mPage = 0;
             mShownSlot = mSlot; mShownGroup = mGroup; mShownPage = mPage;
             mShownOne = now[0]; mShownTwo = now[1]; mShownThree = now[2]; mShownFour = now[3];
@@ -295,7 +295,7 @@ namespace EmotionsTS3
             if (tastes)
             {
                 PutTaste(used++, -1, now);
-                if (pages.Count > 0) foreach (int taste in pages[mPage].Tastes) if (!mTeen || TasteRules.ForTeen(taste)) PutTaste(used++, taste, now);
+                if (pages.Count > 0) foreach (int taste in pages[mPage].Tastes) PutTaste(used++, taste, now);
                 if (pages.Count > 1)
                 {
                     for (; used < kCells - 1; used++) See(mCells[used], false);
@@ -346,7 +346,7 @@ namespace EmotionsTS3
             int group = c == null ? TasteRules.GroupOf(taste) : c.Group;
             if (group < 0) return;
             mGroup = group;
-            mPage = Math.Max(0, CustomTastes.Pages(group, !mTeen).FindIndex(delegate(TastePage p) { return Array.IndexOf(p.Tastes, taste) >= 0; }));
+            mPage = Math.Max(0, CustomTastes.Pages(group, mTeen).FindIndex(delegate(TastePage p) { return Array.IndexOf(p.Tastes, taste) >= 0; }));
         }
 
         private void Pick(int cell)

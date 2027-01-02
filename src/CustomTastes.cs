@@ -11,7 +11,7 @@ using Sims3.UI.Hud;
 
 namespace EmotionsTS3
 {
-    // Une attirance ajoutee par un autre mod. Adultes seulement : rien dans un fichier ne dit ce qu'un nom ou une image montre vraiment.
+    // Une attirance ajoutee par un autre mod. Pour les ados, voir CustomTastes.ForTeen.
     public class CustomTaste
     {
         public int Id;                      // TasteRules.IdOf(Key), ecrit dans les sauvegardes
@@ -134,6 +134,16 @@ namespace EmotionsTS3
             return t;
         }
 
+        // Meme limite que pour les attirances du mod : un ado n'a que du caractere et des talents, et le mod doit pouvoir le verifier.
+        // Donc ni physique, ni nouvelle categorie, ni audace en amour, ni regle ecrite seulement dans un script.
+        public static bool ForTeen(int id)
+        {
+            CustomTaste c = Find(id);
+            if (c == null || c.Group != 3 && c.Group != 4 || c.Occults.Length > 0) return false;
+            foreach (TraitNames n in new TraitNames[] { TraitNames.Flirty, TraitNames.GreatKisser, TraitNames.HopelessRomantic }) if (Array.IndexOf(c.Traits, (ulong)n) >= 0) return false;
+            return c.Traits.Length + c.Skills.Length + c.Careers.Length > 0;
+        }
+
         // ----- Ce Sim correspond-il ? -----
 
         public static bool Has(Sim sim, int id)
@@ -144,6 +154,7 @@ namespace EmotionsTS3
             if (sim.TraitManager != null) foreach (ulong n in c.Traits) if (sim.TraitManager.HasElement((TraitNames)n)) return true;
             if (sim.SkillManager != null) foreach (ulong n in c.Skills) if (sim.SkillManager.GetSkillLevel((SkillNames)n) >= c.Level) return true;
             if (sim.Occupation != null) foreach (ulong n in c.Careers) if ((ulong)sim.Occupation.Guid == n) return true;
+            if (!d.YoungAdultOrAbove) return false; // plus jeune : traits, competences et metier seulement
             foreach (ulong n in c.Occults) if (d.OccultManager != null && d.OccultManager.HasOccultType((OccultTypes)n) || n == (ulong)OccultTypes.Ghost && d.IsGhost) return true;
             if (sim.BuffManager != null) foreach (ulong n in c.Moodlets) if (sim.BuffManager.HasElement((BuffNames)n)) return true;
             return TasteApi.Ask(c.Key, sim);
@@ -153,17 +164,19 @@ namespace EmotionsTS3
 
         public static bool HasCategories { get { return sAll.Exists(delegate(CustomTaste c) { return c.Group == TasteRules.OtherGroup; }); } }
 
-        // Les pages d'une categorie. others faux : seulement celles du mod, sans page (ados).
-        public static List<TastePage> Pages(int group, bool others)
+        // Les pages d'une categorie. teen : seulement celles qui conviennent a un ado.
+        public static List<TastePage> Pages(int group, bool teen)
         {
             List<TastePage> pages = new List<TastePage>();
             if (group < TasteRules.OtherGroup)
             {
                 List<int> tastes = new List<int>(TasteRules.Groups[group]);
-                if (others) foreach (CustomTaste c in sAll) if (c.Group == group) tastes.Add(c.Id);
+                if (teen) tastes.RemoveAll(delegate(int t) { return !TasteRules.ForTeen(t); });
+                foreach (CustomTaste c in sAll) if (c.Group == group && (!teen || ForTeen(c.Id))) tastes.Add(c.Id);
                 Cut(pages, EmotionText.Get("Group" + group), tastes, false);
                 return pages;
             }
+            if (teen) return pages;
             List<string> names = new List<string>();
             foreach (CustomTaste c in sAll) if (c.Group == group && !names.Contains(c.Category)) names.Add(c.Category);
             names.Sort(delegate(string a, string b) { return string.Compare(a, b, StringComparison.OrdinalIgnoreCase); });

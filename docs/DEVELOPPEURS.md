@@ -288,7 +288,7 @@ GitHub lance tout cela à chaque pull request. Avant chaque release, il relance 
 **Données sauvegardées :** ne renomme pas un champ `[Persistable]` et ne change pas l'ordre de ses énumérations. Une liste ajoutée doit être recréée dans `SimState.Repair`. Le cas `sauvegardes` le vérifie.
 
 ### Publier une version
-1. Change le numéro dans `src/Log.cs` et `src/AssemblyInfo.cs`.
+1. Change le numéro dans `src/Log.cs`. Laisse `0.0.0.0` dans `src/AssemblyInfo.cs` : sinon, un mod compilé avec une autre version d'EmotionsTS3 fait planter le jeu au démarrage.
 2. Écris `notes/<version>.md`, en anglais.
 3. Fusionne dans `main`. GitHub lance les tests, crée le tag et la release, et y joint le package.
 

@@ -300,7 +300,7 @@ namespace EmotionsTS3
                 if (!Store.sDisabled && GameStates.IsLiveState && Intimacy.Adult(mSim) && Intimacy.Adult(mPartner))
                 {
                     SimState state = Store.Get(mSim.SimDescription.SimDescriptionId);
-                    ThreeButtonDialog.ButtonPressed choice = ThreeButtonDialog.Show(
+                    ThreeButtonDialog.ButtonPressed choice = Choice.Three(
                         EmotionText.Get("AskDoubt", mSim.FirstName, mPartner.FirstName, string.IsNullOrEmpty(state.RivalName) ? EmotionText.Get("SomeoneElse") : state.RivalName),
                         EmotionText.Get("DoubtConfront"), EmotionText.Get("DoubtTrust"), EmotionText.Get("DoubtSilent"));
                     if (!Store.sDisabled && Intimacy.Adult(mSim) && Intimacy.Adult(mPartner))

@@ -51,6 +51,66 @@ for key in sorted(fr.keys() & en.keys() & sp.keys()):
         )
         errors.append('%s : valeurs différentes, %s' % (key, details))
 
+# Les boutons passent le texte à la ligne (src/Choice.cs), mais pas au milieu d'un mot : chaque mot doit tenir en largeur.
+# Largeurs d'une police proche de celle du jeu, en centièmes de sa taille (56 pour les autres caractères).
+# Mesuré en jeu : un bouton fait environ 990, dont 90 de marges. Au-delà de 4 lignes, la fenêtre serait démesurée.
+WIDTHS = {0: '\xad',
+          24: "'",
+          28: ' ,./I\\ijl|\xa0¦ÌÍÎÏìíîïĨĩĪīĬĭĮįİıĵĺļłſ‘’',
+          33: '!()-:;[]`ft¡¨²³´·¸¹ţŧ',
+          37: 'ªº',
+          39: '*r{}ľŕŗř',
+          40: '°',
+          47: '"',
+          48: 'ŀť',
+          50: 'zźżž“”',
+          55: '¯±÷',
+          58: '+<=>^~¬µ×',
+          61: '?FLTZbdghnopqu¿ßðñòóôõöøùúûüþđĝğġģĥħĹĻĽĿŁńņňŋōŏőŢŤŦũūŭůűųŹŻŽ',
+          67: 'EPSVXYÈÉÊËÝÞĒĔĖĘĚŚŜŞŠŶŸ',
+          71: 'ŉ',
+          72: '&ABCDHKNRUÀÁÂÃÄÅÇÐÑÙÚÛÜĀĂĄĆĈĊČĎďĐĤĦĶŃŅŇŊŔŖŘŨŪŬŮŰŲ',
+          74: '©®',
+          78: 'GOQwÒÓÔÕÖØĜĞĠĢĲŌŎŐŵ',
+          83: 'M¼½¾',
+          89: '%mæ',
+          94: 'WœŴ',
+          98: '@',
+          100: 'ÆŒ…'}
+WIDTH = {c: w for w, chars in WIDTHS.items() for c in chars}
+MAX_WIDTH = 900
+MAX_LINES = 4
+NAME = 'Maximilienne'  # un prénom long à la place de %1
+BUTTONS = re.compile(r'(KidAsk\d+[ABC]|(Vent|Hold|Pause)\d+|Letter[1-6]|Doubt(Confront|Trust|Silent)|Evolve(Yes|No)|Erase|BookKeep|Cancel)$')
+
+def width(text):
+    return sum(WIDTH.get(c, 56) for c in text)
+
+def wrap(text):
+    lines = ['']
+    for word in text.split(' '):
+        if lines[-1] and width(lines[-1] + ' ' + word) > MAX_WIDTH:
+            lines.append(word)
+        else:
+            lines[-1] = (lines[-1] + ' ' + word).strip()
+    return lines
+
+for lang, d in langs.items():
+    for key, text in d.items():
+        if not BUTTONS.match(key):
+            continue
+        lines = wrap(re.sub(r'%\d+', NAME, text))
+        if max(map(width, lines)) > MAX_WIDTH:
+            errors.append('strings/%s.txt : %s a un mot trop long pour un bouton' % (lang, key))
+        if len(lines) > MAX_LINES:
+            errors.append('strings/%s.txt : %s prend %d lignes sur un bouton, maximum %d' % (lang, key, len(lines), MAX_LINES))
+
+for name in os.listdir(os.path.join(ROOT, 'src')):
+    if name.endswith('.cs'):
+        with open(os.path.join(ROOT, 'src', name), encoding='utf-8') as f:
+            if re.search(r'(?:Two|Three)ButtonDialog\.Show\(', f.read()):
+                errors.append('src/%s : passer par Choice.Two ou Choice.Three, les boutons du jeu ne suivent pas la taille du texte' % name)
+
 for e in sorted(errors):
     print('ECHEC ' + e)
 if errors:

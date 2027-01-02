@@ -267,8 +267,8 @@ namespace EmotionsTS3
                 string words = Words(s.ReadTo, s.ReadCause);
                 string text = EmotionText.Get(v.Mine ? "LetterAskMine" : to == null ? "LetterAskNobody" : "LetterAskOther", sim.FirstName, writer.FirstName, words, to == null ? "" : to.FirstName);
                 string first = EmotionText.Get(v.Mine ? "Letter1" : "Letter4", writer.FirstName), last = EmotionText.Get(v.Mine ? "Letter3" : "Letter6");
-                if (!v.Mine && !v.CanGive) return TwoButtonDialog.Show(text, first, last) ? LetterChoice.Comfort : LetterChoice.Secret;
-                ThreeButtonDialog.ButtonPressed b = ThreeButtonDialog.Show(text, first, EmotionText.Get(v.Mine ? "Letter2" : "Letter5", to == null ? "" : to.FirstName), last);
+                if (!v.Mine && !v.CanGive) return Choice.Two(text, first, last) ? LetterChoice.Comfort : LetterChoice.Secret;
+                ThreeButtonDialog.ButtonPressed b = Choice.Three(text, first, EmotionText.Get(v.Mine ? "Letter2" : "Letter5", to == null ? "" : to.FirstName), last);
                 return b == ThreeButtonDialog.ButtonPressed.FirstButton ? v.Mine ? LetterChoice.Talk : LetterChoice.Comfort
                     : b == ThreeButtonDialog.ButtonPressed.SecondButton ? v.Mine ? LetterChoice.Confront : LetterChoice.Give
                     : v.Mine ? LetterChoice.Hide : LetterChoice.Secret;

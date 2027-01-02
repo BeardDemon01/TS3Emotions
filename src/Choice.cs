@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using Sims3.SimIFace;
+using Sims3.UI;
+
+namespace EmotionsTS3
+{
+    // Les fenetres a deux ou trois choix du jeu, avec des boutons a la taille du texte. Ceux du jeu ont une taille fixe :
+    // un texte long recouvre le bouton voisin. Le texte passe ici a la ligne, et les boutons et la fenetre grandissent vers le bas.
+    public static class Choice
+    {
+        private const float kSide = 9f, kAbove = 8f; // marge du texte dans un bouton
+
+        // Toute question du mod passe par ici (tools/check_strings.py le verifie). A appeler depuis une tache.
+        public static ThreeButtonDialog.ButtonPressed Three(string text, string first, string second, string third)
+        {
+            if (!ModalDialog.EnableModalDialogs) return default(ThreeButtonDialog.ButtonPressed); // comme le jeu
+            using (ThreeButtonDialog d = new ThreeButtonDialog(text, first, second, third, new Vector2(-1f, -1f)))
+            {
+                Fit(d.ModalDialogWindow, first, second, third);
+                d.StartModal();
+                return d.Result;
+            }
+        }
+
+        public static bool Two(string text, string yes, string no)
+        {
+            if (!ModalDialog.EnableModalDialogs) return false;
+            using (TwoButtonDialog d = new TwoButtonDialog(text, yes, no, true, true, new Vector2(0f, 0f), false))
+            {
+                Fit(d.ModalDialogWindow, yes, no);
+                d.StartModal();
+                return d.Result;
+            }
+        }
+
+        // Dans les deux fenetres, le message est l'enfant 1 et les boutons les enfants 2, 3 et 4. Au moindre souci, la fenetre du jeu reste telle quelle.
+        private static void Fit(WindowBase window, params string[] captions)
+        {
+            List<Text> labels = new List<Text>();
+            try
+            {
+                if (window == null) return;
+                Text prompt = window.GetChildByID(1, false) as Text;
+                Button[] buttons = new Button[captions.Length];
+                for (int i = 0; i < buttons.Length; i++) buttons[i] = window.GetChildByID((uint)(i + 2), false) as Button;
+                if (prompt == null || Array.IndexOf(buttons, null) >= 0) return;
+
+                List<WindowBase> children = new List<WindowBase>();
+                List<Rect> before = new List<Rect>();
+                for (uint i = 0; i < 64; i++)
+                {
+                    WindowBase child = window.GetChildByIndex(i);
+                    if (child == null) break;
+                    children.Add(child);
+                    before.Add(child.Area);
+                }
+                Rect frame = window.Area, message = prompt.Area, row = buttons[0].Area;
+                Rect[] areas = new Rect[buttons.Length], sizes = new Rect[buttons.Length];
+
+                float tallest = 0f;
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    areas[i] = buttons[i].Area;
+                    Text label = EmotionHud.CreateShown(window);
+                    if (label == null) throw new InvalidOperationException("Choice: no label");
+                    labels.Add(label);
+                    TasteBoard.Style(label, false);
+                    label.TextStyle = buttons[i].TextStyle;
+                    label.TextColor = new Color(0xFF0B236D);
+                    label.TooltipText = "";
+                    sizes[i] = TasteBoard.Fit(label, captions[i], areas[i].Width - 2f * kSide);
+                    tallest = Math.Max(tallest, sizes[i].Height);
+                }
+                prompt.AutoSize(true);
+                float text = (float)Math.Ceiling(Math.Max(0f, prompt.Area.Height - message.Height));
+                float taller = (float)Math.Ceiling(Math.Max(0f, tallest + 2f * kAbove - row.Height));
+
+                float half = (float)Math.Round((text + taller) / 2f);
+                window.Area = EmotionHud.Box(frame.TopLeft.x, Math.Max(0f, frame.TopLeft.y - half), frame.Width, frame.Height + text + taller);
+                // Apres la fenetre : certains enfants suivent deja ses bords, d'autres non.
+                for (int i = 0; i < children.Count; i++)
+                {
+                    Rect a = before[i];
+                    float top = ChoiceRules.Moved(a.TopLeft.y, message.BottomRight.y, row.BottomRight.y, text, taller);
+                    float bottom = ChoiceRules.Moved(a.BottomRight.y, message.BottomRight.y, row.BottomRight.y, text, taller);
+                    children[i].Area = EmotionHud.Box(a.TopLeft.x, top, a.Width, bottom - top);
+                }
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    Rect a = areas[i];
+                    buttons[i].Caption = "";
+                    labels[i].Area = EmotionHud.Box((float)Math.Round(a.TopLeft.x + (a.Width - sizes[i].Width) / 2f),
+                        (float)Math.Round(a.TopLeft.y + text + (a.Height + taller - sizes[i].Height) / 2f), sizes[i].Width + 1f, sizes[i].Height);
+                    labels[i].MoveToFront();
+                }
+            }
+            catch (Exception ex)
+            {
+                foreach (Text label in labels) label.Visible = false;
+                for (int i = 0; i < captions.Length && window != null; i++)
+                {
+                    WindowBase button = window.GetChildByID((uint)(i + 2), false);
+                    if (button != null) button.Caption = captions[i];
+                }
+                Main.Error(ex);
+            }
+        }
+    }
+
+    public static class ChoiceRules
+    {
+        // Ou va un bord (y) quand le message grandit de text et les boutons de taller : ce qui est au-dessus ne bouge pas.
+        public static float Moved(float y, float messageBottom, float buttonBottom, float text, float taller)
+        {
+            return y + (y >= messageBottom ? text : 0f) + (y >= buttonBottom ? taller : 0f);
+        }
+    }
+}

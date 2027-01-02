@@ -281,7 +281,7 @@ namespace EmotionsTS3
                 {
                     Questions.Asked(mKid, mId);
                     string kid = mKid.FirstName, parent = mParent.FirstName, key = "KidAsk" + mId;
-                    ThreeButtonDialog.ButtonPressed choice = ThreeButtonDialog.Show(
+                    ThreeButtonDialog.ButtonPressed choice = Choice.Three(
                         (mPhone ? EmotionText.Get("KidAskPhone", kid, parent) + "\n\n" : "") + EmotionText.Get(key, kid, parent),
                         EmotionText.Get(key + "A"), EmotionText.Get(key + "B"), EmotionText.Get(key + "C"));
                     // Ils ont pu disparaitre, ou le mod etre coupe, pendant que la boite etait ouverte.

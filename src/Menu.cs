@@ -127,7 +127,7 @@ namespace EmotionsTS3
         {
             if (Store.sNoBook) { Store.sNoBook = false; return; }
             Store.sNoBook = true;
-            if (TwoButtonDialog.Show(EmotionText.Get("AskBookErase"), EmotionText.Get("Erase"), EmotionText.Get("BookKeep"))) MemoryBook.EraseAll();
+            if (Choice.Two(EmotionText.Get("AskBookErase"), EmotionText.Get("Erase"), EmotionText.Get("BookKeep"))) MemoryBook.EraseAll();
         }
 
         // Dans l'ordre du menu, du plus lent au plus rapide.
@@ -157,7 +157,7 @@ namespace EmotionsTS3
         public static void Toggle()
         {
             if (Store.sDisabled) { Store.sDisabled = false; return; }
-            if (!TwoButtonDialog.Show(EmotionText.Get("AskErase"), EmotionText.Get("Erase"), EmotionText.Get("Cancel"))) return;
+            if (!Choice.Two(EmotionText.Get("AskErase"), EmotionText.Get("Erase"), EmotionText.Get("Cancel"))) return;
             Main.Uninstall();
             SimpleMessageDialog.Show(EmotionText.Get("Title"), EmotionText.Get("Erased"));
         }

@@ -135,7 +135,7 @@ Entre les mêmes adultes, pour les émotions Troublé, Amoureux, Jaloux, En manq
 - Émotions simples pour les bébés et les bambins, qui touchent aussi leurs parents (`kLittleOnes`).
 - Caractère des bambins, enfants et ados en cinq valeurs, et questions posées au parent de temps en temps (`kGrowth`, `kQuestionDays`).
 - Chiens et chats consolent un Sim triste qu'ils aiment, et se cachent quand on crie (`kPets`, demande Animaux & Cie).
-- Démarches, allure dans les escaliers droits et attentes debout pour neuf émotions, à partir du niveau 2 (`kWalkStyles`), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
+- Démarches, allure dans les escaliers droits et attentes debout pour neuf émotions, à partir du niveau 2 (`kWalkStyles`) ; vitesse de la démarche triste (`kSadPace` : 0 traînante, 1 normale, 2 rapide), et morts émotionnelles coupées par défaut (`kEmotionalDeaths`).
 
 ## Actions et émotions
 - Actions réservées à une émotion (`kEmotionActions`) : clique sur ton propre Sim. Le menu porte le nom de l'émotion du moment, par exemple « Tristesse... », et n'apparaît que si une action est possible. Chaque émotion a la sienne, comme hurler un bon coup, pleurer, faire le pitre ou respirer profondément. Une lettre écrite sous la colère peut être [retrouvée par un proche](docs/ACTIONS.md#la-lettre-retrouvée) (`kLetterChance`).

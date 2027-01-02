@@ -482,7 +482,11 @@ namespace EmotionsTS3
         {
             switch (Style(e, level))
             {
-                case "Sad": return Has(BuffNames.WalkOfShame) ? Sim.WalkStyle.WalkOfShameWalk : Sim.WalkStyle.AutoSelect;
+                // La demarche trainante du jeu est lente et sa vitesse ne se regle pas : des pas ordinaires, et le haut du corps triste (Attitudes.cs).
+                case "Sad":
+                    if (Main.kSadPace == 1) return Sim.WalkStyle.Walk;
+                    if (Main.kSadPace > 1) return Sim.WalkStyle.FastWalk;
+                    return Has(BuffNames.WalkOfShame) ? Sim.WalkStyle.WalkOfShameWalk : Sim.WalkStyle.AutoSelect;
                 case "Proud": return Has(BuffNames.StrideOfPride) ? Sim.WalkStyle.StrideOfPrideWalk : Sim.WalkStyle.AutoSelect;
                 case "Fast": return Sim.WalkStyle.FastWalk;
             }

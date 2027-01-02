@@ -53,6 +53,7 @@ namespace EmotionsTS3
 
     // Dans un escalier, le jeu oublie la demarche du Sim : il joue les memes pas pour tous. Ses pas sont gardes, cales sur
     // les marches, et le haut du corps de l'emotion se pose par-dessus, comme les gestes que le jeu superpose a la marche.
+    // La demarche triste a plat est faite de la meme facon.
     public static class StairWalks
     {
         // Ce que l'on attend d'un Sim dont le trajet passe par un escalier.
@@ -60,12 +61,16 @@ namespace EmotionsTS3
         {
             public readonly List<ObjectGuid> Stairs = new List<ObjectGuid>();
             public float Until;               // minute de jeu : passee cette heure, on n'attend plus
-            public ObjectGuid On = ObjectGuid.InvalidObjectGuid;
+            public ObjectGuid On = ObjectGuid.InvalidObjectGuid; // l'escalier, ou le Sim lui-meme quand il marche a plat
+            public float Again;               // minute de jeu ou relancer l'animation, qui a une fin
             public StateMachineClient Machine;
             public Sim Sim;                   // celui dont le regard a ete coupe
         }
 
         private const float kPatience = 30f;
+        // A plat : l'animation dure 48 secondes, soit 48 minutes de jeu. La relancer juste avant la fin.
+        private const float kLoop = 46f;
+        public const string Flat = "a_EmotionsTS3_Walk_Sad_x";
         // Par SimDescription : le jeu peut remplacer l'objet Sim.
         internal static readonly Dictionary<ulong, Trip> sTrips = new Dictionary<ulong, Trip>();
         private static ObjectGuid sTask = ObjectGuid.InvalidObjectGuid;
@@ -96,6 +101,7 @@ namespace EmotionsTS3
                 Sim sim = r.Follower.Target as Sim;
                 if (sim == null || sim.SimDescription == null || StyleOf(sim) == null) return;
                 Trip trip = null;
+                if (Main.kSadPace > 0 && StyleOf(sim) == "Sad" && !sTrips.TryGetValue(sim.SimDescription.SimDescriptionId, out trip)) trip = new Trip();
                 uint count = r.GetNumPaths();
                 for (uint i = 0; i < count; i++)
                 {
@@ -134,24 +140,48 @@ namespace EmotionsTS3
             return null;
         }
 
+        private static bool Climbs(Sim sim, Stairs s)
+        {
+            float bottom = s.GetPositionOfSlot(Stairs.RoutingSlots.Stairs_Bottom0).y, top = s.GetPositionOfSlot(Stairs.RoutingSlots.Stairs_Top0).y;
+            return sim.Position.y < (bottom + top) / 2f;
+        }
+
+        // Il marche a plat, sans rien porter, du pas demande par le mod : ni en voiture, ni a la nage, ni avec une autre demarche.
+        private static bool WalksSadly(Sim sim)
+        {
+            if (Main.kSadPace <= 0 || !sim.IsRouting || sim.Posture == null || sim.Posture != sim.Standing || StyleOf(sim) != "Sad") return false;
+            // Une conversation ou un geste du jeu par-dessus la marche passe d'abord : la tristesse s'efface, puis revient.
+            if (sim.Conversation != null || sim.OverlayComponent != null && sim.OverlayComponent.mActiveOverlayInstances != null && sim.OverlayComponent.mActiveOverlayInstances.Count > 0) return false;
+            SimRoutingComponent r = sim.SimRoutingComponent;
+            Sim.WalkStyle want = Main.kSadPace == 1 ? Sim.WalkStyle.Walk : Sim.WalkStyle.FastWalk;
+            if (r == null || r.SimWalkStyle != want) return false;
+            Sim.WalkStyle now = r.CurrentWalkStyle; // Walk aussi pendant une porte
+            return now == want || now == Sim.WalkStyle.Walk;
+        }
+
         // Rend faux quand il n'y a plus rien a attendre de ce Sim.
         private static bool Follow(Sim sim, Trip trip)
         {
             Stairs now = Crossing(sim, trip);
-            if (now != null && now.ObjectId == trip.On) return true;
+            ObjectGuid place = now != null ? now.ObjectId : WalksSadly(sim) ? sim.ObjectId : ObjectGuid.InvalidObjectGuid;
+            if (place != ObjectGuid.InvalidObjectGuid && place == trip.On && Now() < trip.Again)
+            {
+                trip.Until = Math.Max(trip.Until, Now() + 1f);
+                return true;
+            }
             End(trip);
-            if (now == null)
+            if (place == ObjectGuid.InvalidObjectGuid)
             {
                 if (sim.IsRouting) trip.Until = Math.Max(trip.Until, Now() + 1f);
                 return Now() < trip.Until;
             }
-            trip.On = now.ObjectId; // un seul essai par escalier
+            trip.On = place; // un seul essai par escalier
+            trip.Again = now != null ? float.MaxValue : Now() + kLoop;
             string style = StyleOf(sim);
             if (style == null || sim.Posture == null || !sim.Posture.AllowsOverlays()) return true;
-            float bottom = now.GetPositionOfSlot(Stairs.RoutingSlots.Stairs_Bottom0).y, top = now.GetPositionOfSlot(Stairs.RoutingSlots.Stairs_Top0).y;
-            string clip = Clip(style, sim.Position.y < (bottom + top) / 2f);
+            string clip = now == null ? Flat : Clip(style, Climbs(sim, now));
             if (!Clips.Exists(clip)) return true;
-            if (sim.OverlayComponent != null) sim.OverlayComponent.StopAllOverlays(); // un geste deja lance prendrait le dessus
+            if (now != null && sim.OverlayComponent != null) sim.OverlayComponent.StopAllOverlays(); // un geste deja lance prendrait le dessus
             StateMachineClient machine = OverlayData.GetGenericStateMachine(sim, false, false, true, true);
             if (machine == null) return true;
             trip.Machine = machine;
@@ -176,7 +206,7 @@ namespace EmotionsTS3
             catch (Exception ex) { Log.Error(ex); }
         }
 
-        // Ne tourne que pendant qu'un Sim concerne a un escalier sur son chemin.
+        // Ne tourne que pendant qu'un Sim concerne a un escalier sur son chemin, ou marche tristement.
         public class StairTask : Task
         {
             public StairTask() { }

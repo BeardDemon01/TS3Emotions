@@ -135,7 +135,7 @@ Between the same adults, for the emotions Hot and Bothered, In Love, Jealous, Cr
 - Simple emotions for babies and toddlers, which also affect their parents (`kLittleOnes`).
 - Character of toddlers, children and teens in five values, and occasional questions for the parent (`kGrowth`, `kQuestionDays`).
 - Dogs and cats comfort a sad Sim they love, and hide when someone shouts (`kPets`, needs Pets).
-- Walk styles, posture on straight stairs and standing idles for nine emotions, from level 2 (`kWalkStyles`), and emotional deaths, off by default (`kEmotionalDeaths`).
+- Walk styles, posture on straight stairs and standing idles for nine emotions, from level 2 (`kWalkStyles`); pace of the sad walk (`kSadPace`: 0 shuffling, 1 normal, 2 fast), and emotional deaths, off by default (`kEmotionalDeaths`).
 
 ## Actions and emotions
 - Actions reserved for an emotion (`kEmotionActions`): click your own Sim. The menu is named after the current emotion, such as "Sadness...", and only appears when an action is possible. Each emotion has its own, such as screaming it out, having a good cry, clowning around or breathing deeply. A letter written in anger may be [found by someone at home](docs/ACTIONS.en.md#the-letter-that-was-found) (`kLetterChance`).

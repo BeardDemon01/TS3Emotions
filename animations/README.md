@@ -7,6 +7,7 @@ Une animation par activité, créées entièrement pour ce mod : aucun mouvement
 - `a_EmotionsTS3_Alone60_x.clip` (et `c_`) : lire la lettre retrouvée (`src/Letters.cs`), et non une activité.
 - `a_EmotionsTS3_Idle_<émotion>_x.clip` : l'attente debout des neuf émotions qui ont leur démarche. Le jeu les choisit lui-même parmi les siennes (`Idles`, `src/Attitudes.cs`).
 - `a_EmotionsTS3_StairsUp_<allure>_x.clip` et `StairsDown` : le haut du corps dans les escaliers, pour les allures `Sad`, `Proud` et `Fast`. Ces clips n'ont ni jambes ni bassin : les pas restent ceux du jeu, calés sur les marches (`StairWalks`, `src/Attitudes.cs`).
+- `a_EmotionsTS3_Walk_Sad_x.clip` : le haut du corps de la démarche triste à plat, par-dessus les pas ordinaires du jeu (`kSadPace`).
 - `objets.package` : les objets tenus en main (formes, images et fichiers du jeu), dessinés pour ce mod. Leur point zéro est la main du Sim. `src/HandProps.cs` dit lesquels vont avec chaque activité ; l'animation contient un événement (900, 901...) à chaque changement, comme la lettre qui se déchire.
 - `cri.package` : le cri étouffé de l'activité 1, pour les six voix d'adulte. C'est un cri du jeu de base (EA) dont les aigus ont été baissés, sous un nouveau nom : il ne remplace aucun son du jeu. Fabriqué par `outil/cri.py` et `outil/etouffe.py`.
 - Vitesse des bras : `energy`, à la fin de `outil/choregraphies.py`, règle la vivacité de chaque activité (1 : comme le jeu ; plus : joie ou colère ; moins : calme ; 0 : aucun changement).

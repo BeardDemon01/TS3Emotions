@@ -46,6 +46,8 @@ static class Rivaux {
     Quarrel(a, b); Monde.Ok(Stage(a, b) == FeudStage.Rival, "ils peuvent redevenir rivaux");
     Feuds.Apply(a, b, FeudRules.Of(FeudRules.Offer), true); Days(4); Monde.Ok(Stage(a, b) == FeudStage.None, "treve tenue trois jours : paix");
 
+    Lines(a, kid, teen);
+
     Quarrel(a, b); var s = Of(a); float clash = s.Feuds[0].LastClash; s.Shift(50f); Monde.Ok(Math.Abs(s.Feuds[0].LastClash - clash - 50f) < 0.01f && s.Feuds[0].LastTry >= 0f, "voyage : les heures suivent"); s.Shift(-50f);
     Store.Get(Id(b)).Feuds.Clear(); Monde.Ok(Feuds.Rivals(b.SimDescription, a.SimDescription), "une copie perdue : l'autre suffit");
     Save.Read(Save.Write()); Monde.Ok(Save.Lost.Count == 0 && Feuds.Rivals(a.SimDescription, b.SimDescription), "enregistre et relu");
@@ -54,5 +56,15 @@ static class Rivaux {
     Days(150); Monde.Ok(Stage(a, b) == FeudStage.None, "hors du foyer joue, la ville finit par passer a autre chose");
     for (int i = 0; i < 30; i++) { var o = mk(CASAgeGenderFlags.Adult); Monde.Know(mum, o, 0f); if (i < 5) Quarrel(mum, o); else Hurt(mum, o, MemoryKind.Dispute); }
     Monde.Ok(Of(mum).Feuds.Count <= FeudRules.Max && Of(mum).Feuds.FindAll(f => f.Stage == (int)FeudStage.Rival).Count == 5, "au plus dix par Sim, sans perdre une rivalite");
+  }
+
+  // Un Sim qui quitte le miroir laisse la place : sinon la file reste bloquee pour tout le monde, jeu compris.
+  static void Lines(Sim a, Sim kid, Sim gone) {
+    var mirror = Monde.Raw<Sims3.Gameplay.Objects.Decorations.MirrorWallCountry>();
+    mirror.Line = new Sims3.Gameplay.ActorSystems.SimQueue(Sims3.Gameplay.ActorSystems.SimQueue.WaitLocation.HangAroundNearObject, 2);
+    Monde.Set(mirror, "mActorsUsingMe", new List<Sim>());
+    Action<Sim> join = x => mirror.Line.mQueue.Add(new Sims3.Gameplay.ActorSystems.SimQueue.QueueRecord(x, 0f, 0));
+    join(a); join(kid); AloneActs.Leave(a, mirror); Monde.Ok(mirror.Line.FirstSim == kid && mirror.Line.MemberCount() == 1, "file du miroir : celui qui part laisse la place au suivant");
+    join(gone); mirror.mActorsUsingMe.Add(kid); AloneActs.FreeLine(mirror); Monde.Ok(mirror.Line.FirstSim == kid && mirror.Line.MemberCount() == 1, "file d'une ancienne sauvegarde : seul reste celui qui se sert du miroir");
   }
 }

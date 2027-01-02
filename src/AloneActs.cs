@@ -8,6 +8,7 @@ using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Objects.Appliances;
 using Sims3.Gameplay.Objects.Beds;
+using Sims3.Gameplay.Objects.CookingObjects;
 using Sims3.Gameplay.Objects.Counters;
 using Sims3.Gameplay.Objects.Decorations;
 using Sims3.Gameplay.Seasons;
@@ -97,14 +98,16 @@ namespace EmotionsTS3
             return all;
         }
 
-        // false : le Sim n'a pas pu y aller. Le mod n'attend personne et ne reserve rien.
-        private static bool Go(Sim sim, AloneAction action, AlonePlace place)
+        // false : le Sim n'a pas pu y aller. Le mod ne reserve rien, mais Mirror.Route et Fridge.RouteToOpen mettent le Sim dans la file de l'objet : voir Leave.
+        private static bool Go(Sim sim, AloneAction action, AlonePlace place, out GameObject used)
         {
+            used = null;
             if (place == AlonePlace.Anywhere || place == AlonePlace.Night || place == AlonePlace.Rain) return true;
             List<GameObject> all = Near(sim, place);
             if (place != AlonePlace.Doors)
             {
                 if (all.Count == 0) return false;
+                used = all[0];
                 Mirror mirror = all[0] as Mirror;
                 if (mirror != null) return mirror.Route(action);
                 Fridge fridge = all[0] as Fridge;
@@ -114,6 +117,36 @@ namespace EmotionsTS3
             for (int i = 0; i < all.Count && i < kDoors && !sim.HasExitReason(ExitReason.UserCanceled); i++)
                 if (sim.RouteToObjectRadius(all[i], 1.2f)) { seen++; sim.LoopIdle(); }
             return seen > 0;
+        }
+
+        // Le jeu ne retire un Sim de la file que pour l'objet vise par l'interaction. La notre vise le Sim lui-meme :
+        // sans ceci, il resterait premier de la file et plus personne ne pourrait se servir du miroir ou du frigo.
+        internal static void Leave(Sim sim, GameObject used)
+        {
+            if (used != null && !used.HasBeenDestroyed && used.SimLine != null) used.SimLine.RemoveFromQueue(sim);
+        }
+
+        // Les files bloquees par les versions d'avant sont dans la sauvegarde. Garder les Sims qui se servent vraiment de l'objet.
+        public static void FreeLines()
+        {
+            try
+            {
+                foreach (Mirror o in Sims3.Gameplay.Queries.GetObjects<Mirror>()) FreeLine(o);
+                foreach (Fridge o in Sims3.Gameplay.Queries.GetObjects<Fridge>()) FreeLine(o);
+            }
+            catch (Exception ex) { Main.Error(ex); }
+        }
+
+        internal static void FreeLine(GameObject o)
+        {
+            if (o == null || o.SimLine == null || o.SimLine.mQueue == null) return;
+            o.SimLine.mQueue.RemoveAll(delegate(SimQueue.QueueRecord q)
+            {
+                if (q == null || q.Sim == null || q.Sim.HasBeenDestroyed) return true;
+                if (o.IsActorUsingMe(q.Sim)) return false;
+                InteractionInstance now = q.Sim.CurrentInteraction;
+                return now == null || now.Target != o && !(now.Target is ServingContainer); // une portion va aussi au frigo
+            });
         }
 
         internal static void Play(Sim sim, int id, params string[] gestures)
@@ -137,19 +170,24 @@ namespace EmotionsTS3
             AloneRule r = Get(sim, id);
             if (r == null) return false;
             Counter counter = null;
-            if (r.Place == AlonePlace.Counter && sim.SimDescription.TeenOrAbove)
-            {
-                counter = Kitchen.Reach(sim);
-                if (counter == null) return false;
-            }
-            else if (!Go(sim, action, r.Place == AlonePlace.Counter ? AlonePlace.Fridge : r.Place)) return false;
-            action.StandardEntry();
+            GameObject used = null;
             try
             {
-                if (counter != null) Kitchen.Prepare(sim, counter);
-                if (!sim.HasExitReason(ExitReason.UserCanceled)) Play(sim, r.Id, r.Gestures);
+                if (r.Place == AlonePlace.Counter && sim.SimDescription.TeenOrAbove)
+                {
+                    counter = Kitchen.Reach(sim);
+                    if (counter == null) return false;
+                }
+                else if (!Go(sim, action, r.Place == AlonePlace.Counter ? AlonePlace.Fridge : r.Place, out used)) return false;
+                action.StandardEntry();
+                try
+                {
+                    if (counter != null) Kitchen.Prepare(sim, counter);
+                    if (!sim.HasExitReason(ExitReason.UserCanceled)) Play(sim, r.Id, r.Gestures);
+                }
+                finally { action.StandardExit(); }
             }
-            finally { action.StandardExit(); }
+            finally { Leave(sim, used); }
             if (sim.HasExitReason(ExitReason.UserCanceled)) return false;
             bool watched = Drama.RoomMates(sim).Exists(delegate(Sim other) { return !other.IsSleeping; });
             Complete(sim, id, r.GoesWrong(watched, RandomUtil.GetFloat(0f, 100f)));

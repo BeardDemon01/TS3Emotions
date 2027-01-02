@@ -45,6 +45,8 @@ namespace EmotionsTS3
 
         // Une attente du mod au plus par demi-heure de jeu et par Sim : le reste du temps, celles du jeu (traits, humeur, moodlets).
         private const float kRest = 30f;
+        // Sans rien faire depuis ce nombre de minutes : juste avant ou juste apres une activite, l'attente aurait l'air de la remplacer.
+        private const float kCalm = 15f;
         private static readonly Dictionary<ulong, float> sLast = new Dictionary<ulong, float>();
 
         public static void Reset() { sLast.Clear(); }
@@ -75,6 +77,11 @@ namespace EmotionsTS3
             SimState state = Store.Find(sim.SimDescription.SimDescriptionId);
             if (state == null || Walks.Style((Emotion)state.Emotion, state.Level) == null) return false;
             if (!Free(sim)) return false;
+            if (sim.SocialComponent != null)
+            {
+                float calm = SimClock.ElapsedTime(TimeUnit.Minutes, sim.SocialComponent.LastInteractionFinishedWhen);
+                if (calm >= 0f && calm < kCalm) return false;
+            }
             ulong id = sim.SimDescription.SimDescriptionId;
             float now = SimClock.ElapsedTime(TimeUnit.Minutes), last;
             if (sLast.TryGetValue(id, out last) && now >= last && now - last < kRest) return false;

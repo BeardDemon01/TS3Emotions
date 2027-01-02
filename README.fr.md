@@ -1,4 +1,4 @@
-# EmotionsTS3 (prototype)
+# EmotionsTS3 (bêta)
 
 *[English version](README.md)*
 
@@ -6,7 +6,7 @@
 
 **[Télécharger la dernière version](https://github.com/BeardDemon01/TS3Emotions/releases)**
 
-**C'est un prototype :** toutes les fonctions n'ont pas encore été essayées en jeu. Utilise une nouvelle partie ou une copie de ta sauvegarde.
+**C'est une bêta, pas une version stable :** toutes les fonctions n'ont pas encore été essayées en jeu. Utilise une nouvelle partie ou une copie de ta sauvegarde.
 
 ## Ce que le mod ajoute
 - **[26 émotions](#émotions)** à trois niveaux, qui changent l'apprentissage et le comportement des Sims, et se transmettent dans une pièce.

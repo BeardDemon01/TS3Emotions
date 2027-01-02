@@ -75,7 +75,7 @@ jobs:
             if [ -f "$dir/new" ]; then
               [ "$GITHUB_REF" = refs/heads/main ] || continue
               gh release create "$tag" "$dir/EmotionsTS3.package" --target "$GITHUB_SHA" --prerelease \
-                --title "EmotionsTS3 ${tag#v} (prototype)" --notes-file "$dir/notes.md"
+                --title "EmotionsTS3 ${tag#v} (beta)" --notes-file "$dir/notes.md"
               continue
             fi
             if [ -f "$dir/EmotionsTS3.package" ]; then gh release upload "$tag" "$dir/EmotionsTS3.package"; fi

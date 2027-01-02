@@ -40,7 +40,7 @@ else
   if [ -f "notes/$version.md" ]; then cp "notes/$version.md" "$OUT/v$version/notes.md"
   else
     echo "::warning::notes/$version.md manque, la release renvoie a la liste des commits."
-    echo "Prototype release. See the [commit history](https://github.com/$REPO/commits/v$version)." > "$OUT/v$version/notes.md"
+    echo "Beta release. See the [commit history](https://github.com/$REPO/commits/v$version)." > "$OUT/v$version/notes.md"
   fi
   echo "v$version : nouvelle release prete"
 fi

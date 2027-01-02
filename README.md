@@ -1,4 +1,4 @@
-# EmotionsTS3 (prototype)
+# EmotionsTS3 (beta)
 
 *[Version française](README.fr.md)*
 
@@ -6,7 +6,7 @@ Emotions, memories and autonomy for The Sims 3, patch 1.67. A pure script mod: i
 
 **[Download the latest version](https://github.com/BeardDemon01/TS3Emotions/releases)**
 
-**This is a prototype:** not every feature has been tried in game yet. Use a new game or a copy of your save.
+**This is a beta, not a stable version:** not every feature has been tried in game yet. Use a new game or a copy of your save.
 
 ## What the mod adds
 - **[26 emotions](#emotions)** with three levels each, which change how Sims learn and behave, and spread through a room.

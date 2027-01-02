@@ -56,15 +56,21 @@ namespace EmotionsTS3
             sItems[Letters.Reading] = new Item[] { new Item("LetterLeft", false, 0, -1), new Item("LetterRight", true, 0, -1) };
         }
 
-        // Chanter (13) : la voix du jeu sous la douche, en boucle entre ces deux changements. Une animation ne saurait pas l'arreter.
-        public static string Song(bool child) { return child ? "vo_shower_singC" : "vo_shower_singA"; }
-        public static bool Sings(int id, int step) { return id == 13 && step == 1; }
+        // Chanter (13) et fredonner (39) : la voix est lancee par le mod entre ces deux changements. Une animation ne saurait pas l'arreter.
+        // Avec Destination Aventure, une vraie chanson du jeu (SingingInfo.PerformSing), differente pour fredonner (39).
+        // Sinon, la serenade a la guitare du jeu de base ; un enfant n'a pas cette voix, et garde le chant sous la douche.
+        public static string Song(int id, bool child, bool travels)
+        {
+            if (travels) return "vo_sing_frnder_" + (id == 39 ? "f" : "e") + "_frndly" + (child ? "C" : "A");
+            return child ? "vo_shower_singC" : "vo_guitar_serenadeA";
+        }
+        public static bool Sings(int id, int step) { return (id == 13 || id == 39) && step == 1; }
 
         public static Item[] Of(int id) { Item[] all; return sItems.TryGetValue(id, out all) ? all : sNone; }
 
         public static int Steps(int id)
         {
-            int last = id == 13 ? 2 : 0;
+            int last = Sings(id, 1) ? 2 : 0;
             foreach (Item i in Of(id)) last = Math.Max(last, Math.Max(i.From, i.To));
             return last;
         }
@@ -140,8 +146,10 @@ namespace EmotionsTS3
         private void Sing()
         {
             if (mSong != null || mSim == null) return;
-            mSong = new ObjectSound(mSim.ObjectId, Song(mSim.SimDescription.Child));
-            mSong.StartLoop();
+            string name = Song(mId, mSim.SimDescription.Child, GameUtils.IsInstalled(ProductVersion.EP1));
+            mSong = new ObjectSound(mSim.ObjectId, name);
+            // Une chanson ne se joue qu'une fois, elle dure plus que le geste ; le chant sous la douche est fait pour boucler.
+            mSong.Start(name.StartsWith("vo_shower"));
         }
 
         private void Hush()

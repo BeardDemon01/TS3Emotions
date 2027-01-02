@@ -356,8 +356,8 @@ THINGS = {'Letter': ('l', letter, 'Letter'), **halves('Letter', 7, 20, 4), 'Ball
 # Activite : (objet, montre a, retire a) en secondes ; 0 : des le debut, None : jusqu'a la fin.
 # Un nom en ~ est un son joue en boucle par le mod, pas un objet.
 def opening(t): return [('NotebookShut', 0, t), ('NotebookLift', t, t + .1), ('NotebookHalf', t + .1, t + .2), ('NotebookFall', t + .2, t + .3), ('Notebook', t + .3, None)]
-PLAN = {37: [('Letter', 0, 4.5)], 40: [('Spoon', 0, 3.3), ('Sandwich', 3.6, None)], 42: [('Tub', 3.0, None)], 60: [('LetterLeft', 0, None), ('LetterRight', 0, None)], 1: [('Pillow', 0, None)], 2: [('Letter', 0, 4.4), ('Pen', 0, 4.1), ('LetterLeft', 4.4, 5.9), ('LetterRight', 4.4, 5.9), ('Ball', 5.9, 6.4)], 3: [('Tub', 0, None), ('Spoon', 0, None)], 7: [*opening(4.3), ('Pen', 3.8, None)],
-        13: [('Brush', 0, None), ('~vo_shower_sing', .6, 4.9)], 14: [*opening(1.2), ('Pen', 0, 5.6)], 19: [*opening(1.1), ('Pen', 0, 6.2)], 22: [('Sandwich', .6, None)], 23: [('Glass', 0, None)], 25: [('Bubble', 0, None)],
+PLAN = {39: [('~chanson', .8, 6.5)], 37: [('Letter', 0, 4.5)], 40: [('Spoon', 0, 3.3), ('Sandwich', 3.6, None)], 42: [('Tub', 3.0, None)], 60: [('LetterLeft', 0, None), ('LetterRight', 0, None)], 1: [('Pillow', 0, None)], 2: [('Letter', 0, 4.4), ('Pen', 0, 4.1), ('LetterLeft', 4.4, 5.9), ('LetterRight', 4.4, 5.9), ('Ball', 5.9, 6.4)], 3: [('Tub', 0, None), ('Spoon', 0, None)], 7: [*opening(4.3), ('Pen', 3.8, None)],
+        13: [('Brush', 0, None), ('~chanson', .6, 4.9)], 14: [*opening(1.2), ('Pen', 0, 5.6)], 19: [*opening(1.1), ('Pen', 0, 6.2)], 22: [('Sandwich', .6, None)], 23: [('Glass', 0, None)], 25: [('Bubble', 0, None)],
         30: [*opening(2.7), ('Pen', 0, 5.0)], 33: [('Lens', 3.1, 6.1)], 34: [('Photo', 0, 3.1), ('PhotoLeft', 3.1, 4.9), ('PhotoRight', 3.1, 4.9)], 35: [('Chocolate', 0, 1.9), ('ChocolateBitten', 1.9, 5.3), ('ChocolateEnd', 5.3, None)]}
 _rig = []
 def RIGS():

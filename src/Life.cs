@@ -365,7 +365,7 @@ namespace EmotionsTS3
                     string gain = Character.TraitText(mTrait, f), loss = mReplaced == TraitNames.Unknown ? "" : Character.TraitText(mReplaced, f);
                     string text = EmotionText.Get("Evolve" + mKey, mSim.FirstName) + "\n\n"
                         + (loss.Length == 0 ? EmotionText.Get("EvolveGain", gain) : EmotionText.Get("EvolveSwap", gain, loss));
-                    bool yes = TwoButtonDialog.Show(text, EmotionText.Get("EvolveYes"), EmotionText.Get("EvolveNo"));
+                    bool yes = Choice.Two(text, EmotionText.Get("EvolveYes"), EmotionText.Get("EvolveNo"));
                     Character.ResetCounter(state, mKey);
                     // Le joueur a pu changer les traits lui-meme pendant que la boite etait ouverte.
                     if (yes && !Store.sDisabled && EmotionEngine.CanFeel(mSim) && !mSim.TraitManager.HasElement(mTrait))

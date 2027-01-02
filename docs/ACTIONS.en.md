@@ -123,7 +123,7 @@ An angry Sim wrote a letter that will never be sent. It is meant for whoever the
 | the one who finds it | Demand answers | the writer feels guilty | a real argument |
 | the one who finds it | Say nothing | sad, and it all stays bottled up | - |
 | someone else, or no one | Comfort the writer | the writer is relieved | the writer is embarrassed |
-| someone else they know | Hand it over to that Sim | the writer resents it, and that Sim then makes their own choice | - |
+| someone else they know | Give it to that Sim | the writer resents it, and that Sim then makes their own choice | - |
 | someone else, or no one | Keep the secret | a little tense | - |
 
 - To talk, they wait until they are free and on the same lot as the other Sim, who must be awake too. After 24 hours without a chance, they keep it to themselves.

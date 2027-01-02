@@ -208,7 +208,7 @@ namespace EmotionsTS3
                     SimState state = Store.Get(mSim.SimDescription.SimDescriptionId);
                     string cause = state.Cause.Length > 0 ? EmotionText.Get("MainCause", state.Cause) : "";
                     int like = (int)Emotions.Base((Emotion)mEmotion); // textes de l'emotion modele
-                    ThreeButtonDialog.ButtonPressed choice = ThreeButtonDialog.Show(
+                    ThreeButtonDialog.ButtonPressed choice = Choice.Three(
                         EmotionText.Get("Ask" + like, mSim.FirstName, cause),
                         EmotionText.Get("Vent" + like), EmotionText.Get("Hold" + like), EmotionText.Get("Pause" + like));
                     // Le Sim a pu disparaitre ou le mod etre coupe pendant que la boite etait ouverte.

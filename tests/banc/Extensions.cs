@@ -1,4 +1,4 @@
-// Exemple_Souvenir.xml et Exemple_Animation.xml doivent etre dans le dossier, reecrits par tools/make_addon.py (modele vide).
+// Exemple_Souvenir.xml, Exemple_Animation.xml et Exemple_Reglages.xml doivent etre dans le dossier, reecrits par tools/make_addon.py (modele vide).
 // Lit les classements d'autres mods avec le vrai lecteur XML du jeu. Se compile comme Bench.cs, dans le meme dossier, avec -main:ExtensionBench.
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using System.Runtime.Remoting.Messaging; using System.Runtime.Remoting.Proxies;
 using Sims3.SimIFace; using Sims3.Gameplay.Utilities; using EmotionsTS3;
@@ -32,6 +32,44 @@ static class ExtensionBench {
   }
   const string Blank = "<Entry><Moodlet></Moodlet><Emotion></Emotion><Weight></Weight><Comfort></Comfort></Entry>";
   static string Map(string rows) { return "<EmotionsTS3_Map>" + Blank + rows + "</EmotionsTS3_Map>"; }
+  static string Problems(EmotionTable r) { return string.Join(" ; ", r.Problems.ToArray()); }
+  // Recharge comme le jeu : les listes sont videes d'abord.
+  static EmotionTable Fresh(string extension) { Emotions.Clear(); CustomMemories.Clear(); CustomAnimations.Clear(); CustomSettings.Clear(); return Load(extension); }
+  static Emotion Of(Sims3.Gameplay.ActorSystems.BuffNames b) { var map = (Dictionary<ulong, MapEntry>)typeof(EmotionMap).GetField("sMap", A).GetValue(null); return map[(ulong)b].Emotion; }
+  static float WeightOf(Sims3.Gameplay.ActorSystems.BuffNames b) { var map = (Dictionary<ulong, MapEntry>)typeof(EmotionMap).GetField("sMap", A).GetValue(null); return map[(ulong)b].Weight; }
+  static void Settings() {
+    const Sims3.Gameplay.ActorSystems.BuffNames Music = Sims3.Gameplay.ActorSystems.BuffNames.EnjoyingMusic, Memory = Sims3.Gameplay.ActorSystems.BuffNames.GoodMemories;
+    // La ressource du mod, telle que EmotionMap.Load la demande par son nom.
+    FakeResources.Files[new ResourceKey(ResourceUtils.HashString64("EmotionsTS3_Map"), EmotionMap.kXmlType, 0)] = FakeResources.Files[new ResourceKey(1, EmotionMap.kXmlType, 0)];
+    var file = new ResourceKey(7, EmotionMap.kXmlType, EmotionMap.kExtensionGroup); string example = File.ReadAllText("Exemple_Reglages.xml"), locale = FakeResources.Locale; FakeResources.Locale = "fr-fr";
+    Store.sSettings = null; var r = Fresh(example); var on = CustomSettings.Find("exemple_musique_ON"); var strength = CustomSettings.Find("Exemple_Musique_Strength"); var days = CustomSettings.Find("Exemple_Musique_Days");
+    Ok(r.Problems.Count == 0 && CustomSettings.Count == 3 && on.ModName == "Exemple : musique et émotions" && on.Mod == "Example: Music and Emotions" && CustomSettings.Mods().Count == 1 && strength.ChoiceNames[2] == "Forte" && strength.Choices[2] == "Strong" && days.Step == 0.5f, "reglages : lus depuis l'exemple, en francais : " + Problems(r));
+    Ok(SettingApi.IsOn("Exemple_Musique_On") && SettingApi.Get("Exemple_Musique_Strength") == "Normal" && SettingApi.Number("Exemple_Musique_Days") == 3f && SettingApi.Get("Inconnu_A") == null && !SettingApi.IsOn("Inconnu_A") && SettingApi.Number("Exemple_Musique_Strength") == 0f, "reglages : valeurs d'origine");
+    EmotionMap.Load(false); float usual = WeightOf(Memory); Emotion was; { Store.sSettings = new Dictionary<string, string>(); Store.sSettings["exemple_musique_on"] = "false"; EmotionMap.Load(false); was = Of(Music); Store.sSettings = null; EmotionMap.Load(false); }
+    Ok(Of(Music) == Emotion.Nostalgic && was != Emotion.Nostalgic, "reglages : une ligne <If> suit la valeur de la sauvegarde");
+    var heard = new List<string>(); SettingApi.Listen(delegate(object[] x) { heard.Add(x[0] + "=" + x[1]); }); SettingApi.Listen(delegate(object[] x) { throw new Exception("panne voulue d'un autre mod"); });
+    Ok(SettingApi.Set("exemple_musique_strength", "strong") && WeightOf(Memory) == 6f && SettingApi.Set("Exemple_Musique_Strength", "Weak") && WeightOf(Memory) == 1f && SettingApi.Set("Exemple_Musique_Strength", "Normal") && WeightOf(Memory) == usual && string.Join(" ", heard.ToArray()) == "Exemple_Musique_Strength=Strong Exemple_Musique_Strength=Weak Exemple_Musique_Strength=Normal", "reglages : un changement s'applique tout de suite, et previent les mods malgre la panne de l'un d'eux");
+    Ok(Store.sSettings.Count == 0, "reglages : la sauvegarde ne garde que ce qui differe de l'origine"); heard.Clear();
+    Ok(!SettingApi.Set("Exemple_Musique_Days", "15") && !SettingApi.Set("Exemple_Musique_Days", "beaucoup") && !SettingApi.Set("Exemple_Musique_Days", "NaN") && !SettingApi.Set("Exemple_Musique_Days", null) && !SettingApi.Set("Exemple_Musique_Strength", "Enorme") && !SettingApi.Set("Inconnu_A", "true") && SettingApi.Set("Exemple_Musique_Days", "3.0") && heard.Count == 0, "reglages : valeurs impossibles refusees, et rien a dire si rien ne change");
+    Ok(days.Move("3", 1) == "3.5" && days.Move("14", 1) == "14" && days.Move("1", -1) == "1" && days.Move("x", 0) == "1", "reglages : les boutons restent dans les bornes");
+    var culture = System.Threading.Thread.CurrentThread.CurrentCulture; System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("fr-FR"); SettingApi.Set("Exemple_Musique_Days", "4.5"); Ok(SettingApi.Get("Exemple_Musique_Days") == "4.5" && SettingApi.Number("Exemple_Musique_Days") == 4.5f, "reglages : toujours un point, meme sur un ordinateur en francais"); System.Threading.Thread.CurrentThread.CurrentCulture = culture;
+    Fresh(example.Replace("<Max>14</Max>", "<Max>4</Max>")); Ok(SettingApi.Number("Exemple_Musique_Days") == 3f, "reglages : une valeur que le mod ne permet plus redevient celle d'origine");
+    Fresh(null); Ok(SettingApi.Get("Exemple_Musique_Days") == null && Store.sSettings.Count == 1, "reglages : mod retire, rien ne casse"); Fresh(example); Ok(SettingApi.Number("Exemple_Musique_Days") == 4.5f, "reglages : mod remis, son choix revient");
+    heard.Clear(); var changed = CustomSettings.Changed(); Store.Clear(); CustomSettings.Announce(changed); Ok(changed.Count == 1 && string.Join(" ", heard.ToArray()) == "Exemple_Musique_Days=3", "reglages : desinstallation, retour a l'origine et mods prevenus");
+    // Deux mods qui se repondent sans fin.
+    int turns = 0; SettingApi.Listen(delegate(object[] x) { if ((string)x[0] == "Exemple_Musique_On") { turns++; SettingApi.Set("Exemple_Musique_On", (string)x[1] == "true" ? "false" : "true"); } }); SettingApi.Set("Exemple_Musique_On", "false"); Ok(turns > 0 && turns < 20, "reglages : deux mods qui se repondent ne bloquent pas le jeu (" + turns + ")");
+    ((System.Collections.IList)typeof(SettingApi).GetField("sListeners", A).GetValue(null)).Clear(); Store.sSettings = null;
+    CustomSettings.Clear(); typeof(CustomSettings).GetField("sRead", A).SetValue(null, false); Ok(SettingApi.Number("Exemple_Musique_Days") == 3f, "reglages : un autre mod peut demander une valeur avant le chargement du monde");
+    Func<string, string, string, string, string, string, string, string> row = (key, mod, type, normal, choices, min, max) => "<CustomSetting><Key>" + key + "</Key><Mod>" + mod + "</Mod><Name>" + (key == "" ? "" : "N") + "</Name><Type>" + type + "</Type><Default>" + normal + "</Default><Choices>" + choices + "</Choices><Min>" + min + "</Min><Max>" + max + "</Max><Step></Step></CustomSetting>";
+    string blank = row("", "", "", "", "", "", "");
+    r = Fresh("<m>" + blank + row("SansTiret", "M", "", "", "", "", "") + row("B_1", "", "", "", "", "", "") + row("B_2", "M", "Texte", "", "", "", "") + row("B_3", "M", "Choice", "", "Un", "", "") + row("B_4", "M", "Choice", "", "Un|un", "", "") + row("B_5", "M", "Choice", "Trois", "Un|Deux", "", "") + row("B_6", "M", "Number", "", "", "5", "1") + row("B_7", "M", "Number", "9", "", "1", "5") + row("B_8", "M", "", "peut-etre", "", "", "") + row("B_9", "M", "", "", "", "", "") + row("b_9", "M", "", "", "", "", "") + "</m>");
+    Ok(CustomSettings.Count == 1 && r.Problems.Count == 10 && SettingApi.Get("B_9") == "false", "reglages mal decrits : refuses et expliques : " + Problems(r));
+    string condition = "<Entry><Moodlet></Moodlet><Emotion></Emotion><If></If></Entry><Entry><Moodlet>Amused</Moodlet><Emotion>Sad</Emotion><If>{0}</If></Entry>";
+    int refused = 0; foreach (string wrong in new[] { "Inconnu_A", "B_9=oui", "B_3=Un" }) { r = Fresh("<m>" + blank + row("B_9", "M", "", "true", "", "", "") + string.Format(condition, wrong) + "</m>"); if (r.Problems.Count == 1 && r.ExtensionEntries == 0) refused++; } Ok(refused == 3, "condition <If> impossible : ligne ignoree et signalee");
+    r = Fresh("<m>" + blank + row("B_9", "M", "", "", "", "", "") + string.Format(condition, "B_9 = false") + "</m>"); Ok(r.Problems.Count == 0 && r.ExtensionEntries == 1, "condition <If> : Cle=false");
+    string many = blank; for (int i = 0; i < 70; i++) many += row("B_n" + i, "M", "", "", "", "", ""); r = Fresh("<m>" + many + "</m>"); Ok(CustomSettings.Count == CustomSettings.kMaxPerMod && r.Problems.Count == 10, "reglages : " + CustomSettings.kMaxPerMod + " au plus par mod");
+    Fresh(null); FakeResources.Locale = locale; Store.sSettings = null;
+  }
   static int Main() {
     AppDomain.CurrentDomain.SetData("CASUtils", new FakeResources(typeof(Sims3.SimIFace.CAS.ICASUtils)).GetTransparentProxy());
     foreach (var t in typeof(World).Assembly.GetTypes()) if (!t.IsGenericType && !t.IsInterface) foreach (var f in t.GetFields(A))
@@ -78,11 +116,12 @@ static class ExtensionBench {
     r = Load("<m>" + noAnim + string.Format(Anim, "b_B_x", "Sad", "") + string.Format(Anim, "a_B_y", "Sad", "") + string.Format(Anim, "a_B_é_x", "Sad", "") + string.Format(Anim, "a_B1_x", "Triste", "") + string.Format(Anim, "a_B2_x", "Sad", "Fille") + string.Format(Anim, "c_B3_x", "Flirty, Sad", "") + string.Format(Anim, "C_b3_x", "Sad", "") + string.Format(Anim, "c_b3_X", "Sad", "") + string.Format(Anim, "a_B_Absente_x", "Curious, Fine", "") + "</m>");
     Ok(CustomAnimations.Count == 2 && r.Problems.Count == 11 && plays(Emotion.Flirty, true, true) == "" && plays(Emotion.Curious, false, true).IndexOf("Absente") < 0, "animations mal decrites : refusees et expliquees, clip absent ignore : " + string.Join(" ; ", r.Problems.ToArray()));
     CustomAnimations.Clear(); EmotionsTS3.Main.kMapReport = false; Clips.Exists = n => false;
+    Settings();
     r = Load(null);
-    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%6|%7|%4" : k;
+    EmotionText.Source = k => k == "MapReport" ? "%1|%2|%3|%5|%6|%7|%8|%4" : k;
     typeof(EmotionMap).GetMethod("Report", A).Invoke(null, new object[] { r });
     var waiting = (List<string>)typeof(EmotionsTS3.Main).GetField("sWaiting", A).GetValue(null);
-    Ok(waiting.Count == 1 && waiting[0] == "274|0|0|0|0|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
+    Ok(waiting.Count == 1 && waiting[0] == "274|0|0|0|0|0|0|", "rapport garde tant que le panneau des notifications n'existe pas : " + string.Join(" ; ", waiting.ToArray()));
     return fail;
   }
 }

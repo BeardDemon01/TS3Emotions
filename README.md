@@ -28,7 +28,7 @@ In English, French and Spanish; every other language shows English.
 |---|---|---|
 | Playing: emotion actions and activities | [ACTIONS.en.md](docs/ACTIONS.en.md) | [ACTIONS.md](docs/ACTIONS.md) |
 | Sims 4 animations for your Sims (optional tool) | [ANIMATIONS.en.md](docs/ANIMATIONS.en.md) | [ANIMATIONS.md](docs/ANIMATIONS.md) |
-| Sorting your mod's moodlets, adding an emotion, a memory or an animation, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
+| Sorting your mod's moodlets, adding an emotion, a memory, an animation or settings, without code | [MODDERS.en.md](docs/MODDERS.en.md) | [MODDEURS.md](docs/MODDEURS.md) |
 | Writing a script mod, or changing, building and releasing EmotionsTS3 | [DEVELOPERS.en.md](docs/DEVELOPERS.en.md) | [DEVELOPPEURS.md](docs/DEVELOPPEURS.md) |
 | What is new in each version | [Releases](https://github.com/BeardDemon01/TS3Emotions/releases) | |
 
@@ -148,7 +148,7 @@ Full list: [ACTIONS.en.md](docs/ACTIONS.en.md).
 - On another Sim: the emotion's actions are in the game's own categories (Friendly, Funny, Romantic, Mean), with a corner in its color. There is also "Memories...", only if the two have a memory to talk about; "Attraction...", only between adults who have something to say about it.
 - The Sim's state: click the emotion plate under the portrait to open a window with the emotion, its cause, rumours and the life timeline. For an adult, it also offers their turn-ons and orientation.
 - Memories: in the game's memory book.
-- The game's "..." button > "EmotionsTS3...": a window to choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), turn off the cost of negative emotions, prepare to uninstall, or turn the mod back on. Nothing changes until you click the check mark.
+- The game's "..." button > "EmotionsTS3...": a window to choose the [pace of emotions](#settings), stop or resume the mod's memories in the book (you choose whether to erase the ones already written), turn off the cost of negative emotions, prepare to uninstall, or turn the mod back on. If other mods extend this one, the arrows at the bottom lead to their settings. Nothing changes until you click the check mark.
 - In CAS, the same button opens the Sim's attraction and orientation.
 
 ## Interface
@@ -171,7 +171,7 @@ Emotions change more slowly than in The Sims 4 on purpose: a feeling lingers aft
 To change the texts, the moodlet table or the images, see the [developer documentation](docs/DEVELOPERS.en.md#building-testing-and-releasing).
 
 ## For modders
-Another mod can sort its own moodlets, add emotions, memories and animations, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md). A script mod can also read a Sim's emotion and memories, or give them a memory: see [DEVELOPERS.en.md](docs/DEVELOPERS.en.md).
+Another mod can sort its own moodlets, add emotions, memories and animations, and put its settings in this mod's window, without code and without touching this one: see [MODDERS.en.md](docs/MODDERS.en.md). A script mod can also read a Sim's emotion and memories, or give them a memory: see [DEVELOPERS.en.md](docs/DEVELOPERS.en.md).
 
 ## Known limits
 - Ordinary gifts carry no memory: the game does not say who gave them. Only paintings count.

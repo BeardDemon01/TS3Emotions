@@ -573,7 +573,9 @@ namespace EmotionsTS3
                     if (sim.BuffManager.HasElement(guid)) sim.BuffManager.RemoveElement(guid);
                 }
             }
+            List<CustomSetting> changed = CustomSettings.Changed();
             Store.Clear();
+            CustomSettings.Announce(changed); // les reglages d'autres mods reviennent a leur valeur d'origine
         }
 
         public static void Notify(Sim sim, string text) { Notify(sim, text, null); }

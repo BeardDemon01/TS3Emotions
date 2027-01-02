@@ -13,6 +13,7 @@ namespace EmotionsTS3
         private static float sLeft;
         private static bool sDisabled, sNoBook, sNoHardship;
         private static int sPace;
+        private static Dictionary<string, string> sSettings;
 
         private static float sClock; // derniere heure connue du monde, lue avant que le jeu ne l'arrete
 
@@ -33,6 +34,7 @@ namespace EmotionsTS3
             sNoBook = Store.sNoBook;
             sNoHardship = Store.sNoHardship;
             sPace = Store.sPace;
+            sSettings = Store.sSettings;
         }
 
         // Les voyageurs ne sont pas encore installes : ne rien calculer avant.
@@ -54,6 +56,8 @@ namespace EmotionsTS3
             Store.sNoBook = sNoBook;
             Store.sNoHardship = sNoHardship;
             Store.sPace = sPace;
+            Store.sSettings = sSettings;
+            CustomSettings.Refresh();
             if (sDisabled && !Store.sDisabled) Main.Uninstall(); // coupe pendant le sejour : nettoyer aussi ce monde
             Store.sDisabled = sDisabled;
         }

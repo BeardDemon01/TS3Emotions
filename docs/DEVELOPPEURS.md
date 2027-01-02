@@ -4,7 +4,7 @@
 
 Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.md) suffit. Cette page explique comment le mod fonctionne, ce qu'un autre mod peut en faire, et ce qui n'est pas encore possible.
 
-**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les souvenirs d'autres mods et `MemoryApi` n'ont pas encore été essayés en jeu, seulement au banc d'essai. L'ajout d'animations par un autre mod a été essayé en jeu. Les exemples C# compilent avec les DLL du jeu.
+**État :** le chargement d'un classement fourni par un autre mod a été essayé en jeu. L'ajout d'une émotion par un autre mod aussi. Le retrait de ce mod n'est vérifié qu'au banc d'essai. Les souvenirs d'autres mods et `MemoryApi` n'ont pas encore été essayés en jeu, seulement au banc d'essai. L'ajout d'animations par un autre mod a été essayé en jeu. Les réglages d'autres mods et `SettingApi` ne l'ont pas encore été, seulement au banc d'essai. Les exemples C# compilent avec les DLL du jeu.
 
 ## Ce qu'un autre mod peut faire
 
@@ -20,6 +20,7 @@ Pour seulement classer les moodlets de ton mod, le guide [MODDEURS.md](MODDEURS.
 | **Ajouter un souvenir** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-un-souvenir), puis un moodlet ou `MemoryApi` |
 | Lire les souvenirs d'un Sim, ou être prévenu d'un nouveau | Oui | `MemoryApi`, [voir plus bas](#se-brancher-sur-les-souvenirs) |
 | **Ajouter une animation d'émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-animation) |
+| **Ajouter des réglages à la fenêtre du mod** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-des-réglages), puis `If` ou `SettingApi` |
 | Modifier ou effacer les souvenirs d'EmotionsTS3 | Non | |
 | **Ajouter une nouvelle émotion** | **Oui** | Même fichier, [MODDEURS.md](MODDEURS.md#ajouter-une-émotion) |
 | Donner à une nouvelle émotion un comportement inédit | Non | Elle suit son modèle ; il faut modifier EmotionsTS3 |
@@ -136,13 +137,54 @@ private static void OnMemory(object[] m)
 
 Une version plus ancienne ne connaît pas ces souvenirs : ne rouvre pas avec elle une sauvegarde qui en contient.
 
+## Lire tes réglages
+Décris d'abord tes réglages dans le [fichier XML](MODDEURS.md#ajouter-des-réglages). Un fichier qui ne contient que des réglages marche aussi. Ensuite, `SettingApi` s'appelle par réflexion, sans référencer EmotionsTS3 :
+
+```csharp
+// using System; using System.Reflection;
+private static object Setting(string method, params object[] args)
+{
+    Type api = Type.GetType("EmotionsTS3.SettingApi, EmotionsTS3");
+    return api == null ? null : api.GetMethod(method).Invoke(null, args); // null: EmotionsTS3 absent ou trop ancien
+}
+
+public static bool JazzIsOn()
+{
+    object on = Setting("IsOn", "MonPseudo_Jazz");
+    return on == null || (bool)on; // sans EmotionsTS3, la valeur d'origine
+}
+
+public static void Start()
+{
+    Setting("Listen", new Action<object[]>(OnSetting)); // une fois suffit
+}
+
+private static void OnSetting(object[] s)
+{
+    string key = (string)s[0], value = (string)s[1]; // "MonPseudo_Price", "60"
+}
+```
+
+| Méthode | Ce qu'elle fait |
+|---|---|
+| `string Get(string key)` | La valeur : `true` ou `false`, un des `Choices`, ou un nombre avec un point. `null` si le réglage n'existe pas. |
+| `bool IsOn(string key)` | Vrai si la case est cochée. |
+| `float Number(string key)` | Le nombre, ou 0 si ce n'en est pas un. |
+| `bool Set(string key, string value)` | Change la valeur, comme le joueur. Faux si elle n'est pas permise. |
+| `void Listen(Action<object[]> heard)` | Appelle `heard` à chaque changement, avec le nom du réglage et sa nouvelle valeur. |
+
+- Lis les valeurs une fois la partie chargée : avant, tu n'as que celles d'origine. `Listen` ne t'appelle pas au chargement.
+- Quand le joueur valide plusieurs choix, ils sont tous écrits avant le premier appel.
+- Une exception dans `heard` est notée dans un fichier `ScriptError_*.xml` et ne bloque rien.
+
 ## Ce qui est stable
 Tu peux compter sur ces éléments :
-- le format du fichier XML, balises `CustomEmotion`, `CustomMemory` et `CustomAnimation` comprises, son type `0x0333406C` et son groupe `0x454D4F54` ;
+- le format du fichier XML, balises `CustomEmotion`, `CustomMemory`, `CustomAnimation`, `CustomSetting` et `If` comprises, son type `0x0333406C` et son groupe `0x454D4F54` ;
 - les noms anglais des émotions et leurs numéros ;
 - les identifiants des moodlets d'émotion ;
 - `EmotionApi.NameOf` et `EmotionApi.LevelOf` ;
 - les méthodes de `MemoryApi` et les noms des souvenirs ;
+- les méthodes de `SettingApi` ;
 - le numéro d'une émotion ajoutée, tiré de sa `Key` et de son `Like`.
 
 Tout le reste est interne, même les classes marquées `public` (`Store`, `SimState`, `EmotionEngine`...).

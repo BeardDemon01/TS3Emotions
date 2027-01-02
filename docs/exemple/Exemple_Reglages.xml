@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!-- Un petit mod sans code : trois reglages dans la fenetre d'EmotionsTS3, et des lignes qui en dependent (If). Voir docs/MODDEURS.md. -->
+<EmotionsTS3_Map>
+  <CustomSetting>
+    <Key>Exemple_Musique_On</Key>
+    <Mod>Example: Music and Emotions</Mod>
+    <Mod_fr>Exemple : musique et émotions</Mod_fr>
+    <Type>Check</Type>
+    <Name>Music makes Sims nostalgic</Name>
+    <Name_fr>La musique rend les Sims nostalgiques</Name_fr>
+    <Info>Without it, listening to music keeps its usual emotion.</Info>
+    <Info_fr>Sinon, écouter de la musique garde son émotion habituelle.</Info_fr>
+    <Default>true</Default>
+  </CustomSetting>
+  <CustomSetting>
+    <Key>Exemple_Musique_Strength</Key>
+    <Mod>Example: Music and Emotions</Mod>
+    <Type>Choice</Type>
+    <Name>Strength of a good memory</Name>
+    <Name_fr>Force d'un bon souvenir</Name_fr>
+    <Choices>Weak|Normal|Strong</Choices>
+    <ChoiceNames_fr>Faible|Normale|Forte</ChoiceNames_fr>
+    <Default>Normal</Default>
+  </CustomSetting>
+  <CustomSetting>
+    <Key>Exemple_Musique_Days</Key>
+    <Mod>Example: Music and Emotions</Mod>
+    <Type>Number</Type>
+    <Name>Days between two concerts (for a script mod)</Name>
+    <Name_fr>Jours entre deux concerts (pour un mod de script)</Name_fr>
+    <Min>1</Min>
+    <Max>14</Max>
+    <Step>0.5</Step>
+    <Default>3</Default>
+  </CustomSetting>
+  <Entry>
+    <Moodlet>EnjoyingMusic</Moodlet>
+    <Emotion>Nostalgic</Emotion>
+    <Weight>3</Weight>
+    <If>Exemple_Musique_On</If>
+  </Entry>
+  <Entry>
+    <Moodlet>GoodMemories</Moodlet>
+    <Emotion>Nostalgic</Emotion>
+    <Weight>1</Weight>
+    <If>Exemple_Musique_Strength=Weak</If>
+  </Entry>
+  <Entry>
+    <Moodlet>GoodMemories</Moodlet>
+    <Emotion>Nostalgic</Emotion>
+    <Weight>6</Weight>
+    <If>Exemple_Musique_Strength=Strong</If>
+  </Entry>
+</EmotionsTS3_Map>

@@ -29,6 +29,9 @@ def round_button(n, mark):
     fade(im, box(3, 3, n - 3, n - 3), (n - 6) / 2, (92, 178, 232), (40, 92, 176)); mark(ImageDraw.Draw(im)); return im
 def cross(d):
     for p in ((9, 9, 19, 19), (19, 9, 9, 19)): d.line(box(*p), fill=(240, 250, 255, 255), width=3 * K)
+def minus(d): d.line(box(8, 13, 18, 13), fill=(240, 250, 255, 255), width=3 * K)
+def plus(d): minus(d); d.line(box(13, 8, 13, 18), fill=(240, 250, 255, 255), width=3 * K)
+def arrow(d, way): d.polygon([((14 + way * x) * K, y * K) for x, y in ((6, 14), (-4, 8), (-4, 20))], fill=(240, 250, 255, 255))
 def tick(d): d.polygon([(x * K, y * K) for x, y in ((10, 22), (14.5, 18), (19, 23), (29, 10), (33, 13), (19.5, 32))], fill=(240, 250, 255, 255))
 
 def well(round_):   # le creux clair des cases du jeu : ombre en haut, blanc bleuté au centre
@@ -51,6 +54,6 @@ def radio():
     im = well(True); ImageDraw.Draw(im).ellipse(box(7, 9, 17, 19), fill=INK); return im
 
 if __name__ == '__main__':
-    save('panel', panel()); save('cancel', round_button(28, cross)); save('ok', round_button(42, tick)); save('check', well(False)); save('check_on', check()); save('radio', well(True)); save('radio_on', radio())
+    save('panel', panel()); save('cancel', round_button(28, cross)); save('ok', round_button(42, tick)); save('check', well(False)); save('minus', round_button(26, minus)); save('plus', round_button(26, plus)); save('prev', round_button(28, lambda d: arrow(d, -1))); save('next', round_button(28, lambda d: arrow(d, 1))); save('check_on', check()); save('radio', well(True)); save('radio_on', radio())
     line = Image.new('RGBA', (542, 3), (0x43, 0x61, 0xBF, 255)); ImageDraw.Draw(line).line((1, 1, 540, 1), fill=(0x88, 0xAE, 0xE2, 255))
     line.save(os.path.join(OUT, 'emotionsts3_opt_line.png'), optimize=True)

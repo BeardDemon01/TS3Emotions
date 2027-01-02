@@ -1,10 +1,10 @@
-# Sorting your moodlets, adding emotions, memories and animations
+# Sorting your moodlets, adding emotions, memories, animations and settings
 
 *[Version française](MODDEURS.md) · [Back to the README](../README.md)*
 
 EmotionsTS3 turns moodlets into emotions. With no other information, an unknown moodlet is sorted by its mood: positive becomes Happy (a bonus under +18 only counts as comfort), negative becomes Sad, Angry, Tense or Uncomfortable. With a small XML file, your mod picks the emotion and its strength. There is nothing to compile, and your mod does not depend on EmotionsTS3: without it, the game ignores the file.
 
-The same file can also [add new emotions](#adding-an-emotion), [new memories](#adding-a-memory) and [new animations](#adding-an-animation). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
+The same file can also [add new emotions](#adding-an-emotion), [new memories](#adding-a-memory), [new animations](#adding-an-animation) and [settings for the player](#adding-settings). To read a Sim's emotion from a script mod, see [DEVELOPERS.en.md](DEVELOPERS.en.md).
 
 ## In short
 1. Copy [`exemple/Exemple_Moodlets.xml`](exemple/Exemple_Moodlets.xml) and give the copy a unique name, for example `MyName_MyMod.xml`.
@@ -176,6 +176,73 @@ When a Sim expresses their emotion with the [action reserved for it](ACTIONS.en.
 
 **What is not possible:** changing the animation of a [solo activity](ACTIONS.en.md), such as screaming into a pillow. The hand-held objects there are timed to the mod's own animation. Names starting with `a_EmotionsTS3_` are reserved for the mod and the Sims 4 animation tool.
 
+## Adding settings
+Players find them in the EmotionsTS3 window: the game's "..." button > "EmotionsTS3...", then the arrows at the bottom. Each mod has its own page, or several if it has many settings. Your mod does not need its own menu. Full example: [`exemple/Exemple_Reglages.xml`](exemple/Exemple_Reglages.xml).
+
+```xml
+<?xml version="1.0"?>
+<EmotionsTS3_Map>
+  <CustomSetting>
+    <Key>MyName_Jazz</Key>
+    <Mod>My Jazz Mod</Mod>
+    <Type>Check</Type>
+    <Name>Jazz makes Sims nostalgic</Name>
+    <Name_fr>Le jazz rend les Sims nostalgiques</Name_fr>
+    <Info>Otherwise it keeps its usual emotion.</Info>
+    <Default>true</Default>
+  </CustomSetting>
+  <CustomSetting>
+    <Key>MyName_Frequency</Key>
+    <Mod>My Jazz Mod</Mod>
+    <Type>Choice</Type>
+    <Name>Concerts</Name>
+    <Choices>Rare|Normal|Often</Choices>
+    <ChoiceNames_fr>Rares|Normaux|Fréquents</ChoiceNames_fr>
+    <Default>Normal</Default>
+  </CustomSetting>
+  <CustomSetting>
+    <Key>MyName_Price</Key>
+    <Mod>My Jazz Mod</Mod>
+    <Type>Number</Type>
+    <Name>Ticket price</Name>
+    <Min>0</Min>
+    <Max>200</Max>
+    <Step>10</Step>
+    <Default>50</Default>
+  </CustomSetting>
+  <Entry>
+    <Moodlet>EnjoyingMusic</Moodlet>
+    <Emotion>Nostalgic</Emotion>
+    <Weight>3</Weight>
+    <If>MyName_Jazz</If>
+  </Entry>
+</EmotionsTS3_Map>
+```
+
+| Tag | Content |
+|---|---|
+| `Key` | Its unique name, with your name and a `_`. Do not change it after release: the player's choice is kept under this name. |
+| `Mod` | Your mod's name, used as the page title. Write exactly the same one in all your settings: it is what groups them. |
+| `Type` | `Check`: a check box (default). `Choice`: one choice from a list. `Number`: a number, with − and + buttons. |
+| `Name` | The setting's name. |
+| `Info` | An explanation under the name. Optional. |
+| `Default` | The original value: `true` or `false`, one of the `Choices`, or a number. Empty: `false`, the first choice, or `Min`. |
+| `Choices` | For `Choice`: 2 to 8 values, separated by `|`. Do not change them after release. |
+| `ChoiceNames` | The names shown, in the same order. Empty: those in `Choices`. |
+| `Min`, `Max`, `Step` | For `Number`: the limits, between -100000 and 100000, and the step of the buttons. Empty `Step`: 1. |
+
+**Without code: `If`.** Add `<If>` to an `Entry`, a `CustomMemory` or a `CustomAnimation`, and it only counts when the setting has that value: `MyName_Jazz` (box checked), `MyName_Jazz=false` or `MyName_Frequency=Often`. You can sort the same moodlet twice with two different `If`s. An added emotion has no `If`, because saves depend on it.
+
+**With a script mod.** `SettingApi` reads the value and tells you when it changes: see [DEVELOPERS.en.md](DEVELOPERS.en.md#reading-your-settings).
+
+**When the choice applies.** As soon as the player accepts. An ongoing emotion follows at the next update.
+
+**What is kept.** Choices are in the save: each game has its own. Only those that differ from `Default` are written. If your mod is removed, its page disappears and nothing else changes; if it comes back, so do the choices. A value your mod no longer allows goes back to the original one. "Prepare to uninstall" erases them.
+
+**Translations.** `Mod`, `Name`, `Info` and `ChoiceNames` accept `_fr`, `_de`, `_pt_br`... Put `Mod_fr` at least in your first setting.
+
+**Limits.** 60 settings per mod. EmotionsTS3 0.18.0 and older versions ignore settings and `If`s: they then read every row, and the last one wins for a given moodlet. State the required version on your download page.
+
 ## If two tables list the same moodlet
 A table from another mod overrides the EmotionsTS3 one. Between two other mods, the one whose resource has the highest instance wins, and the report below mentions it.
 
@@ -185,7 +252,8 @@ In `EmotionsTS3.package`, open the `EmotionsTS3.Main` resource with S3PE and set
 - "Tables from other mods: 0": the resource has the wrong type or group.
 - `unknown moodlet`: the name does not exist in the game, or the identifier is badly written.
 - `unknown emotion`: the emotion's name is misspelled, or the mod that adds it is missing.
-- `emotion ... refused`, `memory ... refused` or `animation ... refused`: the rest of the message says what is wrong.
+- `emotion ... refused`, `memory ... refused`, `animation ... refused` or `setting ... refused`: the rest of the message says what is wrong.
+- `unknown setting`: the setting named in an `<If>` does not exist, or its mod is missing. The row is ignored.
 - `animation ...: no such clip`: the game cannot find this animation. Check its name and identifier.
 
 ## Without the Python tool
@@ -197,7 +265,7 @@ With S3PE, import the XML into your package as a resource:
 | Group | `0x454D4F54` |
 | Instance | the FNV64 of a unique name, for example `MyName_MyMod` |
 
-For a new emotion, memory or animation, also start with an empty `<CustomEmotion>`, `<CustomMemory>` or `<CustomAnimation>` holding the same tags, for the same reason as the first `<Entry>`. Add your images as `0x2F7D0004` resources, group 0, with the FNV64 of their name without `.png` as instance, and put your `Key` in `Icon`.
+For a new emotion, memory, animation or setting, also start with an empty `<CustomEmotion>`, `<CustomMemory>`, `<CustomAnimation>` or `<CustomSetting>` holding the same tags, for the same reason as the first `<Entry>`. Add your images as `0x2F7D0004` resources, group 0, with the FNV64 of their name without `.png` as instance, and put your `Key` in `Icon`.
 
 An animation is a `0x6B20C4F3` resource, group 0. Its instance is the FNV64 of its name, with the top bit set to 0. For a child, take the FNV64 of the name written with `a_` instead of `c_`, set the top bit to 0, then XOR with `0x8300000000000000`. S3PE's "FNV64 CLIP" should give the same value.
 

@@ -40,7 +40,7 @@ SONS = {
  36: [(.8, 'vo_phone_talk_chat_hiA'), (5.4, 'vo_trait_view_loveA'), (6.9, 'vo_idle_neu_chuckleA')],
  37: [(0.5, 'npaper_clip_coupon'), (3.0, 'hand_slap'), (3.6, 'hand_slap'), (5.3, 'vo_idle_neu_admireA'), (7.0, 'vo_react_pump_fistA')],
  38: [(1.1, 'vo_trait_dreamerA'), (4.1, 'hwork_write_table'), (7.3, 'vo_idle_am_chestA')],
- 39: [(3.9, 'vo_trait_view_loveA'), (7.8, 'vo_react_sigh_standA')],
+ 39: [(7.8, 'vo_react_sigh_standA')],
  40: [(0.7, 'food_cboard_spread_spread'), (1.9, 'food_cboard_spread_spread'), (5.0, 'food_eat_fork_sloppy_in'), (5.6, 'vo_food_eat_neat_handA'), (7.0, 'vo_react_yum_standA')],
  41: [(1.1, 'vo_idle_neu_checkoutA'), (5.5, 'vo_idle_neu_admireA'), (8.2, 'vo_idle_laughA')],
  42: [(1.0, 'vo_fridge_choose_foodA'), (3.0, 'fridge_get'), (6.1, 'vo_react_smellsbadA'), (8.5, 'vo_comp_type_ahaA')],
